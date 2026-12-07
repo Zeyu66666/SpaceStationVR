@@ -24,7 +24,8 @@
 
 ## 4. 环境基线与项目文档
 - **统一 Unity 版本**：全组成员请务必安装完全一致的 **`Unity 2022.3.62f3`**，避免 Meta 与序列化格式冲突。
-- **已配置序列化**：`Asset Serialization Mode = Force Text`，`Version Control Mode = Visible Meta Files`，`Active Input Handling = Both`。
+- **已配置序列化与 XR 基线**：`Asset Serialization Mode = Force Text`，`Version Control Mode = Visible Meta Files`，`Active Input Handling = Both`；仓库已内置 `XR Interaction Toolkit 2.6.4` 的 `Starter Assets` 示例及 `XR Plug-in Management` 配置（Android 启用 `PICO`，Windows 启用 `PICO Live Preview`）。
+- **PICO SDK 离线包（不走 GitHub）**：为加快全员克隆与拉取速度，约 165 MB 的 PICO SDK 已通过 `.gitignore` 排除。打开工程前请将群内分发的 `SpaceStationVR_PICO_SDK_2.5.3_解压到Packages目录.zip` 解压至 `SpaceStationVR/Packages/` 目录（包含已修复冲突的 `com.unity.xr.picoxr` 与 `com.unity.pico.livepreview`）。
 - **建模方式**：空间站核心舱与三工位资产通过 **Blender MCP** 由 AI 协同建模并导出 `.fbx` 至 `Assets/_Project/Art_Blender/Models/`。
 - **文档**：
   - [队友 B/C/D 零基础图文实操手册 (Word)](Docs/星穹巡检官_队友BCD零基础实操手册.docx)

@@ -48,3 +48,8 @@ Thumbs.db
 sysinfo.txt
 crashlytics-build.properties
 *.log
+
+# PICO SDK 与 Live Preview 本地内嵌包（约 165 MB，通过离线压缩包解压至 Packages/，不推送到 GitHub）
+/Packages/com.unity.xr.picoxr/
+/Packages/com.unity.pico.livepreview/
+
