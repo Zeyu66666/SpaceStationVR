@@ -1,0 +1,105 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &7738884654557361061
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1857543492652628396}
+  - component: {fileID: 6416637460249487514}
+  m_Layer: 0
+  m_Name: StationMissionManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1857543492652628396
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7738884654557361061}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6416637460249487514
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7738884654557361061}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ca3f3d16153e35b4f9e63914b6ded9b9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  cabinLights:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  alarmColor: {r: 0.45, g: 0.03, b: 0.03, a: 1}
+  normalColor: {r: 0.86, g: 0.92, b: 1, a: 1}
+  normalIntensity: 2.2
+  alarmFlickerAmount: 0.35
+  alarmFlickerSpeed: 5.5
+  shutterClosedHeightRatio: 0.18
+  shutterDuration: 2.2
+  shutterEase:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  sRankSeconds: 120
+  sciencePanels:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  resultPanel: {fileID: 0}
+  resultSummaryText: {fileID: 0}
+  customResetTargets: []
+  autoStartOnPlay: 0
+  OnPowerFixedEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  OnLifeFixedEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  OnBioFixedEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  OnAllFixedEvent:
+    m_PersistentCalls:
+      m_Calls: []
+  OnMissionResetEvent:
+    m_PersistentCalls:
+      m_Calls: []
