@@ -3,7 +3,222 @@ guid: c0468f2a40c59d445b94168fb4ebf150
 ModelImporter:
   serializedVersion: 22200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Btn_Red
+    second: {fileID: 2100000, guid: 2b8d8179b6d68f74eaf31645455b04c2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_ChinaRed
+    second: {fileID: 2100000, guid: aa0437e7653c5cb4d967cc4167567142, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Chrome
+    second: {fileID: 2100000, guid: 6f3caae2b64d6044590171ffba932f2c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Contact_Copper
+    second: {fileID: 2100000, guid: 6c22e5f767994024ab878b04ee7a0e25, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Dark_Metal
+    second: {fileID: 2100000, guid: 8a691cf73c1888047ace113d15198cf5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_EVA_BtnAmber
+    second: {fileID: 2100000, guid: 366dde7f4ac55604c882a49825f96737, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_EVA_BtnBlue
+    second: {fileID: 2100000, guid: 580aa61d93d632646baad2ad93711501, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_EVA_BtnGreen
+    second: {fileID: 2100000, guid: 32c0cc483087a6d468330e83dfcaf1f3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_EVA_ClearVisor
+    second: {fileID: 2100000, guid: 72283c698e0efdc48ad64ac6b6ae6a4e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_EVA_GoldVisor
+    second: {fileID: 2100000, guid: ae72b976be3114549a544a9f4563e7f5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_EVA_JointGray
+    second: {fileID: 2100000, guid: fd00c5139bd209d429d217a52d57bb1d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_EVA_SuitWhite
+    second: {fileID: 2100000, guid: 226ccfc5fbcb9394398c1ce40e26f652, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Earth_Atmosphere
+    second: {fileID: 2100000, guid: b3688e1a8dce79243bba0d4c0db5db27, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Earth_Blue
+    second: {fileID: 2100000, guid: 07d1ee052c27d044fb93789947e6e705, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Floor_Deck
+    second: {fileID: 2100000, guid: bdf9507725e4e4c47b548eb90525b72d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Floor_Grate
+    second: {fileID: 2100000, guid: 739135c1e2421be498441b7ac88e2b19, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Glass_Tube
+    second: {fileID: 2100000, guid: 42b319c692e10984ea4d4c1a5ff49b50, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Glow_Amber
+    second: {fileID: 2100000, guid: 953145fa0b9b6f84e9d4735b9def5fec, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Glow_Cyan
+    second: {fileID: 2100000, guid: bba736f99e476a94bbd8acbc210da7ae, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Glow_Green
+    second: {fileID: 2100000, guid: c0540e5776b0f50448c126f2144126a0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Glow_GrowLED
+    second: {fileID: 2100000, guid: b52adad66e35d1846abcd32195b71a58, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Glow_Warm
+    second: {fileID: 2100000, guid: 7527d9069b997f14788e1aa29087fc4a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Glow_White
+    second: {fileID: 2100000, guid: b1bfc181f4f794c4db97d8c7cfca3ae8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Hab_Warm
+    second: {fileID: 2100000, guid: 37e737d4a9ccc3448b112ba623fe4d45, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Hazard_Amber
+    second: {fileID: 2100000, guid: acc67b24cac9d964aa071969c88d43c9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Hull_White
+    second: {fileID: 2100000, guid: c1df3f113376d234bb00390d02e21313, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Liner_Cream
+    second: {fileID: 2100000, guid: e1d011a37d6acae4ea52006e53851f2a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Pipe_Blue
+    second: {fileID: 2100000, guid: aa3b01643665ccd4a8e314a0b3ce388c, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Pipe_Orange
+    second: {fileID: 2100000, guid: c2e552aa48cd5fa4fa7eda0f9a3f72d6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Quilted_Pad
+    second: {fileID: 2100000, guid: 2f9c97b60933dd74398f5b3558611a04, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Rubber
+    second: {fileID: 2100000, guid: a5ea9207d67160041a6b2428b2b44609, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Screen_Bio
+    second: {fileID: 2100000, guid: 49fb239ce950e9a4fb5227dbebf18cc3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Screen_Life
+    second: {fileID: 2100000, guid: d128389be5b919644a4ac06248b112d7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Screen_Main
+    second: {fileID: 2100000, guid: ad6cbcf3681977642bf9f079300c3fcc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Screen_Power
+    second: {fileID: 2100000, guid: 5a50dd8ab9462c54288d7f8aba6d7ada, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Seedling
+    second: {fileID: 2100000, guid: afebcb9c8b8822342aaf89ed89d4c249, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Service_Panel
+    second: {fileID: 2100000, guid: d0613073f0dd09f419c4995595cc8584, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_SleepBag
+    second: {fileID: 2100000, guid: db53e86074c23d94abba9a12297601a2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Substrate
+    second: {fileID: 2100000, guid: 8fa573acae177804892e810febb9abdf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Tianhe_Blue
+    second: {fileID: 2100000, guid: d173ad1c576da9144b4d2604367c394f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Titanium
+    second: {fileID: 2100000, guid: f5fafd232683dc645b38140b4befc04e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Velcro
+    second: {fileID: 2100000, guid: 4620c959907b7184e95e4a27a1f988b8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Window_Glass
+    second: {fileID: 2100000, guid: c8f809a7ca5457a4391e47c750c2732b, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
