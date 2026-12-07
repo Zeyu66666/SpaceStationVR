@@ -96,7 +96,7 @@
 | --- | --- | --- |
 | PICO SDK 未导入 | 真机无法初始化 XR，打包后黑屏 | 导入 PICO Unity Integration SDK 2.5.3+，重勾 XR Plug-in Management → Android → PICO |
 | 音频素材未导入 | 目前全场静音（不报错） | 按 `Docs/Pico_Neo3_打包手册.md` 的免费音效清单补 6 个 Clip |
-| 正式场景 `MainStation.unity` 尚无特效挂点 | 特效只在 TestScene_D 生效 | 等组长 A 合入核心舱 FBX 后，把三个 Prefab 拖到 `Power_Cabinet` / `LifeSupport_O2_Tube` / `Bio_PlantRack` 上，并把 `VfxStateController.OnSystemFixed` 绑到成员 C 的 UnityEvent |
+| 正式场景 `MainStation.unity` 尚无特效挂点 | 特效只在 TestScene_D 生效 | 组长 A 已合入 `SpaceStation_Interior.fbx` 与 `MainStation.unity`，下一步把三个 Prefab 挂到真实舱体节点上。接线时**能源区绑 `Deactivate()`**（修好=火花灭），生保/实验区绑 `Activate()`（修好=特效亮），不要统一用 `OnSystemFixed()` |
 | 首帧 `Instantiate` 音频临时对象 | 极高频吸附可能产生 GC | 目前每次吸附一次性创建/销毁，频率低可接受；若后续压力大改为音源池 |
 | 编辑器 Preview 图非真机截图 | 不能作为「真机验收」证据 | 真机截图另存 `Docs/Screenshots/` 并按命名规范补充 |
 

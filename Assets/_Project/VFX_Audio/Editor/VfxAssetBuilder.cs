@@ -45,7 +45,7 @@ namespace SpaceStationVR.MemberD.EditorTools
             BuildBubbles(matBubble);
             BuildGrowLight(matGrow);
             BuildAudioManagerPrefab();
-            BuildTestScene();
+            BuildTestScene(false);
 
             AssetDatabase.SaveAssets();
             AssetDatabase.Refresh();
@@ -57,6 +57,23 @@ namespace SpaceStationVR.MemberD.EditorTools
         {
             BuildAll();
             EditorApplication.Exit(0);
+        }
+
+        /// <summary>强制从头重建测试场景（会丢弃场景内已有的人工接线，谨慎使用）。</summary>
+        [MenuItem("Tools/Member D/⑦ 强制重建 TestScene_D（丢弃场景接线）", false, 7)]
+        public static void RebuildTestScene()
+        {
+            if (!Application.isBatchMode &&
+                !EditorUtility.DisplayDialog(
+                    "强制重建 TestScene_D",
+                    "这会删除并重建 TestScene_D.unity，场景里手工接好的 UnityEvent / 引用会丢失。\n\n确定继续？",
+                    "重建", "取消"))
+            {
+                return;
+            }
+
+            BuildTestScene(true);
+            AssetDatabase.SaveAssets();
         }
 
         // ------------------------------------------------------------------ 目录 / 贴图
@@ -81,9 +98,13 @@ namespace SpaceStationVR.MemberD.EditorTools
             if (!string.IsNullOrEmpty(name)) AssetDatabase.CreateFolder(parent, name);
         }
 
-        /// <summary>程序化生成柔和圆点 / 圆环贴图，避免粒子出现方块。</summary>
+        /// <summary>程序化生成柔和圆点 / 圆环贴图，避免粒子出现方块。已存在则原样复用（保住 GUID，避免每次重建都改仓库）。</summary>
         static Texture2D CreateParticleTexture(string name, bool ring)
         {
+            string assetPath = TexDir + "/" + name + ".png";
+            var existing = AssetDatabase.LoadAssetAtPath<Texture2D>(assetPath);
+            if (existing != null) return existing;
+
             const int size = 64;
             var tex = new Texture2D(size, size, TextureFormat.RGBA32, false, false);
             var pixels = new Color32[size * size];
@@ -116,7 +137,6 @@ namespace SpaceStationVR.MemberD.EditorTools
             tex.SetPixels32(pixels);
             tex.Apply();
 
-            string assetPath = TexDir + "/" + name + ".png";
             File.WriteAllBytes(AssetPathToAbsolute(assetPath), tex.EncodeToPNG());
             Object.DestroyImmediate(tex);
 
@@ -169,10 +189,19 @@ namespace SpaceStationVR.MemberD.EditorTools
             return Shader.Find("Hidden/InternalErrorShader");
         }
 
+        /// <summary>
+        /// 生成或就地更新粒子材质。已存在同一个 .mat 时只改属性、不删除重建，
+        /// 这样引用了该材质的 Prefab / 场景不会因为 GUID 变化而丢引用。
+        /// </summary>
         static Material CreateParticleMaterial(string name, Color color, bool additive, Texture2D tex)
         {
             string path = MatDir + "/" + name + ".mat";
-            var mat = new Material(FindParticleShader()) { name = name };
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            bool isNew = mat == null;
+
+            if (isNew) mat = new Material(FindParticleShader()) { name = name };
+            else if (mat.shader == null || mat.shader.name != FindParticleShader().name)
+                mat.shader = FindParticleShader();
 
             if (tex != null) mat.SetTexture("_BaseMap", tex);
             if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", color);
@@ -197,17 +226,24 @@ namespace SpaceStationVR.MemberD.EditorTools
             mat.renderQueue = (int)RenderQueue.Transparent;
             mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
 
-            AssetDatabase.DeleteAsset(path);
-            AssetDatabase.CreateAsset(mat, path);
-            return AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (isNew)
+            {
+                AssetDatabase.CreateAsset(mat, path);
+                return AssetDatabase.LoadAssetAtPath<Material>(path);
+            }
+
+            EditorUtility.SetDirty(mat);
+            return mat;
         }
 
         // ------------------------------------------------------------------ 粒子 Prefab
 
         static void BuildSparks(Material mat)
         {
-            var go = CreateEffectObject("VFX_PowerSparks");
+            var go = OpenOrCreatePrefab(PrefabSparks, "VFX_PowerSparks", out bool isNew);
             var ps = go.GetComponent<ParticleSystem>();
+            if (ps == null) ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
             var main = ps.main;
             main.duration = 1f;
@@ -250,31 +286,33 @@ namespace SpaceStationVR.MemberD.EditorTools
             size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 1f), new Keyframe(1f, 0.15f)));
 
             SetupRenderer(ps, mat, true);
-            AttachController(go, true, ps, null, 0f);
-            SavePrefab(go, PrefabSparks);
+            AttachController(go, true, ps, null, 0f, isNew);
+            SaveAndClose(go, PrefabSparks, isNew);
         }
 
         static void BuildBubbles(Material mat)
         {
-            var go = CreateEffectObject("VFX_OxygenBubbles");
+            var go = OpenOrCreatePrefab(PrefabBubbles, "VFX_OxygenBubbles", out bool isNew);
             var ps = go.GetComponent<ParticleSystem>();
+            if (ps == null) ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
             var main = ps.main;
             main.duration = 4f;
             main.loop = true;
             main.startLifetime = new ParticleSystem.MinMaxCurve(1.8f, 3.0f);
             main.startSpeed = new ParticleSystem.MinMaxCurve(0.05f, 0.12f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.008f, 0.020f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.010f, 0.022f);
             main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.6f, 0.95f, 1f), new Color(0.35f, 0.75f, 1f));
             main.gravityModifier = -0.015f; // 缓慢上浮
             main.simulationSpace = ParticleSystemSimulationSpace.Local;
-            main.maxParticles = 40;
+            main.maxParticles = 48;
             main.playOnAwake = false;
             main.scalingMode = ParticleSystemScalingMode.Hierarchy;
 
             var emission = ps.emission;
             emission.enabled = true;
-            emission.rateOverTime = 7f;
+            emission.rateOverTime = 11f;
 
             var shape = ps.shape;
             shape.enabled = true;
@@ -300,37 +338,39 @@ namespace SpaceStationVR.MemberD.EditorTools
             size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.7f), new Keyframe(0.4f, 1f), new Keyframe(1f, 1.15f)));
 
             SetupRenderer(ps, mat);
-            AttachController(go, false, ps, null, 0f);
-            SavePrefab(go, PrefabBubbles);
+            AttachController(go, false, ps, null, 0f, isNew);
+            SaveAndClose(go, PrefabBubbles, isNew);
         }
 
         static void BuildGrowLight(Material mat)
         {
-            var go = CreateEffectObject("VFX_BioGrowLight");
+            var go = OpenOrCreatePrefab(PrefabGrow, "VFX_BioGrowLight", out bool isNew);
             var ps = go.GetComponent<ParticleSystem>();
+            if (ps == null) ps = go.AddComponent<ParticleSystem>();
+            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
 
             var main = ps.main;
             main.duration = 4f;
             main.loop = true;
             main.startLifetime = new ParticleSystem.MinMaxCurve(2.4f, 3.4f);
             main.startSpeed = new ParticleSystem.MinMaxCurve(0.02f, 0.06f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.03f, 0.07f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.012f, 0.03f);
             main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.55f, 1f, 0.6f), new Color(0.3f, 0.9f, 0.45f));
             main.gravityModifier = -0.01f;
             main.simulationSpace = ParticleSystemSimulationSpace.Local;
-            main.maxParticles = 30;
+            main.maxParticles = 24;
             main.playOnAwake = false;
             main.scalingMode = ParticleSystemScalingMode.Hierarchy;
 
             var emission = ps.emission;
             emission.enabled = true;
-            emission.rateOverTime = 5f;
+            emission.rateOverTime = 4f;
 
             var shape = ps.shape;
             shape.enabled = true;
             shape.shapeType = ParticleSystemShapeType.Cone;
-            shape.angle = 32f;
-            shape.radius = 0.22f;
+            shape.angle = 22f;
+            shape.radius = 0.18f;
             shape.rotation = new Vector3(180f, 0f, 0f); // 朝本地 -Y 缓缓下沉
 
             var velocity = ps.velocityOverLifetime;
@@ -344,32 +384,59 @@ namespace SpaceStationVR.MemberD.EditorTools
                 new[] { new Color(0.7f, 1f, 0.7f), new Color(0.45f, 1f, 0.55f), new Color(0.3f, 0.8f, 0.4f) },
                 new[] { 0f, 0.8f, 0f }));
 
-            SetupRenderer(ps, mat);
-
-            // 植物补光点光源（移动端：不投影、范围小、默认关闭）
-            var lightGo = new GameObject("Point Light_Grow");
-            lightGo.transform.SetParent(go.transform, false);
+            // 植物补光点光源（移动端：不投影、范围小、默认关闭）—— 已存在则复用，不重复创建
+            var lightTf = go.transform.Find("Point Light_Grow");
+            var lightGo = lightTf != null ? lightTf.gameObject : new GameObject("Point Light_Grow");
+            if (lightTf == null) lightGo.transform.SetParent(go.transform, false);
             lightGo.transform.localPosition = new Vector3(0f, 0.15f, 0f);
-            var growLight = lightGo.AddComponent<Light>();
+            var growLight = lightGo.GetComponent<Light>();
+            if (growLight == null) growLight = lightGo.AddComponent<Light>();
             growLight.type = LightType.Point;
             growLight.color = new Color(0.45f, 1f, 0.55f);
-            growLight.intensity = 1.6f;
-            growLight.range = 3f;
+            growLight.intensity = 1.1f;
+            // 只照亮实验台那一小块，别把整条走廊刷绿
+            growLight.range = 1.2f;
             growLight.shadows = LightShadows.None;
             growLight.renderMode = LightRenderMode.Auto;
             growLight.bounceIntensity = 0f;
             growLight.enabled = false; // 默认关闭，由 VfxStateController 在修复后点亮
 
-            AttachController(go, false, ps, growLight, 1.6f);
-            SavePrefab(go, PrefabGrow);
+            SetupRenderer(ps, mat);
+
+            AttachController(go, false, ps, growLight, 1.1f, isNew);
+            SaveAndClose(go, PrefabGrow, isNew);
         }
 
-        static GameObject CreateEffectObject(string name)
+        /// <summary>
+        /// 打开已有 Prefab 的内容（保留组件实例标识与手工绑定），不存在才新建。
+        /// 注意：已有 Prefab 必须用 LoadPrefabContents 打开，不能删了重建 ——
+        /// 否则组件 fileID 会变，场景里已保存的引用会全部丢。
+        /// </summary>
+        static GameObject OpenOrCreatePrefab(string path, string name, out bool isNew)
         {
-            var go = new GameObject(name);
-            var ps = go.AddComponent<ParticleSystem>();
-            ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
-            return go;
+            if (File.Exists(path))
+            {
+                var contents = PrefabUtility.LoadPrefabContents(path);
+                if (contents != null)
+                {
+                    isNew = false;
+                    return contents;
+                }
+            }
+
+            isNew = true;
+            return new GameObject(name);
+        }
+
+        /// <summary>把内存中的对象写回 Prefab（新建的销毁临时对象，已有的卸载预览场景）。</summary>
+        static void SaveAndClose(GameObject go, string path, bool isNew)
+        {
+            PrefabUtility.SaveAsPrefabAsset(go, path);
+
+            if (isNew) Object.DestroyImmediate(go);
+            else PrefabUtility.UnloadPrefabContents(go);
+
+            Debug.Log($"[VfxAssetBuilder] 已{(isNew ? "创建" : "就地更新")} Prefab: {path}");
         }
 
         static void SetupRenderer(ParticleSystem ps, Material mat, bool stretch = false)
@@ -415,43 +482,64 @@ namespace SpaceStationVR.MemberD.EditorTools
             return g;
         }
 
-        static void AttachController(GameObject root, bool initialOn, ParticleSystem ps, Light light, float lightIntensity)
+        static void AttachController(GameObject root, bool initialOn, ParticleSystem ps, Light light, float lightIntensity, bool isNew)
         {
-            var ctl = root.AddComponent<VfxStateController>();
+            // 已有控制器就复用，绝不 AddComponent 第二次（那会让组件 fileID 变化）
+            var ctl = root.GetComponent<VfxStateController>();
+            if (ctl == null) ctl = root.AddComponent<VfxStateController>();
+
             var so = new SerializedObject(ctl);
 
             so.FindProperty("playOnEnable").boolValue = initialOn;
 
+            // 只在空数组时填充；用户手工改过就保持不动
             var arr = so.FindProperty("particleSystems");
-            arr.arraySize = 1;
-            arr.GetArrayElementAtIndex(0).objectReferenceValue = ps;
+            if (arr.arraySize == 0)
+            {
+                arr.arraySize = 1;
+                arr.GetArrayElementAtIndex(0).objectReferenceValue = ps;
+            }
 
-            so.FindProperty("glowLight").objectReferenceValue = light;
-            so.FindProperty("lightIntensityOnActivate").floatValue = lightIntensity;
+            var lightProp = so.FindProperty("glowLight");
+            if (lightProp.objectReferenceValue == null) lightProp.objectReferenceValue = light;
+
+            // 亮度系数只在新建时写入，避免覆盖调参
+            if (isNew) so.FindProperty("lightIntensityOnActivate").floatValue = lightIntensity;
 
             so.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        static void SavePrefab(GameObject go, string path)
-        {
-            AssetDatabase.DeleteAsset(path);
-            PrefabUtility.SaveAsPrefabAsset(go, path);
-            Object.DestroyImmediate(go);
-            Debug.Log("[VfxAssetBuilder] 已保存 Prefab: " + path);
         }
 
         // ------------------------------------------------------------------ 音效管理器
 
         static void BuildAudioManagerPrefab()
         {
-            var go = new GameObject("StationAudioManager");
-            var mgr = go.AddComponent<StationAudioManager>();
+            var go = OpenOrCreatePrefab(PrefabAudio, "StationAudioManager", out bool isNew);
 
-            mgr.bgmSource = CreateAudioSource(go.transform, "AudioSource_BGM", true, 0f);
-            mgr.alertSource = CreateAudioSource(go.transform, "AudioSource_Alert", true, 0f);
-            mgr.uiSource = CreateAudioSource(go.transform, "AudioSource_UI", false, 0f);
+            var mgr = go.GetComponent<StationAudioManager>();
+            if (mgr == null) mgr = go.AddComponent<StationAudioManager>();
 
-            SavePrefab(go, PrefabAudio);
+            // 已存在的音源按名字复用；只补缺失的，绝不重建（否则手工拖进去的 AudioClip 会丢）
+            if (mgr.bgmSource == null) mgr.bgmSource = FindOrCreateSource(go.transform, "AudioSource_BGM", true);
+            if (mgr.alertSource == null) mgr.alertSource = FindOrCreateSource(go.transform, "AudioSource_Alert", true);
+            if (mgr.uiSource == null) mgr.uiSource = FindOrCreateSource(go.transform, "AudioSource_UI", false);
+
+            // 六个音频槽位（alertLoop / socketSnap / buttonClick / systemOnline / shutterOpen / spaceBGM）
+            // 属于人工素材绑定，这里一律不碰。
+
+            SaveAndClose(go, PrefabAudio, isNew);
+        }
+
+        /// <summary>按子物体名字找音源，找不到才新建。</summary>
+        static AudioSource FindOrCreateSource(Transform parent, string name, bool loop)
+        {
+            var existing = parent.Find(name);
+            if (existing != null)
+            {
+                var found = existing.GetComponent<AudioSource>();
+                if (found != null) return found;
+            }
+
+            return CreateAudioSource(parent, name, loop, 0f);
         }
 
         static AudioSource CreateAudioSource(Transform parent, string name, bool loop, float spatialBlend)
@@ -471,8 +559,20 @@ namespace SpaceStationVR.MemberD.EditorTools
 
         // ------------------------------------------------------------------ 测试场景
 
-        static void BuildTestScene()
+        /// <summary>
+        /// 生成 / 重建 TestScene_D。
+        /// 默认**不覆盖**已存在的场景，因为场景里可能已经手工接好 UnityEvent 与引用。
+        /// 需要从头重建时用菜单「⑦ 强制重建 TestScene_D」。
+        /// </summary>
+        static void BuildTestScene(bool force)
         {
+            if (!force && File.Exists(ScenePath))
+            {
+                Debug.Log("[VfxAssetBuilder] TestScene_D 已存在，保持原样（保留其中的人工接线）。"
+                        + "如需从头重建，请用 Tools → Member D → ⑦ 强制重建 TestScene_D。");
+                return;
+            }
+
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             RenderSettings.skybox = null;

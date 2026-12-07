@@ -30,6 +30,10 @@
 补充：为了让成员 C 用 UnityEvent 直接连线，每个特效根节点都挂了 `VfxStateController`，
 对外暴露 `Activate()` / `Deactivate()` / `OnSystemFixed()` / `OnMissionReset()`（无需写代码）。
 
+> ⚠ **接线注意（易错）**：`OnSystemFixed()` 的语义是“打开特效”，**不能直接绑到能源修复事件**。
+> 能源区是“修好 = 火花熄灭”，必须绑 `Deactivate()`；生保区与实验区是“修好 = 特效亮起”，绑 `Activate()`（或等价的 `OnSystemFixed()`）。
+> 具体对照见文末第 7 节。
+
 ---
 
 ## 3. Prompt D-2：3D 空间音效管理器
@@ -89,7 +93,16 @@ Shadow Distance 18、像素光 1、眼睛纹理缩放 1.0、开遮挡网格、�
 
 1. **PICO SDK**：请确认离线包来源（群文件路径），D 导入后才能打真机包。
 2. **组长 A 的 FBX**：`Art_Blender/Models/SpaceStationCore.fbx` 合入 `main` 后，D 把特效挂到真模型上并重拍截图。
-3. **成员 C 的事件连线**：`StationMissionManager` 的 `OnPowerFixedEvent/OnLifeFixedEvent/OnBioFixedEvent/OnAllFixedEvent/OnMissionResetEvent`
-   → 分别绑 `VfxStateController.OnSystemFixed` / `StationAudioManager.HandleXxxFixed`（参数为 0，直接在 Inspector 里选方法即可）。
+3. **成员 C 的事件连线**：`StationMissionManager` 的 `OnPowerFixedEvent/OnLifeFixedEvent/OnBioFixedEvent/OnAllFixedEvent/OnMissionResetEvent` 按下表绑定（参数为 0，直接在 Inspector 里选方法即可）：
+
+   | 成员 C 的事件 | 绑定的方法 | 效果 |
+   | --- | --- | --- |
+   | `OnPowerFixedEvent` | `VFX_PowerSparks → VfxStateController.Deactivate()` | 能源修好 → 火花熄灭 |
+   | `OnLifeFixedEvent` | `VFX_OxygenBubbles → VfxStateController.Activate()` | 生保修好 → 气泡亮起 |
+   | `OnBioFixedEvent` | `VFX_BioGrowLight → VfxStateController.Activate()` | 实验区修好 → 补光点亮 |
+   | `OnAllFixedEvent` | `StationAudioManager.HandleAllFixed()` | 舷窗开启声 + BGM |
+   | `OnMissionResetEvent` | 三个特效各绑 `VfxStateController.OnMissionReset()`，再绑 `StationAudioManager.HandleMissionReset()` | 整局复位 |
+
+   > 能源区**不要**绑 `OnSystemFixed()`——它是“打开特效”，会导致能源修好后火花继续喷。
 4. **URP 与 PlayerSettings 改动**：属于全工程共享配置（`Assets/Settings/URP-PipelineAsset.asset`、`ProjectSettings/ProjectSettings.asset`），
    已按 D 的性能基线调整，若画质评审要求更高可回退 MSAA 与阴影距离。

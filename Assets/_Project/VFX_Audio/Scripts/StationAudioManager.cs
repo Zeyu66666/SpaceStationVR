@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -50,6 +51,12 @@ namespace SpaceStationVR.MemberD
         [Range(0f, 1f)] public float sfxVolume = 0.8f;
 
         readonly HashSet<string> _warnedSlots = new HashSet<string>();
+
+        /// <summary>
+        /// 一次性 3D 定位音效用到的临时音源。整局重置时必须一并停掉并销毁，
+        /// 否则上一局的吸附声/开窗声会在新一轮里继续播放。
+        /// </summary>
+        readonly List<AudioSource> _tempSources = new List<AudioSource>();
 
         void Awake()
         {
@@ -176,6 +183,26 @@ namespace SpaceStationVR.MemberD
             StopAlertLoop();
             StopSpaceBGM();
             if (uiSource != null) uiSource.Stop();
+            StopAndClearTempSources();
+        }
+
+        /// <summary>
+        /// 停掉并销毁所有一次性定位音源。整局重置时调用，
+        /// 防止上一局播到一半的吸附声 / 开窗声跨局残留。
+        /// </summary>
+        public void StopAndClearTempSources()
+        {
+            for (int i = _tempSources.Count - 1; i >= 0; i--)
+            {
+                var src = _tempSources[i];
+                if (src != null)
+                {
+                    src.Stop();
+                    Destroy(src.gameObject);
+                }
+            }
+
+            _tempSources.Clear();
         }
 
         // ------------------------------------------------- 给成员 C 的 UnityEvent 入口
@@ -238,8 +265,18 @@ namespace SpaceStationVR.MemberD
             src.volume = sfxVolume;
             src.Play();
 
-            // 播完即销毁，避免 VR 里堆积空音源
-            Destroy(go, clip.length + 0.2f);
+            // 登记为临时音源：播完自动释放；整局重置时由 StopAndClearTempSources 统一清掉
+            _tempSources.Add(src);
+            StartCoroutine(ReleaseTempSource(src, clip.length + 0.2f));
+        }
+
+        IEnumerator ReleaseTempSource(AudioSource src, float delay)
+        {
+            yield return new WaitForSeconds(delay);
+            if (src == null) yield break;
+
+            _tempSources.Remove(src);
+            Destroy(src.gameObject);
         }
 
         bool CheckClip(AudioClip clip, string slot)

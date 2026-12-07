@@ -70,9 +70,13 @@ namespace SpaceStationVR.MemberD.EditorTools
             sb.AppendLine($"| 图形 API | {apiBefore} | {apiAfter} | Vulkan 优先、GLES3 兜底；Vulkan 异常时可在 Player Settings 里把 GLES3 拖到最上面回退 |");
 
             // --- 纹理压缩 ---
-            var subtargetBefore = EditorUserBuildSettings.androidBuildSubtarget;
-            EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ASTC;
-            sb.AppendLine($"| 纹理压缩 | {subtargetBefore} | {EditorUserBuildSettings.androidBuildSubtarget} | ASTC 是 Pico 一体机唯一推荐格式（ETC2 会糊） |");
+            // 注意：EditorUserBuildSettings.androidBuildSubtarget 存在 Library/ 里，属于本机设置，
+            // 干净 clone 读到的仍是 Generic。真正能进仓库的是 PlayerSettings 的
+            // m_BuildTargetDefaultTextureCompressionFormat，所以这里必须走 PlayerSettings。
+            string compressionBefore = ReadTextureCompressionYaml();
+            ApplyTextureCompressionAstc();
+            string compressionAfter = ReadTextureCompressionYaml();
+            sb.AppendLine($"| 纹理压缩 | {compressionBefore} | {compressionAfter} | 写入 ProjectSettings.asset，克隆后依然生效；ASTC 是 Pico 一体机唯一推荐格式（ETC2 会糊） |");
 
             sb.AppendLine();
 
@@ -93,7 +97,9 @@ namespace SpaceStationVR.MemberD.EditorTools
                 int shadowResBefore = urp.mainLightShadowmapResolution;
 
                 urp.msaaSampleCount = 4;
-                urp.supportsHDR = false;
+                // HDR 必须保留：主场景 Volume Profile 里挂了 Bloom + Tonemapping，
+                // 关掉 HDR 后 Bloom 的阈值超过 1 就取不到，发光材质会整片失效。
+                urp.supportsHDR = true;
                 urp.shadowDistance = 25f;
                 urp.renderScale = 1f;
                 urp.supportsCameraDepthTexture = false;
@@ -114,11 +120,11 @@ namespace SpaceStationVR.MemberD.EditorTools
                 sb.AppendLine("| 配置项 | 修改前 | 修改后 | 说明 |");
                 sb.AppendLine("| --- | --- | --- | --- |");
                 sb.AppendLine($"| MSAA | {msaaBefore}x | {urp.msaaSampleCount}x | VR 双眼必须开 4x，否则舱内边缘全是锯齿 |");
-                sb.AppendLine($"| HDR | {hdrBefore} | {urp.supportsHDR} | 移动端关 HDR 省带宽，漫反射画面无肉眼差异 |");
+                sb.AppendLine($"| HDR | {hdrBefore} | {urp.supportsHDR} | **必须开启**：主场景 Volume Profile 用了 Bloom + Tonemapping，关 HDR 会让 Mat_Glow_* 发光材质整片失效 |");
                 sb.AppendLine($"| 阴影距离 Shadow Distance | {shadowBefore} | {urp.shadowDistance} | 舱内 25 米足够，50 米白烧 GPU |");
                 sb.AppendLine($"| 主光阴影贴图 | {shadowResBefore} | {urp.mainLightShadowmapResolution} | 1024 对一体机够用 |");
                 sb.AppendLine("| Render Scale | - | 1 | 保持 1，靠 FFR/纹理缩放调性能 |");
-                sb.AppendLine("| 深度图 / 不透明图 | - | 关闭 | 本项目不用屏幕后处理，关掉省 2 次全屏 RT |");
+                sb.AppendLine("| 深度图 / 不透明图 | - | 关闭 | 本项目不用需要深度/不透明图的后处理，关掉省 2 次全屏 RT |");
                 sb.AppendLine();
                 sb.AppendLine("> 说明：以上为 D 的性能基线。若最终画质评审要求更高，可把 MSAA 与阴影距离改回，但真机帧率会掉。");
             }
@@ -171,17 +177,9 @@ namespace SpaceStationVR.MemberD.EditorTools
         {
             var sb = new StringBuilder();
 
-            // Multiview：直接读 ProjectSettings.asset 文本，跨版本安全
-            bool multiview = false;
-            if (File.Exists(ProjectVersionPath))
-            {
-                string text = File.ReadAllText(ProjectVersionPath);
-                var m = Regex.Match(text, @"mobileMTRendering:\s*(?:\r?\n\s*(\w+):\s*1)+", RegexOptions.Multiline);
-                multiview = Regex.IsMatch(text, @"mobileMTRendering:\s*\r?\n\s*Android:\s*1");
-                if (m.Success) { /* 仅用于避免未使用变量告警 */ }
-            }
-
-            sb.AppendLine($"- **Multiview（Single Pass Instanced）**：{(multiview ? "✅ 已开启" : "❌ 未开启（应在 XR Plug-in Management / Player Settings 开启）")}");
+            // Multiview：必须读 PICO 自己的立体渲染设置。
+            // Android 的 mobileMTRendering 是 Unity 侧的另一回事，读它会把 MultiPass 误报成 Multiview。
+            sb.AppendLine("- **Multiview（单通道立体渲染）**：" + ReadPicoStereoMode());
 
             // Android XR Loader 指向的脚本是否还存在（PICO SDK 是否已导入）
             string loaderAsset = "Assets/XR/Loaders/PXR_Loader.asset";
@@ -211,6 +209,19 @@ namespace SpaceStationVR.MemberD.EditorTools
                                   File.ReadAllText("Packages/manifest.json").IndexOf("pico", StringComparison.OrdinalIgnoreCase) >= 0;
             sb.AppendLine($"- **manifest.json 中的 PICO 包依赖**：{(hasPicoPackage ? "✅ 已声明" : "❌ 未声明（PICO 以离线包分发，导入后会写入 Packages/packages-lock.json）")}");
 
+            // 构建场景列表
+            var scenes = EditorBuildSettings.scenes;
+            if (scenes == null || scenes.Length == 0)
+            {
+                sb.AppendLine("- **构建场景列表**：❌ 为空 —— 直接 Build 会打出空包。请把 `Assets/_Project/Scenes/MainStation.unity` 加入 Scenes In Build。");
+            }
+            else
+            {
+                var names = new System.Collections.Generic.List<string>();
+                foreach (var s in scenes) names.Add((s.enabled ? "✓ " : "✗ ") + s.path);
+                sb.AppendLine($"- **构建场景列表**：✅ {string.Join("；", names)}");
+            }
+
             // 已知踩坑：GameDevHQ 目录与 Challenge 类名冲突
             bool hasGameDevHq = Directory.Exists("Assets/GameDevHQ");
             sb.AppendLine($"- **GameDevHQ 目录位置**：{(hasGameDevHq ? "⚠ 存在 Assets/GameDevHQ，Android 打包前请移动到 Assets/Editor/" : "✅ 未发现（不会触发 Android 打包报错）")}");
@@ -220,6 +231,109 @@ namespace SpaceStationVR.MemberD.EditorTools
             sb.AppendLine($"- **MessageQueue.cs / Challenge 命名冲突**：{(hasPicoMessageQueue ? "⚠ 发现 MessageQueue.cs，若报 `Challenge` 二义性请显式写 `Pico.Platform.Models.Challenge`" : "✅ 当前工程没有该文件，暂不会冲突")}");
 
             return sb.ToString();
+        }
+
+        /// <summary>PICO 的立体渲染设置资产（由 PICO SDK 生成，跟随仓库）。</summary>
+        const string PicoSettingsAsset = "Assets/XR/Settings/PXR_Settings.asset";
+
+        /// <summary>
+        /// 读 PICO 设置里的 stereoRenderingModeAndroid，而不是 Unity 的 mobileMTRendering。
+        /// 0 = MultiPass，1 = Multiview，2 = Multiview Preview（PXR_StereoRenderingMode）。
+        /// </summary>
+        static string ReadPicoStereoMode()
+        {
+            if (!File.Exists(PicoSettingsAsset))
+            {
+                return "⚠ 找不到 `" + PicoSettingsAsset + "`，无法判断（PICO SDK 可能未导入）";
+            }
+
+            string yaml = File.ReadAllText(PicoSettingsAsset);
+            var m = Regex.Match(yaml, @"stereoRenderingModeAndroid:\s*(-?\d+)");
+            if (!m.Success)
+            {
+                return "⚠ `PXR_Settings` 中不存在 stereoRenderingModeAndroid 字段，按 PICO 默认值 MultiPass 处理";
+            }
+
+            int mode = int.Parse(m.Groups[1].Value);
+            switch (mode)
+            {
+                case 1:
+                    return "✅ 已开启（stereoRenderingModeAndroid = 1，Multiview）";
+                case 2:
+                    return "✅ 已开启（stereoRenderingModeAndroid = 2，Multiview Preview）";
+                default:
+                    return $"❌ 未开启（stereoRenderingModeAndroid = {mode}，MultiPass）—— 双眼会各渲染一遍，帧率直接腰斩；"
+                         + "请在 `Project Settings → XR Plug-in Management → PICO` 把 Stereo Rendering Mode 改成 Multiview";
+            }
+        }
+
+        /// <summary>
+        /// 把 Android 纹理压缩设为 ASTC，并写进 ProjectSettings.asset（可入仓库）。
+        /// 用反射调用 PlayerSettings.SetTextureCompressionFormat，避免不同 Unity 小版本的枚举差异导致编译失败。
+        /// </summary>
+        static bool ApplyTextureCompressionAstc()
+        {
+            try
+            {
+                var formatType = System.Type.GetType("UnityEditor.TextureCompressionFormat, UnityEditor");
+                if (formatType == null)
+                {
+                    Debug.LogWarning("[PicoBuildConfigurator] 找不到 UnityEditor.TextureCompressionFormat，跳过纹理压缩设置。");
+                    return false;
+                }
+
+                object astc = System.Enum.Parse(formatType, "ASTC");
+                var namedTargetType = typeof(UnityEditor.Build.NamedBuildTarget);
+                var android = UnityEditor.Build.NamedBuildTarget.Android;
+
+                var setMany = typeof(PlayerSettings).GetMethod(
+                    "SetTextureCompressionFormats",
+                    new[] { namedTargetType, formatType.MakeArrayType() });
+                if (setMany != null)
+                {
+                    var arr = System.Array.CreateInstance(formatType, 1);
+                    arr.SetValue(astc, 0);
+                    setMany.Invoke(null, new object[] { android, arr });
+                    AssetDatabase.SaveAssets();
+                    return true;
+                }
+
+                var setOne = typeof(PlayerSettings).GetMethod(
+                    "SetTextureCompressionFormat",
+                    new[] { namedTargetType, formatType });
+                if (setOne != null)
+                {
+                    setOne.Invoke(null, new object[] { android, astc });
+                    AssetDatabase.SaveAssets();
+                    return true;
+                }
+
+                Debug.LogWarning("[PicoBuildConfigurator] 当前 Unity 版本没有 SetTextureCompressionFormat(s) API，跳过。");
+                return false;
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning("[PicoBuildConfigurator] 设置 ASTC 失败：" + e.Message);
+                return false;
+            }
+        }
+
+        /// <summary>把 ProjectSettings.asset 里实际落盘的纹理压缩配置读出来，作为可验证证据。</summary>
+        static string ReadTextureCompressionYaml()
+        {
+            const string settingsPath = "ProjectSettings/ProjectSettings.asset";
+            if (!File.Exists(settingsPath)) return "(读不到 ProjectSettings.asset)";
+
+            string text = File.ReadAllText(settingsPath);
+            var m = Regex.Match(
+                text,
+                @"m_BuildTargetDefaultTextureCompressionFormat:\s*((?:\r?\n\s*-\s*m_BuildTarget:.*)*)",
+                RegexOptions.Multiline);
+
+            string block = m.Success ? m.Groups[1].Value.Trim() : string.Empty;
+            if (block.Length == 0) return "Generic（未按平台指定，回落到默认压缩）";
+
+            return Regex.Replace(block, @"\s+", " ");
         }
     }
 }

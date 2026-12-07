@@ -101,7 +101,9 @@ namespace SpaceStationVR.MemberD
             else Activate();
         }
 
-        /// <summary>入口给成员 C 的 OnXxxFixedEvent 绑定：某系统修好 → 特效启动。</summary>
+        /// <summary>入口给成员 C 的 OnXxxFixedEvent 绑定：某系统修好 → 特效启动。
+        /// 适用于「修好才亮」的生保气泡与植物补光。
+        /// ⚠ 能源火花是「修好 = 熄灭」，请绑 <see cref="Deactivate"/>，不要绑这个方法。</summary>
         public void OnSystemFixed() => Activate();
 
         /// <summary>入口给成员 C 的 OnMissionResetEvent 绑定：整局重置 → 特效复位。</summary>
