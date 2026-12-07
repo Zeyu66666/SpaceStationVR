@@ -137,7 +137,8 @@ namespace SpaceStationVR.MemberD.EditorTools
             sb.AppendLine();
             sb.AppendLine("## 4. 尚未完成、需要人工补充的项");
             sb.AppendLine();
-            sb.AppendLine("1. **PICO Unity Integration SDK 2.5.3+**：仓库当前未包含该包（见第 3 节结论），需从群文件 / Pico 开发者官网下载 `.tgz` 或 `.unitypackage` 后导入，再在 `Project Settings → XR Plug-in Management → Android` 勾选 PICO。");
+            sb.AppendLine("1. **PICO Unity Integration SDK**：本机已解压到 `Packages/com.unity.xr.picoxr`（2.5.3）与 `Packages/com.unity.pico.livepreview`（1.0.5）。"
+                + "注意 `.gitignore` 刻意屏蔽了这两个目录（离线包分发），所以**其他成员 clone 后必须自己把同一个压缩包解压到 `Packages/`**，否则 PICO 脚本仍是空引用、真机会黑屏。");
             sb.AppendLine("2. **Pico 开发者账号 + 设备开发者模式**：真机安装 APK 需要在 Pico 设备上开启「开发者模式」并用 USB 授权。");
             sb.AppendLine("3. **72 Hz 档位**：刷新率在 Pico 设备端「设置 → 显示」或 PXR_Manager 中锁定；Unity 侧由 `StationPerformanceSettings` 把 targetFrameRate 设为 72。");
             sb.AppendLine("4. **打包**：`File → Build Settings → Android → Switch Platform → Build`（勾 Development Build 先跑一遍）。APK 体积大，禁止直接 Commit（`.gitignore` 已屏蔽），走 GitHub Releases 上传。");
@@ -169,6 +170,34 @@ namespace SpaceStationVR.MemberD.EditorTools
         public static void VerifyBatch()
         {
             VerifyOnly();
+            EditorApplication.Exit(0);
+        }
+
+        /// <summary>临时诊断：列出 PlayerSettings 里所有与纹理压缩相关的 API 与枚举值。</summary>
+        public static void ProbeApiBatch()
+        {
+            var sb = new StringBuilder();
+
+            foreach (var m in typeof(PlayerSettings).GetMethods(
+                         System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static))
+            {
+                if (m.Name.IndexOf("Compression", StringComparison.OrdinalIgnoreCase) < 0) continue;
+                var ps = System.Array.ConvertAll(m.GetParameters(), p => p.ParameterType.Name + " " + p.Name);
+                sb.AppendLine($"  {m.Name}({string.Join(", ", ps)})");
+            }
+
+            var fmtType = System.Type.GetType("UnityEditor.TextureCompressionFormat, UnityEditor");
+            if (fmtType != null)
+            {
+                sb.AppendLine("TextureCompressionFormat 枚举值：" + string.Join(", ", System.Enum.GetNames(fmtType)));
+            }
+            else
+            {
+                sb.AppendLine("找不到 UnityEditor.TextureCompressionFormat");
+            }
+
+            Debug.Log("[ProbeApi]\n" + sb);
+            File.WriteAllText("Docs/_api_probe.txt", sb.ToString(), new UTF8Encoding(false));
             EditorApplication.Exit(0);
         }
 
@@ -268,48 +297,54 @@ namespace SpaceStationVR.MemberD.EditorTools
         }
 
         /// <summary>
-        /// 把 Android 纹理压缩设为 ASTC，并写进 ProjectSettings.asset（可入仓库）。
-        /// 用反射调用 PlayerSettings.SetTextureCompressionFormat，避免不同 Unity 小版本的枚举差异导致编译失败。
+        /// 把 Android 纹理压缩设为 ASTC，直接写 ProjectSettings.asset（可入仓库、克隆后仍生效）。
+        /// 走 SerializedObject 而不是 EditorUserBuildSettings：后者存在 Library/ 里，属于本机设置。
+        /// 同时按 enumNames 反查 ASTC 的索引，避免不同 Unity 版本枚举顺序变化。
         /// </summary>
         static bool ApplyTextureCompressionAstc()
         {
             try
             {
-                var formatType = System.Type.GetType("UnityEditor.TextureCompressionFormat, UnityEditor");
-                if (formatType == null)
+                var assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
+                if (assets == null || assets.Length == 0)
                 {
-                    Debug.LogWarning("[PicoBuildConfigurator] 找不到 UnityEditor.TextureCompressionFormat，跳过纹理压缩设置。");
+                    Debug.LogWarning("[PicoBuildConfigurator] 读不到 ProjectSettings.asset，跳过纹理压缩设置。");
                     return false;
                 }
 
-                object astc = System.Enum.Parse(formatType, "ASTC");
-                var namedTargetType = typeof(UnityEditor.Build.NamedBuildTarget);
-                var android = UnityEditor.Build.NamedBuildTarget.Android;
-
-                var setMany = typeof(PlayerSettings).GetMethod(
-                    "SetTextureCompressionFormats",
-                    new[] { namedTargetType, formatType.MakeArrayType() });
-                if (setMany != null)
+                var so = new SerializedObject(assets[0]);
+                var arr = so.FindProperty("m_BuildTargetDefaultTextureCompressionFormat");
+                if (arr == null)
                 {
-                    var arr = System.Array.CreateInstance(formatType, 1);
-                    arr.SetValue(astc, 0);
-                    setMany.Invoke(null, new object[] { android, arr });
-                    AssetDatabase.SaveAssets();
-                    return true;
+                    Debug.LogWarning("[PicoBuildConfigurator] 当前 Unity 版本没有 m_BuildTargetDefaultTextureCompressionFormat 字段。");
+                    return false;
                 }
 
-                var setOne = typeof(PlayerSettings).GetMethod(
-                    "SetTextureCompressionFormat",
-                    new[] { namedTargetType, formatType });
-                if (setOne != null)
+                arr.arraySize = 1;
+                var entry = arr.GetArrayElementAtIndex(0);
+                entry.FindPropertyRelative("m_BuildTarget").stringValue = "Android";
+
+                var fmt = entry.FindPropertyRelative("m_Format");
+                if (fmt == null)
                 {
-                    setOne.Invoke(null, new object[] { android, astc });
-                    AssetDatabase.SaveAssets();
-                    return true;
+                    Debug.LogWarning("[PicoBuildConfigurator] 找不到 m_Format 字段。");
+                    return false;
                 }
 
-                Debug.LogWarning("[PicoBuildConfigurator] 当前 Unity 版本没有 SetTextureCompressionFormat(s) API，跳过。");
-                return false;
+                // UnityEditor.TextureCompressionFormat = { Unknown, ETC, ETC2, ASTC, PVRTC, DXTC, BPTC, DXTC_RGTC }
+                int astcValue = 3;
+                var fmtType = System.Type.GetType("UnityEditor.TextureCompressionFormat, UnityEditor");
+                if (fmtType != null && System.Enum.IsDefined(fmtType, "ASTC"))
+                {
+                    astcValue = System.Convert.ToInt32(System.Enum.Parse(fmtType, "ASTC"));
+                }
+
+                fmt.intValue = astcValue;
+                so.ApplyModifiedPropertiesWithoutUndo();
+                AssetDatabase.SaveAssets();
+
+                Debug.Log($"[PicoBuildConfigurator] Android 纹理压缩已设为 ASTC（枚举值 {astcValue}）");
+                return true;
             }
             catch (System.Exception e)
             {
@@ -318,22 +353,42 @@ namespace SpaceStationVR.MemberD.EditorTools
             }
         }
 
-        /// <summary>把 ProjectSettings.asset 里实际落盘的纹理压缩配置读出来，作为可验证证据。</summary>
+        /// <summary>
+        /// 读取当前 Android 纹理压缩配置。走 SerializedObject 读内存态，
+        /// 避免 SerializedObject 刚改完、文件还没落盘时读到旧值（会把 ASTC 报成 Generic）。
+        /// </summary>
         static string ReadTextureCompressionYaml()
         {
-            const string settingsPath = "ProjectSettings/ProjectSettings.asset";
-            if (!File.Exists(settingsPath)) return "(读不到 ProjectSettings.asset)";
+            try
+            {
+                var assets = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/ProjectSettings.asset");
+                if (assets == null || assets.Length == 0) return "(读不到 ProjectSettings.asset)";
 
-            string text = File.ReadAllText(settingsPath);
-            var m = Regex.Match(
-                text,
-                @"m_BuildTargetDefaultTextureCompressionFormat:\s*((?:\r?\n\s*-\s*m_BuildTarget:.*)*)",
-                RegexOptions.Multiline);
+                var so = new SerializedObject(assets[0]);
+                var arr = so.FindProperty("m_BuildTargetDefaultTextureCompressionFormat");
+                if (arr == null || arr.arraySize == 0)
+                {
+                    return "Generic（未按平台指定，回落到默认压缩）";
+                }
 
-            string block = m.Success ? m.Groups[1].Value.Trim() : string.Empty;
-            if (block.Length == 0) return "Generic（未按平台指定，回落到默认压缩）";
+                var names = new[] { "Unknown", "ETC", "ETC2", "ASTC", "PVRTC", "DXTC", "BPTC", "DXTC_RGTC" };
+                var parts = new System.Collections.Generic.List<string>();
 
-            return Regex.Replace(block, @"\s+", " ");
+                for (int i = 0; i < arr.arraySize; i++)
+                {
+                    var e = arr.GetArrayElementAtIndex(i);
+                    string target = e.FindPropertyRelative("m_BuildTarget")?.stringValue ?? "?";
+                    int format = e.FindPropertyRelative("m_Format")?.intValue ?? -1;
+                    string formatName = format >= 0 && format < names.Length ? names[format] : ("#" + format);
+                    parts.Add($"{target} = {formatName}");
+                }
+
+                return string.Join("；", parts);
+            }
+            catch (System.Exception e)
+            {
+                return "(读取失败：" + e.Message + ")";
+            }
         }
     }
 }
