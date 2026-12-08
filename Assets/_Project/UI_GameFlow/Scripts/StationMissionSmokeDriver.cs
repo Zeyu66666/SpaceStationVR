@@ -80,6 +80,7 @@ namespace StarPatrol.UI
             Assert(m.shutters != null && m.shutters.Length == 2, "遮光板引用已序列化（2 块）");
             if (m.shutters == null || m.shutters.Length < 2) { Publish(Done()); yield break; }
             AssertShutterRefs(m);
+            yield return AssertMouseRaycast(m);
 
             Vector3[] closedPos = new Vector3[2];
             Vector3[] closedScale = new Vector3[2];
@@ -177,6 +178,47 @@ namespace StarPatrol.UI
             }
             Assert(m.shutters[0].board != null && m.shutters[0].board.name.Contains("Top"),
                    "上遮光板板件 = Window_Shutter_Top 本身");
+        }
+
+        /// <summary>
+        /// 用 EventSystem 走一遍和鼠标完全相同的射线路径，验证「开始巡检」按钮确实能被点中。
+        /// 这比只看组件是否挂载更可信：GraphicRaycaster + 画布朝向 + 相机都参与其中。
+        /// </summary>
+        IEnumerator AssertMouseRaycast(StationMissionManager m)
+        {
+            yield return null;   // 等 EventSystem / Canvas 完成初始化
+
+            var es = UnityEngine.EventSystems.EventSystem.current;
+            if (es == null) { Assert(false, "鼠标射线：场景没有 EventSystem"); yield break; }
+
+            var btn = GameObject.Find("Btn_Start");
+            if (btn == null) { Assert(false, "鼠标射线：找不到 Btn_Start"); yield break; }
+
+            var cam = Camera.main;
+            if (cam == null) { Assert(false, "鼠标射线：没有 Main Camera"); yield break; }
+
+            var rt = btn.GetComponent<RectTransform>();
+            Vector3 worldCenter = rt != null ? rt.TransformPoint(rt.rect.center) : btn.transform.position;
+            Vector2 screen = RectTransformUtility.WorldToScreenPoint(cam, worldCenter);
+
+            var ped = new UnityEngine.EventSystems.PointerEventData(es) { position = screen };
+            var results = new System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult>();
+            es.RaycastAll(ped, results);
+
+            bool hitStart = false;
+            for (int i = 0; i < results.Count; i++)
+            {
+                var go = results[i].gameObject;
+                if (go == null) continue;
+                if (go.name == "Btn_Start" || (go.transform.parent != null && go.transform.parent.name == "Btn_Start"))
+                    hitStart = true;
+            }
+            Assert(hitStart, "鼠标射线命中「开始巡检」按钮（screen=" + screen.x.ToString("F0") + "," +
+                             screen.y.ToString("F0") + "，命中 " + results.Count + " 个 Graphic）");
+
+            // XR 侧：射线组件必须在且启用（真手柄命中需真机，这里只保证配置就位）
+            var xr = m.GetComponent<UnityEngine.XR.Interaction.Toolkit.UI.TrackedDeviceGraphicRaycaster>();
+            Assert(xr != null && xr.enabled, "XR 射线组件 TrackedDeviceGraphicRaycaster 就位并启用");
         }
 
         void AssertLightsNormal(StationMissionManager m, string what)
