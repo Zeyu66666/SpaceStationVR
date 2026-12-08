@@ -3,66 +3,69 @@
 > 分支 `feat/ui-flow` ｜ 场景 `TestScene_C.unity` ｜ 目录 `Assets/_Project/UI_GameFlow/`
 
 ## 一、5 分钟跑起来
-1. Unity Hub 用 **2022.3.62f3** 打开克隆下来的工程（不要 New project，不要升级版本）。
-2. 等首次导入（2~4 分钟）。
-3. 顶部菜单 **星穹巡检官 → ① 一键搭建(字体+场景+Prefab)**。
-   - 自动读取 `C:\Windows\Fonts\simhei.ttf` → 生成 `Font/simhei SDF.asset`（中文字体）
-   - 自动生成 `Assets/_Project/UI_GameFlow/TestScene_C.unity`
-   - 自动把 `Station_HoloTerminal.prefab`、`StationMissionManager.prefab` 存进 `Prefabs/`
-4. 点 ▶ Play，用鼠标点「开始巡检」（没头盔也能测）。
-5. 选中 `Station_HoloTerminal` → Inspector 里 `StationMissionManager` 右上角 **⋮** → 依次点：
-   `CompletePowerRepair()` → `CompleteLifeRepair()` → `CompleteBioRepair()` → 看开窗与结算 → `RestartMission()` 复位。
+1. Unity Hub 用 **2022.3.62f3c1**（本机安装的中国版，版本文件已按 c1 提交）打开工程。
+2. 菜单 **星穹巡检官 → ① 一键搭建(字体+场景+Prefab)**。
+   - 自动导入 TMP Essentials、生成 `Font/simhei SDF.asset`（中文字体）
+   - 生成 `TestScene_C.unity`（相机 / 灯光 / 地面 / 舷窗 / 终端 / EventSystem）
+   - 生成 `Prefabs/Station_HoloTerminal.prefab`（**内含唯一的 StationMissionManager**）
+3. 点 ▶ Play，用**鼠标**直接点「开始巡检」（已挂 GraphicRaycaster，桌面就能点）。
 
 菜单一览：
 | 菜单 | 作用 |
 | --- | --- |
 | ① 一键搭建(字体+场景+Prefab) | 新场景全自动生成，日常用这个 |
-| ② 在当前场景补全全息终端 | 组长合图 `MainStation.unity` 时把终端拖进去用 |
+| ② 在当前场景补全全息终端 | 组长合图 `MainStation.unity` 时补终端用 |
 | ③ 仅重建中文字体资产 | 字体变方块时点它 |
-| ④ 提交前自检(C-3) | 静态检查：Canvas/射线/按钮/字体/舷窗/Prefab，弹窗给 PASS/FAIL |
+| ④ 提交前自检(C-3) | 静态 + 编辑期断言，弹窗给 PASS/FAIL |
 | ⑤ 打印 C-3 人工核对清单 | 逐条对勾的测试流程 |
+| ⑥ 维修测试面板 | **Play 时按按钮**驱动三站维修，不用翻组件菜单 |
+| ⑦ 两轮联调冒烟测试 | 自动进 Play 跑两轮并断言，跑完自动退出（命令行同款） |
 
-## 二、关键参数（都可在 Inspector 改）
-- `shutterClosedHeightRatio = 0.18`：遮光板开窗后**保留初始高度 18%**（不是缩到 18% 之外再缩）
-- `sRankSeconds = 120`：总耗时 < 120 秒评 **S**，否则 **A**
-- 灯光：`alarmColor`（暗红）/ `normalColor`（冷白）/ `alarmFlickerAmount`（闪烁幅度，0 关闭）
+## 二、唯一状态机（重要）
+**全场景只有一个 `StationMissionManager`，就是 `Station_HoloTerminal` 上的那一个。**
+- UI（HoloUIManager）、三站、成员 D 的视听事件，全部接这一份；
+- 仓库里**不再有** `StationMissionManager.prefab`，避免拖进场景后出现两套任务状态；
+- 任何脚本要取状态机：`StationMissionManager.Instance`；
+- 场景里若误放第二个，Awake 会打印警告，④ 自检会直接判 FAIL。
 
-## 三、和成员 B / D 的解耦约定（靠方法名通信，不互相引用类型）
-`RestartMission()` 会反射调用场景里**任何**实现了以下方法（无参、无返回值）的组件：
+## 三、舷窗实现（对应评审 P1）
+- 层级：`Window_Shutter_Top` / `_Bottom` 下各有 **Closed（标记）**、**Open（标记）**、**Board（板件）**，共 4 个标记；
+- 板件、两个标记都是 `[SerializeField]` **序列化字段**，随场景/Prefab 实例保存，重开场景不会丢；
+- 开窗时板件**从 Closed 标记位移到 Open 标记**，位移方向就是标记连线，不再用写死的 `Vector3.up` 和估算距离；
+- 收拢轴 = 标记连线转到板件本地空间后绝对值最大的分量（即**导入后的竖直轴**），沿该轴缩到**初始高度的 18%**；
+- 换真实 FBX 时，只要把层级命名为 `Closed` / `Open` + 一块带 Renderer 的板件，或者在 ⑥ 面板里确认引用已绑定即可。
+- 关键参数：`shutterClosedHeightRatio = 0.18`、`shutterDuration = 2.2`、`shutterDelay = 0.6`
+
+## 四、评级规则
+**总耗时严格小于 120 秒评 S，恰好 120.0 秒评 A。**（`Grade` 用 `<`，④ 自检里有一条专门断言这个边界）
+
+## 五、和成员 B / D 的解耦约定
+`RestartMission()` 会反射调用场景里**任何**实现了以下方法（无参、无返回值）的组件，没实现就跳过、不报错：
 | 方法名 | 谁实现 | 说明 |
 | --- | --- | --- |
-| `ReleaseSelection()` | 成员 B 的 XR 相关组件 | 先释放手柄/插槽选择再复位 |
+| `ReleaseSelection()` | 成员 B | 先释放手柄/插槽选择再复位 |
 | `ResetStation()` | 成员 B 的 RepairStation | 清空三站插入状态、按钮状态 |
 | `ResetToSpawn()` | 成员 B 的 ZeroGProp | 配件回出生点、清速度 |
-| `ResetForNewRound()` | 任何组件（成员 D 特效/音效） | 也可直接拖进 `customResetTargets` 列表 |
+| `ResetForNewRound()` | 任何组件（成员 D 特效/音效） | 也可直接拖进 `customResetTargets` |
 
-**它们没实现之前也不报错**，只是跳过。等 B/D 的方法名定了，如果不一样，改 `StationMissionManager.cs` 里 `CVars` 的 4 个常量即可。
-你的完成事件（给成员 D 绑定）：`OnPowerFixedEvent / OnLifeFixedEvent / OnBioFixedEvent / OnAllFixedEvent / OnMissionResetEvent`。
+方法名不同时，改 `StationMissionManager.cs` 底部 `CVars` 的 4 个常量即可。
+你的完成事件：`OnPowerFixedEvent / OnLifeFixedEvent / OnBioFixedEvent / OnAllFixedEvent / OnMissionResetEvent`。
 
-## 四、给成员 D 的视听接口（声音/特效清单）
-| 事件 | 建议声音 | 建议特效 |
-| --- | --- | --- |
-| `OnPowerFixedEvent` | 电源恢复蜂鸣 | 火花停止 |
-| `OnLifeFixedEvent` | 气泡循环 | 氧气气泡启动 |
-| `OnBioFixedEvent` | 补光灯咔哒 | 绿色光斑 |
-| `OnAllFixedEvent` | 舷窗机械开启 | 窗外光晕 |
-| `OnMissionResetEvent` | 警报循环重新开始 | 全部特效复位 |
+## 六、提交
+1. GitHub Desktop 确认分支 `feat/ui-flow`；先 Branch → Update from main。
+2. Changes 里**只勾** `Assets/_Project/UI_GameFlow/` 下的文件；
+   Unity 打开工程会自动改 `Packages/*`、`ProjectSettings/*`、`Assets/Resources/BillingMode.json` 等，
+   这些**一律不要勾**（本机环境差异，提交会污染别人的包源）。
+3. 先跑 ④ 自检 + ⑦ 冒烟，全绿再 Commit。
+4. Commit 文案沿用：`feat:` / `fix:` / `docs:` 前缀。
 
-## 五、提交（GitHub Desktop）
-1. 确认顶部 Current branch 是 `feat/ui-flow`。
-2. Branch → Update from main（先同步组长的模型/脚本）。
-3. Changes 里确认只有 `Assets/_Project/UI_GameFlow/` 下的文件被勾选，**没有** `MainStation.unity`。
-4. Summary 按手册填：
-   - `feat: 实现空间站任务状态机、灯光切换与舷窗遮光板开启逻辑`
-   - `feat: 搭建World Space空间全息终端UI与三大系统航天科普弹窗`
-   - `fix: 绑定空间UI按钮点击事件并校验中文字体与射线拦截组件`
-5. Commit → Push origin → 跑完「④ 提交前自检」→ 点 Create Pull Request。
-
-## 六、踩坑速查
+## 七、踩坑速查
 | 现象 | 处理 |
 | --- | --- |
 | 中文显示成 □ | 菜单 ③ 重建字体 → 重新 ① 搭建 |
-| 手柄点不到按钮 | 菜单 ④ 自检看射线组件；确认 EventSystem 有 XRUIInputModule |
-| 点「开始巡检」后新页面按钮点不动 | 已修：每次切页会重建射线缓存；若仍不动，取消勾选再勾选 TrackedDeviceGraphicRaycaster |
-| 遮光板不动 | 场景里没有 `Window_Shutter_Top/Bottom` 时 ① 会生成占位板；组长合图时用菜单 ② 补全并用 Inspector 把真实节点拖给 SetShutters 调用 |
-| 灯一直是红的 | 能源修好后才切冷白，`CompletePowerRepair()` 之前不会变 |
+| 鼠标点不到按钮 | ④ 自检看 GraphicRaycaster 是否启用；EventSystem 用 XRUIInputModule（已开鼠标输入） |
+| 手柄点不到按钮 | ④ 自检看 TrackedDeviceGraphicRaycaster |
+| 舷窗不动 | ⑥ 面板看「遮光板引用」是否为 ✔；缺了就重新 ① 搭建或手动拖引用 |
+| 能源修好灯还是红的 | 已修（`SetLightsNormal()` 无条件执行）；⑦ 冒烟第一轮就是这个用例 |
+| 出现两套任务状态 | 删掉场景里多余的 StationMissionManager，只保留终端上的 |
+| 遮光板高度不是 18% | 看 ⑥ 面板显示的 `collapseAxis`，确认板件本地轴与标记方向一致 |
