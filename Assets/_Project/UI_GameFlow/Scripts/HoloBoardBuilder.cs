@@ -18,6 +18,7 @@ namespace StarPatrol.UI
         public const float CanvasScale = 0.002f;
         public const float PanelWidth = 720f;
         public const float PanelHeight = 480f;
+        public const string StationRootName = "SpaceStation_Root";
         public static Vector3 TerminalPosition = new Vector3(0f, 1.55f, 2.4f);
 
         static readonly Color PanelBg = new Color(0.02f, 0.09f, 0.18f, 0.62f);
@@ -82,14 +83,23 @@ namespace StarPatrol.UI
             var mouseRc = root.GetComponent<GraphicRaycaster>();
             if (mouseRc == null) mouseRc = root.AddComponent<GraphicRaycaster>();
             mouseRc.enabled = true;
+            // 默认只命中正面；关掉以后即使画布被摆反了，鼠标/手柄也能点中（评审 P2）
+            mouseRc.ignoreReversedGraphics = false;
 
             var rt = root.GetComponent<RectTransform>();
             rt.sizeDelta = new Vector2(PanelWidth, PanelHeight);
             root.transform.position = TerminalPosition;
             root.transform.localScale = Vector3.one * CanvasScale;
-            root.transform.rotation = Camera.main != null
-                ? Quaternion.LookRotation(root.transform.position - Camera.main.transform.position, Vector3.up) * Quaternion.Euler(0f, 180f, 0f)
-                : Quaternion.identity;
+            // 画布正面（+Z）必须朝向相机：直接用 LookRotation(相机-画布)，不要再多转 180°，
+// 否则正面朝里、鼠标射线会被 ignoreReversedGraphics 过滤掉（评审 P2）
+            if (Camera.main != null)
+            {
+                Vector3 toCam = Camera.main.transform.position - root.transform.position;
+                toCam.y = 0f;
+                if (toCam.sqrMagnitude < 1e-4f) toCam = Vector3.back;
+                root.transform.rotation = Quaternion.LookRotation(toCam.normalized, Vector3.up);
+            }
+            else root.transform.rotation = Quaternion.identity;
 
             // ---------- 页签
             var welcome = Panel(root.transform, "Panel_Welcome", new Vector2(PanelWidth, PanelHeight));
@@ -206,52 +216,93 @@ namespace StarPatrol.UI
         {
             var top = GameObject.Find("Window_Shutter_Top");
             var bottom = GameObject.Find("Window_Shutter_Bottom");
-            if (top == null) top = MakeShutter("Window_Shutter_Top", 1f);
-            if (bottom == null) bottom = MakeShutter("Window_Shutter_Bottom", -1f);
+            if (top == null || bottom == null)
+            {
+                var rig = GameObject.Find(StationRootName);
+                if (rig == null) rig = new GameObject(StationRootName);
+                // 与真实 FBX 一致：板件与四个标记全部平级挂在 SpaceStation_Root 下
+                if (top == null) top = MakeShutter(rig.transform, "Window_Shutter_Top", 1f);
+                if (bottom == null) bottom = MakeShutter(rig.transform, "Window_Shutter_Bottom", -1f);
+            }
             return new[] { top.transform, bottom.transform };
         }
 
-        static GameObject MakeShutter(string name, float direction)
+        /// <summary>
+        /// 生成一块遮光板：板件 = Window_Shutter_xxx 节点本身，
+        /// Closed / Open 两个标记与板件同级，名字形如 Window_Shutter_Top_Closed。
+        /// </summary>
+        static GameObject MakeShutter(Transform parent, string name, float direction)
         {
-            var root = new GameObject(name);
-            root.transform.position = new Vector3(0f, 1.7f, -3.6f);
+            Vector3 origin = new Vector3(0f, 1.7f, -3.6f);
 
-            // 结构：root
-            //        ├─ Closed  (标记，板件关闭时的位置)
-            //        ├─ Open    (标记，板件收进导轨后的位置)
-            //        └─ Board   (板件本体，平级于标记，便于按标记位移)
-            var closed = new GameObject("Closed");
-            closed.transform.SetParent(root.transform, false);
-            var open = new GameObject("Open");
-            open.transform.SetParent(root.transform, false);
-            open.transform.localPosition = new Vector3(0f, direction * 0.62f, 0f);
+            var board = new GameObject(name);
+            board.transform.SetParent(parent, false);
+            board.transform.position = origin;
 
-            var board = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            board.name = name + "_Board";
-            board.transform.SetParent(root.transform, false);
-            board.transform.localPosition = closed.transform.localPosition;
-            board.transform.localScale = new Vector3(3.6f, 1.25f, 0.08f);
-            var mr = board.GetComponent<Renderer>();
-            mr.sharedMaterial = CreateMaterial(new Color(0.18f, 0.22f, 0.28f, 1f));
-            return root;
+            // 板件本体用子网格，方便看到形状；位移与缩放作用在 board 节点上
+            var mesh = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            mesh.name = name + "_Mesh";
+            mesh.transform.SetParent(board.transform, false);
+            mesh.transform.localScale = new Vector3(3.6f, 1.25f, 0.08f);
+            mesh.GetComponent<Renderer>().sharedMaterial = CreateMaterial(new Color(0.18f, 0.22f, 0.28f, 1f));
+
+            var closed = new GameObject(name + "_Closed");
+            closed.transform.SetParent(parent, false);
+            closed.transform.position = origin;
+
+            var open = new GameObject(name + "_Open");
+            open.transform.SetParent(parent, false);
+            // 真实 FBX 实测每块板移动 0.85 米
+            open.transform.position = origin + new Vector3(0f, direction * 0.85f, 0f);
+
+            return board;
         }
 
-        /// <summary>从已生成（或组长合图后替换过）的遮光板层级里读出 board / Closed / Open 三件</summary>
-        public static StationMissionManager.ShutterSetup ReadShutterSetup(Transform root)
+        /// <summary>
+        /// 读出一块遮光板的三件：板件就是传入的节点本身，Closed/Open 标记按完整名称在同级里找。
+        /// 与运行时的自动绑定规则保持一致，避免“编辑器里能跑、运行时空”的两套逻辑。
+        /// </summary>
+        public static StationMissionManager.ShutterSetup ReadShutterSetup(Transform board)
         {
-            var setup = new StationMissionManager.ShutterSetup { label = root != null ? root.name : "?" };
-            if (root == null) return setup;
-            for (int i = 0; i < root.childCount; i++)
-            {
-                var c = root.GetChild(i);
-                string n = c.name.ToLowerInvariant();
-                if (setup.closedMarker == null && n.Contains("closed")) { setup.closedMarker = c; continue; }
-                if (setup.openMarker == null && n.Contains("open")) { setup.openMarker = c; continue; }
-                if (setup.board == null && c.GetComponentInChildren<Renderer>(true) != null) setup.board = c;
-            }
-            if (setup.board == null && setup.closedMarker != null)
-                setup.board = setup.closedMarker.GetComponentInChildren<Renderer>(true)?.transform;
+            var setup = new StationMissionManager.ShutterSetup { label = board != null ? board.name : "?" };
+            if (board == null) return setup;
+
+            setup.board = board;
+            string side = board.name.ToLowerInvariant().Contains("bottom") ? "bottom" : "top";
+            setup.closedMarker = FindMarker(board, "closed", side);
+            setup.openMarker = FindMarker(board, "open", side);
             return setup;
+        }
+
+        static Transform FindMarker(Transform board, string kind, string side)
+        {
+            Transform Search(Transform scope, bool requireSide)
+            {
+                foreach (var t in scope.GetComponentsInChildren<Transform>(true))
+                {
+                    if (t == null || t == board || t.IsChildOf(board)) continue;
+                    string n = t.name.ToLowerInvariant();
+                    if (!n.Contains(kind)) continue;
+                    if (requireSide && !n.Contains(side)) continue;
+                    return t;
+                }
+                return null;
+            }
+
+            if (board.parent != null)
+            {
+                var t = Search(board.parent, true);
+                if (t != null) return t;
+            }
+            var t2 = Search(board.root, true);
+            if (t2 != null) return t2;
+            // 兼容旧结构：标记是板件的子节点且只叫 Closed / Open
+            foreach (var c in board.GetComponentsInChildren<Transform>(true))
+            {
+                if (c == board) continue;
+                if (c.name.ToLowerInvariant().Contains(kind)) return c;
+            }
+            return null;
         }
 
         static void EnsureFloor()

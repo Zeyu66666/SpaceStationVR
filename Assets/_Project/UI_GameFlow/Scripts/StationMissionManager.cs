@@ -24,11 +24,16 @@ namespace StarPatrol.UI
         public class ShutterSetup
         {
             public string label = "Top";
+            [Tooltip("板件本体：真实 FBX 里直接用 Window_Shutter_Top / _Bottom 整个节点")]
             public Transform board;
+            [Tooltip("闭合标记（板件关闭时所在位置）")]
             public Transform closedMarker;
+            [Tooltip("开启标记（收进导轨后的位置）")]
             public Transform openMarker;
             [HideInInspector] public Vector3 initialLocalScale = Vector3.one;
             [HideInInspector] public int collapseAxis = 1;
+            [HideInInspector] public Vector3 closedWorld;
+            [HideInInspector] public Vector3 openWorld;
         }
 
         [Header("唯一的任务状态机（场景里只能有一个）")]
@@ -191,7 +196,7 @@ namespace StarPatrol.UI
             RestoreShutters();
         }
 
-        /// <summary>字段为空时按名字自动在场景里找回（Prefab 里的跨场景引用会被剥离，靠这里兜底）</summary>
+        /// <summary>字段为空时自动在场景里找回（Prefab 里的跨场景引用会被剥离，靠这里兜底）</summary>
         public void RebuildShuttersIfMissing()
         {
             bool missing = shutters == null || shutters.Length == 0;
@@ -205,37 +210,74 @@ namespace StarPatrol.UI
             if (!missing) return;
 
             var found = new List<ShutterSetup>();
-            AddShutterIfFound(found, "Window_Shutter_Top");
-            AddShutterIfFound(found, "Window_Shutter_Bottom");
+            AddShutterIfFound(found, "Window_Shutter_Top", "top");
+            AddShutterIfFound(found, "Window_Shutter_Bottom", "bottom");
             if (found.Count > 0) shutters = found.ToArray();
             else Debug.LogWarning("[C] 场景里找不到 Window_Shutter_Top / Window_Shutter_Bottom，舷窗开窗会被跳过");
         }
 
-        void AddShutterIfFound(List<ShutterSetup> list, string rootName)
+        /// <summary>
+        /// 按真实 FBX 的结构绑定：板件 = Window_Shutter_Top/_Bottom 整个节点本身，
+        /// 四个标记（..._Closed / ..._Open）与板件同级、直接挂在 SpaceStation_Root 下。
+        /// 找法是“先同级、再全场景”，名称同时匹配 top/bottom 与 closed/open。
+        /// </summary>
+        void AddShutterIfFound(List<ShutterSetup> list, string boardName, string side)
         {
-            var root = GameObject.Find(rootName);
-            if (root == null) return;
-
-            Transform board = null;
-            Transform closed = null;
-            Transform open = null;
-            for (int i = 0; i < root.transform.childCount; i++)
+            var board = GameObject.Find(boardName);
+            if (board == null)
             {
-                var c = root.transform.GetChild(i);
-                string n = c.name.ToLowerInvariant();
-                if (closed == null && n.Contains("closed")) { closed = c; continue; }
-                if (open == null && n.Contains("open")) { open = c; continue; }
-                if (board == null && c.GetComponentInChildren<Renderer>(true) != null) board = c;
+                // 名字可能带前后缀，退化为模糊匹配
+                foreach (var t in Object.FindObjectsOfType<Transform>())
+                {
+                    if (t.name.ToLowerInvariant().Contains(boardName.ToLowerInvariant())) { board = t.gameObject; break; }
+                }
             }
-            // 板件本身可能就挂在 Closed 底下（旧结构），兼容一下
-            if (board == null && closed != null) board = closed.GetComponentInChildren<Renderer>(true)?.transform;
+            if (board == null) return;
 
-            if (board == null || closed == null || open == null)
+            var closed = ResolveMarker(board.transform, "closed", side);
+            var open = ResolveMarker(board.transform, "open", side);
+
+            if (closed == null || open == null)
             {
-                Debug.LogWarning("[C] " + rootName + " 缺少 board / Closed / Open 之一，跳过该块遮光板");
+                Debug.LogWarning("[C] " + boardName + " 找不到 Closed/Open 标记（closed=" +
+                                 (closed != null) + ", open=" + (open != null) + "）。可在 ⑥ 面板手动绑定。");
                 return;
             }
-            list.Add(new ShutterSetup { label = rootName, board = board, closedMarker = closed, openMarker = open });
+            list.Add(new ShutterSetup { label = boardName, board = board.transform, closedMarker = closed, openMarker = open });
+        }
+
+        /// <summary>标记查找：同级优先，其次全场景；名字需同时含 kind(closed/open) 与 side(top/bottom)</summary>
+        static Transform ResolveMarker(Transform board, string kind, string side)
+        {
+            if (board.parent != null)
+            {
+                var t = SearchMarkers(board.parent, kind, side, board, true);
+                if (t != null) return t;
+            }
+            var root = board.root;
+            if (root != null)
+            {
+                var t = SearchMarkers(root, kind, side, board, true);
+                if (t != null) return t;
+            }
+            // 兼容旧结构：标记作为板件的子节点，名字就叫 Closed / Open
+            return SearchMarkers(board, kind, null, board, false);
+        }
+
+        static Transform SearchMarkers(Transform scope, string kind, string side, Transform ignore, bool requireSide)
+        {
+            var all = scope.GetComponentsInChildren<Transform>(true);
+            for (int i = 0; i < all.Length; i++)
+            {
+                var t = all[i];
+                if (t == null || t == ignore || t == scope) continue;
+                string n = t.name.ToLowerInvariant();
+                if (!n.Contains(kind)) continue;
+                if (requireSide && (side == null || !n.Contains(side))) continue;
+                if (ignore != null && t.IsChildOf(ignore)) continue;   // 不要拿到板件内部的同名节点
+                return t;
+            }
+            return null;
         }
 
         void CaptureShutterInitial()
@@ -246,6 +288,10 @@ namespace StarPatrol.UI
                 var s = shutters[i];
                 if (s == null || s.board == null) continue;
                 s.initialLocalScale = s.board.localScale;
+                // 标记位置缓存成世界坐标：真实 FBX 里标记与板件同级、但父级不一定相同，
+                // 用世界坐标可以避免“移动板件把标记一起带走”的反馈问题
+                if (s.closedMarker != null) s.closedWorld = s.closedMarker.position;
+                if (s.openMarker != null) s.openWorld = s.openMarker.position;
                 s.collapseAxis = CollapseAxis(s);
             }
         }
@@ -253,8 +299,10 @@ namespace StarPatrol.UI
         /// <summary>收拢轴：Closed→Open 的世界方向转到板件本地空间，取绝对值最大的分量（= 导入后的竖直轴）</summary>
         static int CollapseAxis(ShutterSetup s)
         {
-            if (s.openMarker == null || s.closedMarker == null) return 1;
-            Vector3 worldDir = s.openMarker.position - s.closedMarker.position;
+            if (s.openMarker == null || s.closedMarker == null || s.board == null) return 1;
+            Vector3 worldDir = s.openWorld - s.closedWorld;
+            if (worldDir.sqrMagnitude < 1e-8f)
+                worldDir = s.openMarker.position - s.closedMarker.position;
             if (worldDir.sqrMagnitude < 1e-8f) return 1;
             Vector3 dirLocal = s.board.InverseTransformDirection(worldDir.normalized);
             dirLocal.x = Mathf.Abs(dirLocal.x); dirLocal.y = Mathf.Abs(dirLocal.y); dirLocal.z = Mathf.Abs(dirLocal.z);
@@ -270,15 +318,17 @@ namespace StarPatrol.UI
             {
                 var s = shutters[i];
                 if (s == null || s.board == null) continue;
-                if (s.closedMarker != null) s.board.localPosition = s.closedMarker.localPosition;
-                var sc = s.initialLocalScale;
+                if (s.closedMarker != null) s.board.position = s.closedMarker.position;
+                else if (s.closedWorld != Vector3.zero) s.board.position = s.closedWorld;
+
+                Vector3 sc = s.initialLocalScale;
                 if (sc == Vector3.zero) sc = s.board.localScale;
                 s.board.localScale = sc;
             }
         }
 
         /// <summary>
-        /// 0 = 全关（Closed 标记处、100% 高度），1 = 全开（Open 标记处、18% 高度）。
+        /// 0 = 全关（闭合标记处、100% 高度），1 = 全开（开启标记处、按实际 collapseAxis 收到 18%）。
         /// 抽成纯函数便于自检在编辑期验证，协程只负责推进 k。
         /// </summary>
         public void ApplyShutterProgress(float k)
@@ -291,15 +341,29 @@ namespace StarPatrol.UI
                 var s = shutters[i];
                 if (s == null || s.board == null) continue;
 
-                if (s.closedMarker != null && s.openMarker != null)
-                    s.board.localPosition = Vector3.Lerp(s.closedMarker.localPosition, s.openMarker.localPosition, k);
+                Vector3 a = s.closedMarker != null ? s.closedMarker.position : s.closedWorld;
+                Vector3 b = s.openMarker != null ? s.openMarker.position : s.openWorld;
+                s.board.position = Vector3.Lerp(a, b, k);
 
                 Vector3 sc = s.initialLocalScale;
                 if (sc == Vector3.zero) sc = Vector3.one;
-                int a = Mathf.Clamp(s.collapseAxis, 0, 2);
-                sc[a] *= ratio;
+                int axis = Mathf.Clamp(s.collapseAxis, 0, 2);
+                sc[axis] *= ratio;
                 s.board.localScale = sc;
             }
+        }
+
+        /// <summary>板件是否已到达开启标记（冒烟测试用来断言动画真的走完）</summary>
+        public bool HasReachedOpenMarker(int index, float tolerance = 0.02f)
+        {
+            if (shutters == null || index < 0 || index >= shutters.Length) return false;
+            var s = shutters[index];
+            if (s == null || s.board == null) return false;
+            Vector3 target = s.openMarker != null ? s.openMarker.position : s.openWorld;
+            float expected = s.initialLocalScale[Mathf.Clamp(s.collapseAxis, 0, 2)] * shutterClosedHeightRatio;
+            float actual = s.board.localScale[Mathf.Clamp(s.collapseAxis, 0, 2)];
+            return Vector3.Distance(s.board.position, target) <= tolerance &&
+                   Mathf.Abs(actual - expected) <= 0.02f * Mathf.Max(0.01f, expected) + 0.005f;
         }
 
         IEnumerator OpenWindowRoutine()
