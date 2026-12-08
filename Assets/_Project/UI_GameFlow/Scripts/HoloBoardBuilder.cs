@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -38,20 +38,52 @@ namespace StarPatrol.UI
         static Sprite _sprite;
 
         // ------------------------------------------------------------------ 入口
-        public static GameObject BuildInActiveScene()
+        /// <param name="createPlaceholders">
+        /// true  = 测试场景：缺什么就补什么（相机/灯光/地面/舷窗）。
+        /// false = 接到组长的 MainStation：只绑已有的东西，绝不新增占位物件，避免污染主场景。
+        /// </param>
+        public static GameObject BuildInActiveScene(bool createPlaceholders = true)
         {
             var old = GameObject.Find(TerminalName);
             if (old != null) Object.DestroyImmediate(old);
 
-            EnsureCamera();
-            EnsureEventSystem();
-            EnsureCabinLights();
-            var shutters = EnsureShutters();
-            EnsureFloor();
+            if (createPlaceholders)
+            {
+                EnsureCamera();
+                EnsureCabinLights();
+                EnsureShutters();
+                EnsureFloor();
+            }
+            EnsureEventSystem();   // 没有它，鼠标和手柄都点不了，任何场景都要有
+
+            var shutters = new List<Transform>();
+            var top = FindShutterNode("Window_Shutter_Top");
+            var bottom = FindShutterNode("Window_Shutter_Bottom");
+            if (top != null) shutters.Add(top);
+            if (bottom != null) shutters.Add(bottom);
 
             var root = new GameObject(TerminalName, typeof(RectTransform));
-            Build(root, shutters[0], shutters[1]);
+            Build(root, top, bottom);
             return root;
+        }
+
+        /// <summary>按名字找遮光板节点（含未激活对象，FBX 里的板件初始可能是关闭状态）</summary>
+        static Transform FindShutterNode(string name)
+        {
+            var all = Resources.FindObjectsOfTypeAll<Transform>();
+            for (int i = 0; i < all.Length; i++)
+            {
+                var t = all[i];
+                if (t == null || !t.gameObject.scene.IsValid()) continue;
+                if (t.name == name) return t;
+            }
+            for (int i = 0; i < all.Length; i++)
+            {
+                var t = all[i];
+                if (t == null || !t.gameObject.scene.IsValid()) continue;
+                if (t.name.StartsWith(name)) return t;
+            }
+            return null;
         }
 
         public static void Build(GameObject root, Transform shutterTop, Transform shutterBottom)
@@ -64,7 +96,15 @@ namespace StarPatrol.UI
                 if (manager.cabinLights[i] == null || manager.cabinLights[i].type == LightType.Directional)
                     manager.cabinLights.RemoveAt(i);
             if (shutterTop != null && shutterBottom != null)
-                manager.SetShutters(ReadShutterSetup(shutterTop), ReadShutterSetup(shutterBottom));
+            {
+                var topSetup = ReadShutterSetup(shutterTop);
+                var bottomSetup = ReadShutterSetup(shutterBottom);
+                if (topSetup.board != null && topSetup.closedMarker != null && topSetup.openMarker != null &&
+                    bottomSetup.board != null && bottomSetup.closedMarker != null && bottomSetup.openMarker != null)
+                    manager.SetShutters(topSetup, bottomSetup);
+                else
+                    Debug.LogWarning("[C] 遮光板标记没找全，先留空，运行时由 Awake 自动绑定再试一次");
+            }
 
             // ---------- Canvas
             var canvas = root.GetComponent<Canvas>();
@@ -141,6 +181,9 @@ namespace StarPatrol.UI
                 card.SetActive(false);
                 panels[i] = card;
             }
+
+            // 结算页要盖在科普卡之上（否则开窗后两张面板叠在一起，用户只看到科普卡）
+            result.transform.SetAsLastSibling();
 
             // ---------- UI 控制器
             var ui = root.GetComponent<HoloUIManager>();
@@ -470,3 +513,4 @@ namespace StarPatrol.UI
         public static void SetFont(TMP_FontAsset font) { _font = font; }
     }
 }
+

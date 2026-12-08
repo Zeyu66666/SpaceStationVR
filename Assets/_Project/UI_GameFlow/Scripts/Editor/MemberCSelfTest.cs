@@ -54,6 +54,8 @@ namespace StarPatrol.UI.EditorTools
             CheckPrefabs(issues, ok);
             CheckGradeBoundary(issues, ok);
             CheckSmokeFlags(issues, ok);
+            CheckAutoBind(issues, ok);
+            CheckResultPanelOrder(issues, ok);
 
             var sb = new System.Text.StringBuilder();
             sb.AppendLine("===== 成员 C 提交前自检 =====");
@@ -120,22 +122,54 @@ namespace StarPatrol.UI.EditorTools
 
         static void CheckFonts(GameObject root, List<string> issues, List<string> ok)
         {
-            // TMP 动态字体的 HasCharacter 在编辑器里恒为 true，必须用字体源文件查
+            // 1) 字体源文件是否覆盖所有文案（换机器/换字体时先看这条）
             var fallbackFont = root.GetComponentInChildren<TMP_Text>(true)?.font?.sourceFontFile;
-            int missing = 0;
+            int missingInSource = 0;
+            // 2) 字体图集本身是否已经烘进这些字（静态图集缺字会显示成 □）
+            int missingInAtlas = 0;
+            bool allStatic = true;
+
             foreach (var t in root.GetComponentsInChildren<TMP_Text>(true))
             {
-                if (t.font == null) { missing++; continue; }
+                if (t.font == null) { missingInSource++; continue; }
+                if (t.font.atlasPopulationMode != TMPro.AtlasPopulationMode.Static) allStatic = false;
                 var src = t.font.sourceFontFile ?? fallbackFont;
-                if (src == null) { missing++; continue; }
+                if (src != null)
+                {
+                    foreach (char c in t.text)
+                    {
+                        if (char.IsWhiteSpace(c)) continue;
+                        if (!src.HasCharacter(c)) { missingInSource++; break; }
+                    }
+                }
                 foreach (char c in t.text)
                 {
                     if (char.IsWhiteSpace(c)) continue;
-                    if (!src.HasCharacter(c)) { missing++; break; }
+                    if (!t.font.HasCharacter(c)) { missingInAtlas++; break; }
                 }
             }
-            if (missing > 0) issues.Add("有 " + missing + " 个 TMP 文本缺字（中文会显示成 □），请运行「③ 仅重建中文字体资产」后重新搭建");
-            else ok.Add("所有 TMP 文本的字体都包含所用汉字");
+
+            if (missingInSource > 0) issues.Add("有 " + missingInSource + " 个 TMP 文本的字体源文件缺字，中文会显示成 □");
+            else ok.Add("字体源文件覆盖所有界面文字");
+
+            // 运行时才拼接出来的文字（结算页、评级、计时数字）也要在静态图集里，否则真机会出现 □
+            var fontAsset = root.GetComponentInChildren<TMP_Text>(true)?.font;
+            if (fontAsset != null)
+            {
+                int missingRuntime = 0;
+                foreach (char c in MemberCSetup.CollectSourceCharacters())
+                    if (!char.IsWhiteSpace(c) && !fontAsset.HasCharacter(c)) missingRuntime++;
+                if (missingRuntime > 0)
+                    issues.Add("字体图集缺少 " + missingRuntime + " 个脚本里用到的字符（运行时会显示 □），请运行 ③ 重建字体");
+                else ok.Add("脚本内所有中文/数字字符都已烘进字体图集（运行时拼接的文字不会变方块）");
+            }
+
+            if (missingInAtlas > 0)
+                issues.Add("有 " + missingInAtlas + " 个 TMP 文本的字符不在字体图集里（静态图集会显示 □），请重新运行 ① 或 ③");
+            else ok.Add("字体图集已烘入全部界面字符（不会出现 □）");
+
+            if (!allStatic) issues.Add("字体资产仍是动态图集，Play 会改写它导致每次提交都变，请运行 ③ 重建字体");
+            else ok.Add("字体资产为静态图集（运行时不改写，提交不会有噪声）");
         }
 
         static void CheckManager(GameObject root, List<string> issues, List<string> ok)
@@ -326,6 +360,62 @@ namespace StarPatrol.UI.EditorTools
             bool batchOk = MemberCSmokeTest.VerifyFlags(true, out detail2);
             if (!batchOk) issues.Add("⑦ 批处理入口的退出标志不对（" + detail2 + "）");
             else ok.Add("⑦ 批处理入口：" + detail2);
+        }
+
+        /// <summary>
+        /// P1 回归：模拟“把终端 Prefab 拖进组长的主场景”时引用被剥离的情况——
+        /// 清空 shutters 后调用自动绑定，必须能只靠名字重新绑上两块板。
+        /// </summary>
+        static void CheckAutoBind(List<string> issues, List<string> ok)
+        {
+            var mgr = Object.FindObjectOfType<StationMissionManager>();
+            if (mgr == null) return;
+
+            var backup = mgr.shutters;
+            try
+            {
+                mgr.shutters = new StationMissionManager.ShutterSetup[0];
+                mgr.RebuildShuttersIfMissing();
+
+                if (mgr.shutters == null || mgr.shutters.Length != 2)
+                {
+                    issues.Add("自动绑定失败：清空引用后只绑上 " + (mgr.shutters == null ? 0 : mgr.shutters.Length) +
+                               " 块，把终端 Prefab 拖进主场景时会没有舷窗 —— 评审 P1");
+                    return;
+                }
+                for (int i = 0; i < 2; i++)
+                {
+                    var s = mgr.shutters[i];
+                    if (s.board == null || s.closedMarker == null || s.openMarker == null)
+                    {
+                        issues.Add("自动绑定的第 " + i + " 块板缺引用");
+                        return;
+                    }
+                    if (!s.board.name.StartsWith("Window_Shutter_"))
+                        issues.Add("自动绑定拿到的板件不是 Window_Shutter_xxx（" + s.board.name + "）");
+                }
+                ok.Add("自动绑定可用：清空引用后仅凭名字就能重新绑上 2 块板（模拟 Prefab 拖入主场景）");
+            }
+            finally
+            {
+                mgr.shutters = backup;   // 恢复原始引用，别把测试结果写回场景
+                mgr.RestoreShutters();
+            }
+        }
+
+        /// <summary>结算页必须盖在科普卡之上，否则开窗后两张面板会叠在一起</summary>
+        static void CheckResultPanelOrder(List<string> issues, List<string> ok)
+        {
+            var mgr = Object.FindObjectOfType<StationMissionManager>();
+            if (mgr == null || mgr.resultPanel == null) return;
+            int resultIndex = mgr.resultPanel.transform.GetSiblingIndex();
+            bool behind = false;
+            foreach (var p in mgr.sciencePanels)
+                if (p != null && p.transform.parent == mgr.resultPanel.transform.parent &&
+                    p.transform.GetSiblingIndex() > resultIndex) behind = true;
+
+            if (behind) issues.Add("结算面板在科普卡下层，开窗后会被科普卡挡住");
+            else ok.Add("结算面板层级在科普卡之上（开窗后不会被挡）");
         }
 
         [MenuItem("星穹巡检官/⑤ 打印 C-3 人工核对清单", false, 11)]

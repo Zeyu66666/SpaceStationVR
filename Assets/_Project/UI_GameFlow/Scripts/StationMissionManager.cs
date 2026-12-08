@@ -223,19 +223,16 @@ namespace StarPatrol.UI
         /// </summary>
         void AddShutterIfFound(List<ShutterSetup> list, string boardName, string side)
         {
-            var board = GameObject.Find(boardName);
+            var board = FindInScene(boardName);
             if (board == null)
             {
-                // 名字可能带前后缀，退化为模糊匹配
-                foreach (var t in Object.FindObjectsOfType<Transform>())
-                {
-                    if (t.name.ToLowerInvariant().Contains(boardName.ToLowerInvariant())) { board = t.gameObject; break; }
-                }
+                // 名字可能带前后缀（FBX 导入成 _1 之类），退化为模糊匹配
+                board = FindInScene(boardName, fuzzy: true);
             }
             if (board == null) return;
 
-            var closed = ResolveMarker(board.transform, "closed", side);
-            var open = ResolveMarker(board.transform, "open", side);
+            var closed = ResolveMarker(board, "closed", side);
+            var open = ResolveMarker(board, "open", side);
 
             if (closed == null || open == null)
             {
@@ -243,7 +240,26 @@ namespace StarPatrol.UI
                                  (closed != null) + ", open=" + (open != null) + "）。可在 ⑥ 面板手动绑定。");
                 return;
             }
-            list.Add(new ShutterSetup { label = boardName, board = board.transform, closedMarker = closed, openMarker = open });
+            list.Add(new ShutterSetup { label = boardName, board = board, closedMarker = closed, openMarker = open });
+        }
+
+        /// <summary>
+        /// 按名字找对象：用 Resources.FindObjectsOfTypeAll 而不是 GameObject.Find，
+        /// 后者只找 **激活** 的对象，而 FBX 里的遮光板初始可能是关闭状态的（评审 P1 隐患）。
+        /// </summary>
+        static Transform FindInScene(string name, bool fuzzy = false)
+        {
+            string key = name.ToLowerInvariant();
+            var all = Resources.FindObjectsOfTypeAll<Transform>();
+            for (int i = 0; i < all.Length; i++)
+            {
+                var t = all[i];
+                if (t == null) continue;
+                if (t.gameObject.scene.IsValid() == false) continue;   // 排除 Prefab 资产本体
+                string n = t.name.ToLowerInvariant();
+                if (fuzzy ? n.Contains(key) : n == key) return t;
+            }
+            return null;
         }
 
         /// <summary>标记查找：同级优先，其次全场景；名字需同时含 kind(closed/open) 与 side(top/bottom)</summary>
@@ -318,13 +334,25 @@ namespace StarPatrol.UI
             {
                 var s = shutters[i];
                 if (s == null || s.board == null) continue;
-                if (s.closedMarker != null) s.board.position = s.closedMarker.position;
-                else if (s.closedWorld != Vector3.zero) s.board.position = s.closedWorld;
+                s.board.position = ClosedWorld(s);
 
                 Vector3 sc = s.initialLocalScale;
                 if (sc == Vector3.zero) sc = s.board.localScale;
                 s.board.localScale = sc;
             }
+        }
+
+        /// <summary>优先用 Awake 缓存的世界坐标，避免“板件是标记父级”时移动板件把标记带走</summary>
+        static Vector3 ClosedWorld(ShutterSetup s)
+        {
+            if (s.closedWorld != Vector3.zero) return s.closedWorld;
+            return s.closedMarker != null ? s.closedMarker.position : s.board.position;
+        }
+
+        static Vector3 OpenWorld(ShutterSetup s)
+        {
+            if (s.openWorld != Vector3.zero) return s.openWorld;
+            return s.openMarker != null ? s.openMarker.position : s.board.position;
         }
 
         /// <summary>
@@ -341,9 +369,7 @@ namespace StarPatrol.UI
                 var s = shutters[i];
                 if (s == null || s.board == null) continue;
 
-                Vector3 a = s.closedMarker != null ? s.closedMarker.position : s.closedWorld;
-                Vector3 b = s.openMarker != null ? s.openMarker.position : s.openWorld;
-                s.board.position = Vector3.Lerp(a, b, k);
+                s.board.position = Vector3.Lerp(ClosedWorld(s), OpenWorld(s), k);
 
                 Vector3 sc = s.initialLocalScale;
                 if (sc == Vector3.zero) sc = Vector3.one;
@@ -359,7 +385,7 @@ namespace StarPatrol.UI
             if (shutters == null || index < 0 || index >= shutters.Length) return false;
             var s = shutters[index];
             if (s == null || s.board == null) return false;
-            Vector3 target = s.openMarker != null ? s.openMarker.position : s.openWorld;
+            Vector3 target = OpenWorld(s);
             float expected = s.initialLocalScale[Mathf.Clamp(s.collapseAxis, 0, 2)] * shutterClosedHeightRatio;
             float actual = s.board.localScale[Mathf.Clamp(s.collapseAxis, 0, 2)];
             return Vector3.Distance(s.board.position, target) <= tolerance &&
@@ -484,7 +510,16 @@ namespace StarPatrol.UI
         {
             if (resultShown) return;
             resultShown = true;
-            if (resultPanel != null) resultPanel.SetActive(true);
+
+            // 结算页要在开窗动画之后才出现，并把科普卡收掉，避免两张面板叠在一起
+            for (int i = 0; i < sciencePanels.Count; i++)
+                if (sciencePanels[i] != null) sciencePanels[i].SetActive(false);
+
+            if (resultPanel != null)
+            {
+                resultPanel.SetActive(true);
+                resultPanel.transform.SetAsLastSibling();   // 保证结算页盖在其它面板之上
+            }
             if (resultSummaryText != null)
                 resultSummaryText.text = string.Format("总耗时 {0:F1} 秒\n评级 {1}\n徽章：星穹巡检官 · 一级", TotalTime, Grade);
             Debug.Log("[C] 巡检完成，总耗时 " + TotalTime.ToString("F1") + " 秒，评级 " + Grade);
