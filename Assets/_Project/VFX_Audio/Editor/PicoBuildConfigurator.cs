@@ -130,12 +130,17 @@ namespace SpaceStationVR.MemberD.EditorTools
             }
 
             sb.AppendLine();
-            sb.AppendLine("## 3. XR 与 PICO SDK 核对（自动只读检查）");
+            sb.AppendLine("## 3. PICO 编辑器接线（打包前必须存在）");
+            sb.AppendLine();
+            sb.Append(EnsurePicoEditorWiring());
+
+            sb.AppendLine();
+            sb.AppendLine("## 4. XR 与 PICO SDK 核对（自动只读检查）");
             sb.AppendLine();
             sb.Append(CheckXrAndPico());
 
             sb.AppendLine();
-            sb.AppendLine("## 4. 尚未完成、需要人工补充的项");
+            sb.AppendLine("## 5. 尚未完成、需要人工补充的项");
             sb.AppendLine();
             sb.AppendLine("1. **PICO Unity Integration SDK**：本机已解压到 `Packages/com.unity.xr.picoxr`（2.5.3）与 `Packages/com.unity.pico.livepreview`（1.0.5）。"
                 + "注意 `.gitignore` 刻意屏蔽了这两个目录（离线包分发），所以**其他成员 clone 后必须自己把同一个压缩包解压到 `Packages/`**，否则 PICO 脚本仍是空引用、真机会黑屏。");
@@ -143,7 +148,7 @@ namespace SpaceStationVR.MemberD.EditorTools
             sb.AppendLine("3. **72 Hz 档位**：刷新率在 Pico 设备端「设置 → 显示」或 PXR_Manager 中锁定；Unity 侧由 `StationPerformanceSettings` 把 targetFrameRate 设为 72。");
             sb.AppendLine("4. **打包**：`File → Build Settings → Android → Switch Platform → Build`（勾 Development Build 先跑一遍）。APK 体积大，禁止直接 Commit（`.gitignore` 已屏蔽），走 GitHub Releases 上传。");
             sb.AppendLine();
-            sb.AppendLine("## 5. 一键回退");
+            sb.AppendLine("## 6. 一键回退");
             sb.AppendLine();
             sb.AppendLine("本报告涉及的两个文件都在 Git 里：`ProjectSettings/ProjectSettings.asset`、`Assets/Settings/URP-PipelineAsset.asset`。");
             sb.AppendLine("如需回退，在 GitHub Desktop 里对这两个文件右键 `Discard Changes...` 即可。");
@@ -199,6 +204,68 @@ namespace SpaceStationVR.MemberD.EditorTools
             Debug.Log("[ProbeApi]\n" + sb);
             File.WriteAllText("Docs/_api_probe.txt", sb.ToString(), new UTF8Encoding(false));
             EditorApplication.Exit(0);
+        }
+
+        /// <summary>
+        /// PICO SDK 的构建期代码靠 EditorBuildSettings 里的配置对象取设置：
+        ///   PXR_XmlTools.GetSettings() -> EditorBuildSettings.TryGetConfigObject("Unity.XR.PXR.Settings")
+        /// 本工程是用 SDK 导入前的老基线建的，从来没注册过这个键，于是 GetSettings() 返回 null，
+        /// 打包时会 NRE，并且 AndroidManifest 里的 pvr.app.type=vr 等 meta-data 全部写不进去 —— 真机不进入 VR 模式。
+        /// 这里把配置对象补注册，并补齐 Platform 设置资产，避免 PlatformPreprocessor 也 NRE。
+        /// </summary>
+        static string EnsurePicoEditorWiring()
+        {
+            var sb = new StringBuilder();
+
+            // 1) 注册 XR 设置配置对象
+            const string picoSettingsPath = "Assets/XR/Settings/PXR_Settings.asset";
+            var picoSettings = AssetDatabase.LoadAssetAtPath<ScriptableObject>(picoSettingsPath);
+
+            if (picoSettings == null)
+            {
+                sb.AppendLine($"- **`Unity.XR.PXR.Settings` 配置对象**：⚠ 找不到 `{picoSettingsPath}`，无法注册。");
+            }
+            else
+            {
+                EditorBuildSettings.TryGetConfigObject("Unity.XR.PXR.Settings", out ScriptableObject existing);
+                if (existing == null)
+                {
+                    EditorBuildSettings.AddConfigObject("Unity.XR.PXR.Settings", picoSettings, true);
+                    sb.AppendLine("- **`Unity.XR.PXR.Settings` 配置对象**：✅ 本次已注册（此前缺失，导致打包 NRE 且 manifest 写不进 VR 标记）");
+                    Debug.Log("[PicoBuildConfigurator] 已注册 Unity.XR.PXR.Settings 配置对象");
+                }
+                else
+                {
+                    sb.AppendLine($"- **`Unity.XR.PXR.Settings` 配置对象**：✅ 已存在（{AssetDatabase.GetAssetPath(existing)}）");
+                }
+            }
+
+            // 2) Platform 设置资产（缺了会让 PlatformPreprocessor 抛 NRE；本项目不用 Pico 平台服务，appID 留空即可）
+            const string platformSettingPath = "Assets/Resources/PXR_PlatformSetting.asset";
+            if (!File.Exists(platformSettingPath))
+            {
+                var platformType = System.Type.GetType("Unity.XR.PXR.PXR_PlatformSetting, Unity.XR.PICO");
+                if (platformType == null)
+                {
+                    sb.AppendLine("- **`PXR_PlatformSetting`**：⚠ 找不到该类型，跳过。");
+                }
+                else
+                {
+                    var asset = ScriptableObject.CreateInstance(platformType);
+                    if (!AssetDatabase.IsValidFolder("Assets/Resources"))
+                        AssetDatabase.CreateFolder("Assets", "Resources");
+
+                    AssetDatabase.CreateAsset(asset, platformSettingPath);
+                    AssetDatabase.SaveAssets();
+                    sb.AppendLine($"- **`PXR_PlatformSetting`**：✅ 本次已创建 `{platformSettingPath}`（appID 留空：本项目不用 Pico 平台社交/排行榜服务）");
+                }
+            }
+            else
+            {
+                sb.AppendLine($"- **`PXR_PlatformSetting`**：✅ 已存在（`{platformSettingPath}`）");
+            }
+
+            return sb.ToString();
         }
 
         /// <summary>只读取、不改动，核对 XR Loader 与 PICO SDK 是否到位。</summary>

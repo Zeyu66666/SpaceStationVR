@@ -113,3 +113,37 @@ Unity 菜单 `Tools → Member D`：
 5. **⑤ 渲染 TestScene_D 全景图** —— 输出 `Docs/Screenshots/TestScene_D_Overview.png`。
 
 TestScene_D 操作：按 `1` 切换能源火花，`2` 切换氧气气泡，`3` 切换植物补光，`4` 模拟「全部修好」，`R` 整局重置（对应成员 C 的重置事件）。
+
+---
+
+## 8. Android Development Build 构建记录（✅ 已实际产出）
+
+| 项目 | 值 |
+| --- | --- |
+| 构建时间 | 2026-12-08 17:49 |
+| 产物 | `Builds/SpaceStationVR_Dev.apk`（41.3 MB，43,327,238 字节） |
+| 包名 | `com.DefaultCompany.SpaceStationVR` |
+| 脚本后端 / 架构 | IL2CPP / ARM64 |
+| minSdk / targetSdk | 29 / 33 |
+| 图形 API | Vulkan（首选）→ OpenGLES3（兜底） |
+| 构建结果 | ✅ 成功，**0 error**，11 warning |
+| 构建耗时 | 0.4 分钟（增量）/ 5.0 分钟（首次全量） |
+| 设备连接 | ❌ 当前 ADB 未检测到设备，尚未安装到真机 |
+
+### 已通过 APK 内 AndroidManifest 验证的项
+
+| meta-data | 值 | 含义 |
+| --- | --- | --- |
+| `pvr.app.type` | `vr` | ✅ 会被 Pico 识别为 VR 应用（关键项） |
+| `rendering_mode` | `0x1` | ✅ Multiview 单通道立体渲染 |
+| `pvr.sdk.version` | `XR Platform_2.5.3` | ✅ PICO SDK 版本正确 |
+| `color_Space` | 1 | ✅ Linear 色彩空间 |
+
+> 首轮构建曾出现 3 个 `NullReferenceException`（`PXR_BuildProcessor` / `PlatformPreprocessor` / `PXR_Manifest`），根因是工程缺少 `EditorBuildSettings` 中键为 `Unity.XR.PXR.Settings` 的配置对象，导致 PICO 的构建脚本取不到设置，AndroidManifest 里的 VR 标记写不进去。已在 `Tools → Member D → ②` 中补注册，复打包后 **0 error**，manifest 校验通过。
+
+### 装到 Pico Neo 3 的步骤
+
+1. 头显：`设置 → 通用 → 关于本机`，连点版本号 7 次开启开发者模式
+2. USB 连接电脑，头显里点「允许 USB 调试」
+3. 执行：`adb install -r Builds\SpaceStationVR_Dev.apk`
+4. 设备端把刷新率固定为 72 Hz 后再启动应用
