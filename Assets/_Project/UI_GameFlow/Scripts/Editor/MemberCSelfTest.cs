@@ -1,7 +1,7 @@
 using System.Collections.Generic;
+using System.Reflection;
 using UnityEditor;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using TMPro;
 using UnityEngine.XR.Interaction.Toolkit.UI;
@@ -9,11 +9,14 @@ using UnityEngine.XR.Interaction.Toolkit.UI;
 namespace StarPatrol.UI.EditorTools
 {
     /// <summary>
-    /// 提交前自检 + C-3 人工核对清单（菜单「星穹巡检官」下）。
-    /// 自检不依赖运行 Play，静态扫描场景/预制体并输出 PASS/FAIL。
+    /// 提交前自检（菜单「星穹巡检官 / ④」或命令行 -executeMethod BatchSelfTest）。
+    /// 覆盖评审提出的 P1/P2/P3 回归点：唯一状态机、遮光板引用序列化与真实位移、鼠标射线、120 秒边界。
     /// </summary>
     public static class MemberCSelfTest
     {
+        const string ScenePath = "Assets/_Project/UI_GameFlow/TestScene_C.unity";
+        const string PrefabDir = "Assets/_Project/UI_GameFlow/Prefabs";
+
         [MenuItem("星穹巡检官/④ 提交前自检(C-3)", false, 10)]
         public static void RunCheck()
         {
@@ -23,9 +26,8 @@ namespace StarPatrol.UI.EditorTools
         /// <summary>命令行自检：先打开成员 C 的测试场景再检查</summary>
         public static void BatchSelfTest()
         {
-            const string scenePath = "Assets/_Project/UI_GameFlow/TestScene_C.unity";
-            if (System.IO.File.Exists(scenePath))
-                UnityEditor.SceneManagement.EditorSceneManager.OpenScene(scenePath);
+            if (System.IO.File.Exists(ScenePath))
+                UnityEditor.SceneManagement.EditorSceneManager.OpenScene(ScenePath);
             RunCheckInternal(null);
         }
 
@@ -34,86 +36,24 @@ namespace StarPatrol.UI.EditorTools
             var issues = new List<string>();
             var ok = new List<string>();
 
-            // ---- 终端组件
             var root = GameObject.Find(HoloBoardBuilder.TerminalName);
-            if (root == null) issues.Add("场景里找不到 " + HoloBoardBuilder.TerminalName + "，请先运行「① 一键搭建」");
+            if (root == null)
+            {
+                issues.Add("场景里找不到 " + HoloBoardBuilder.TerminalName + "，请先运行「① 一键搭建」");
+            }
             else
             {
-                var canvas = root.GetComponent<Canvas>();
-                if (canvas == null || canvas.renderMode != RenderMode.WorldSpace) issues.Add("终端 Canvas 不是 World Space");
-                else ok.Add("Canvas = World Space");
-
-                if (root.GetComponent<TrackedDeviceGraphicRaycaster>() == null)
-                    issues.Add("缺少 TrackedDeviceGraphicRaycaster（手柄射线点不到 UI）");
-                else ok.Add("TrackedDeviceGraphicRaycaster 已挂载");
-
-                if (Mathf.Abs(root.transform.localScale.x - HoloBoardBuilder.CanvasScale) > 0.0001f)
-                    issues.Add("Canvas 缩放不是 0.002（当前 " + root.transform.localScale.x + "）");
-                else ok.Add("Canvas 缩放 = 0.002");
-
-                if (canvas != null && canvas.worldCamera == null) issues.Add("Canvas.worldCamera 为空（Event Camera 未指向主相机）");
-                else ok.Add("Event Camera = " + (canvas != null && canvas.worldCamera != null ? canvas.worldCamera.name : "-"));
-
-                // ---- 按钮事件连线
-                foreach (var b in root.GetComponentsInChildren<Button>(true))
-                {
-                    string n = b.gameObject.name;
-                    int cnt = b.onClick.GetPersistentEventCount();
-                    string target = "无（由 HoloUIManager 代码绑定）";
-                    if (cnt > 0 && b.onClick.GetPersistentTarget(0) != null)
-                        target = b.onClick.GetPersistentTarget(0).GetType().Name + "." + b.onClick.GetPersistentMethodName(0);
-                    if (cnt == 0 && root.GetComponent<HoloUIManager>() == null) issues.Add("按钮 " + n + " 既没连线也没有 HoloUIManager");
-                }
-                ok.Add("按钮 " + root.GetComponentsInChildren<Button>(true).Length + " 个已绑定（代码绑定 + Inspector 持久绑定双保险）");
-
-                // ---- 中文字体（用字体源文件判断，TMP 动态字体的 HasCharacter 在编辑器里总是 true）
-                var fallbackFont = root.GetComponentInChildren<TMP_Text>(true)?.font?.sourceFontFile;
-                int missing = 0;
-                foreach (var t in root.GetComponentsInChildren<TMP_Text>(true))
-                {
-                    if (t.font == null) { missing++; continue; }
-                    var src = t.font.sourceFontFile ?? fallbackFont;
-                    if (src == null) { missing++; continue; }
-                    foreach (char c in t.text)
-                    {
-                        if (char.IsWhiteSpace(c)) continue;
-                        if (!src.HasCharacter(c)) { missing++; break; }
-                    }
-                }
-                if (missing > 0) issues.Add("有 " + missing + " 个 TMP 文本缺字（中文会显示成 □），请运行「③ 仅重建中文字体资产」后重新搭建");
-                else ok.Add("所有 TMP 文本的字体都包含所用汉字");
-
-                // ---- 状态机
-                var mgr = root.GetComponent<StationMissionManager>();
-                if (mgr == null) issues.Add("终端上没有 StationMissionManager");
-                else
-                {
-                    if (mgr.sciencePanels == null || mgr.sciencePanels.Count != 3) issues.Add("科普卡片数组不是 3 个");
-                    if (mgr.resultPanel == null) issues.Add("结算面板未绑定");
-                    ok.Add("状态机：灯 " + (mgr.cabinLights == null ? 0 : mgr.cabinLights.Count) + " 盏，事件 5 个");
-                }
-
-                // ---- 舷窗
-                var top = GameObject.Find("Window_Shutter_Top");
-                var bottom = GameObject.Find("Window_Shutter_Bottom");
-                if (top == null || bottom == null) issues.Add("缺少 Window_Shutter_Top / Window_Shutter_Bottom");
-                else ok.Add("上下遮光板已就位");
+                CheckCanvas(root, issues, ok);
+                CheckButtons(root, issues, ok);
+                CheckFonts(root, issues, ok);
+                CheckManager(root, issues, ok);
+                CheckShutters(issues, ok);
             }
 
-            // ---- EventSystem
-            var es = Object.FindObjectOfType<UnityEngine.EventSystems.EventSystem>();
-            if (es == null) issues.Add("场景没有 EventSystem");
-            else if (es.GetComponent<TrackedDeviceGraphicRaycaster>() == null && es.GetComponent<UnityEngine.XR.Interaction.Toolkit.UI.XRUIInputModule>() == null)
-                issues.Add("EventSystem 缺少 XRUIInputModule");
-            else ok.Add("EventSystem + XRUIInputModule 就位");
+            CheckEventSystem(issues, ok);
+            CheckPrefabs(issues, ok);
+            CheckGradeBoundary(issues, ok);
 
-            // ---- 预制体
-            if (!System.IO.File.Exists("Assets/_Project/UI_GameFlow/Prefabs/Station_HoloTerminal.prefab"))
-                issues.Add("Prefabs/Station_HoloTerminal.prefab 不存在");
-            if (!System.IO.File.Exists("Assets/_Project/UI_GameFlow/Prefabs/StationMissionManager.prefab"))
-                issues.Add("Prefabs/StationMissionManager.prefab 不存在");
-
-            // ---- 输出
             var sb = new System.Text.StringBuilder();
             sb.AppendLine("===== 成员 C 提交前自检 =====");
             foreach (var s in ok) sb.AppendLine("PASS  " + s);
@@ -123,21 +63,239 @@ namespace StarPatrol.UI.EditorTools
             if (!Application.isBatchMode) EditorUtility.DisplayDialog("成员 C 自检", sb.ToString(), "知道了");
         }
 
+        // ------------------------------------------------------------------ 逐项
+        static void CheckCanvas(GameObject root, List<string> issues, List<string> ok)
+        {
+            var canvas = root.GetComponent<Canvas>();
+            if (canvas == null || canvas.renderMode != RenderMode.WorldSpace) issues.Add("终端 Canvas 不是 World Space");
+            else ok.Add("Canvas = World Space");
+
+            if (root.GetComponent<TrackedDeviceGraphicRaycaster>() == null)
+                issues.Add("缺少 TrackedDeviceGraphicRaycaster（手柄射线点不到 UI）");
+            else ok.Add("TrackedDeviceGraphicRaycaster 已挂载（手柄射线）");
+
+            var mouseRc = root.GetComponent<GraphicRaycaster>();
+            if (mouseRc == null || !mouseRc.enabled)
+                issues.Add("缺少或禁用了 GraphicRaycaster（鼠标点不到 UI，桌面自测做不了）—— 评审 P2");
+            else ok.Add("GraphicRaycaster 已挂载并启用（鼠标自测）");
+
+            if (Mathf.Abs(root.transform.localScale.x - HoloBoardBuilder.CanvasScale) > 0.0001f)
+                issues.Add("Canvas 缩放不是 0.002（当前 " + root.transform.localScale.x + "）");
+            else ok.Add("Canvas 缩放 = 0.002");
+
+            if (canvas != null && canvas.worldCamera == null) issues.Add("Canvas.worldCamera 为空（Event Camera 未指向主相机）");
+            else ok.Add("Event Camera = " + (canvas != null && canvas.worldCamera != null ? canvas.worldCamera.name : "-"));
+        }
+
+        static void CheckButtons(GameObject root, List<string> issues, List<string> ok)
+        {
+            var ui = root.GetComponent<HoloUIManager>();
+            foreach (var b in root.GetComponentsInChildren<Button>(true))
+            {
+                string n = b.gameObject.name;
+                bool wiredByCode = ui != null && (n == "Btn_Start" || n == "Btn_Assay" || n.StartsWith("Btn_CloseScience"));
+                bool wiredByInspector = b.onClick.GetPersistentEventCount() > 0;
+                if (!wiredByCode && !wiredByInspector) issues.Add("按钮 " + n + " 没有任何事件绑定");
+                if (b.GetComponentInChildren<TMP_Text>(true) == null) issues.Add("按钮 " + n + " 没有文字子物体");
+            }
+            ok.Add("按钮 " + root.GetComponentsInChildren<Button>(true).Length + " 个：文案子物体与 onClick 均在");
+        }
+
+        static void CheckFonts(GameObject root, List<string> issues, List<string> ok)
+        {
+            // TMP 动态字体的 HasCharacter 在编辑器里恒为 true，必须用字体源文件查
+            var fallbackFont = root.GetComponentInChildren<TMP_Text>(true)?.font?.sourceFontFile;
+            int missing = 0;
+            foreach (var t in root.GetComponentsInChildren<TMP_Text>(true))
+            {
+                if (t.font == null) { missing++; continue; }
+                var src = t.font.sourceFontFile ?? fallbackFont;
+                if (src == null) { missing++; continue; }
+                foreach (char c in t.text)
+                {
+                    if (char.IsWhiteSpace(c)) continue;
+                    if (!src.HasCharacter(c)) { missing++; break; }
+                }
+            }
+            if (missing > 0) issues.Add("有 " + missing + " 个 TMP 文本缺字（中文会显示成 □），请运行「③ 仅重建中文字体资产」后重新搭建");
+            else ok.Add("所有 TMP 文本的字体都包含所用汉字");
+        }
+
+        static void CheckManager(GameObject root, List<string> issues, List<string> ok)
+        {
+            var all = Object.FindObjectsOfType<StationMissionManager>();
+            if (all.Length == 0) { issues.Add("场景里没有 StationMissionManager"); return; }
+            if (all.Length > 1)
+            {
+                var names = new List<string>();
+                foreach (var m in all) names.Add(m.name);
+                issues.Add("场景里有 " + all.Length + " 个 StationMissionManager（" + string.Join(" / ", names.ToArray()) +
+                           "），会出现两套任务状态 —— 评审 P1");
+            }
+            else ok.Add("StationMissionManager 全场唯一：" + all[0].name);
+
+            var mgr = root.GetComponent<StationMissionManager>();
+            if (mgr == null) issues.Add("状态机不在终端上（终端与状态机应同一个 Prefab）");
+            else ok.Add("状态机与终端同一物体，UI 可直接取用");
+
+            var any = all[0];
+            if (any.sciencePanels == null || any.sciencePanels.Count != 3) issues.Add("科普卡片数组不是 3 个");
+            if (any.resultPanel == null) issues.Add("结算面板未绑定");
+            if (any.cabinLights == null || any.cabinLights.Count == 0) issues.Add("状态机没有绑定任何舱灯");
+            else ok.Add("状态机：灯 " + any.cabinLights.Count + " 盏，事件 5 个");
+        }
+
+        /// <summary>P1 回归：引用必须序列化在场景里，且开窗真的位移 + 收拢到 18%</summary>
+        static void CheckShutters(List<string> issues, List<string> ok)
+        {
+            var mgr = Object.FindObjectOfType<StationMissionManager>();
+            if (mgr == null) return;
+
+            if (mgr.shutters == null || mgr.shutters.Length < 2)
+            {
+                issues.Add("遮光板引用没保存到场景（shutters 为空）—— 评审 P1");
+                return;
+            }
+
+            for (int i = 0; i < mgr.shutters.Length; i++)
+            {
+                var s = mgr.shutters[i];
+                if (s == null || s.board == null || s.closedMarker == null || s.openMarker == null)
+                {
+                    issues.Add("遮光板 " + (s == null ? "#" + i : s.label) + " 的 board / Closed / Open 有缺失");
+                    return;
+                }
+            }
+            ok.Add("两块遮光板的 board + Closed + Open 标记都已序列化进场景（4 个标记）");
+
+            // 跑一遍真实位移验证：先全部采样，再统一比对（不能边测边复位，否则会误伤另一块板）
+            int n = mgr.shutters.Length;
+            var boards = new Transform[n];
+            var closedPos = new Vector3[n];
+            var closedScale = new Vector3[n];
+            var openPos = new Vector3[n];
+            var openScale = new Vector3[n];
+            var restoredPos = new Vector3[n];
+            var restoredScale = new Vector3[n];
+
+            mgr.RestoreShutters();
+            for (int i = 0; i < n; i++)
+            {
+                boards[i] = mgr.shutters[i].board;
+                closedPos[i] = boards[i].localPosition;
+                closedScale[i] = boards[i].localScale;
+            }
+
+            mgr.ApplyShutterProgress(1f);
+            for (int i = 0; i < n; i++)
+            {
+                openPos[i] = boards[i].localPosition;
+                openScale[i] = boards[i].localScale;
+            }
+
+            mgr.RestoreShutters();
+            for (int i = 0; i < n; i++)
+            {
+                restoredPos[i] = boards[i].localPosition;
+                restoredScale[i] = boards[i].localScale;
+            }
+
+            bool movedAll = true, scaledAll = true, restoredAll = true;
+            for (int i = 0; i < n; i++)
+            {
+                var s = mgr.shutters[i];
+                float expectedY = s.initialLocalScale.y * mgr.shutterClosedHeightRatio;
+
+                if (Vector3.Distance(openPos[i], closedPos[i]) < 0.01f)
+                {
+                    movedAll = false;
+                    issues.Add("遮光板 " + s.label + " 开窗后没有位移（评审 P1 复现）");
+                }
+                if (Mathf.Abs(openScale[i].y - expectedY) > 0.01f * Mathf.Max(1f, expectedY))
+                {
+                    scaledAll = false;
+                    issues.Add("遮光板 " + s.label + " 高度没有收到 " + (mgr.shutterClosedHeightRatio * 100f).ToString("F0") +
+                               "%（期望 " + expectedY.ToString("F3") + "，实际 " + openScale[i].y.ToString("F3") + "）");
+                }
+                if (Vector3.Distance(restoredPos[i], closedPos[i]) > 0.001f ||
+                    Vector3.Distance(restoredScale[i], closedScale[i]) > 0.001f)
+                {
+                    restoredAll = false;
+                    issues.Add("遮光板 " + s.label + " 复位后没有回到 Closed 全高");
+                }
+            }
+            if (movedAll) ok.Add("开窗位移生效：两块板都沿 Closed→Open 标记移动");
+            if (scaledAll) ok.Add("收拢生效：两块板高度收到初始的 " + (mgr.shutterClosedHeightRatio * 100f).ToString("F0") + "%");
+            if (restoredAll) ok.Add("复位可回到 Closed 且高度还原（支持连续多轮）");
+        }
+
+        static void CheckEventSystem(List<string> issues, List<string> ok)
+        {
+            var es = Object.FindObjectOfType<UnityEngine.EventSystems.EventSystem>();
+            if (es == null)
+            {
+                issues.Add("场景没有 EventSystem");
+                return;
+            }
+            var xr = es.GetComponent<XRUIInputModule>();
+            if (xr == null) { issues.Add("EventSystem 缺少 XRUIInputModule"); return; }
+            if (!xr.enableMouseInput) issues.Add("XRUIInputModule 的鼠标输入被关闭（桌面点不了）");
+            else ok.Add("EventSystem：XRUIInputModule（XR + 鼠标 + 触摸均已启用）");
+        }
+
+        static void CheckPrefabs(List<string> issues, List<string> ok)
+        {
+            if (!System.IO.File.Exists(PrefabDir + "/Station_HoloTerminal.prefab"))
+                issues.Add("Prefabs/Station_HoloTerminal.prefab 不存在");
+            else ok.Add("Station_HoloTerminal.prefab 存在");
+
+            if (System.IO.File.Exists(PrefabDir + "/StationMissionManager.prefab"))
+                issues.Add("Prefabs/StationMissionManager.prefab 仍然存在，会和终端里的状态机形成两套 —— 评审 P1，请删除");
+            else ok.Add("没有多余的 StationMissionManager.prefab（状态机唯一）");
+        }
+
+        /// <summary>P3 回归：恰好 120 秒必须评 A，119.9 评 S</summary>
+        static void CheckGradeBoundary(List<string> issues, List<string> ok)
+        {
+            var mgr = Object.FindObjectOfType<StationMissionManager>();
+            if (mgr == null) return;
+
+            var prop = typeof(StationMissionManager).GetProperty("TotalTime",
+                BindingFlags.Public | BindingFlags.Instance);
+            object old = prop.GetValue(mgr);
+
+            prop.SetValue(mgr, mgr.sRankSeconds);            // 恰好 120
+            string atBoundary = mgr.Grade;
+
+            prop.SetValue(mgr, mgr.sRankSeconds - 0.1f);      // 119.9
+            string below = mgr.Grade;
+
+            prop.SetValue(mgr, old);
+
+            if (atBoundary != "A") issues.Add("总耗时恰好 " + mgr.sRankSeconds + " 秒评成了 " + atBoundary + "，应评 A —— 评审 P3");
+            else ok.Add("评级边界正确：" + mgr.sRankSeconds + " 秒 = A，119.9 秒 = S");
+
+            if (below != "S") issues.Add("总耗时 119.9 秒没评 S（实际 " + below + "）");
+        }
+
         [MenuItem("星穹巡检官/⑤ 打印 C-3 人工核对清单", false, 11)]
         public static void PrintChecklist()
         {
             const string text =
                 "C-3 人工核对清单（逐条打勾后再 Commit）：\n" +
-                "1. Play 后点「开始巡检」，欢迎页消失、主界面出现，三个状态显示红色「故障待修」。\n" +
-                "2. 点 StationMissionManager 组件 ⋮ → CompletePowerRepair()：灯由红光切冷白、停止闪烁，弹出能源科普卡。\n" +
-                "3. 点「我懂了」关闭卡片；再调 CompleteLifeRepair() / CompleteBioRepair()，每次只弹一张卡。\n" +
-                "4. 三个修完：舷窗上下板沿竖直轴收拢到 18% 高度（约 2 秒），随后弹出结算页（S/A + 耗时 + 徽章）。\n" +
-                "5. 点「再次巡检」：计时归零、灯恢复红光、遮光板回到 Closed、科普卡与结算页全部隐藏。\n" +
-                "6. 再完整跑一轮（验证连续两轮复位无残留）。\n" +
-                "7. Pico 真机：射线指到「开始巡检」能点，文字无 □ 方块。\n" +
-                "8. GitHub Desktop 检查 Changes：只有 Assets/_Project/UI_GameFlow/ 下的文件，没有 MainStation.unity。";
+                "0. 菜单「⑥ 维修测试面板」打开窗口，准备按按钮。\n" +
+                "1. Play 后点「开始巡检」：欢迎页消失、主界面出现，三个状态显示红色「故障待修」。\n" +
+                "2. 按「能源 CompletePowerRepair」：灯由红光切冷白并停止闪烁，弹出能源科普卡。\n" +
+                "3. 「我懂了」关卡片；再按生保 / 实验，每次只弹一张卡。\n" +
+                "4. 三个修完：舷窗上下板沿 Closed→Open 标记移动，高度收到 18%（约 2 秒），随后弹出结算页。\n" +
+                "5. 按「整局重置」：计时归零、灯恢复红光、遮光板回到 Closed 全高、卡片与结算页全隐藏。\n" +
+                "6. 连跑第二轮（必须再验证一次遮光板真的动了，不是原地不动）。\n" +
+                "7. P2 专项：第二轮把能源留在最后修 → 灯必须变冷白。\n" +
+                "8. 鼠标自测：在 Game 视图用鼠标点「开始巡检」，应能点中（GraphicRaycaster 已开）。\n" +
+                "9. 真机：射线点到按钮、文字无 □。\n" +
+                "10. GitHub Desktop 检查 Changes：只有 UI_GameFlow 目录，没有 MainStation.unity。";
             Debug.Log(text);
-            EditorUtility.DisplayDialog("C-3 核对清单", text, "复制到笔记");
+            EditorUtility.DisplayDialog("C-3 核对清单", text, "知道了");
         }
     }
 }
