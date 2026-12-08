@@ -12,50 +12,25 @@ namespace StarPatrol.UI
     /// </summary>
     public class StationMissionSmokeDriver : MonoBehaviour
     {
-        /// <summary>进入 Play 会触发域重载，静态字段会清零，所以标志放在 SessionState 里</summary>
         const string ArmedKey = "[C] SmokeArmed";
+        const string AutoQuitKey = "[C] SmokeAutoQuit";
+        const string ResultPathKey = "[C] SmokeResultPath";
 
+        /// <summary>是否启动测试（进入 Play 会触发域重载，静态字段会清零，所以放 SessionState）</summary>
         public static bool Armed
         {
-#if UNITY_EDITOR
             get { return UnityEditor.SessionState.GetBool(ArmedKey, false); }
             set { UnityEditor.SessionState.SetBool(ArmedKey, value); }
-#else
-            get { return false; }
-            set { }
-#endif
         }
+
+        public static bool AutoQuit
+        {
+            get { return UnityEditor.SessionState.GetBool(AutoQuitKey, false); }
+            set { UnityEditor.SessionState.SetBool(AutoQuitKey, value); }
+        }
+
         public static bool Finished;
         public static string Report = "";
-
-        const string ReportKey = "[C] SmokeReport";
-        const string DoneKey = "[C] SmokeDone";
-
-        /// <summary>结果写进 SessionState，跨域重载也不会丢；同时落盘给批处理读取</summary>
-        static void Publish(string report)
-        {
-            Report = report;
-            Finished = true;
-            Debug.Log("[C][SMOKE] " + report);
-#if UNITY_EDITOR
-            UnityEditor.SessionState.SetString("[C] SmokeReport", report);
-
-            string autoQuit = UnityEditor.SessionState.GetBool("[C] SmokeArmed", false) ? "1" : "0";
-            string path = UnityEditor.SessionState.GetString("[C] SmokeResultPath", "");
-            if (!string.IsNullOrEmpty(path))
-            {
-                try { System.IO.File.WriteAllText(path, report, new System.Text.UTF8Encoding(false)); }
-                catch (System.Exception e) { Debug.LogWarning("[C][SMOKE] 写结果失败：" + e.Message); }
-            }
-
-            if (autoQuit == "1")
-            {
-                bool fail = report.Contains("FAIL");
-                Debug.Log("[C][SMOKE] 批处理收尾，退出码 " + (fail ? 1 : 0));
-                UnityEditor.EditorApplication.Exit(fail ? 1 : 0);
-            }
-#endif
-        }
 
         readonly StringBuilder _log = new StringBuilder();
         int _fail;
@@ -78,7 +53,7 @@ namespace StarPatrol.UI
             Finished = true;
         }
 
-        /// <summary>兜底：异常卡住时也要出结果并退出，别让批处理挂在 Play 里</summary>
+        /// <summary>兜底：异常卡住时也要出结果，别让批处理挂在 Play 里</summary>
         IEnumerator Watchdog(float seconds)
         {
             yield return new WaitForSecondsRealtime(seconds);
@@ -104,11 +79,15 @@ namespace StarPatrol.UI
             if (m == null) { _fail++; _log.AppendLine("FAIL  场景里没有 StationMissionManager 实例"); Publish(Done()); yield break; }
             Assert(m.shutters != null && m.shutters.Length == 2, "遮光板引用已序列化（2 块）");
             if (m.shutters == null || m.shutters.Length < 2) { Publish(Done()); yield break; }
+            AssertShutterRefs(m);
 
-            var b0 = m.shutters[0].board;
-            var b1 = m.shutters[1].board;
-            Vector3 closedPos0 = b0.localPosition, closedScale0 = b0.localScale;
-            Vector3 closedPos1 = b1.localPosition, closedScale1 = b1.localScale;
+            Vector3[] closedPos = new Vector3[2];
+            Vector3[] closedScale = new Vector3[2];
+            for (int i = 0; i < 2; i++)
+            {
+                closedPos[i] = m.shutters[i].board.position;
+                closedScale[i] = m.shutters[i].board.localScale;
+            }
 
             // ---------------- 第 1 轮：能源留到最后修（P2 回归用例）
             m.StartMission();
@@ -118,11 +97,12 @@ namespace StarPatrol.UI
             yield return null;
             m.CompletePowerRepair();
             yield return null;
+
             Assert(m.IsPowerFixed && m.IsLifeFixed && m.IsBioFixed, "第一轮三站均记为已修复");
             AssertLightsNormal(m, "第一轮：能源是最后一站，舱灯仍变冷白");
-            Assert(!m.IsWindowOpening || true, "第一轮：开窗协程已启动");
+            // 直接断言协程状态，不能用 “|| true” 这种恒真表达式
+            Assert(m.IsWindowOpening, "第一轮：全部修复后开窗协程已启动");
 
-            // 等开窗动画（shutterDelay + shutterDuration + 余量）
             yield return new WaitForSeconds(m.shutterDelay + m.shutterDuration + 1.2f);
             AssertShuttersOpen(m, "第一轮");
             Assert(m.resultPanel != null && m.resultPanel.activeSelf, "第一轮：结算面板已弹出");
@@ -133,7 +113,7 @@ namespace StarPatrol.UI
             Assert(m.FixedCount == 0, "重置：三站进度清零");
             Assert(m.ElapsedSeconds < 0.01f, "重置：计时清零");
             AssertLightsAlarm(m, "重置：舱灯回到红光警报");
-            AssertShuttersClosed(b0, b1, closedPos0, closedScale0, closedPos1, closedScale1, "重置");
+            AssertShuttersClosed(m, closedPos, closedScale, "重置");
             Assert(m.resultPanel != null && !m.resultPanel.activeSelf, "重置：结算面板已隐藏");
 
             // ---------------- 第 2 轮：正常顺序（能源最先）
@@ -147,13 +127,11 @@ namespace StarPatrol.UI
             yield return new WaitForSeconds(m.shutterDelay + m.shutterDuration + 1.2f);
             AssertShuttersOpen(m, "第二轮");
 
-            // 再重置一次，确认可循环
             m.RestartMission();
             yield return null;
-            AssertShuttersClosed(b0, b1, closedPos0, closedScale0, closedPos1, closedScale1, "第三轮重置");
+            AssertShuttersClosed(m, closedPos, closedScale, "第三轮重置");
 
             Publish(Done());
-            Debug.Log("[C][SMOKE] " + Report);
             yield return new WaitForSeconds(0.2f);
         }
 
@@ -166,7 +144,41 @@ namespace StarPatrol.UI
             return sb.ToString();
         }
 
+        /// <summary>结果落盘 / 打印，批处理时退出编辑器</summary>
+        static void Publish(string report)
+        {
+            Finished = true;
+            Report = report;
+            Debug.Log("[C][SMOKE] " + report);
+
+            string path = UnityEditor.SessionState.GetString(ResultPathKey, "");
+            if (!string.IsNullOrEmpty(path))
+            {
+                try { System.IO.File.WriteAllText(path, report, new System.Text.UTF8Encoding(false)); }
+                catch (System.Exception e) { Debug.LogWarning("[C][SMOKE] 写结果失败：" + e.Message); }
+            }
+
+            if (AutoQuit)
+            {
+                bool fail = report.Contains("FAIL");
+                Debug.Log("[C][SMOKE] 批处理收尾，退出码 " + (fail ? 1 : 0));
+                UnityEditor.EditorApplication.Exit(fail ? 1 : 0);
+            }
+        }
+
         // ------------------------------------------------------------------ 断言工具
+        void AssertShutterRefs(StationMissionManager m)
+        {
+            for (int i = 0; i < m.shutters.Length; i++)
+            {
+                var s = m.shutters[i];
+                Assert(s != null && s.board != null && s.closedMarker != null && s.openMarker != null,
+                       "遮光板 " + (s == null ? "#" + i : s.label) + "：board / Closed / Open 均已绑定");
+            }
+            Assert(m.shutters[0].board != null && m.shutters[0].board.name.Contains("Top"),
+                   "上遮光板板件 = Window_Shutter_Top 本身");
+        }
+
         void AssertLightsNormal(StationMissionManager m, string what)
         {
             bool all = m.cabinLights != null && m.cabinLights.Count > 0;
@@ -183,26 +195,36 @@ namespace StarPatrol.UI
             Assert(all, what);
         }
 
+        /// <summary>动画结束后：板件必须落在 Open 标记上，缩放比例按实际 collapseAxis 核对</summary>
         void AssertShuttersOpen(StationMissionManager m, string tag)
         {
             for (int i = 0; i < m.shutters.Length; i++)
             {
                 var s = m.shutters[i];
-                float moved = Vector3.Distance(s.board.localPosition, s.closedMarker.localPosition);
-                float expectedY = s.initialLocalScale.y * m.shutterClosedHeightRatio;
-                Assert(moved > 0.05f, tag + "：" + s.label + " 已离开 Closed 标记（位移 " + moved.ToString("F3") + "）");
-                Assert(Mathf.Abs(s.board.localScale.y - expectedY) < 0.01f * Mathf.Max(1f, expectedY),
-                       tag + "：" + s.label + " 高度 = 初始的 " + (m.shutterClosedHeightRatio * 100f).ToString("F0") +
-                       "%（" + s.board.localScale.y.ToString("F3") + "）");
+                Vector3 target = s.openMarker.position;
+                float dist = Vector3.Distance(s.board.position, target);
+                Assert(dist <= 0.05f, tag + "：" + s.label + " 已到达 Open 标记（偏差 " + dist.ToString("F3") + " 米）");
+
+                int axis = Mathf.Clamp(s.collapseAxis, 0, 2);
+                float expected = s.initialLocalScale[axis] * m.shutterClosedHeightRatio;
+                float actual = s.board.localScale[axis];
+                Assert(Mathf.Abs(actual - expected) <= 0.02f * Mathf.Max(0.01f, expected) + 0.005f,
+                       tag + "：" + s.label + " 沿 " + "XYZ"[axis] + " 轴收到 " +
+                       (m.shutterClosedHeightRatio * 100f).ToString("F0") + "%（" + actual.ToString("F3") + "）");
+
+                Assert(m.HasReachedOpenMarker(i), tag + "：" + s.label + " HasReachedOpenMarker() 为真");
             }
         }
 
-        void AssertShuttersClosed(Transform b0, Transform b1, Vector3 p0, Vector3 s0, Vector3 p1, Vector3 s1, string tag)
+        void AssertShuttersClosed(StationMissionManager m, Vector3[] closedPos, Vector3[] closedScale, string tag)
         {
-            Assert(Vector3.Distance(b0.localPosition, p0) < 0.001f && Vector3.Distance(b0.localScale, s0) < 0.001f,
-                   tag + "：上遮光板回到 Closed 全高");
-            Assert(Vector3.Distance(b1.localPosition, p1) < 0.001f && Vector3.Distance(b1.localScale, s1) < 0.001f,
-                   tag + "：下遮光板回到 Closed 全高");
+            for (int i = 0; i < m.shutters.Length; i++)
+            {
+                var s = m.shutters[i];
+                bool posOk = Vector3.Distance(s.board.position, closedPos[i]) < 0.005f;
+                bool scaleOk = Vector3.Distance(s.board.localScale, closedScale[i]) < 0.005f;
+                Assert(posOk && scaleOk, tag + "：" + s.label + " 回到闭合位置与原始高度");
+            }
         }
 
         static float ColorDistance(Color a, Color b)

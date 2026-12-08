@@ -53,6 +53,7 @@ namespace StarPatrol.UI.EditorTools
             CheckEventSystem(issues, ok);
             CheckPrefabs(issues, ok);
             CheckGradeBoundary(issues, ok);
+            CheckSmokeFlags(issues, ok);
 
             var sb = new System.Text.StringBuilder();
             sb.AppendLine("===== 成员 C 提交前自检 =====");
@@ -78,6 +79,22 @@ namespace StarPatrol.UI.EditorTools
             if (mouseRc == null || !mouseRc.enabled)
                 issues.Add("缺少或禁用了 GraphicRaycaster（鼠标点不到 UI，桌面自测做不了）—— 评审 P2");
             else ok.Add("GraphicRaycaster 已挂载并启用（鼠标自测）");
+
+            // 画布朝向：正面(+Z)必须大致朝相机，否则再开 ignoreReversedGraphics 也只是兜底
+            var cam = Camera.main != null ? Camera.main : Object.FindObjectOfType<Camera>();
+            if (cam == null) issues.Add("场景里没有相机，无法判断画布朝向");
+            else
+            {
+                Vector3 toCam = cam.transform.position - root.transform.position;
+                float dot = Vector3.Dot(root.transform.forward, toCam.normalized);
+                bool reversedOk = mouseRc == null || !mouseRc.ignoreReversedGraphics;
+                if (dot < 0.3f && !reversedOk)
+                    issues.Add("画布正面没有朝向相机（dot=" + dot.ToString("F2") +
+                               "），鼠标射线会被 ignoreReversedGraphics 挡掉 —— 评审 P2");
+                else if (dot < 0.3f)
+                    issues.Add("画布正面没有朝向相机（dot=" + dot.ToString("F2") + "），只是靠关闭反向过滤兜底，建议修正朝向");
+                else ok.Add("画布正面朝向相机（dot=" + dot.ToString("F2") + "）");
+            }
 
             if (Mathf.Abs(root.transform.localScale.x - HoloBoardBuilder.CanvasScale) > 0.0001f)
                 issues.Add("Canvas 缩放不是 0.002（当前 " + root.transform.localScale.x + "）");
@@ -168,7 +185,17 @@ namespace StarPatrol.UI.EditorTools
             }
             ok.Add("两块遮光板的 board + Closed + Open 标记都已序列化进场景（4 个标记）");
 
-            // 跑一遍真实位移验证：先全部采样，再统一比对（不能边测边复位，否则会误伤另一块板）
+            // 板件必须是 Window_Shutter_Top/_Bottom 节点本身，标记是同级的完整名称
+            bool boardIsNode = false;
+            foreach (var s in mgr.shutters)
+                if (s.board.name.StartsWith("Window_Shutter_") && s.closedMarker.name.Contains("Closed")
+                    && s.openMarker.name.Contains("Open") && s.closedMarker.parent == s.board.parent)
+                    boardIsNode = true;
+            if (!boardIsNode)
+                issues.Add("遮光板没有按真实 FBX 结构绑定（板件 = Window_Shutter_xxx 节点，标记同级完整名称）—— 评审 P1");
+            else ok.Add("绑定结构正确：板件即 Window_Shutter_xxx 节点，Closed/Open 标记与其同级");
+
+            // 位移与收拢验证：先全部采样，再统一比对（不能边测边复位，否则会误伤另一块板）
             int n = mgr.shutters.Length;
             var boards = new Transform[n];
             var closedPos = new Vector3[n];
@@ -182,21 +209,21 @@ namespace StarPatrol.UI.EditorTools
             for (int i = 0; i < n; i++)
             {
                 boards[i] = mgr.shutters[i].board;
-                closedPos[i] = boards[i].localPosition;
+                closedPos[i] = boards[i].position;
                 closedScale[i] = boards[i].localScale;
             }
 
             mgr.ApplyShutterProgress(1f);
             for (int i = 0; i < n; i++)
             {
-                openPos[i] = boards[i].localPosition;
+                openPos[i] = boards[i].position;
                 openScale[i] = boards[i].localScale;
             }
 
             mgr.RestoreShutters();
             for (int i = 0; i < n; i++)
             {
-                restoredPos[i] = boards[i].localPosition;
+                restoredPos[i] = boards[i].position;
                 restoredScale[i] = boards[i].localScale;
             }
 
@@ -204,28 +231,37 @@ namespace StarPatrol.UI.EditorTools
             for (int i = 0; i < n; i++)
             {
                 var s = mgr.shutters[i];
-                float expectedY = s.initialLocalScale.y * mgr.shutterClosedHeightRatio;
+                int axis = Mathf.Clamp(s.collapseAxis, 0, 2);
+                float expected = s.initialLocalScale[axis] * mgr.shutterClosedHeightRatio;
 
-                if (Vector3.Distance(openPos[i], closedPos[i]) < 0.01f)
+                if (Vector3.Distance(openPos[i], closedPos[i]) < 0.05f)
                 {
                     movedAll = false;
                     issues.Add("遮光板 " + s.label + " 开窗后没有位移（评审 P1 复现）");
                 }
-                if (Mathf.Abs(openScale[i].y - expectedY) > 0.01f * Mathf.Max(1f, expectedY))
+                if (Vector3.Distance(openPos[i], s.openMarker.position) > 0.05f)
+                {
+                    movedAll = false;
+                    issues.Add("遮光板 " + s.label + " 没有落在 Open 标记上（偏差 " +
+                               Vector3.Distance(openPos[i], s.openMarker.position).ToString("F3") + " 米）");
+                }
+                if (Mathf.Abs(openScale[i][axis] - expected) > 0.02f * Mathf.Max(0.01f, expected) + 0.005f)
                 {
                     scaledAll = false;
-                    issues.Add("遮光板 " + s.label + " 高度没有收到 " + (mgr.shutterClosedHeightRatio * 100f).ToString("F0") +
-                               "%（期望 " + expectedY.ToString("F3") + "，实际 " + openScale[i].y.ToString("F3") + "）");
+                    issues.Add("遮光板 " + s.label + " 沿 " + "XYZ"[axis] + " 轴没有收到 " +
+                               (mgr.shutterClosedHeightRatio * 100f).ToString("F0") + "%（期望 " +
+                               expected.ToString("F3") + "，实际 " + openScale[i][axis].ToString("F3") + "）");
                 }
-                if (Vector3.Distance(restoredPos[i], closedPos[i]) > 0.001f ||
-                    Vector3.Distance(restoredScale[i], closedScale[i]) > 0.001f)
+                if (Vector3.Distance(restoredPos[i], closedPos[i]) > 0.005f ||
+                    Vector3.Distance(restoredScale[i], closedScale[i]) > 0.005f)
                 {
                     restoredAll = false;
                     issues.Add("遮光板 " + s.label + " 复位后没有回到 Closed 全高");
                 }
             }
-            if (movedAll) ok.Add("开窗位移生效：两块板都沿 Closed→Open 标记移动");
-            if (scaledAll) ok.Add("收拢生效：两块板高度收到初始的 " + (mgr.shutterClosedHeightRatio * 100f).ToString("F0") + "%");
+            if (movedAll) ok.Add("开窗位移生效：两块板都从 Closed 移到 Open 标记");
+            if (scaledAll) ok.Add("收拢生效：两块板沿实际 collapseAxis 收到初始的 " +
+                                  (mgr.shutterClosedHeightRatio * 100f).ToString("F0") + "%");
             if (restoredAll) ok.Add("复位可回到 Closed 且高度还原（支持连续多轮）");
         }
 
@@ -276,6 +312,20 @@ namespace StarPatrol.UI.EditorTools
             else ok.Add("评级边界正确：" + mgr.sRankSeconds + " 秒 = A，119.9 秒 = S");
 
             if (below != "S") issues.Add("总耗时 119.9 秒没评 S（实际 " + below + "）");
+        }
+
+        /// <summary>P3 回归：菜单入口必须真的启动测试（启动标志与退出标志分离），而不是看 isBatchMode</summary>
+        static void CheckSmokeFlags(List<string> issues, List<string> ok)
+        {
+            string detail;
+            bool menuOk = MemberCSmokeTest.VerifyFlags(false, out detail);
+            if (!menuOk) issues.Add("⑦ 菜单入口的启动标志不对（" + detail + "），普通编辑器里点了不会跑测试 —— 评审 P3");
+            else ok.Add("⑦ 菜单入口：启动测试与自动退出已分离（菜单 " + detail + "）");
+
+            string detail2;
+            bool batchOk = MemberCSmokeTest.VerifyFlags(true, out detail2);
+            if (!batchOk) issues.Add("⑦ 批处理入口的退出标志不对（" + detail2 + "）");
+            else ok.Add("⑦ 批处理入口：" + detail2);
         }
 
         [MenuItem("星穹巡检官/⑤ 打印 C-3 人工核对清单", false, 11)]
