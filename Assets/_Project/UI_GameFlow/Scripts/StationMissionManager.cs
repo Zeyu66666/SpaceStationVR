@@ -7,14 +7,35 @@ namespace StarPatrol.UI
 {
     /// <summary>
     /// 全局任务状态机（成员 C）。三系统修复状态 / 红光警报→冷白光 / 计时 / 只开一次舷窗 / S·A 评级 / 整局重置。
-    /// 解耦：不引用成员 B、D 的类型；重置时按「约定方法名」反射调用，谁实现了就调用谁，没实现就跳过。
+    ///
+    /// 舷窗实现要点（对应评审 P1）：
+    ///  - 板件与 Closed/Open 标记全部是 [SerializeField]，随场景 / Prefab 实例一起保存，重开场景不会丢引用；
+    ///  - 位移读的是 FBX 导入后的 Closed/Open 标记（每块板 2 个，共 4 个），不再用固定 Vector3.up 与估算位移；
+    ///  - 收拢方向取标记连线在板件本地空间的主轴，即“导入后的竖直轴”，沿该轴缩到初始高度的 18%。
+    ///
+    /// 全场景只允许存在一个实例（单例入口 Instance），UI、三站、成员 D 的视听事件都接这一份。
     /// </summary>
     [DisallowMultipleComponent]
     public class StationMissionManager : MonoBehaviour
     {
         public enum StationKind { Power = 0, LifeSupport = 1, BioLab = 2 }
 
-        [Header("灯光：开局红光警报 → 全修复后冷白")]
+        [System.Serializable]
+        public class ShutterSetup
+        {
+            public string label = "Top";
+            public Transform board;
+            public Transform closedMarker;
+            public Transform openMarker;
+            [HideInInspector] public Vector3 initialLocalScale = Vector3.one;
+            [HideInInspector] public int collapseAxis = 1;
+        }
+
+        [Header("唯一的任务状态机（场景里只能有一个）")]
+        [Tooltip("留给成员 D / 三站脚本按名字取用；Awake 会自动填入场景中唯一的那个实例")]
+        public string managerId = "StationMissionManager";
+
+        [Header("灯光：开局红光警报 → 能源修复后冷白")]
         public List<Light> cabinLights = new List<Light>();
         public Color alarmColor = new Color(0.45f, 0.03f, 0.03f);
         public Color normalColor = new Color(0.86f, 0.92f, 1f);
@@ -23,12 +44,15 @@ namespace StarPatrol.UI
         [Range(0f, 1f)] public float alarmFlickerAmount = 0.35f;
         public float alarmFlickerSpeed = 5.5f;
 
-        [Header("舷窗遮光板：沿本地竖直轴收拢，保留初始高度 18%")]
+        [Header("舷窗遮光板：读取 Closed/Open 标记，沿竖直轴收拢到初始高度 18%")]
+        public ShutterSetup[] shutters = new ShutterSetup[0];
         [Range(0.05f, 0.5f)] public float shutterClosedHeightRatio = 0.18f;
         public float shutterDuration = 2.2f;
+        [Tooltip("开窗前的前摇，等成员 D 的机械声起")]
+        public float shutterDelay = 0.6f;
         public AnimationCurve shutterEase = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
 
-        [Header("评级：总耗时 < 120 秒评 S，其余 A")]
+        [Header("评级：总耗时严格小于 120 秒才评 S")]
         public float sRankSeconds = 120f;
 
         [Header("面板")]
@@ -49,23 +73,25 @@ namespace StarPatrol.UI
         public UnityEvent OnAllFixedEvent = new UnityEvent();
         public UnityEvent OnMissionResetEvent = new UnityEvent();
 
+        /// <summary>场景中唯一的任务状态机实例</summary>
+        public static StationMissionManager Instance { get; private set; }
+
         public bool IsPowerFixed => fixedStates[0];
         public bool IsLifeFixed => fixedStates[1];
         public bool IsBioFixed => fixedStates[2];
         public bool IsAllFixed => IsPowerFixed && IsLifeFixed && IsBioFixed;
         public bool IsMissionRunning { get; private set; }
         public bool IsMissionComplete { get; private set; }
+        public bool IsWindowOpening => shutterRoutine != null;
         public float ElapsedSeconds => elapsed;
         public float TotalTime { get; private set; }
         public int FixedCount => (IsPowerFixed ? 1 : 0) + (IsLifeFixed ? 1 : 0) + (IsBioFixed ? 1 : 0);
-        public string Grade => TotalTime <= sRankSeconds ? "S" : "A";
+
+        /// <summary>严格小于 sRankSeconds 才是 S（恰好 120 秒评 A）</summary>
+        public string Grade => TotalTime < sRankSeconds ? "S" : "A";
 
         readonly bool[] fixedStates = new bool[3];
         readonly List<LightSetup> lightSetups = new List<LightSetup>();
-        readonly Transform[] shutterNodes = new Transform[2];
-        readonly Vector3[] origPos = new Vector3[2];
-        readonly Vector3[] origScale = new Vector3[2];
-        bool shutterCached;
         float elapsed;
         bool resultShown;
         bool suppressEvents;
@@ -80,11 +106,23 @@ namespace StarPatrol.UI
 
         void Awake()
         {
+            if (Instance != null && Instance != this)
+                Debug.LogWarning("[C] 场景中出现多个 StationMissionManager：" + Instance.name + " / " + name +
+                                 "。请只保留一个，否则 UI 与三站事件会接错实例。");
+            Instance = this;
+
             CaptureLights();
+            RebuildShuttersIfMissing();
+            CaptureShutterInitial();
             ResetLights();
             RestoreShutters();
             HideEventPanels();
             if (autoStartOnPlay) StartCoroutine(StartMissionNextFrame());
+        }
+
+        void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
         }
 
         IEnumerator StartMissionNextFrame()
@@ -144,15 +182,143 @@ namespace StarPatrol.UI
             Debug.Log("[C] 整局已重置（事件已屏蔽，避免复位期间误触发完成）");
         }
 
-        /// <summary>把遮光板节点交给状态机管理（场景生成器 / 组长合图时调用一次）</summary>
-        public void SetShutters(Transform top, Transform bottom)
+        // ------------------------------------------------------------ 舷窗（标记驱动）
+        /// <summary>场景生成器 / 组长合图时调用：把板件与 Closed/Open 标记绑进序列化字段</summary>
+        public void SetShutters(ShutterSetup top, ShutterSetup bottom)
         {
-            shutterNodes[0] = top;
-            shutterNodes[1] = bottom;
-            CacheShutterTransforms();
+            shutters = new[] { top, bottom };
+            CaptureShutterInitial();
+            RestoreShutters();
         }
 
-        // ------------------------------------------------------------ 内部逻辑
+        /// <summary>字段为空时按名字自动在场景里找回（Prefab 里的跨场景引用会被剥离，靠这里兜底）</summary>
+        public void RebuildShuttersIfMissing()
+        {
+            bool missing = shutters == null || shutters.Length == 0;
+            if (!missing)
+            {
+                for (int i = 0; i < shutters.Length; i++)
+                    if (shutters[i] == null || shutters[i].board == null ||
+                        shutters[i].closedMarker == null || shutters[i].openMarker == null)
+                        missing = true;
+            }
+            if (!missing) return;
+
+            var found = new List<ShutterSetup>();
+            AddShutterIfFound(found, "Window_Shutter_Top");
+            AddShutterIfFound(found, "Window_Shutter_Bottom");
+            if (found.Count > 0) shutters = found.ToArray();
+            else Debug.LogWarning("[C] 场景里找不到 Window_Shutter_Top / Window_Shutter_Bottom，舷窗开窗会被跳过");
+        }
+
+        void AddShutterIfFound(List<ShutterSetup> list, string rootName)
+        {
+            var root = GameObject.Find(rootName);
+            if (root == null) return;
+
+            Transform board = null;
+            Transform closed = null;
+            Transform open = null;
+            for (int i = 0; i < root.transform.childCount; i++)
+            {
+                var c = root.transform.GetChild(i);
+                string n = c.name.ToLowerInvariant();
+                if (closed == null && n.Contains("closed")) { closed = c; continue; }
+                if (open == null && n.Contains("open")) { open = c; continue; }
+                if (board == null && c.GetComponentInChildren<Renderer>(true) != null) board = c;
+            }
+            // 板件本身可能就挂在 Closed 底下（旧结构），兼容一下
+            if (board == null && closed != null) board = closed.GetComponentInChildren<Renderer>(true)?.transform;
+
+            if (board == null || closed == null || open == null)
+            {
+                Debug.LogWarning("[C] " + rootName + " 缺少 board / Closed / Open 之一，跳过该块遮光板");
+                return;
+            }
+            list.Add(new ShutterSetup { label = rootName, board = board, closedMarker = closed, openMarker = open });
+        }
+
+        void CaptureShutterInitial()
+        {
+            if (shutters == null) return;
+            for (int i = 0; i < shutters.Length; i++)
+            {
+                var s = shutters[i];
+                if (s == null || s.board == null) continue;
+                s.initialLocalScale = s.board.localScale;
+                s.collapseAxis = CollapseAxis(s);
+            }
+        }
+
+        /// <summary>收拢轴：Closed→Open 的世界方向转到板件本地空间，取绝对值最大的分量（= 导入后的竖直轴）</summary>
+        static int CollapseAxis(ShutterSetup s)
+        {
+            if (s.openMarker == null || s.closedMarker == null) return 1;
+            Vector3 worldDir = s.openMarker.position - s.closedMarker.position;
+            if (worldDir.sqrMagnitude < 1e-8f) return 1;
+            Vector3 dirLocal = s.board.InverseTransformDirection(worldDir.normalized);
+            dirLocal.x = Mathf.Abs(dirLocal.x); dirLocal.y = Mathf.Abs(dirLocal.y); dirLocal.z = Mathf.Abs(dirLocal.z);
+            if (dirLocal.x >= dirLocal.y && dirLocal.x >= dirLocal.z) return 0;
+            return dirLocal.y >= dirLocal.z ? 1 : 2;
+        }
+
+        /// <summary>复位到 Closed 标记 + 原始高度</summary>
+        public void RestoreShutters()
+        {
+            if (shutters == null) return;
+            for (int i = 0; i < shutters.Length; i++)
+            {
+                var s = shutters[i];
+                if (s == null || s.board == null) continue;
+                if (s.closedMarker != null) s.board.localPosition = s.closedMarker.localPosition;
+                var sc = s.initialLocalScale;
+                if (sc == Vector3.zero) sc = s.board.localScale;
+                s.board.localScale = sc;
+            }
+        }
+
+        /// <summary>
+        /// 0 = 全关（Closed 标记处、100% 高度），1 = 全开（Open 标记处、18% 高度）。
+        /// 抽成纯函数便于自检在编辑期验证，协程只负责推进 k。
+        /// </summary>
+        public void ApplyShutterProgress(float k)
+        {
+            if (shutters == null) return;
+            k = Mathf.Clamp01(k);
+            float ratio = Mathf.Lerp(1f, shutterClosedHeightRatio, k);
+            for (int i = 0; i < shutters.Length; i++)
+            {
+                var s = shutters[i];
+                if (s == null || s.board == null) continue;
+
+                if (s.closedMarker != null && s.openMarker != null)
+                    s.board.localPosition = Vector3.Lerp(s.closedMarker.localPosition, s.openMarker.localPosition, k);
+
+                Vector3 sc = s.initialLocalScale;
+                if (sc == Vector3.zero) sc = Vector3.one;
+                int a = Mathf.Clamp(s.collapseAxis, 0, 2);
+                sc[a] *= ratio;
+                s.board.localScale = sc;
+            }
+        }
+
+        IEnumerator OpenWindowRoutine()
+        {
+            if (shutterDelay > 0f) yield return new WaitForSeconds(shutterDelay);
+
+            float t = 0f;
+            while (t < shutterDuration)
+            {
+                t += Time.deltaTime;
+                ApplyShutterProgress(shutterEase.Evaluate(Mathf.Clamp01(t / shutterDuration)));
+                yield return null;
+            }
+            ApplyShutterProgress(1f);
+            ShowResult();
+            shutterRoutine = null;
+        }
+
+        // ------------------------------------------------------------ 状态机
         void CompleteRepair(int index)
         {
             if (suppressEvents || !IsMissionRunning)
@@ -170,7 +336,8 @@ namespace StarPatrol.UI
             switch ((StationKind)index)
             {
                 case StationKind.Power:
-                    if (!IsAllFixed) SetLightsNormal();
+                    // 能源是最后一站时也要切灯：先无条件切冷白，再发事件
+                    SetLightsNormal();
                     OnPowerFixedEvent?.Invoke();
                     break;
                 case StationKind.LifeSupport: OnLifeFixedEvent?.Invoke(); break;
@@ -203,6 +370,7 @@ namespace StarPatrol.UI
 
         void CaptureLights()
         {
+            lightSetups.Clear();
             if (cabinLights != null && cabinLights.Count > 0)
             {
                 for (int i = 0; i < cabinLights.Count; i++)
@@ -246,53 +414,6 @@ namespace StarPatrol.UI
                 s.flickerSpeed = 0f;
                 lightSetups[i] = s;
             }
-        }
-
-        void CacheShutterTransforms()
-        {
-            for (int i = 0; i < 2; i++)
-            {
-                if (shutterNodes[i] == null) continue;
-                origPos[i] = shutterNodes[i].localPosition;
-                origScale[i] = shutterNodes[i].localScale;
-            }
-            shutterCached = shutterNodes[0] != null || shutterNodes[1] != null;
-        }
-
-        void RestoreShutters()
-        {
-            if (!shutterCached) return;
-            for (int i = 0; i < 2; i++)
-            {
-                if (shutterNodes[i] == null) continue;
-                shutterNodes[i].localPosition = origPos[i];
-                shutterNodes[i].localScale = origScale[i];
-            }
-        }
-
-        IEnumerator OpenWindowRoutine()
-        {
-            yield return new WaitForSeconds(0.6f);
-
-            float t = 0f;
-            while (t < shutterDuration)
-            {
-                t += Time.deltaTime;
-                float k = shutterEase.Evaluate(Mathf.Clamp01(t / shutterDuration));
-                for (int i = 0; i < 2; i++)
-                {
-                    var n = shutterNodes[i];
-                    if (n == null) continue;
-                    Vector3 axis = i == 0 ? Vector3.up : Vector3.down;
-                    Vector3 end = origPos[i] + axis * (origScale[i].y * 0.5f);
-                    n.localPosition = Vector3.Lerp(origPos[i], end, k);
-                    n.localScale = Vector3.Lerp(origScale[i],
-                        new Vector3(origScale[i].x, origScale[i].y * shutterClosedHeightRatio, origScale[i].z), k);
-                }
-                yield return null;
-            }
-            ShowResult();
-            shutterRoutine = null;
         }
 
         void ShowResult()

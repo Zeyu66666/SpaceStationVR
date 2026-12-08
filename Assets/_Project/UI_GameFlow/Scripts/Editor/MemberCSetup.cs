@@ -194,21 +194,20 @@ namespace StarPatrol.UI.EditorTools
 
         static void SavePrefabs(GameObject root)
         {
-            // 1) 状态机单独成一个 Prefab（只保留脚本）
-            var manager = root.GetComponent<StationMissionManager>();
-            if (manager != null)
-            {
-                var tmp = new GameObject("StationMissionManager");
-                var copy = tmp.AddComponent<StationMissionManager>();
-                EditorUtility.CopySerialized(manager, copy);
-                PrefabUtility.SaveAsPrefabAsset(tmp, PrefabDir + "/StationMissionManager.prefab");
-                Object.DestroyImmediate(tmp);
-            }
-
-            // 2) 全息终端
+            // 只保存一个全息终端 Prefab：状态机就在终端上，全场景唯一实例。
+            // 不再单独保存 StationMissionManager.prefab —— 那样会和终端里的这份形成两套状态，
+            // 维修事件接到独立实例后 UI 那局收不到（评审 P1）。
             PrefabUtility.SaveAsPrefabAsset(root, PrefabDir + "/Station_HoloTerminal.prefab");
             AssetDatabase.SaveAssets();
-            Debug.Log("[C] Prefab 已保存：Station_HoloTerminal.prefab / StationMissionManager.prefab");
+
+            // 清理历史遗留的重复状态机 Prefab（含 .meta），避免被再次拖进场景
+            var stale = PrefabDir + "/StationMissionManager.prefab";
+            if (System.IO.File.Exists(stale))
+            {
+                AssetDatabase.DeleteAsset(stale);
+                Debug.Log("[C] 已删除重复的状态机 Prefab：" + stale + "（状态机只保留终端上的唯一实例）");
+            }
+            Debug.Log("[C] Prefab 已保存：" + PrefabDir + "/Station_HoloTerminal.prefab（内含唯一 StationMissionManager）");
         }
     }
 }

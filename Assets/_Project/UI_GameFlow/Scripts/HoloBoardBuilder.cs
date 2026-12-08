@@ -62,7 +62,8 @@ namespace StarPatrol.UI
             for (int i = manager.cabinLights.Count - 1; i >= 0; i--)
                 if (manager.cabinLights[i] == null || manager.cabinLights[i].type == LightType.Directional)
                     manager.cabinLights.RemoveAt(i);
-            manager.SetShutters(shutterTop, shutterBottom);
+            if (shutterTop != null && shutterBottom != null)
+                manager.SetShutters(ReadShutterSetup(shutterTop), ReadShutterSetup(shutterBottom));
 
             // ---------- Canvas
             var canvas = root.GetComponent<Canvas>();
@@ -76,9 +77,11 @@ namespace StarPatrol.UI
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ConstantPixelSize;
             scaler.dynamicPixelsPerUnit = 20f;
 
-            var legacyRc = root.GetComponent<GraphicRaycaster>();
-            if (legacyRc != null) Object.DestroyImmediate(legacyRc);
+            // 手柄射线用 TrackedDeviceGraphicRaycaster，鼠标/键鼠自测用 GraphicRaycaster，两者并存互不干扰
             if (root.GetComponent<TrackedDeviceGraphicRaycaster>() == null) root.AddComponent<TrackedDeviceGraphicRaycaster>();
+            var mouseRc = root.GetComponent<GraphicRaycaster>();
+            if (mouseRc == null) mouseRc = root.AddComponent<GraphicRaycaster>();
+            mouseRc.enabled = true;
 
             var rt = root.GetComponent<RectTransform>();
             rt.sizeDelta = new Vector2(PanelWidth, PanelHeight);
@@ -169,13 +172,18 @@ namespace StarPatrol.UI
         static void EnsureEventSystem()
         {
             var es = Object.FindObjectOfType<EventSystem>();
-            if (es == null)
-            {
-                es = new GameObject("EventSystem").AddComponent<EventSystem>();
-            }
-            if (es.GetComponent<XRUIInputModule>() == null) es.gameObject.AddComponent<XRUIInputModule>();
+            if (es == null) es = new GameObject("EventSystem").AddComponent<EventSystem>();
+
+            var xrModule = es.GetComponent<XRUIInputModule>();
+            if (xrModule == null) xrModule = es.gameObject.AddComponent<XRUIInputModule>();
+            // 桌面自测：XRUIInputModule 本身能处理鼠标/触摸，打开后鼠标就能点 World Space 按钮
+            xrModule.enableXRInput = true;
+            xrModule.enableMouseInput = true;
+            xrModule.enableTouchInput = true;
+
+            // 同时挂着 StandaloneInputModule 会与 XRUIInputModule 抢指针，统一交给 XRUIInputModule
             var legacy = es.GetComponent<StandaloneInputModule>();
-            if (legacy != null) legacy.enabled = true; // 让鼠标/键盘也能点，方便编辑器自测
+            if (legacy != null) legacy.enabled = false;
         }
 
         static void EnsureCabinLights()
@@ -208,6 +216,10 @@ namespace StarPatrol.UI
             var root = new GameObject(name);
             root.transform.position = new Vector3(0f, 1.7f, -3.6f);
 
+            // 结构：root
+            //        ├─ Closed  (标记，板件关闭时的位置)
+            //        ├─ Open    (标记，板件收进导轨后的位置)
+            //        └─ Board   (板件本体，平级于标记，便于按标记位移)
             var closed = new GameObject("Closed");
             closed.transform.SetParent(root.transform, false);
             var open = new GameObject("Open");
@@ -216,11 +228,30 @@ namespace StarPatrol.UI
 
             var board = GameObject.CreatePrimitive(PrimitiveType.Cube);
             board.name = name + "_Board";
-            board.transform.SetParent(closed.transform, false);
+            board.transform.SetParent(root.transform, false);
+            board.transform.localPosition = closed.transform.localPosition;
             board.transform.localScale = new Vector3(3.6f, 1.25f, 0.08f);
             var mr = board.GetComponent<Renderer>();
             mr.sharedMaterial = CreateMaterial(new Color(0.18f, 0.22f, 0.28f, 1f));
             return root;
+        }
+
+        /// <summary>从已生成（或组长合图后替换过）的遮光板层级里读出 board / Closed / Open 三件</summary>
+        public static StationMissionManager.ShutterSetup ReadShutterSetup(Transform root)
+        {
+            var setup = new StationMissionManager.ShutterSetup { label = root != null ? root.name : "?" };
+            if (root == null) return setup;
+            for (int i = 0; i < root.childCount; i++)
+            {
+                var c = root.GetChild(i);
+                string n = c.name.ToLowerInvariant();
+                if (setup.closedMarker == null && n.Contains("closed")) { setup.closedMarker = c; continue; }
+                if (setup.openMarker == null && n.Contains("open")) { setup.openMarker = c; continue; }
+                if (setup.board == null && c.GetComponentInChildren<Renderer>(true) != null) setup.board = c;
+            }
+            if (setup.board == null && setup.closedMarker != null)
+                setup.board = setup.closedMarker.GetComponentInChildren<Renderer>(true)?.transform;
+            return setup;
         }
 
         static void EnsureFloor()
