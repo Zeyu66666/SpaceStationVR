@@ -19,7 +19,7 @@
 | ④ 提交前自检(C-3) | 静态 + 编辑期断言，弹窗给 PASS/FAIL |
 | ⑤ 打印 C-3 人工核对清单 | 逐条对勾的测试流程 |
 | ⑥ 维修测试面板 | **Play 时按按钮**驱动三站维修，不用翻组件菜单 |
-| ⑦ 两轮联调冒烟测试 | 自动进 Play 跑两轮并断言，跑完自动退出（命令行同款） |
+| ⑦ 两轮联调冒烟测试 | 自动进 Play 跑两轮并断言；**菜单模式跑完不退出**，批处理模式跑完自动退出 |
 
 ## 二、唯一状态机（重要）
 **全场景只有一个 `StationMissionManager`，就是 `Station_HoloTerminal` 上的那一个。**
@@ -29,11 +29,25 @@
 - 场景里若误放第二个，Awake 会打印警告，④ 自检会直接判 FAIL。
 
 ## 三、舷窗实现（对应评审 P1）
-- 层级：`Window_Shutter_Top` / `_Bottom` 下各有 **Closed（标记）**、**Open（标记）**、**Board（板件）**，共 4 个标记；
-- 板件、两个标记都是 `[SerializeField]` **序列化字段**，随场景/Prefab 实例保存，重开场景不会丢；
-- 开窗时板件**从 Closed 标记位移到 Open 标记**，位移方向就是标记连线，不再用写死的 `Vector3.up` 和估算距离；
-- 收拢轴 = 标记连线转到板件本地空间后绝对值最大的分量（即**导入后的竖直轴**），沿该轴缩到**初始高度的 18%**；
-- 换真实 FBX 时，只要把层级命名为 `Closed` / `Open` + 一块带 Renderer 的板件，或者在 ⑥ 面板里确认引用已绑定即可。
+真实 FBX 的层级是这样的（板件与四个标记**全部平级**挂在 `SpaceStation_Root` 下）：
+
+```
+SpaceStation_Root
+├── Window_Shutter_Top          ← 板件本体（整个节点）
+├── Window_Shutter_Top_Closed   ← 闭合标记
+├── Window_Shutter_Top_Open     ← 开启标记
+├── Window_Shutter_Bottom       ← 板件本体
+├── Window_Shutter_Bottom_Closed
+└── Window_Shutter_Bottom_Open
+```
+
+绑定规则与之一致：
+- **板件 = `Window_Shutter_Top` / `_Bottom` 节点本身**，不再要求它下面有子板件；
+- 四个标记按**完整名称**找：名字同时含 `closed`/`open` 与 `top`/`bottom`，**先同级、再全场景**；
+- 板件、两个标记都是 `[SerializeField]` 字段，随场景/Prefab 实例保存，重开场景不会丢；
+- 位移读**标记的世界坐标**（`Closed → Open`），每块板实测移动 **0.85 米**，不再写死 `Vector3.up` 与估算距离；
+- 收拢轴 = 标记连线转到板件本地空间后绝对值最大的分量（导入后的竖直轴），沿该轴缩到**初始高度的 18%**；
+- `Awake` 若发现引用为空会自动按上述规则重绑；仍绑不上时 ⑥ 面板会显示 ✘，可手动拖。
 - 关键参数：`shutterClosedHeightRatio = 0.18`、`shutterDuration = 2.2`、`shutterDelay = 0.6`
 
 ## 四、评级规则
@@ -63,9 +77,9 @@
 | 现象 | 处理 |
 | --- | --- |
 | 中文显示成 □ | 菜单 ③ 重建字体 → 重新 ① 搭建 |
-| 鼠标点不到按钮 | ④ 自检看 GraphicRaycaster 是否启用；EventSystem 用 XRUIInputModule（已开鼠标输入） |
+| 鼠标点不到按钮 | ④ 自检看两行：`GraphicRaycaster` 是否启用、`画布正面朝向相机` 的 dot 是否 > 0.3；画布摆反了可把 `ignoreReversedGraphics` 关掉兜底 |
 | 手柄点不到按钮 | ④ 自检看 TrackedDeviceGraphicRaycaster |
-| 舷窗不动 | ⑥ 面板看「遮光板引用」是否为 ✔；缺了就重新 ① 搭建或手动拖引用 |
+| 舷窗不动 | ⑥ 面板看「遮光板引用」是否为 ✔；真实 FBX 要求板件是 `Window_Shutter_xxx` 本身、四个标记同级且名字含 Closed/Open + Top/Bottom |
 | 能源修好灯还是红的 | 已修（`SetLightsNormal()` 无条件执行）；⑦ 冒烟第一轮就是这个用例 |
 | 出现两套任务状态 | 删掉场景里多余的 StationMissionManager，只保留终端上的 |
 | 遮光板高度不是 18% | 看 ⑥ 面板显示的 `collapseAxis`，确认板件本地轴与标记方向一致 |
