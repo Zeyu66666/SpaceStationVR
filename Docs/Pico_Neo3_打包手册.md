@@ -10,25 +10,29 @@
 
 | 检查项 | 怎么看 | 应显示 |
 | --- | --- | --- |
-| Unity 2022.3.62f3c1 | Unity Hub → Installs | `2022.3.62f3c1` 已安装 |
+| Unity 2022.3.62f3 | Unity Hub → Installs | `2022.3.62f3` 已安装（团队基线） |
 | Android Build Support | 同上，点版本右侧齿轮 → Add modules | Android Build Support + OpenJDK + SDK & NDK Tools 全勾 |
 | 工程进度 | Hub → Projects → `SpaceStationVR` | 能正常打开（打不开见下节 0.1） |
 | 分支 | GitHub Desktop 顶部 Current branch | `feat/vfx-pico` |
 
 本机已确认：Android 播放器位于
-`D:\unity\2022.3.62f3c1\Editor\Data\PlaybackEngines\AndroidPlayer`，SDK/NDK/OpenJDK 齐全。
+`<Unity 安装目录>\Editor\Data\PlaybackEngines\AndroidPlayer`，SDK/NDK/OpenJDK 齐全。
+（本机实测路径为 `D:\unity\2022.3.62f3c1\...`，因为这台机器装的是中国版 `c1`，见 0.1。）
 
 ### 0.1 工程打不开（`MISSING_EDITOR_VERSION`）
 
-Unity Hub 要求版本号**一字不差**。若项目写着 `2022.3.62f3` 而你装的是中国版 `2022.3.62f3c1`，
-Hub 会拒绝打开。处理：把 `ProjectSettings/ProjectVersion.txt` 改成
+Unity Hub 要求版本号**一字不差**。团队基线是国际版 `2022.3.62f3`；如果你本机装的是中国版
+`2022.3.62f3c1`，Hub 会拒绝打开。处理：把 `ProjectSettings/ProjectVersion.txt` **在本机临时改成**
 
 ```
 m_EditorVersion: 2022.3.62f3c1
 m_EditorVersionWithRevision: 2022.3.62f3c1 (1623fc0bbb97)
 ```
 
-本工程已经改好，并与 `PlaneChallenge`（同版本、可用）保持一致。
+它和 `2022.3.62f3` 是同一个 LTS 补丁，只是中国版后缀不同。
+
+> ⚠ **这个改动只在本机用，绝对不要提交。** 仓库里 `ProjectVersion.txt` 必须保持团队基线
+> `2022.3.62f3`，否则用国际版的成员会同样打不开工程。提交前在 GitHub Desktop 里取消勾选该文件。
 
 ---
 
@@ -62,7 +66,7 @@ m_EditorVersionWithRevision: 2022.3.62f3c1 (1623fc0bbb97)
 - minSdk **29**（Android 10）、targetSdk **33**（本机已装 platform-33）
 - 图形 API：**Vulkan** 优先，**OpenGLES3** 兜底
 - 纹理压缩：**ASTC**
-- URP 资产：**MSAA 4x**、HDR 关、Shadow Distance **25**、主光阴影贴图 **1024**、Render Scale 1、深度图/不透明图关
+- URP 资产：**MSAA 4x**、**HDR 开**（必须开：主场景 Volume 用了 Bloom + Tonemapping）、Shadow Distance **25**、主光阴影贴图 **1024**、Render Scale 1、深度图/不透明图关
 
 改完在 `Project Settings → Player → Android` 里核对一眼即可。
 
@@ -91,6 +95,43 @@ m_EditorVersionWithRevision: 2022.3.62f3c1 (1623fc0bbb97)
 
 ## 4. 打包
 
+### 4.0 先接受 Android SDK 许可证（Gradle 失败的常见原因）
+
+首次在**新机器**上打包时，Gradle 可能因为 **Android SDK Platform 33 许可证未被接受**而失败。
+这个时候 Unity 导出工程和 IL2CPP 阶段都已经通过，报错出现在最后的 Gradle 步骤，
+很容易被误判成代码或 PICO SDK 的问题。**这不是构建错误，是环境未授权。**
+
+用 Unity 自带的 sdkmanager 一次性接受全部许可证（本机已实测通过）：
+
+```powershell
+$unity = "D:\unity\2022.3.62f3c1"          # 换成你自己的 Unity 安装根目录
+$sdk   = "$unity\Editor\Data\PlaybackEngines\AndroidPlayer\SDK"
+$jdk   = "$unity\Editor\Data\PlaybackEngines\AndroidPlayer\OpenJDK"
+
+$env:JAVA_HOME = $jdk
+$env:PATH = "$jdk\bin;" + $env:PATH
+
+("y`n" * 12) | & "$sdk\cmdline-tools\6.0\bin\sdkmanager.bat" --sdk_root="$sdk" --licenses
+```
+
+执行成功的标志是最后一行输出 `All SDK package licenses accepted`，
+并且 `$sdk\licenses\` 下出现 8 个文件：
+
+```
+android-googletv-license        android-sdk-license
+android-googlexr-license        android-sdk-preview-license
+android-sdk-arm-dbt-license     google-gdk-license
+microxr-sysimage-license        mips-android-sysimage-license
+```
+
+> 注意：`JAVA_HOME` 必须指向 Unity 自带的 OpenJDK，不要用系统装的其他 JDK，
+> 否则 sdkmanager 可能因版本不兼容直接退出。
+
+接受完许可证后，用 `Tools → Member D → ⑪ 打包 Android Development Build` 重试即可。
+成功标志：Console 出现 `✅ 打包成功`、`错误 0`，且 `Builds/SpaceStationVR_Dev.apk` 生成。
+
+### 4.1 正式步骤
+
 1. `Tools → Member D → ② 应用 PICO 真机 Android 配置`（已做过可跳过）。
 2. `File → Build Settings → 左侧选 Android → Switch Platform`。
    - 切平台会**重新导入整个工程**，第一次 3~10 分钟，属正常。
@@ -98,11 +139,12 @@ m_EditorVersionWithRevision: 2022.3.62f3c1 (1623fc0bbb97)
    正式版应放 `MainStation.unity`（组长 A 合图后）。
 4. 勾 `Development Build` + `Autoconnect Profiler` 先跑一遍方便看帧率。
 5. `Player Settings → Other Settings`：
-   - `Package Name`：`com.SpaceStationVR.Inspector`（随便但要唯一）
+   - `Package Name`：`com.DefaultCompany.SpaceStationVR`
    - `Minimum API Level`：Android 10.0 (API 29)
    - `Target API Level`：API 33
    - `Scripting Backend`：IL2CPP，`Target Architectures`：只勾 ARM64
 6. 点 `Build`，产出 APK（建议放 `Builds/`，`.gitignore` 已屏蔽 apk，**不要 Commit**）。
+   也可以直接用菜单 `Tools → Member D → ⑪ 打包 Android Development Build` 一键完成 1~6。
 
 ---
 

@@ -53,10 +53,10 @@
 
 | 要求 | 完成情况 | 证据 |
 | --- | --- | --- |
-| 1. 记录 Unity / XRI / PICO SDK 版本与刷新率基线 | ✅ Unity 2022.3.62f3c1、XRI 2.6.4、targetFrameRate 72；**PICO SDK 未导入（已明确标注）** | `Docs/TestReport.md` 第 1 节 |
+| 1. 记录 Unity / XRI / PICO SDK 版本与刷新率基线 | ✅ Unity 2022.3.62f3（团队基线）、XRI 2.6.4、PICO SDK 2.5.3、targetFrameRate 72 | `Docs/TestReport.md` 第 1 节 |
 | 2. 逐项尝试 Vulkan / ASTC / Multiview / FFR，每次只改一类 | ⚠ 配置已落到工程（Vulkan 优先+GLES3 兜底、ASTC、Multiview 已开、FFR 待真机验证），**真机逐项对比数据待测** | `Docs/Pico_构建配置报告.md` |
 | 3. 72 Hz 下以 72 FPS 为目标，记录生保特效段与舷窗开启段帧率 | ⚠ 采集表格已备好（平均/最低/低帧占比/双眼异常），待真机填 | `Docs/TestReport.md` 第 4 节 |
-| 4. 检查 PICO SDK 2.5.3、`MessageQueue.cs` 的 `Challenge` 冲突、`GameDevHQ` 目录 | ✅ 自动核对脚本已实现（`Tools → Member D → ③`），当前工程结论：SDK 未导入、无 GameDevHQ 目录、无 MessageQueue.cs | 同上第 3 节 |
+| 4. 检查 PICO SDK 2.5.3、`MessageQueue.cs` 的 `Challenge` 冲突、`GameDevHQ` 目录 | ✅ 自动核对脚本已实现（`Tools → Member D → ③`），当前工程结论：**SDK 2.5.3 已导入**、无 GameDevHQ 目录、`MessageQueue.cs` 存在但离线包已修好 Challenge 冲突 | 同上第 3 节 |
 
 一键配置与只读核对脚本：`Assets/_Project/VFX_Audio/Editor/PicoBuildConfigurator.cs`
 （菜单 `Tools → Member D → ②/③`），改动前/后值会写入 `Docs/Pico_构建配置报告.md`，可随时用 GitHub Desktop 回退。

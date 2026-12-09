@@ -10,8 +10,8 @@
 
 | 项目 | 值 | 备注 |
 | --- | --- | --- |
-| Unity 版本 | 2022.3.62f3c1（中国版 LTS） | 工程 `ProjectVersion.txt` 已对齐到本机实际安装的编辑器；与组内基线 `2022.3.62f3` 为同一 LTS 补丁（`c1` 为中国版后缀） |
-| 渲染管线 | Universal RP 14.0.12 | URP-PipelineAsset：MSAA 4x、HDR 关、Shadow Distance 25、Render Scale 1 |
+| Unity 版本 | 2022.3.62f3（团队基线） | 仓库 `ProjectVersion.txt` 锁定为基线版本；本机若装的是中国版 `2022.3.62f3c1`，需在本机临时改 ProjectVersion 才能被 Hub 打开（同一 LTS 补丁，**该改动不提交**） |
+| 渲染管线 | Universal RP 14.0.12 | URP-PipelineAsset：MSAA 4x、**HDR 开**（Bloom + Tonemapping 依赖）、Shadow Distance 25、Render Scale 1 |
 | XR Interaction Toolkit | 2.6.4 | Starter Assets 已导入 |
 | XR Plugin Management | 4.4.0 | Android 侧 Loader 指向 PICO |
 | Color Space | Linear | 由 Gamma 修正为 Linear（VR / URP 必需） |
@@ -94,7 +94,8 @@
 
 | 风险 | 影响 | 处理 |
 | --- | --- | --- |
-| PICO SDK 未导入 | 真机无法初始化 XR，打包后黑屏 | 导入 PICO Unity Integration SDK 2.5.3+，重勾 XR Plug-in Management → Android → PICO |
+| 真机打包失败卡在 `Gradle build failed` | 新机器首次打包时 Android SDK 许可证未接受（与代码无关） | 按 `Docs/Pico_Neo3_打包手册.md` 第 4.0 节执行 `sdkmanager --licenses` |
+| 真机黑屏、Logcat 无 XR 初始化 | PICO SDK 未解压到 `Packages/`（`.gitignore` 屏蔽了该目录） | 把离线包解压到 `Packages/` 后重开工程 |
 | 音频素材未导入 | 目前全场静音（不报错） | 按 `Docs/Pico_Neo3_打包手册.md` 的免费音效清单补 6 个 Clip |
 | 正式场景 `MainStation.unity` 尚无特效挂点 | 特效只在 TestScene_D 生效 | 组长 A 已合入 `SpaceStation_Interior.fbx` 与 `MainStation.unity`，下一步把三个 Prefab 挂到真实舱体节点上。接线时**能源区绑 `Deactivate()`**（修好=火花灭），生保/实验区绑 `Activate()`（修好=特效亮），不要统一用 `OnSystemFixed()` |
 | 首帧 `Instantiate` 音频临时对象 | 极高频吸附可能产生 GC | 目前每次吸附一次性创建/销毁，频率低可接受；若后续压力大改为音源池 |
@@ -140,6 +141,8 @@ TestScene_D 操作：按 `1` 切换能源火花，`2` 切换氧气气泡，`3` �
 | `color_Space` | 1 | ✅ Linear 色彩空间 |
 
 > 首轮构建曾出现 3 个 `NullReferenceException`（`PXR_BuildProcessor` / `PlatformPreprocessor` / `PXR_Manifest`），根因是工程缺少 `EditorBuildSettings` 中键为 `Unity.XR.PXR.Settings` 的配置对象，导致 PICO 的构建脚本取不到设置，AndroidManifest 里的 VR 标记写不进去。已在 `Tools → Member D → ②` 中补注册，复打包后 **0 error**，manifest 校验通过。
+>
+> **换机器复现注意**：在未打包过的机器上首次构建时，Gradle 可能因 Android SDK Platform 33 许可证未接受而失败。这不是代码问题，按 `Docs/Pico_Neo3_打包手册.md` 第 4.0 节接受许可证后即可复现本记录中的成功结果。
 
 ### 装到 Pico Neo 3 的步骤
 
