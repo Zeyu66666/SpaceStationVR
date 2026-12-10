@@ -1,0 +1,386 @@
+using System;
+using System.Collections;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.XR.Interaction.Toolkit;
+
+namespace SpaceStationVR.EVA
+{
+    public enum EVASuitState
+    {
+        Unworn = 0,
+        SuitWorn = 1,
+        HelmetOn = 2
+    }
+
+    /// <summary>
+    /// 飞天舱外航天服穿戴状态机（Unworn → SuitWorn → HelmetOn）：
+    /// - 穿躯干：压暗 0.35s + 锁扣音效，隐藏展示架躯干，左右手切为加厚增压手套并显示胸前电控台；
+    /// - 戴头盔：抓取头盔贴近头部 <=0.35m 或直接触发穿戴，激活面窗内框（>85% 视野）、HUD 与头盔呼吸声；
+    /// - 滤光镜：平滑旋转 EVA_GoldVisor_Pivot（0° ↔ 55°）模拟防眩镀金遮阳罩。
+    /// </summary>
+    [DisallowMultipleComponent]
+    public class EVASuitController : MonoBehaviour
+    {
+        [Header("气闸展示架道具（SpaceStation_Interior）")]
+        [SerializeField] private GameObject suitDisplayRoot;
+        [SerializeField] private XRBaseInteractable suitEquipInteractable;
+        [SerializeField] private GameObject helmetPropRoot;
+        [SerializeField] private XRGrabInteractable helmetPropGrab;
+
+        [Header("第一人称穿戴套件（EVA_FirstPersonRig）")]
+        [SerializeField] private GameObject gloveLeft;
+        [SerializeField] private GameObject gloveRight;
+        [SerializeField] private GameObject visorFrameFP;
+        [SerializeField] private Transform goldVisorPivot;
+        [SerializeField] private GameObject goldVisorFP;
+        [SerializeField] private Transform chestDcmFP;
+        [SerializeField] private XRBaseInteractable jetpackSwitchInteractable;
+        [SerializeField] private Transform tetherPlayerAttach;
+
+        [Header("玩家底座与协作组件")]
+        [SerializeField] private Transform mainCamera;
+        [SerializeField] private ActionBasedController leftController;
+        [SerializeField] private ActionBasedController rightController;
+        [SerializeField] private EVAScreenFader screenFader;
+        [SerializeField] private EVAAudioAtmosphere audioAtmosphere;
+
+        [Header("穿戴与滤光镜参数")]
+        [SerializeField] private float helmetSnapDistance = 0.38f;
+        [SerializeField] private float equipFadeHalfDuration = 0.175f;
+        [SerializeField] private Vector3 goldVisorDownLocalEulerOffset = new Vector3(55f, 0f, 0f);
+        [SerializeField] private float goldVisorSpeed = 180f;
+        [SerializeField] private Vector3 chestLocalOffsetFromHead = new Vector3(0f, -0.34f, 0.22f);
+
+        private EVASuitState currentState = EVASuitState.Unworn;
+        private bool goldVisorDown;
+        private float goldVisorBlend;
+        private Quaternion goldVisorUpRot = Quaternion.identity;
+        private bool goldVisorRotCaptured;
+
+        private Vector3 helmetSpawnPos;
+        private Quaternion helmetSpawnRot;
+        private Transform helmetSpawnParent;
+        private bool helmetSpawnCaptured;
+        private bool isEquippingSuit;
+
+        public EVASuitState CurrentState => currentState;
+        public bool IsSuitWorn => currentState >= EVASuitState.SuitWorn;
+        public bool IsHelmetOn => currentState == EVASuitState.HelmetOn;
+        public bool IsGoldVisorDown => goldVisorDown;
+        public float GoldVisorBlend => goldVisorBlend;
+        public Transform TetherPlayerAttach => tetherPlayerAttach;
+
+        public event Action<EVASuitState> SuitStateChanged;
+        public event Action<bool> GoldVisorToggled;
+        public event Action JetpackSwitchActivated;
+
+        public void BindSceneRefs(
+            GameObject suitDisplay,
+            XRBaseInteractable suitTrigger,
+            GameObject helmetProp,
+            XRGrabInteractable helmetGrab,
+            GameObject fpGloveL,
+            GameObject fpGloveR,
+            GameObject fpVisorFrame,
+            Transform fpGoldPivot,
+            GameObject fpGoldVisor,
+            Transform fpChestDcm,
+            XRBaseInteractable chestJetpackSwitch,
+            Transform fpTetherAttach,
+            Transform cam,
+            ActionBasedController leftCtrl,
+            ActionBasedController rightCtrl,
+            EVAScreenFader fader,
+            EVAAudioAtmosphere audio)
+        {
+            suitDisplayRoot = suitDisplay;
+            suitEquipInteractable = suitTrigger;
+            helmetPropRoot = helmetProp;
+            helmetPropGrab = helmetGrab;
+            gloveLeft = fpGloveL;
+            gloveRight = fpGloveR;
+            visorFrameFP = fpVisorFrame;
+            goldVisorPivot = fpGoldPivot;
+            goldVisorFP = fpGoldVisor;
+            chestDcmFP = fpChestDcm;
+            jetpackSwitchInteractable = chestJetpackSwitch;
+            tetherPlayerAttach = fpTetherAttach;
+            mainCamera = cam;
+            leftController = leftCtrl;
+            rightController = rightCtrl;
+            screenFader = fader;
+            audioAtmosphere = audio;
+        }
+
+        private void Awake()
+        {
+            if (mainCamera == null && Camera.main != null) mainCamera = Camera.main.transform;
+
+            if (goldVisorPivot != null && !goldVisorRotCaptured)
+            {
+                goldVisorUpRot = goldVisorPivot.localRotation;
+                goldVisorRotCaptured = true;
+            }
+
+            if (helmetPropRoot != null && !helmetSpawnCaptured)
+            {
+                helmetSpawnParent = helmetPropRoot.transform.parent;
+                helmetSpawnPos = helmetPropRoot.transform.localPosition;
+                helmetSpawnRot = helmetPropRoot.transform.localRotation;
+                helmetSpawnCaptured = true;
+            }
+
+            ApplyVisualStateImmediate();
+        }
+
+        private void OnEnable()
+        {
+            if (suitEquipInteractable != null)
+            {
+                suitEquipInteractable.activated.AddListener(OnSuitEquipInteract);
+                suitEquipInteractable.selectEntered.AddListener(OnSuitEquipSelect);
+            }
+
+            if (helmetPropGrab != null)
+            {
+                helmetPropGrab.activated.AddListener(OnHelmetActivated);
+            }
+
+            if (jetpackSwitchInteractable != null)
+            {
+                jetpackSwitchInteractable.activated.AddListener(OnJetpackSwitchPressed);
+                jetpackSwitchInteractable.selectEntered.AddListener(OnJetpackSwitchSelected);
+            }
+        }
+
+        private void OnDisable()
+        {
+            if (suitEquipInteractable != null)
+            {
+                suitEquipInteractable.activated.RemoveListener(OnSuitEquipInteract);
+                suitEquipInteractable.selectEntered.RemoveListener(OnSuitEquipSelect);
+            }
+
+            if (helmetPropGrab != null)
+            {
+                helmetPropGrab.activated.RemoveListener(OnHelmetActivated);
+            }
+
+            if (jetpackSwitchInteractable != null)
+            {
+                jetpackSwitchInteractable.activated.RemoveListener(OnJetpackSwitchPressed);
+                jetpackSwitchInteractable.selectEntered.RemoveListener(OnJetpackSwitchSelected);
+            }
+        }
+
+        private void Update()
+        {
+            // 1. 抓起头盔靠近头部 <= 0.38m 自动吸附佩戴
+            if (!IsHelmetOn && helmetPropGrab != null && helmetPropGrab.isSelected && mainCamera != null)
+            {
+                float dist = Vector3.Distance(helmetPropGrab.transform.position, mainCamera.position);
+                if (dist <= helmetSnapDistance)
+                {
+                    EquipHelmet();
+                }
+            }
+
+            // 2. 胸前电控台跟随头显水平朝向（低头即可自然查看胸前开关与系绳扣）
+            if (IsSuitWorn && chestDcmFP != null && mainCamera != null)
+            {
+                Vector3 fwd = mainCamera.forward;
+                fwd.y = 0f;
+                if (fwd.sqrMagnitude < 1e-4f) fwd = Vector3.forward;
+                Quaternion yawRot = Quaternion.LookRotation(fwd.normalized, Vector3.up);
+                chestDcmFP.position = mainCamera.position + yawRot * chestLocalOffsetFromHead;
+                chestDcmFP.rotation = yawRot;
+            }
+
+            // 3. 金色防眩滤光镜平滑翻转（0° ↔ 55°）
+            if (goldVisorPivot != null && goldVisorRotCaptured)
+            {
+                float target = goldVisorDown ? 1f : 0f;
+                if (Mathf.Abs(goldVisorBlend - target) > 0.001f)
+                {
+                    float step = (goldVisorSpeed / 55f) * Time.deltaTime;
+                    goldVisorBlend = Mathf.MoveTowards(goldVisorBlend, target, step);
+                    ApplyGoldVisorRotation();
+                }
+            }
+
+            // 4. 桌面调试快捷键（G 键切换镀金滤光镜）
+            if (IsHelmetOn && Keyboard.current != null && Keyboard.current.gKey.wasPressedThisFrame)
+            {
+                ToggleGoldVisor();
+            }
+        }
+
+        private void LateUpdate()
+        {
+            // XRI ActionBasedController 的默认手柄模型可能在 Start 时实例化，保持穿戴态隐藏
+            if (IsSuitWorn)
+            {
+                SetDefaultControllerModelsVisible(false);
+            }
+        }
+
+        private void OnSuitEquipInteract(ActivateEventArgs _) => EquipSuit();
+        private void OnSuitEquipSelect(SelectEnterEventArgs _) => EquipSuit();
+        private void OnHelmetActivated(ActivateEventArgs _) => EquipHelmet();
+        private void OnJetpackSwitchPressed(ActivateEventArgs _) => JetpackSwitchActivated?.Invoke();
+        private void OnJetpackSwitchSelected(SelectEnterEventArgs _) => JetpackSwitchActivated?.Invoke();
+
+        /// <summary>穿戴飞天舱外服躯干（带 0.35s 过渡压暗与锁扣音效）。</summary>
+        public void EquipSuit()
+        {
+            if (IsSuitWorn || isEquippingSuit) return;
+            if (gameObject.activeInHierarchy && screenFader != null)
+            {
+                StartCoroutine(EquipSuitRoutine());
+            }
+            else
+            {
+                ApplySuitEquipped();
+            }
+        }
+
+        private IEnumerator EquipSuitRoutine()
+        {
+            isEquippingSuit = true;
+            audioAtmosphere?.PlaySuitLatch();
+            yield return screenFader.DipToBlack(equipFadeHalfDuration, ApplySuitEquipped);
+            isEquippingSuit = false;
+        }
+
+        private void ApplySuitEquipped()
+        {
+            if (currentState < EVASuitState.SuitWorn)
+            {
+                currentState = EVASuitState.SuitWorn;
+                ApplyVisualStateImmediate();
+                audioAtmosphere?.PlayBoneConductionTap(null, 0.35f, 0.14f);
+                SuitStateChanged?.Invoke(currentState);
+                Debug.Log("[EVASuit] 已穿戴飞天舱外航天服躯干与增压手套。");
+            }
+        }
+
+        /// <summary>佩戴头盔（若尚未穿躯干，自动一并着装防卡关）。</summary>
+        public void EquipHelmet()
+        {
+            if (IsHelmetOn) return;
+
+            // 先释放抓取选择，防止头盔隐藏时手部残留选择态
+            if (helmetPropGrab != null && helmetPropGrab.isSelected && helmetPropGrab.interactionManager != null)
+            {
+                helmetPropGrab.interactionManager.CancelInteractableSelection((IXRSelectInteractable)helmetPropGrab);
+            }
+
+            currentState = EVASuitState.HelmetOn;
+            ApplyVisualStateImmediate();
+            audioAtmosphere?.PlayHelmetLock();
+            audioAtmosphere?.SetHelmetInternalAudio(true);
+            audioAtmosphere?.PlayBoneConductionTap(null, 0.48f, 0.18f);
+            SuitStateChanged?.Invoke(currentState);
+            Debug.Log("[EVASuit] 头盔气密锁环已闭合，面窗 HUD 与头盔循环声已启动。");
+        }
+
+        /// <summary>答辩快捷演示：一步完成躯干与头盔穿戴。</summary>
+        public void EquipAllImmediate()
+        {
+            if (helmetPropGrab != null && helmetPropGrab.isSelected && helmetPropGrab.interactionManager != null)
+            {
+                helmetPropGrab.interactionManager.CancelInteractableSelection((IXRSelectInteractable)helmetPropGrab);
+            }
+
+            currentState = EVASuitState.HelmetOn;
+            ApplyVisualStateImmediate();
+            audioAtmosphere?.PlayHelmetLock();
+            audioAtmosphere?.SetHelmetInternalAudio(true);
+            SuitStateChanged?.Invoke(currentState);
+        }
+
+        /// <summary>返舱复压后脱下头盔与航天服，恢复舱内常态与展示架。</summary>
+        public void UnequipAll()
+        {
+            currentState = EVASuitState.Unworn;
+            goldVisorDown = false;
+            goldVisorBlend = 0f;
+            ApplyGoldVisorRotation();
+
+            if (helmetPropRoot != null && helmetSpawnCaptured)
+            {
+                helmetPropRoot.transform.SetParent(helmetSpawnParent, false);
+                helmetPropRoot.transform.localPosition = helmetSpawnPos;
+                helmetPropRoot.transform.localRotation = helmetSpawnRot;
+                var rb = helmetPropRoot.GetComponent<Rigidbody>();
+                if (rb != null && !rb.isKinematic)
+                {
+                    rb.velocity = Vector3.zero;
+                    rb.angularVelocity = Vector3.zero;
+                }
+            }
+
+            ApplyVisualStateImmediate();
+            audioAtmosphere?.SetHelmetInternalAudio(false);
+            audioAtmosphere?.PlaySuitLatch();
+            SuitStateChanged?.Invoke(currentState);
+            Debug.Log("[EVASuit] 已脱下头盔与舱外服，恢复舱内常态。");
+        }
+
+        public void ToggleGoldVisor() => SetGoldVisorDown(!goldVisorDown);
+
+        public void SetGoldVisorDown(bool down, bool immediate = false)
+        {
+            if (!IsHelmetOn && down) return;
+            goldVisorDown = down;
+            if (immediate)
+            {
+                goldVisorBlend = down ? 1f : 0f;
+                ApplyGoldVisorRotation();
+            }
+            audioAtmosphere?.PlayVisorClick();
+            GoldVisorToggled?.Invoke(goldVisorDown);
+        }
+
+        private void ApplyGoldVisorRotation()
+        {
+            if (goldVisorPivot == null || !goldVisorRotCaptured) return;
+            Quaternion downRot = goldVisorUpRot * Quaternion.Euler(goldVisorDownLocalEulerOffset);
+            goldVisorPivot.localRotation = Quaternion.Slerp(goldVisorUpRot, downRot, goldVisorBlend);
+            if (goldVisorFP != null)
+            {
+                goldVisorFP.SetActive(IsHelmetOn && goldVisorBlend > 0.02f);
+            }
+        }
+
+        private void ApplyVisualStateImmediate()
+        {
+            bool worn = IsSuitWorn;
+            bool helmet = IsHelmetOn;
+
+            if (suitDisplayRoot != null) suitDisplayRoot.SetActive(!worn);
+            if (helmetPropRoot != null) helmetPropRoot.SetActive(!helmet);
+
+            if (gloveLeft != null) gloveLeft.SetActive(worn);
+            if (gloveRight != null) gloveRight.SetActive(worn);
+            if (chestDcmFP != null) chestDcmFP.gameObject.SetActive(worn);
+            if (visorFrameFP != null) visorFrameFP.SetActive(helmet);
+            if (goldVisorFP != null) goldVisorFP.SetActive(helmet && goldVisorBlend > 0.02f);
+
+            SetDefaultControllerModelsVisible(!worn);
+        }
+
+        private void SetDefaultControllerModelsVisible(bool visible)
+        {
+            if (leftController != null && leftController.model != null && leftController.model.gameObject.activeSelf != visible)
+            {
+                leftController.model.gameObject.SetActive(visible);
+            }
+            if (rightController != null && rightController.model != null && rightController.model.gameObject.activeSelf != visible)
+            {
+                rightController.model.gameObject.SetActive(visible);
+            }
+        }
+    }
+}
