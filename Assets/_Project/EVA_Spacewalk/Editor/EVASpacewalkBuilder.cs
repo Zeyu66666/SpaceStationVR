@@ -433,6 +433,7 @@ namespace SpaceStationVR.EVA.EditorTools
                 var audioAtmo = evaRoot.AddComponent<EVAAudioAtmosphere>();
                 var fader = evaRoot.AddComponent<EVAScreenFader>();
                 var hud = evaRoot.AddComponent<EVAWristAndHelmetHUD>();
+                var desktopPreview = evaRoot.AddComponent<EVADesktopPreviewController>();
 
                 // 1. 音效与屏幕黑屏/晕影器
                 BindAudioClips(audioAtmo);
@@ -679,6 +680,20 @@ namespace SpaceStationVR.EVA.EditorTools
                     consolePressureText,
                     consoleHintText);
 
+                desktopPreview.Bind(
+                    rig.transform,
+                    mainCam,
+                    mainCam != null ? mainCam.transform.parent : null,
+                    leftCtrlGo,
+                    rightCtrlGo,
+                    suitCtl,
+                    airlockSeq,
+                    spaceLoco,
+                    tether,
+                    armRide,
+                    inspectCtl,
+                    audioAtmo);
+
                 // 将 EVA_SystemRoot 模板同步保存为可复用 Prefab（场景本身保留完整跨物体引用）
                 if (isTestScene)
                 {
@@ -912,19 +927,19 @@ namespace SpaceStationVR.EVA.EditorTools
             scaler.dynamicPixelsPerUnit = 20f;
 
             // 左上角生命维持参数（远离视野中心，保持中央 >85% 完全清晰，深色底衬保证强光下可读）
-            var leftBg = CreateHudPanel(canvasGo.transform, "HUD_LeftBox", new Vector2(-340f, 195f), new Vector2(246f, 118f), new Color(0.01f, 0.07f, 0.14f, 0.72f));
+            var leftBg = CreateHudPanel(canvasGo.transform, "HUD_LeftBox", new Vector2(-340f, 195f), new Vector2(246f, 118f), new Color(0.01f, 0.07f, 0.14f, 0.86f));
             leftText = CreateTmpLabel(leftBg.transform, "Text_LeftStats", "氧气 100%\n服内压 40.0 kPa\n心率 78 bpm",
-                font, 22, new Vector2(0f, 0f), new Vector2(226f, 102f), TextAlignmentOptions.Left, new Color(0.68f, 0.97f, 1f, 1f));
+                font, 22, new Vector2(0f, 0f), new Vector2(226f, 102f), TextAlignmentOptions.Left, new Color(0.75f, 0.98f, 1f, 1f));
 
             // 右上角环境与安全绳参数
-            var rightBg = CreateHudPanel(canvasGo.transform, "HUD_RightBox", new Vector2(330f, 195f), new Vector2(268f, 118f), new Color(0.01f, 0.07f, 0.14f, 0.72f));
+            var rightBg = CreateHudPanel(canvasGo.transform, "HUD_RightBox", new Vector2(322f, 195f), new Vector2(288f, 118f), new Color(0.01f, 0.07f, 0.14f, 0.86f));
             rightText = CreateTmpLabel(rightBg.transform, "Text_RightStats", "外温 -120°C / +110°C\n气闸 101.3 kPa\n镀金滤光: 关",
-                font, 21, new Vector2(0f, 0f), new Vector2(248f, 102f), TextAlignmentOptions.Right, new Color(0.68f, 0.97f, 1f, 1f));
+                font, 22, new Vector2(0f, 0f), new Vector2(268f, 102f), TextAlignmentOptions.Right, new Color(0.75f, 0.98f, 1f, 1f));
 
             // 底部极细提示/告警条
-            var botBg = CreateHudPanel(canvasGo.transform, "HUD_AlertBar", new Vector2(0f, -225f), new Vector2(680f, 48f), new Color(0.01f, 0.07f, 0.14f, 0.72f));
+            var botBg = CreateHudPanel(canvasGo.transform, "HUD_AlertBar", new Vector2(0f, -225f), new Vector2(680f, 48f), new Color(0.01f, 0.07f, 0.14f, 0.86f));
             alertText = CreateTmpLabel(botBg.transform, "Text_Alert", "舱外生命维持系统正常",
-                font, 22, new Vector2(0f, 0f), new Vector2(650f, 42f), TextAlignmentOptions.Center, new Color(0.62f, 0.95f, 1f, 1f));
+                font, 22, new Vector2(0f, 0f), new Vector2(650f, 42f), TextAlignmentOptions.Center, new Color(0.72f, 0.97f, 1f, 1f));
         }
 
         private static void BuildWristChecklistHUD(

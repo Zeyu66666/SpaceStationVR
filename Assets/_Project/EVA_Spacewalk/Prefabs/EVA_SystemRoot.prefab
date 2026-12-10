@@ -4848,6 +4848,7 @@ GameObject:
   - component: {fileID: 3021419466866127032}
   - component: {fileID: 6044479186711399116}
   - component: {fileID: 4646893424220977397}
+  - component: {fileID: 4854513349912702922}
   - component: {fileID: 3605060386925279604}
   m_Layer: 0
   m_Name: EVA_SystemRoot
@@ -4906,7 +4907,7 @@ MonoBehaviour:
   equipFadeHalfDuration: 0.175
   goldVisorDownLocalEulerOffset: {x: 55, y: 0, z: 0}
   goldVisorSpeed: 180
-  chestLocalOffsetFromHead: {x: 0, y: -0.34, z: 0.22}
+  chestLocalOffsetFromHead: {x: 0, y: -0.46, z: 0.16}
 --- !u!114 &5187689583615782720
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5133,6 +5134,37 @@ MonoBehaviour:
   btnReturnAirlock: {fileID: 0}
   consolePressureText: {fileID: 0}
   consoleHintText: {fileID: 0}
+--- !u!114 &4854513349912702922
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3922729551166164793}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 29a2ad6b38e485c4c994b2e63d6a2b81, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  playerRig: {fileID: 0}
+  mainCamera: {fileID: 0}
+  cameraOffset: {fileID: 0}
+  leftControllerTransform: {fileID: 0}
+  rightControllerTransform: {fileID: 0}
+  suitController: {fileID: 5942455267938049252}
+  airlockSequence: {fileID: 5187689583615782720}
+  spaceLocomotion: {fileID: 4093219207034854767}
+  safetyTether: {fileID: 2546029523550333145}
+  roboticArmRide: {fileID: 8255100131695714253}
+  inspectController: {fileID: 2188391810722828531}
+  audioAtmosphere: {fileID: 3021419466866127032}
+  mouseSensitivity: 0.18
+  arrowTurnSpeed: 85
+  indoorMoveSpeed: 2.4
+  exteriorDriftSpeed: 1.4
+  sprintMultiplier: 1.65
+  interactMaxDistance: 26
+  desktopEyeHeight: 1.36144
 --- !u!120 &3605060386925279604
 LineRenderer:
   serializedVersion: 2

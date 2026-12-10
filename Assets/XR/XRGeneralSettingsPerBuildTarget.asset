@@ -62,8 +62,7 @@ MonoBehaviour:
   m_RequiresSettingsUpdate: 0
   m_AutomaticLoading: 1
   m_AutomaticRunning: 1
-  m_Loaders:
-  - {fileID: 11400000, guid: 89b38d20cc64e9b4bb9e9560c2689566, type: 2}
+  m_Loaders: []
 --- !u!114 &9022956598783910245
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -77,4 +76,4 @@ MonoBehaviour:
   m_Name: Standalone XR General Settings
   m_EditorClassIdentifier: 
   m_LoaderManagerInstance: {fileID: 1835289994952890999}
-  m_InitManagerOnStart: 1
+  m_InitManagerOnStart: 0

@@ -50,7 +50,7 @@ namespace SpaceStationVR.EVA
         [SerializeField] private float equipFadeHalfDuration = 0.175f;
         [SerializeField] private Vector3 goldVisorDownLocalEulerOffset = new Vector3(55f, 0f, 0f);
         [SerializeField] private float goldVisorSpeed = 180f;
-        [SerializeField] private Vector3 chestLocalOffsetFromHead = new Vector3(0f, -0.34f, 0.22f);
+        [SerializeField] private Vector3 chestLocalOffsetFromHead = new Vector3(0f, -0.46f, 0.16f);
 
         private EVASuitState currentState = EVASuitState.Unworn;
         private bool goldVisorDown;
