@@ -15,6 +15,7 @@ namespace SpaceStationVR.Interaction.EditorTools
         public static void CreateTestScene()
         {
             BSetupShared.EnsureFolders();
+            BSetupShared.EnsureInteractionLayers();
 
             if (!Application.isBatchMode && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo())
             {
@@ -26,6 +27,7 @@ namespace SpaceStationVR.Interaction.EditorTools
             BuildStationReference();
             BuildLighting();
             BuildRigInScene();
+            PlacePropsAndStations();
             EnsureInteractionManager();
 
             EditorSceneManager.SaveScene(scene, BSetupShared.TestScenePath);
@@ -81,29 +83,54 @@ namespace SpaceStationVR.Interaction.EditorTools
                 return existing;
             }
 
-            // 优先用 XRI 自带的创建菜单，保证手柄、射线的连线是官方配置
-            EditorApplication.ExecuteMenuItem("GameObject/XR/XR Origin (VR)");
-            var rig = GameObject.Find("XR Origin");
+            // XRI 2.6.4 的 GameObject 菜单里没有 "XR Origin (VR)"，
+            // 官方推荐做法是用 Starter Assets 里的 XR Origin (XR Rig) 预制体。
+            var rigPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(BSetupShared.StarterRigPrefabPath);
+            GameObject rig = null;
+
+            if (rigPrefab != null)
+            {
+                rig = (GameObject)PrefabUtility.InstantiatePrefab(rigPrefab);
+                if (PrefabUtility.IsPartOfPrefabInstance(rig))
+                {
+                    PrefabUtility.UnpackPrefabInstance(rig, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+                }
+
+                rig.name = "XR Origin";
+                rig.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
+                Debug.Log("[B-1] 已实例化 Starter Assets 的 XR Origin (XR Rig)。");
+            }
+            else
+            {
+                // 兜底：老版本 XRI 的创建菜单
+                EditorApplication.ExecuteMenuItem("GameObject/XR/XR Origin (VR)");
+                rig = GameObject.Find("XR Origin");
+            }
 
             if (rig == null)
             {
                 Debug.LogError(
-                    "[B-1] 没找到 XR Origin。请先到 Window → Package Manager → XR Interaction Toolkit → " +
-                    "Samples → Starter Assets → Import，再执行本菜单。");
+                    "[B-1] 没找到 XR Origin，也没找到 " + BSetupShared.StarterRigPrefabPath +
+                    "。请先导入 XR Interaction Toolkit 的 Starter Assets 样例，再执行本菜单。");
                 return null;
             }
 
             EnsureInteractionManager();
 
-            if (rig.GetComponent<TeleportationProvider>() == null)
+            // Starter Assets 的底座把 Provider 挂在 Locomotion System 子节点上，
+            // 先往下找，避免重复添加导致两套瞬移/转向同时生效。
+            var teleportProvider = rig.GetComponentInChildren<TeleportationProvider>(true);
+            if (teleportProvider == null)
             {
-                rig.AddComponent<TeleportationProvider>();
+                teleportProvider = rig.AddComponent<TeleportationProvider>();
+                Debug.LogWarning("[B-1] 底座里没有 TeleportationProvider，已在根节点补一个。");
             }
 
-            var snapTurn = rig.GetComponent<ActionBasedSnapTurnProvider>();
+            var snapTurn = rig.GetComponentInChildren<ActionBasedSnapTurnProvider>(true);
             if (snapTurn == null)
             {
                 snapTurn = rig.AddComponent<ActionBasedSnapTurnProvider>();
+                Debug.LogWarning("[B-1] 底座里没有 ActionBasedSnapTurnProvider，已在根节点补一个。");
             }
 
             AssignSnapTurnActions(snapTurn);
@@ -188,8 +215,13 @@ namespace SpaceStationVR.Interaction.EditorTools
             var floor = GameObject.Find("Cabin_Floor");
             if (floor == null)
             {
-                Debug.LogWarning("[B-1] 场景里没找到 Cabin_Floor，瞬移区域需要拖到舱内地面对象上。");
-                return;
+                // 没有舱内模型时给一块临时地面，保证 Play 时瞬移能用
+                var fallback = GameObject.CreatePrimitive(PrimitiveType.Plane);
+                fallback.name = "TestFloor_Fallback";
+                fallback.transform.position = Vector3.zero;
+                fallback.transform.localScale = new Vector3(2f, 1f, 2f);
+                floor = fallback;
+                Debug.LogWarning("[B-1] 场景里没找到 Cabin_Floor，已用 TestFloor_Fallback 临时地面承载瞬移区域。");
             }
 
             if (floor.GetComponent<Collider>() == null)
@@ -200,6 +232,47 @@ namespace SpaceStationVR.Interaction.EditorTools
             if (floor.GetComponent<TeleportationArea>() == null)
             {
                 floor.AddComponent<TeleportationArea>();
+            }
+        }
+
+        /// <summary>
+        /// 把 B-2 的三个道具与 B-3 的三个工位摆进测试场景，
+        /// 这样打开 TestScene_B 按 Play 就能直接验插槽吸附与震动。
+        /// </summary>
+        private static void PlacePropsAndStations()
+        {
+            var propNames = new[] { "Prop_BatteryCell", "Prop_O2Filter", "Prop_SpacePlantBox" };
+            var propPositions = new[]
+            {
+                new Vector3(-0.6f, 1.35f, 0.9f),
+                new Vector3(0f, 1.35f, 0.9f),
+                new Vector3(0.6f, 1.35f, 0.9f),
+            };
+
+            for (var i = 0; i < propNames.Length; i++)
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(BSetupShared.PrefabDir + "/" + propNames[i] + ".prefab");
+                if (prefab == null)
+                {
+                    Debug.LogWarning("[B-1] 缺少道具预制体 " + propNames[i] + "，请先生成 B-2。");
+                    continue;
+                }
+
+                var instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab);
+                instance.transform.position = propPositions[i];
+            }
+
+            var stationNames = new[] { "Station_Power", "Station_LifeSupport", "Station_BioLab" };
+            foreach (var stationName in stationNames)
+            {
+                var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(BSetupShared.PrefabDir + "/" + stationName + ".prefab");
+                if (prefab == null)
+                {
+                    Debug.LogWarning("[B-1] 缺少工位预制体 " + stationName + "，请先生成 B-3。");
+                    continue;
+                }
+
+                PrefabUtility.InstantiatePrefab(prefab);
             }
         }
     }

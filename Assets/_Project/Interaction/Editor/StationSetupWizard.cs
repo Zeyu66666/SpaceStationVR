@@ -14,6 +14,7 @@ namespace SpaceStationVR.Interaction.EditorTools
         public static void CreateStationPrefabs()
         {
             BSetupShared.EnsureFolders();
+            BSetupShared.EnsureInteractionLayers();
 
             CreateStation("Station_Power", "Power", "PowerPart", new Vector3(-1.6f, 1.1f, 1.2f));
             CreateStation("Station_LifeSupport", "LifeSupport", "LifePart", new Vector3(0f, 1.1f, 1.2f));

@@ -12,6 +12,7 @@ namespace SpaceStationVR.Interaction.EditorTools
         [MenuItem("Tools/星穹巡检官/成员B/★ 一键生成 B-1~B-3 全部资产", priority = 50)]
         public static void CreateAll()
         {
+            BSetupShared.EnsureInteractionLayers();
             PropSetupWizard.CreatePropPrefabs();
             StationSetupWizard.CreateStationPrefabs();
             RigSetupWizard.CreateTestScene();

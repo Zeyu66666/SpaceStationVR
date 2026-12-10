@@ -14,6 +14,7 @@ namespace SpaceStationVR.Interaction.EditorTools
         public static void CreatePropPrefabs()
         {
             BSetupShared.EnsureFolders();
+            BSetupShared.EnsureInteractionLayers();
 
             CreateProp("Prop_BatteryCell", PrimitiveType.Cylinder, new Vector3(0.10f, 0.06f, 0.10f),
                 "PowerPart", new Color(0.85f, 0.55f, 0.15f));
