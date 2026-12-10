@@ -81,7 +81,7 @@ namespace SpaceStationVR.Interaction.EditorTools
             var buttonInteractable = button.AddComponent<XRSimpleInteractable>();
 
             var station = root.AddComponent<RepairStation>();
-            station.Bind(socket, buttonInteractable, stationId, mask);
+            station.Bind(socket, buttonInteractable, stationId, mask, anchor.transform);
 
             var path = BSetupShared.PrefabDir + "/" + name + ".prefab";
             PrefabUtility.SaveAsPrefabAsset(root, path);

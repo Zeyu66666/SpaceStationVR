@@ -3,6 +3,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Samples.StarterAssets;
 
 namespace SpaceStationVR.Interaction.EditorTools
 {
@@ -27,6 +28,7 @@ namespace SpaceStationVR.Interaction.EditorTools
             BuildStationReference();
             BuildLighting();
             BuildRigInScene();
+            AddTeleportationAreaToFloor();
             PlacePropsAndStations();
             EnsureInteractionManager();
 
@@ -134,10 +136,36 @@ namespace SpaceStationVR.Interaction.EditorTools
             }
 
             AssignSnapTurnActions(snapTurn);
-            AddTeleportationAreaToFloor();
+            snapTurn.turnAmount = 45f;
+            ConfigureHandInteractors(rig);
+
+            foreach (var controller in rig.GetComponentsInChildren<ActionBasedControllerManager>(true))
+            {
+                controller.smoothMotionEnabled = false;
+                controller.smoothTurnEnabled = false;
+            }
 
             Debug.Log("[B-1] XR Origin 已配置：左手摇杆瞬移 + 45° 阶梯转向，右手保留抓取与射线点击。");
             return rig;
+        }
+
+        private static void ConfigureHandInteractors(GameObject rig)
+        {
+            int propLayers = 0;
+            foreach (var layer in BSetupShared.RequiredInteractionLayers)
+            {
+                propLayers |= BSetupShared.MaskOf(layer).value;
+            }
+
+            foreach (var interactor in rig.GetComponentsInChildren<XRBaseControllerInteractor>(true))
+            {
+                if (interactor is XRDirectInteractor ||
+                    interactor is XRRayInteractor ray && !(ray is XRGazeInteractor) && ray.enableUIInteraction)
+                {
+                    interactor.interactionLayers = interactor.interactionLayers.value | propLayers;
+                    interactor.allowHoveredActivate = true;
+                }
+            }
         }
 
         private static void EnsureInteractionManager()
@@ -182,7 +210,6 @@ namespace SpaceStationVR.Interaction.EditorTools
                 return null;
             }
 
-            InputActionReference fallback = null;
             foreach (var asset in assets)
             {
                 if (!(asset is InputActionReference reference) || reference.action == null)
@@ -200,14 +227,9 @@ namespace SpaceStationVR.Interaction.EditorTools
                 {
                     return reference;
                 }
-
-                if (fallback == null)
-                {
-                    fallback = reference;
-                }
             }
 
-            return fallback;
+            return null;
         }
 
         private static void AddTeleportationAreaToFloor()
@@ -226,13 +248,23 @@ namespace SpaceStationVR.Interaction.EditorTools
 
             if (floor.GetComponent<Collider>() == null)
             {
-                floor.AddComponent<BoxCollider>();
+                var mesh = floor.GetComponent<MeshFilter>();
+                if (mesh != null && mesh.sharedMesh != null)
+                {
+                    floor.AddComponent<MeshCollider>().sharedMesh = mesh.sharedMesh;
+                }
+                else
+                {
+                    floor.AddComponent<BoxCollider>();
+                }
             }
 
-            if (floor.GetComponent<TeleportationArea>() == null)
+            var area = floor.GetComponent<TeleportationArea>();
+            if (area == null)
             {
-                floor.AddComponent<TeleportationArea>();
+                area = floor.AddComponent<TeleportationArea>();
             }
+            area.interactionLayers = BSetupShared.TeleportationLayer;
         }
 
         /// <summary>

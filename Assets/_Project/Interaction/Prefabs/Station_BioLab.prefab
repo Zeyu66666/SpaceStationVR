@@ -52,7 +52,7 @@ MonoBehaviour:
     m_Bits: 8
   socket: {fileID: 7198479043397742065}
   restartButton: {fileID: 8810207039083152662}
-  moduleAttachAnchor: {fileID: 0}
+  moduleAttachAnchor: {fileID: 3445265211104744730}
   hapticAmplitude: 0.5
   hapticDuration: 0.2
   onStationRepaired:
@@ -245,7 +245,7 @@ MonoBehaviour:
     m_Bits: 4294967295
   m_InteractionLayers:
     m_Bits: 8
-  m_AttachTransform: {fileID: 0}
+  m_AttachTransform: {fileID: 3445265211104744730}
   m_KeepSelectedTargetValid: 1
   m_DisableVisualsWhenBlockedInGroup: 1
   m_StartingSelectedInteractable: {fileID: 0}

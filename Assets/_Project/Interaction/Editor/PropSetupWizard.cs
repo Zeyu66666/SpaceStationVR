@@ -53,6 +53,9 @@ namespace SpaceStationVR.Interaction.EditorTools
             var grab = go.AddComponent<XRGrabInteractable>();
             grab.movementType = XRBaseInteractable.MovementType.VelocityTracking;
             grab.throwOnDetach = true;
+            var anchor = new GameObject("Grab_Attach");
+            anchor.transform.SetParent(go.transform, false);
+            grab.attachTransform = anchor.transform;
 
             var mask = BSetupShared.MaskOf(layerName);
             if (mask.value != 0)
