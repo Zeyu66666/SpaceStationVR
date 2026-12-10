@@ -1,0 +1,335 @@
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit;
+
+namespace SpaceStationVR.Interaction
+{
+    /// <summary>
+    /// 失重漂浮 + 防卡死自动召回。
+    /// 挂到可抓取配件（电池 / 氧滤芯 / 植物舱）上，会自动补齐 Rigidbody、
+    /// Collider 与 XRGrabInteractable，并按手册要求配置物理参数。
+    ///
+    /// 行为约定（对应成员 B 手册 Prompt B-2）：
+    /// 1. 开局记录出生坐标，给一个很轻的随机自转，营造太空漂浮感；
+    /// 2. 未被抓取、未入槽且离出生点超过 3 米时，平滑召回；
+    /// 3. 召回途中被抓取或入槽立刻停止召回；到达后清空速度；
+    /// 4. 提供 ResetProp() 供整局重置（由成员 C 的 RestartMission 调用）。
+    /// </summary>
+    [DisallowMultipleComponent]
+    [RequireComponent(typeof(Rigidbody))]
+    public class ZeroGProp : MonoBehaviour
+    {
+        [Header("物理手感（手册固定值，请勿随意改）")]
+        [Tooltip("线性阻尼，手册要求 1.2")]
+        [SerializeField] private float linearDamping = 1.2f;
+
+        [Tooltip("角阻尼，手册要求 0.8")]
+        [SerializeField] private float angularDamping = 0.8f;
+
+        [Header("失重漂浮")]
+        [Tooltip("随机自转的角速度范围（度/秒），实际值在正负该范围内取")]
+        [SerializeField] private Vector3 spinDegPerSecond = new Vector3(6f, 10f, 8f);
+
+        [Tooltip("开局给一个极轻的线性漂移速度（米/秒）")]
+        [SerializeField] private float driftSpeed = 0.02f;
+
+        [Header("防卡死召回")]
+        [Tooltip("离出生点超过该距离（米）才开始召回")]
+        [SerializeField] private float recallTriggerDistance = 3.0f;
+
+        [Tooltip("召回时的移动速度（米/秒）")]
+        [SerializeField] private float recallSpeed = 2.5f;
+
+        [Tooltip("认为已经回到出生点的距离阈值（米）")]
+        [SerializeField] private float recallArriveThreshold = 0.05f;
+
+        [Header("交互层防呆（PowerPart / LifePart / BioPart）")]
+        [SerializeField] private InteractionLayerMask interactionLayers;
+
+        private Rigidbody body;
+        private XRGrabInteractable grab;
+
+        private Vector3 spawnPosition;
+        private Quaternion spawnRotation;
+        private bool spawnCaptured;
+
+        private bool isRecalling;
+
+        /// <summary>当前是否被手柄抓住。</summary>
+        public bool IsGrabbed => grab != null && grab.isSelected;
+
+        /// <summary>当前是否已经插在某个维修插槽里。</summary>
+        public bool IsInserted
+        {
+            get
+            {
+                if (grab == null)
+                {
+                    return false;
+                }
+
+                var selectors = grab.interactorsSelecting;
+                for (int i = 0; i < selectors.Count; i++)
+                {
+                    if (selectors[i] is XRSocketInteractor)
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+        }
+
+        /// <summary>出生点世界坐标，重置与调试时可读。</summary>
+        public Vector3 SpawnPosition => spawnPosition;
+
+        /// <summary>当前是否处于召回状态。</summary>
+        public bool IsRecalling => isRecalling;
+
+        private void Awake()
+        {
+            EnsureComponents();
+        }
+
+        private void OnEnable()
+        {
+            InteractionSceneResetter.Register(this);
+        }
+
+        private void OnDisable()
+        {
+            InteractionSceneResetter.Unregister(this);
+        }
+
+        private void Start()
+        {
+            CaptureSpawnPointIfNeeded();
+            ApplyFloatSpin();
+        }
+
+        private void FixedUpdate()
+        {
+            // 被抓取或已入槽时不干预使用者手感
+            if (IsGrabbed || IsInserted)
+            {
+                if (isRecalling)
+                {
+                    CancelRecall();
+                }
+
+                return;
+            }
+
+            if (isRecalling)
+            {
+                StepRecall();
+                return;
+            }
+
+            if (spawnCaptured && Vector3.Distance(transform.position, spawnPosition) > recallTriggerDistance)
+            {
+                BeginRecall();
+            }
+        }
+
+        // ------------------------------------------------------------------
+        // 组件与初始化
+        // ------------------------------------------------------------------
+
+        private void EnsureComponents()
+        {
+            if (body == null)
+            {
+                body = GetComponent<Rigidbody>();
+            }
+
+            if (body != null)
+            {
+                body.useGravity = false;
+                body.drag = linearDamping;
+                body.angularDrag = angularDamping;
+                body.interpolation = RigidbodyInterpolation.Interpolate;
+                body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
+            }
+
+            // 兜底：至少保证有一个简单碰撞体，避免手柄抓不到
+            var ownColliders = GetComponentsInChildren<Collider>();
+            if (ownColliders == null || ownColliders.Length == 0)
+            {
+                gameObject.AddComponent<BoxCollider>();
+            }
+
+            if (grab == null)
+            {
+                grab = GetComponent<XRGrabInteractable>();
+                if (grab == null)
+                {
+                    grab = gameObject.AddComponent<XRGrabInteractable>();
+                }
+            }
+
+            if (grab != null)
+            {
+                // Velocity Tracking + 松手可抛，防穿模也防"抓起来就掉"
+                grab.movementType = XRBaseInteractable.MovementType.VelocityTracking;
+                grab.throwOnDetach = true;
+
+                if (interactionLayers.value != 0)
+                {
+                    grab.interactionLayers = interactionLayers;
+                }
+            }
+        }
+
+        private void CaptureSpawnPointIfNeeded()
+        {
+            if (spawnCaptured)
+            {
+                return;
+            }
+
+            spawnPosition = transform.position;
+            spawnRotation = transform.rotation;
+            spawnCaptured = true;
+        }
+
+        private void ApplyFloatSpin()
+        {
+            if (body == null || body.isKinematic)
+            {
+                return;
+            }
+
+            body.velocity = Random.onUnitSphere * driftSpeed;
+            body.angularVelocity = new Vector3(
+                Random.Range(-spinDegPerSecond.x, spinDegPerSecond.x),
+                Random.Range(-spinDegPerSecond.y, spinDegPerSecond.y),
+                Random.Range(-spinDegPerSecond.z, spinDegPerSecond.z)) * Mathf.Deg2Rad;
+        }
+
+        // ------------------------------------------------------------------
+        // 召回
+        // ------------------------------------------------------------------
+
+        private void BeginRecall()
+        {
+            if (isRecalling)
+            {
+                return;
+            }
+
+            isRecalling = true;
+            if (body != null)
+            {
+                body.isKinematic = true;
+                body.velocity = Vector3.zero;
+                body.angularVelocity = Vector3.zero;
+            }
+
+            Debug.Log($"[ZeroGProp] {name} 离出生点超过 {recallTriggerDistance} 米，开始召回。", this);
+        }
+
+        private void StepRecall()
+        {
+            transform.position = Vector3.MoveTowards(
+                transform.position,
+                spawnPosition,
+                recallSpeed * Time.fixedDeltaTime);
+
+            transform.rotation = Quaternion.Slerp(
+                transform.rotation,
+                spawnRotation,
+                Time.fixedDeltaTime * 6f);
+
+            if (Vector3.Distance(transform.position, spawnPosition) <= recallArriveThreshold)
+            {
+                FinishRecall();
+            }
+        }
+
+        private void FinishRecall()
+        {
+            isRecalling = false;
+            transform.SetPositionAndRotation(spawnPosition, spawnRotation);
+
+            if (body != null)
+            {
+                body.isKinematic = false;
+                body.velocity = Vector3.zero;
+                body.angularVelocity = Vector3.zero;
+            }
+        }
+
+        private void CancelRecall()
+        {
+            if (!isRecalling)
+            {
+                return;
+            }
+
+            isRecalling = false;
+            if (body != null)
+            {
+                body.isKinematic = false;
+                body.velocity = Vector3.zero;
+                body.angularVelocity = Vector3.zero;
+            }
+
+            Debug.Log($"[ZeroGProp] {name} 召回被打断（被抓取或已入槽）。", this);
+        }
+
+        // ------------------------------------------------------------------
+        // 对外接口
+        // ------------------------------------------------------------------
+
+        /// <summary>
+        /// 重新记录出生点（例如在场景里挪过位置后调用）。
+        /// </summary>
+        public void SetSpawnPoint(Vector3 position, Quaternion rotation)
+        {
+            spawnPosition = position;
+            spawnRotation = rotation;
+            spawnCaptured = true;
+        }
+
+        /// <summary>
+        /// 整局重置：强制释放所有选择，回出生点，清空速度，恢复漂浮。
+        /// </summary>
+        public void ResetProp()
+        {
+            isRecalling = false;
+
+            var manager = grab != null ? grab.interactionManager : null;
+            if (manager != null && grab != null && grab.isSelected)
+            {
+                var selectors = new List<IXRSelectInteractor>(grab.interactorsSelecting);
+                for (int i = 0; i < selectors.Count; i++)
+                {
+                    manager.SelectExit(selectors[i], grab);
+                }
+            }
+
+            CaptureSpawnPointIfNeeded();
+            transform.SetPositionAndRotation(spawnPosition, spawnRotation);
+
+            if (body != null)
+            {
+                body.isKinematic = false;
+                body.velocity = Vector3.zero;
+                body.angularVelocity = Vector3.zero;
+            }
+
+            ApplyFloatSpin();
+        }
+
+        private void OnValidate()
+        {
+            linearDamping = Mathf.Max(0f, linearDamping);
+            angularDamping = Mathf.Max(0f, angularDamping);
+            recallTriggerDistance = Mathf.Max(0.1f, recallTriggerDistance);
+            recallSpeed = Mathf.Max(0.1f, recallSpeed);
+            recallArriveThreshold = Mathf.Max(0.001f, recallArriveThreshold);
+        }
+    }
+}
