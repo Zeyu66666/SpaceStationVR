@@ -30,6 +30,8 @@ namespace SpaceStationVR.Interaction.EditorTools
 
         /// <summary>成员 B 需要的三个交互层，顺序即创建顺序。</summary>
         public static readonly string[] RequiredInteractionLayers = { "PowerPart", "LifePart", "BioPart" };
+        // The XRI 2.6.4 Starter Assets teleport rays use interaction layer 31.
+        public const int TeleportationLayer = 1 << 31;
 
         /// <summary>
         /// 确保 PowerPart / LifePart / BioPart 三个交互层存在。

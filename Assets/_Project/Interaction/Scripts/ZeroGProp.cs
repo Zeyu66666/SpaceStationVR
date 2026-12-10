@@ -1,6 +1,6 @@
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
+using UnityEngine.XR.Interaction.Toolkit.Filtering;
 
 namespace SpaceStationVR.Interaction
 {
@@ -17,7 +17,7 @@ namespace SpaceStationVR.Interaction
     /// </summary>
     [DisallowMultipleComponent]
     [RequireComponent(typeof(Rigidbody))]
-    public class ZeroGProp : MonoBehaviour
+    public class ZeroGProp : MonoBehaviour, IXRSelectFilter
     {
         [Header("物理手感（手册固定值，请勿随意改）")]
         [Tooltip("线性阻尼，手册要求 1.2")]
@@ -54,9 +54,33 @@ namespace SpaceStationVR.Interaction
         private bool spawnCaptured;
 
         private bool isRecalling;
+        private bool restoreThrowOnDetach;
+        private bool throwOnDetachBeforeRelease;
+        private int releaseFrame;
+        private double selectionBlockedUntil = double.NegativeInfinity;
 
         /// <summary>当前是否被手柄抓住。</summary>
-        public bool IsGrabbed => grab != null && grab.isSelected;
+        public bool IsGrabbed
+        {
+            get
+            {
+                if (grab == null)
+                {
+                    return false;
+                }
+
+                var selectors = grab.interactorsSelecting;
+                for (int i = 0; i < selectors.Count; i++)
+                {
+                    if (!(selectors[i] is XRSocketInteractor))
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+        }
 
         /// <summary>当前是否已经插在某个维修插槽里。</summary>
         public bool IsInserted
@@ -95,11 +119,18 @@ namespace SpaceStationVR.Interaction
         private void OnEnable()
         {
             InteractionSceneResetter.Register(this);
+            grab.selectFilters.Add(this);
         }
 
         private void OnDisable()
         {
             InteractionSceneResetter.Unregister(this);
+            if (grab != null)
+            {
+                grab.selectFilters.Remove(this);
+            }
+
+            RestoreThrowOnDetach();
         }
 
         private void Start()
@@ -130,6 +161,15 @@ namespace SpaceStationVR.Interaction
             if (spawnCaptured && Vector3.Distance(transform.position, spawnPosition) > recallTriggerDistance)
             {
                 BeginRecall();
+            }
+        }
+
+        private void LateUpdate()
+        {
+            // XRI 在 LateUpdate 才应用抛出速度，至少等过释放所在帧再恢复配置。
+            if (restoreThrowOnDetach && Time.frameCount > releaseFrame)
+            {
+                RestoreThrowOnDetach();
             }
         }
 
@@ -222,7 +262,7 @@ namespace SpaceStationVR.Interaction
             isRecalling = true;
             if (body != null)
             {
-                body.isKinematic = true;
+                // 召回不切换运动学状态，避免 XRI 在抓取时把临时状态保存为松手后的状态。
                 body.velocity = Vector3.zero;
                 body.angularVelocity = Vector3.zero;
             }
@@ -232,33 +272,30 @@ namespace SpaceStationVR.Interaction
 
         private void StepRecall()
         {
-            transform.position = Vector3.MoveTowards(
-                transform.position,
+            Vector3 nextPosition = Vector3.MoveTowards(
+                body.position,
                 spawnPosition,
                 recallSpeed * Time.fixedDeltaTime);
 
-            transform.rotation = Quaternion.Slerp(
-                transform.rotation,
+            Quaternion nextRotation = Quaternion.Slerp(
+                body.rotation,
                 spawnRotation,
                 Time.fixedDeltaTime * 6f);
 
-            if (Vector3.Distance(transform.position, spawnPosition) <= recallArriveThreshold)
+            if (Vector3.Distance(nextPosition, spawnPosition) <= recallArriveThreshold)
             {
                 FinishRecall();
+                return;
             }
+
+            body.MovePosition(nextPosition);
+            body.MoveRotation(nextRotation);
         }
 
         private void FinishRecall()
         {
             isRecalling = false;
-            transform.SetPositionAndRotation(spawnPosition, spawnRotation);
-
-            if (body != null)
-            {
-                body.isKinematic = false;
-                body.velocity = Vector3.zero;
-                body.angularVelocity = Vector3.zero;
-            }
+            RestoreSpawnPose();
         }
 
         private void CancelRecall()
@@ -269,12 +306,6 @@ namespace SpaceStationVR.Interaction
             }
 
             isRecalling = false;
-            if (body != null)
-            {
-                body.isKinematic = false;
-                body.velocity = Vector3.zero;
-                body.angularVelocity = Vector3.zero;
-            }
 
             Debug.Log($"[ZeroGProp] {name} 召回被打断（被抓取或已入槽）。", this);
         }
@@ -294,33 +325,66 @@ namespace SpaceStationVR.Interaction
         }
 
         /// <summary>
-        /// 整局重置：强制释放所有选择，回出生点，清空速度，恢复漂浮。
+        /// 整局重置：强制释放所有选择，回出生点并清空速度。
         /// </summary>
         public void ResetProp()
         {
             isRecalling = false;
+            ReleaseSelection();
+            CaptureSpawnPointIfNeeded();
+            RestoreSpawnPose();
+        }
 
+        /// <summary>给任务状态机调用的道具复位入口。</summary>
+        public void ResetToSpawn() => ResetProp();
+
+        /// <summary>给任务状态机调用的第一阶段复位，释放手柄或插槽选择。</summary>
+        public void ReleaseSelection()
+        {
+            // 出生点已复位时，插槽仍可能保留上一帧的碰撞候选。等物理更新后再允许选中。
+            selectionBlockedUntil = Time.fixedTimeAsDouble + Time.fixedDeltaTime;
             var manager = grab != null ? grab.interactionManager : null;
             if (manager != null && grab != null && grab.isSelected)
             {
-                var selectors = new List<IXRSelectInteractor>(grab.interactorsSelecting);
-                for (int i = 0; i < selectors.Count; i++)
+                if (!restoreThrowOnDetach)
                 {
-                    manager.SelectExit(selectors[i], grab);
+                    throwOnDetachBeforeRelease = grab.throwOnDetach;
+                    restoreThrowOnDetach = true;
                 }
+
+                releaseFrame = Time.frameCount;
+                grab.throwOnDetach = false;
+                manager.CancelInteractableSelection((IXRSelectInteractable)grab);
             }
+        }
 
-            CaptureSpawnPointIfNeeded();
+        bool IXRSelectFilter.canProcess => isActiveAndEnabled;
+
+        bool IXRSelectFilter.Process(IXRSelectInteractor interactor, IXRSelectInteractable interactable)
+        {
+            return Time.fixedTimeAsDouble > selectionBlockedUntil;
+        }
+
+        private void RestoreSpawnPose()
+        {
+            body.position = spawnPosition;
+            body.rotation = spawnRotation;
             transform.SetPositionAndRotation(spawnPosition, spawnRotation);
-
-            if (body != null)
+            if (!body.isKinematic)
             {
-                body.isKinematic = false;
                 body.velocity = Vector3.zero;
                 body.angularVelocity = Vector3.zero;
             }
+        }
 
-            ApplyFloatSpin();
+        private void RestoreThrowOnDetach()
+        {
+            if (restoreThrowOnDetach && grab != null)
+            {
+                grab.throwOnDetach = throwOnDetachBeforeRelease;
+            }
+
+            restoreThrowOnDetach = false;
         }
 
         private void OnValidate()

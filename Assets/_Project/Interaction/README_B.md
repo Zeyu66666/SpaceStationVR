@@ -7,18 +7,16 @@
 
 | 手册任务 | 交付物 | 对应脚本 |
 | --- | --- | --- |
-| Prompt B-1：XR 底座 + 防晕动弧线瞬移 | `Prefabs/VR_Player_Rig.prefab`、`TestScene_B.unity` | `Editor/InteractionSetupWizard.cs`（菜单 ① / ②） |
+| Prompt B-1：XR 底座 + 防晕动弧线瞬移 | `Prefabs/VR_Player_Rig.prefab`、`TestScene_B.unity` | `Editor/RigSetupWizard.cs`（菜单 ① / ②） |
 | Prompt B-2：微重力漂浮 + 防飞失抓放 | `Scripts/ZeroGProp.cs`、`Prefabs/Prop_BatteryCell / Prop_O2Filter / Prop_SpacePlantBox` | `ZeroGProp.cs`（菜单 ③） |
 | Prompt B-3：通用插槽吸附 + 按钮重启 + 手柄震动 | `Scripts/RepairStation.cs`、`Prefabs/Station_Power / Station_LifeSupport / Station_BioLab` | `RepairStation.cs`（菜单 ④） |
 
 ## 二、怎么用（3 步）
 
 1. 用 **Unity 2022.3.62f3** 打开工程（不要升级版本），等它自动导入完包。
-   首次记得在 Package Manager → XR Interaction Toolkit → Samples → **Starter Assets → Import**（B 必做）。
-2. 打开菜单 **Tools → 星穹巡检官 → 成员B → ★ 一键生成 B-1~B-3 全部资产**。
-   依次生成 3 个道具、3 个工位、`TestScene_B.unity`、`VR_Player_Rig.prefab`。
-3. 打开 `TestScene_B.unity` 按 **Play** 自测：
-   - 左手摇杆弧线瞬移、45° 阶梯转向；右手射线点按钮、近处抓取配件；
+2. 打开已提交的 `TestScene_B.unity`。需要重建测试资产时再使用 **Tools → 星穹巡检官 → 成员B → ★ 一键生成 B-1~B-3 全部资产**。
+3. 按 **Play** 自测：
+   - 左手摇杆弧线瞬移、45° 阶梯转向；用手柄握键抓取配件，瞄准重启按钮后用扳机激活；
    - 抓电池插进 `Station_Power` 的插槽会"咔"一下并震动；
    - 按下 `Restart_Button_Power` 若插槽里有件 → 控制台打印修复成功并触发 `OnStationRepaired`；
    - 把配件扔出 3 米外，它会自己飘回出生点。
@@ -28,17 +26,13 @@
 
 ## 三、给成员 C 的接口
 
-整局重置时，`StationMissionManager.RestartMission()` 里直接调用：
+总装时，把三个工位的 `OnStationRepaired` 分别接到同一个 `StationMissionManager` 的 `CompletePowerRepair`、`CompleteLifeRepair`、`CompleteBioRepair`。
+任务开始后才能触发维修。独立的 B 测试场景可以直接操作工位。
 
-```csharp
-// 一次复位三大工位 + 三个配件（会先释放手柄/插槽选择，再回出生点并清空速度）
-InteractionSceneResetter.ResetAllInteractions();
+`StationMissionManager.RestartMission()` 会按约定依次调用道具的 `ReleaseSelection()`、工位的 `ResetStation()`、道具的 `ResetToSpawn()`。
+复位会同时处理手持、入槽和自由漂浮的道具。独立测试场景需要主动复位时，可以调用 `InteractionSceneResetter.ResetAllInteractions()`。
 
-// 单个工位也可以单独复位
-repairStation.ResetStation();
-```
-
-修复成功的事件在 `RepairStation.OnStationRepaired`（UnityEvent），成员 C / D 可在 Inspector 里绑定。
+主场景总装时，`Cabin_Floor` 的 `TeleportationArea` 要与手柄的 `Teleport Interactor` 使用相同交互层。当前底座使用第 31 层（掩码 `1 << 31`）。
 
 ## 四、参数一览（与手册一致）
 

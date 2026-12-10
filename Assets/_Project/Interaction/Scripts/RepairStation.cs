@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using StarPatrol.UI;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.XR.Interaction.Toolkit;
@@ -32,7 +33,7 @@ namespace SpaceStationVR.Interaction
         [Tooltip("工位的 Restart / Launch 按钮，需挂 XRSimpleInteractable")]
         [SerializeField] private XRBaseInteractable restartButton;
 
-        [Tooltip("配件吸附后的对齐锚点（可选，仅用于人工核对贴合度）")]
+        [Tooltip("配件吸附后对齐的插槽锚点")]
         [SerializeField] private Transform moduleAttachAnchor;
 
         [Header("震动反馈")]
@@ -64,6 +65,11 @@ namespace SpaceStationVR.Interaction
 
             if (socket != null)
             {
+                if (moduleAttachAnchor != null)
+                {
+                    socket.attachTransform = moduleAttachAnchor;
+                }
+
                 socket.selectEntered.AddListener(OnSocketSelectEntered);
                 socket.selectExited.AddListener(OnSocketSelectExited);
             }
@@ -96,7 +102,7 @@ namespace SpaceStationVR.Interaction
 
         private void OnSocketSelectEntered(SelectEnterEventArgs args)
         {
-            if (isResetting || args.interactableObject == null)
+            if (isResetting || !IsCompatibleModule(args.interactableObject))
             {
                 return;
             }
@@ -133,9 +139,16 @@ namespace SpaceStationVR.Interaction
                 return;
             }
 
-            if (socket == null || !socket.hasSelection)
+            var mission = StationMissionManager.Instance;
+            if (mission != null && (!mission.IsMissionRunning || mission.IsMissionComplete))
             {
-                Debug.Log($"[RepairStation:{stationId}] 按钮按下，但插槽内没有模块，修复失败。", this);
+                return;
+            }
+
+            var module = socket != null ? socket.firstInteractableSelected : null;
+            if (!IsCompatibleModule(module))
+            {
+                Debug.Log($"[RepairStation:{stationId}] 插槽内没有正确的模块，修复失败。", this);
                 return;
             }
 
@@ -148,17 +161,28 @@ namespace SpaceStationVR.Interaction
             onStationRepaired?.Invoke();
         }
 
+        private bool IsCompatibleModule(IXRSelectInteractable module)
+        {
+            return module != null && (module.interactionLayers.value & acceptedModules.value) != 0;
+        }
+
         // ------------------------------------------------------------------
         // 对外接口
         // ------------------------------------------------------------------
 
         /// <summary>供编辑器一键搭建脚本调用，运行时等价于在 Inspector 里拖引用。</summary>
-        public void Bind(XRSocketInteractor socketInteractor, XRBaseInteractable button, string id, InteractionLayerMask modulesMask)
+        public void Bind(XRSocketInteractor socketInteractor, XRBaseInteractable button, string id,
+            InteractionLayerMask modulesMask, Transform attachAnchor = null)
         {
             socket = socketInteractor;
             restartButton = button;
             stationId = string.IsNullOrEmpty(id) ? stationId : id;
             acceptedModules = modulesMask;
+            moduleAttachAnchor = attachAnchor;
+            if (socket != null && attachAnchor != null)
+            {
+                socket.attachTransform = attachAnchor;
+            }
         }
 
         /// <summary>
@@ -173,31 +197,25 @@ namespace SpaceStationVR.Interaction
             }
 
             isResetting = true;
-
-            ZeroGProp moduleProp = null;
-            if (socket != null && socket.hasSelection)
+            try
             {
-                var module = socket.firstInteractableSelected;
-                if (module != null)
+                var module = socket != null ? socket.firstInteractableSelected : null;
+                var moduleProp = module?.transform.GetComponentInParent<ZeroGProp>();
+                if (moduleProp != null)
                 {
-                    moduleProp = module.transform.GetComponentInParent<ZeroGProp>();
-
-                    var manager = socket.interactionManager;
-                    if (manager != null)
-                    {
-                        manager.SelectExit(socket, module);
-                    }
+                    moduleProp.ResetProp();
+                }
+                else
+                {
+                    ReleaseSocketSelection();
                 }
             }
-
-            if (moduleProp != null)
+            finally
             {
-                moduleProp.ResetProp();
+                IsModuleInserted = false;
+                HasRepairedThisRound = false;
+                isResetting = false;
             }
-
-            IsModuleInserted = false;
-            HasRepairedThisRound = false;
-            isResetting = false;
 
             Debug.Log($"[RepairStation:{stationId}] 已复位（配件、插槽、按钮、修复标记）。", this);
         }
@@ -263,9 +281,7 @@ namespace SpaceStationVR.Interaction
     }
 
     /// <summary>
-    /// 交互层的全局复位入口：成员 C 的 StationMissionManager.RestartMission()
-    /// 直接调用 InteractionSceneResetter.ResetAllInteractions() 即可一次性复位
-    /// 三大工位与三个失重配件。
+    /// 独立测试场景的全局复位入口。任务状态机也可以通过工位和配件的公开方法分阶段复位。
     /// </summary>
     public static class InteractionSceneResetter
     {
@@ -306,11 +322,19 @@ namespace SpaceStationVR.Interaction
         }
 
         /// <summary>
-        /// 整局重置：先复位所有工位（会释放插槽与手柄选择），再复位所有配件。
+        /// 整局重置：先释放配件的选择，再清空工位状态并复位所有配件。
         /// 返回被复位的工位数量，便于日志核对。
         /// </summary>
         public static int ResetAllInteractions()
         {
+            for (int i = 0; i < Props.Count; i++)
+            {
+                if (Props[i] != null)
+                {
+                    Props[i].ReleaseSelection();
+                }
+            }
+
             for (int i = 0; i < Stations.Count; i++)
             {
                 if (Stations[i] != null)
