@@ -1,0 +1,1904 @@
+# MainStation.unity 层级导出
+## 渲染器包围盒（世界空间）
+
+| 路径 | 中心 | 尺寸 | 材质 |
+| --- | --- | --- | --- |
+| SpaceStation_Interior/Window_Shutter_Top/Window_Shutter_Top_SealLip | (0.00, 0.28, -8.00) | (2.84, 0.07, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Window_Shutter_Top/Window_Shutter_Top_Rib_3 | (0.00, 1.31, -7.99) | (2.68, 0.14, 0.03) | Mat_Service_Panel |
+| SpaceStation_Interior/Window_Shutter_Top/Window_Shutter_Top_Rib_2 | (0.00, 0.93, -7.99) | (2.68, 0.14, 0.03) | Mat_Service_Panel |
+| SpaceStation_Interior/Window_Shutter_Top/Window_Shutter_Top_Rib_1 | (0.00, 0.55, -7.99) | (2.68, 0.14, 0.03) | Mat_Service_Panel |
+| SpaceStation_Interior/Window_Shutter_Top/Window_Shutter_Top_HazardStrip | (0.00, 0.28, -7.97) | (1.80, 0.03, 0.01) | Mat_Hazard_Amber |
+| SpaceStation_Interior/Window_Shutter_Top/Window_Shutter_Top_CenterSpine | (0.00, 0.93, -7.99) | (0.18, 1.22, 0.04) | Mat_Titanium |
+| SpaceStation_Interior/Window_Shutter_Top/Window_Shutter_Top_Carriage_R | (-1.45, 0.93, -7.99) | (0.11, 0.56, 0.09) | Mat_Titanium |
+| SpaceStation_Interior/Window_Shutter_Top/Window_Shutter_Top_Carriage_L | (1.45, 0.93, -7.99) | (0.11, 0.56, 0.09) | Mat_Titanium |
+| SpaceStation_Interior/Window_Shutter_Top | (0.00, 0.93, -8.02) | (2.88, 1.36, 0.06) | Mat_Dark_Metal |
+| SpaceStation_Interior/Window_Shutter_Bottom/Window_Shutter_Bottom_SealLip | (0.00, 0.22, -8.00) | (2.84, 0.07, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Window_Shutter_Bottom/Window_Shutter_Bottom_Rib_3 | (0.00, -0.05, -7.99) | (2.68, 0.14, 0.03) | Mat_Service_Panel |
+| SpaceStation_Interior/Window_Shutter_Bottom/Window_Shutter_Bottom_Rib_2 | (0.00, -0.43, -7.99) | (2.68, 0.14, 0.03) | Mat_Service_Panel |
+| SpaceStation_Interior/Window_Shutter_Bottom/Window_Shutter_Bottom_Rib_1 | (0.00, -0.81, -7.99) | (2.68, 0.14, 0.03) | Mat_Service_Panel |
+| SpaceStation_Interior/Window_Shutter_Bottom/Window_Shutter_Bottom_HazardStrip | (0.00, 0.22, -7.97) | (1.80, 0.03, 0.01) | Mat_Hazard_Amber |
+| SpaceStation_Interior/Window_Shutter_Bottom/Window_Shutter_Bottom_CenterSpine | (0.00, -0.43, -7.99) | (0.18, 1.22, 0.04) | Mat_Titanium |
+| SpaceStation_Interior/Window_Shutter_Bottom/Window_Shutter_Bottom_Carriage_R | (-1.45, -0.43, -7.99) | (0.11, 0.56, 0.09) | Mat_Titanium |
+| SpaceStation_Interior/Window_Shutter_Bottom/Window_Shutter_Bottom_Carriage_L | (1.45, -0.43, -7.99) | (0.11, 0.56, 0.09) | Mat_Titanium |
+| SpaceStation_Interior/Window_Shutter_Bottom | (0.00, -0.43, -8.02) | (2.88, 1.36, 0.06) | Mat_Dark_Metal |
+| SpaceStation_Interior/Window_Seal | (0.00, 0.25, -7.93) | (2.74, 2.74, 0.06) | Mat_Rubber |
+| SpaceStation_Interior/Window_RailSlot_R | (-1.51, 0.25, -7.89) | (0.04, 3.10, 0.06) | Mat_Dark_Metal |
+| SpaceStation_Interior/Window_RailSlot_L | (1.51, 0.25, -7.89) | (0.04, 3.10, 0.06) | Mat_Dark_Metal |
+| SpaceStation_Interior/Window_Rail_R | (-1.54, 0.25, -7.90) | (0.10, 3.24, 0.14) | Mat_Titanium |
+| SpaceStation_Interior/Window_Rail_Pocket_Top | (0.00, 1.78, -7.87) | (3.18, 0.30, 0.22) | Mat_Titanium |
+| SpaceStation_Interior/Window_Rail_Pocket_Bottom | (0.00, -1.28, -7.87) | (3.18, 0.30, 0.22) | Mat_Titanium |
+| SpaceStation_Interior/Window_Rail_L | (1.54, 0.25, -7.90) | (0.10, 3.24, 0.14) | Mat_Titanium |
+| SpaceStation_Interior/Window_PocketTrim_Top | (0.00, 1.78, -7.76) | (2.75, 0.10, 0.03) | Mat_Liner_Cream |
+| SpaceStation_Interior/Window_PocketTrim_Bottom | (0.00, -1.28, -7.76) | (2.75, 0.10, 0.03) | Mat_Liner_Cream |
+| SpaceStation_Interior/Window_LeadScrew_R | (-1.52, 0.25, -7.89) | (0.03, 3.12, 0.03) | Mat_Chrome |
+| SpaceStation_Interior/Window_LeadScrew_L | (1.52, 0.25, -7.89) | (0.03, 3.12, 0.03) | Mat_Chrome |
+| SpaceStation_Interior/Window_HeaderLabel | (0.00, 1.78, -7.74) | (1.29, 0.05, 0.01) | Mat_Dark_Metal |
+| SpaceStation_Interior/Window_Handrail_R_MountB | (-1.72, 0.80, -7.97) | (0.05, 0.05, 0.02) | Mat_Titanium |
+| SpaceStation_Interior/Window_Handrail_R_MountA | (-1.72, -0.35, -7.97) | (0.05, 0.05, 0.02) | Mat_Titanium |
+| SpaceStation_Interior/Window_Handrail_R | (-1.72, 0.22, -7.94) | (0.03, 1.18, 0.08) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Window_Handrail_L_MountB | (1.72, 0.80, -7.97) | (0.05, 0.05, 0.02) | Mat_Titanium |
+| SpaceStation_Interior/Window_Handrail_L_MountA | (1.72, -0.35, -7.97) | (0.05, 0.05, 0.02) | Mat_Titanium |
+| SpaceStation_Interior/Window_Handrail_L | (1.72, 0.22, -7.94) | (0.03, 1.18, 0.08) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Window_Glass_Pane | (0.00, 0.25, -8.22) | (2.72, 2.72, 0.02) | Mat_Window_Glass |
+| SpaceStation_Interior/Window_Frame_Ring | (0.00, 0.25, -8.02) | (3.12, 3.12, 0.18) | Mat_Hull_White |
+| SpaceStation_Interior/Window_Frame_InnerTrim | (0.00, 0.25, -8.14) | (2.80, 2.80, 0.24) | Mat_Titanium |
+| SpaceStation_Interior/Window_Frame_Bolts | (0.00, 0.25, -7.93) | (2.96, 2.98, 0.02) | Mat_Chrome |
+| SpaceStation_Interior/Window_Cupola_OuterRing | (0.00, 0.25, -8.34) | (2.76, 2.76, 0.10) | Mat_Dark_Metal |
+| SpaceStation_Interior/Window_Cupola_Brackets | (0.00, 0.25, -8.32) | (2.44, 2.78, 0.08) | Mat_Titanium |
+| SpaceStation_Interior/Window_AmbientRing | (0.00, 0.25, -7.98) | (2.79, 2.79, 0.02) | Mat_Glow_Cyan |
+| SpaceStation_Interior/Window_Actuator_R_Top | (-1.54, 1.86, -7.86) | (0.14, 0.16, 0.18) | Mat_Dark_Metal |
+| SpaceStation_Interior/Window_Actuator_R_Bottom | (-1.54, -1.36, -7.86) | (0.14, 0.16, 0.18) | Mat_Dark_Metal |
+| SpaceStation_Interior/Window_Actuator_L_Top | (1.54, 1.86, -7.86) | (0.14, 0.16, 0.18) | Mat_Dark_Metal |
+| SpaceStation_Interior/Window_Actuator_L_Bottom | (1.54, -1.36, -7.86) | (0.14, 0.16, 0.18) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_Power/Power_Socket_Frame/Power_Socket_Status_B | (1.43, -0.21, 0.60) | (0.02, 0.03, 0.38) | Mat_Glow_Amber |
+| SpaceStation_Interior/Station_Power/Power_Socket_Frame/Power_Socket_Status_A | (1.43, -0.58, 0.60) | (0.02, 0.03, 0.38) | Mat_Glow_Amber |
+| SpaceStation_Interior/Station_Power/Power_Socket_Frame/Power_Socket_Guide_B | (1.59, -0.40, 0.41) | (0.26, 0.34, 0.04) | Mat_Titanium |
+| SpaceStation_Interior/Station_Power/Power_Socket_Frame/Power_Socket_Guide_A | (1.59, -0.40, 0.80) | (0.26, 0.34, 0.04) | Mat_Titanium |
+| SpaceStation_Interior/Station_Power/Power_Socket_Frame/Power_Socket_Backplane | (1.78, -0.40, 0.60) | (0.04, 0.32, 0.36) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_Power/Power_Socket_Frame/Power_BusContact_Pos | (1.75, -0.37, 0.67) | (0.04, 0.06, 0.06) | Mat_Contact_Copper |
+| SpaceStation_Interior/Station_Power/Power_Socket_Frame/Power_BusContact_Neg | (1.75, -0.37, 0.54) | (0.04, 0.06, 0.06) | Mat_Contact_Copper |
+| SpaceStation_Interior/Station_Power/Power_Restart_Button_HazardRing | (1.42, -0.43, -0.03) | (0.01, 0.19, 0.19) | Mat_Hazard_Amber |
+| SpaceStation_Interior/Station_Power/Power_Restart_Button_Collar | (1.45, -0.43, -0.03) | (0.04, 0.19, 0.19) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_Power/Power_Restart_Button | (1.42, -0.43, -0.03) | (0.06, 0.14, 0.14) | Mat_Btn_Red |
+| SpaceStation_Interior/Station_Power/Power_Label | (1.44, 0.27, 0.81) | (0.01, 0.05, 0.49) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_Power/Power_HV_Harness | (1.43, -0.36, -0.35) | (0.09, 0.63, 0.07) | Mat_Pipe_Orange |
+| SpaceStation_Interior/Station_Power/Power_GaugeFace_V | (1.42, -0.21, 0.09) | (0.01, 0.09, 0.09) | Mat_Screen_Power |
+| SpaceStation_Interior/Station_Power/Power_GaugeFace_A | (1.42, -0.21, -0.15) | (0.01, 0.09, 0.09) | Mat_Screen_Power |
+| SpaceStation_Interior/Station_Power/Power_GaugeBezel_V | (1.44, -0.21, 0.09) | (0.03, 0.11, 0.11) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_Power/Power_GaugeBezel_A | (1.44, -0.21, -0.15) | (0.03, 0.11, 0.11) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_Power/Power_Cabinet_Umbilical_3 | (1.90, 0.90, -0.15) | (0.12, 0.60, 0.04) | Mat_Pipe_Orange |
+| SpaceStation_Interior/Station_Power/Power_Cabinet_Umbilical_2 | (1.90, 0.90, 0.80) | (0.11, 0.59, 0.03) | Mat_Rubber |
+| SpaceStation_Interior/Station_Power/Power_Cabinet_Umbilical_1 | (1.90, 0.90, 0.90) | (0.12, 0.60, 0.04) | Mat_Pipe_Orange |
+| SpaceStation_Interior/Station_Power/Power_Cabinet_TopHandrail_MountB | (1.44, 0.39, 0.53) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Station_Power/Power_Cabinet_TopHandrail_MountA | (1.44, 0.39, 1.03) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Station_Power/Power_Cabinet_TopHandrail | (1.42, 0.39, 0.78) | (0.07, 0.02, 0.52) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Station_Power/Power_Cabinet_SwitchPlate | (1.45, 0.07, 0.81) | (0.02, 0.11, 0.44) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_Power/Power_Cabinet_Switches | (1.43, 0.07, 0.81) | (0.03, 0.04, 0.33) | Mat_Chrome |
+| SpaceStation_Interior/Station_Power/Power_Cabinet_Status | (1.45, 0.49, 0.35) | (0.03, 0.03, 1.25) | Mat_Glow_Amber |
+| SpaceStation_Interior/Station_Power/Power_Cabinet_ScreenGlass | (1.42, 0.17, -0.03) | (0.01, 0.26, 0.48) | Mat_Screen_Power |
+| SpaceStation_Interior/Station_Power/Power_Cabinet_ScreenBezel | (1.45, 0.17, -0.03) | (0.05, 0.34, 0.56) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_Power/Power_Cabinet_RecessRight | (1.64, -0.40, -0.06) | (0.38, 0.58, 0.80) | Mat_Service_Panel |
+| SpaceStation_Interior/Station_Power/Power_Cabinet_RecessLeft | (1.64, -0.40, 1.01) | (0.38, 0.58, 0.30) | Mat_Service_Panel |
+| SpaceStation_Interior/Station_Power/Power_Cabinet_PanelUpper | (1.64, 0.25, 0.35) | (0.38, 0.72, 1.62) | Mat_Hull_White |
+| SpaceStation_Interior/Station_Power/Power_Cabinet_PanelLower | (1.56, -1.11, 0.35) | (0.22, 0.84, 1.58) | Mat_Hull_White |
+| SpaceStation_Interior/Station_Power/Power_Cabinet_LowerPlinth | (1.79, -1.12, 0.35) | (0.66, 0.86, 1.64) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_Power/Power_Cabinet_FrameRail_Front | (1.60, -0.45, -0.47) | (0.34, 2.14, 0.06) | Mat_Titanium |
+| SpaceStation_Interior/Station_Power/Power_Cabinet_FrameRail_Back | (1.60, -0.45, 1.17) | (0.34, 2.14, 0.06) | Mat_Titanium |
+| SpaceStation_Interior/Station_Power/Power_Cabinet_DrawerHandle_B_MountB | (1.42, -0.93, -0.19) | (0.02, 0.05, 0.05) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_Power/Power_Cabinet_DrawerHandle_B_MountA | (1.42, -0.93, 0.13) | (0.02, 0.05, 0.05) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_Power/Power_Cabinet_DrawerHandle_B | (1.41, -0.93, -0.03) | (0.04, 0.02, 0.34) | Mat_Titanium |
+| SpaceStation_Interior/Station_Power/Power_Cabinet_DrawerHandle_A_MountB | (1.42, -0.93, 0.57) | (0.02, 0.05, 0.05) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_Power/Power_Cabinet_DrawerHandle_A_MountA | (1.42, -0.93, 0.89) | (0.02, 0.05, 0.05) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_Power/Power_Cabinet_DrawerHandle_A | (1.41, -0.93, 0.73) | (0.04, 0.02, 0.34) | Mat_Titanium |
+| SpaceStation_Interior/Station_Power/Power_Cabinet_Drawer_B | (1.45, -1.09, -0.03) | (0.04, 0.56, 0.68) | Mat_Service_Panel |
+| SpaceStation_Interior/Station_Power/Power_Cabinet_Drawer_A | (1.45, -1.09, 0.73) | (0.04, 0.56, 0.68) | Mat_Service_Panel |
+| SpaceStation_Interior/Station_Power/Power_Cabinet_CoolingLouvers | (1.43, -1.23, 0.35) | (0.01, 0.21, 1.28) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_Power/Power_Cabinet_BayRoofTrim | (1.62, -0.11, 0.60) | (0.36, 0.03, 0.52) | Mat_Titanium |
+| SpaceStation_Interior/Station_Power/Power_Cabinet_BayFloorTrim | (1.62, -0.68, 0.60) | (0.36, 0.03, 0.52) | Mat_Titanium |
+| SpaceStation_Interior/Station_Power/Power_Cabinet | (1.98, -0.05, 0.35) | (0.28, 1.34, 1.66) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_TubeRing_Cap | (-1.38, 0.05, -2.91) | (0.27, 0.02, 0.27) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_TubeRing_Base | (-1.38, -0.85, -2.91) | (0.27, 0.02, 0.27) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Tube_Cap | (-1.38, 0.05, -2.91) | (0.25, 0.08, 0.25) | Mat_Titanium |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Tube_Base | (-1.38, -0.85, -2.91) | (0.25, 0.08, 0.25) | Mat_Titanium |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_TieRod_4 | (-1.46, -0.40, -2.83) | (0.01, 0.90, 0.01) | Mat_Chrome |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_TieRod_3 | (-1.30, -0.40, -2.83) | (0.01, 0.90, 0.01) | Mat_Chrome |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_TieRod_2 | (-1.30, -0.40, -2.99) | (0.01, 0.90, 0.01) | Mat_Chrome |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_TieRod_1 | (-1.46, -0.40, -2.99) | (0.01, 0.90, 0.01) | Mat_Chrome |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_SocketLug_4 | (-1.42, -0.51, -2.21) | (0.03, 0.03, 0.03) | Mat_Chrome |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_SocketLug_3 | (-1.42, -0.51, -1.99) | (0.03, 0.03, 0.03) | Mat_Chrome |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_SocketLug_2 | (-1.42, -0.29, -1.99) | (0.03, 0.03, 0.03) | Mat_Chrome |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_SocketLug_1 | (-1.42, -0.29, -2.21) | (0.03, 0.03, 0.03) | Mat_Chrome |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Socket_GlowRing | (-1.41, -0.40, -2.10) | (0.02, 0.29, 0.29) | Mat_Glow_Cyan |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Socket_Frame | (-1.44, -0.40, -2.10) | (0.07, 0.33, 0.33) | Mat_Titanium |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Socket_Cavity | (-1.62, -0.40, -2.10) | (0.34, 0.22, 0.22) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Restart_Button_HazardRing | (-1.42, -0.57, -2.51) | (0.01, 0.19, 0.19) | Mat_Hazard_Amber |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Restart_Button_Collar | (-1.45, -0.57, -2.51) | (0.04, 0.19, 0.19) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Restart_Button | (-1.42, -0.57, -2.51) | (0.06, 0.14, 0.14) | Mat_Btn_Red |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_PressureGauge | (-1.44, -0.31, -2.51) | (0.03, 0.12, 0.12) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_PressureFace | (-1.42, -0.31, -2.51) | (0.01, 0.10, 0.10) | Mat_Screen_Life |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_PipeTop | (-1.42, 0.14, -2.91) | (0.12, 0.10, 0.04) | Mat_Pipe_Blue |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_PipeBot | (-1.42, -0.95, -2.91) | (0.12, 0.12, 0.04) | Mat_Pipe_Blue |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_O2_Tube | (-1.38, -0.40, -2.91) | (0.19, 0.88, 0.19) | Mat_Glass_Tube |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_O2_Diffuser | (-1.38, -0.77, -2.91) | (0.15, 0.04, 0.15) | Mat_Glow_Cyan |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_O2_CoreRod | (-1.38, -0.40, -2.91) | (0.05, 0.82, 0.05) | Mat_Chrome |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Label | (-1.44, 0.27, -1.85) | (0.01, 0.05, 0.43) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_Umbilical_3 | (-1.90, 0.90, -2.85) | (0.12, 0.60, 0.04) | Mat_Pipe_Blue |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_Umbilical_2 | (-1.90, 0.90, -1.90) | (0.11, 0.59, 0.03) | Mat_Rubber |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_Umbilical_1 | (-1.90, 0.90, -1.80) | (0.12, 0.60, 0.04) | Mat_Pipe_Blue |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_TopHandrail_MountB | (-1.44, 0.39, -2.17) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_TopHandrail_MountA | (-1.44, 0.39, -1.67) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_TopHandrail | (-1.42, 0.39, -1.92) | (0.07, 0.02, 0.52) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_SwitchPlate | (-1.45, 0.07, -1.89) | (0.02, 0.11, 0.44) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_Switches | (-1.43, 0.07, -1.89) | (0.03, 0.04, 0.33) | Mat_Chrome |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_Status | (-1.45, 0.49, -2.35) | (0.03, 0.03, 1.25) | Mat_Glow_Cyan |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_ScreenGlass | (-1.42, 0.17, -2.51) | (0.01, 0.26, 0.48) | Mat_Screen_Life |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_ScreenBezel | (-1.45, 0.17, -2.51) | (0.05, 0.34, 0.56) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_RecessRight | (-1.64, -0.40, -2.76) | (0.38, 0.58, 0.80) | Mat_Service_Panel |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_RecessLeft | (-1.64, -0.40, -1.69) | (0.38, 0.58, 0.30) | Mat_Service_Panel |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_PanelUpper | (-1.64, 0.25, -2.35) | (0.38, 0.72, 1.62) | Mat_Hull_White |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_PanelLower | (-1.56, -1.11, -2.35) | (0.22, 0.84, 1.58) | Mat_Hull_White |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_LowerPlinth | (-1.79, -1.12, -2.35) | (0.66, 0.86, 1.64) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_FrameRail_Front | (-1.60, -0.45, -3.17) | (0.34, 2.14, 0.06) | Mat_Titanium |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_FrameRail_Back | (-1.60, -0.45, -1.53) | (0.34, 2.14, 0.06) | Mat_Titanium |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_DrawerHandle_B_MountB | (-1.42, -0.93, -2.89) | (0.02, 0.05, 0.05) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_DrawerHandle_B_MountA | (-1.42, -0.93, -2.57) | (0.02, 0.05, 0.05) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_DrawerHandle_B | (-1.41, -0.93, -2.73) | (0.04, 0.02, 0.34) | Mat_Titanium |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_DrawerHandle_A_MountB | (-1.42, -0.93, -2.13) | (0.02, 0.05, 0.05) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_DrawerHandle_A_MountA | (-1.42, -0.93, -1.81) | (0.02, 0.05, 0.05) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_DrawerHandle_A | (-1.41, -0.93, -1.97) | (0.04, 0.02, 0.34) | Mat_Titanium |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_Drawer_B | (-1.45, -1.09, -2.73) | (0.04, 0.56, 0.68) | Mat_Service_Panel |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_Drawer_A | (-1.45, -1.09, -1.97) | (0.04, 0.56, 0.68) | Mat_Service_Panel |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_CoolingLouvers | (-1.43, -1.23, -2.35) | (0.01, 0.21, 1.28) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_BayRoofTrim | (-1.62, -0.12, -2.10) | (0.36, 0.03, 0.52) | Mat_Titanium |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_BayFloorTrim | (-1.62, -0.69, -2.10) | (0.36, 0.03, 0.52) | Mat_Titanium |
+| SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet | (-1.98, -0.05, -2.35) | (0.28, 1.34, 1.66) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_BioLab/BioLab_VialRackBase | (-0.81, -0.57, -6.86) | (0.11, 0.05, 0.26) | Mat_Titanium |
+| SpaceStation_Interior/Station_BioLab/BioLab_VialCap_4 | (-0.81, -0.44, -6.93) | (0.03, 0.02, 0.03) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Station_BioLab/BioLab_VialCap_3 | (-0.81, -0.44, -6.88) | (0.03, 0.02, 0.03) | Mat_Glow_Green |
+| SpaceStation_Interior/Station_BioLab/BioLab_VialCap_2 | (-0.81, -0.44, -6.82) | (0.03, 0.02, 0.03) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Station_BioLab/BioLab_VialCap_1 | (-0.81, -0.44, -6.77) | (0.03, 0.02, 0.03) | Mat_Glow_Green |
+| SpaceStation_Interior/Station_BioLab/BioLab_Vial_4 | (-0.81, -0.50, -6.93) | (0.03, 0.11, 0.03) | Mat_Glass_Tube |
+| SpaceStation_Interior/Station_BioLab/BioLab_Vial_3 | (-0.81, -0.50, -6.88) | (0.03, 0.11, 0.03) | Mat_Glass_Tube |
+| SpaceStation_Interior/Station_BioLab/BioLab_Vial_2 | (-0.81, -0.50, -6.82) | (0.03, 0.11, 0.03) | Mat_Glass_Tube |
+| SpaceStation_Interior/Station_BioLab/BioLab_Vial_1 | (-0.81, -0.50, -6.77) | (0.03, 0.11, 0.03) | Mat_Glass_Tube |
+| SpaceStation_Interior/Station_BioLab/BioLab_UnderGlow | (0.00, -0.73, -6.52) | (1.20, 0.02, 0.02) | Mat_Glow_Green |
+| SpaceStation_Interior/Station_BioLab/BioLab_UnderChassis | (0.00, -1.11, -6.86) | (1.30, 0.78, 0.34) | Mat_Service_Panel |
+| SpaceStation_Interior/Station_BioLab/BioLab_TelemetryScreen | (-0.18, -0.42, -6.77) | (0.40, 0.09, 0.25) | Mat_Screen_Bio |
+| SpaceStation_Interior/Station_BioLab/BioLab_Socket_Frame/BioLab_Socket_Status_B | (0.45, -0.57, -6.86) | (0.34, 0.02, 0.03) | Mat_Glow_Green |
+| SpaceStation_Interior/Station_BioLab/BioLab_Socket_Frame/BioLab_Socket_Status_A | (0.45, -0.57, -6.54) | (0.34, 0.02, 0.03) | Mat_Glow_Green |
+| SpaceStation_Interior/Station_BioLab/BioLab_Socket_Frame/BioLab_Socket_Guide_B | (0.28, -0.53, -6.70) | (0.04, 0.13, 0.36) | Mat_Service_Panel |
+| SpaceStation_Interior/Station_BioLab/BioLab_Socket_Frame/BioLab_Socket_Guide_A | (0.63, -0.53, -6.70) | (0.04, 0.13, 0.36) | Mat_Service_Panel |
+| SpaceStation_Interior/Station_BioLab/BioLab_Socket_Frame/BioLab_Socket_Base | (0.45, -0.57, -6.70) | (0.30, 0.04, 0.28) | Mat_Titanium |
+| SpaceStation_Interior/Station_BioLab/BioLab_PedestalTrim_R | (-0.76, -1.09, -6.48) | (0.16, 0.68, 0.03) | Mat_Service_Panel |
+| SpaceStation_Interior/Station_BioLab/BioLab_PedestalTrim_L | (0.76, -1.09, -6.48) | (0.16, 0.68, 0.03) | Mat_Service_Panel |
+| SpaceStation_Interior/Station_BioLab/BioLab_Pedestal_R | (-0.76, -1.11, -6.76) | (0.24, 0.86, 0.54) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_BioLab/BioLab_Pedestal_L | (0.76, -1.11, -6.76) | (0.24, 0.86, 0.54) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_BioLab/BioLab_Launch_Button_HazardRing | (-0.56, -0.41, -6.67) | (0.19, 0.07, 0.18) | Mat_Hazard_Amber |
+| SpaceStation_Interior/Station_BioLab/BioLab_Launch_Button_Collar | (-0.56, -0.43, -6.68) | (0.19, 0.09, 0.19) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_BioLab/BioLab_Launch_Button | (-0.56, -0.40, -6.67) | (0.14, 0.09, 0.15) | Mat_Btn_Red |
+| SpaceStation_Interior/Station_BioLab/BioLab_Label | (0.00, -0.64, -6.34) | (0.30, 0.04, 0.01) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_BioLab/BioLab_Keypad | (-0.18, -0.47, -6.59) | (0.24, 0.04, 0.07) | Mat_Titanium |
+| SpaceStation_Interior/Station_BioLab/BioLab_InstrumentPanel | (-0.36, -0.51, -6.74) | (0.82, 0.27, 0.50) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_BioLab/BioLab_IncubatorPost_R_F | (0.20, -0.34, -6.48) | (0.04, 0.48, 0.04) | Mat_Titanium |
+| SpaceStation_Interior/Station_BioLab/BioLab_IncubatorPost_R_B | (0.20, -0.34, -6.92) | (0.04, 0.48, 0.04) | Mat_Titanium |
+| SpaceStation_Interior/Station_BioLab/BioLab_IncubatorPost_L_F | (0.70, -0.34, -6.48) | (0.04, 0.48, 0.04) | Mat_Titanium |
+| SpaceStation_Interior/Station_BioLab/BioLab_IncubatorPost_L_B | (0.70, -0.34, -6.92) | (0.04, 0.48, 0.04) | Mat_Titanium |
+| SpaceStation_Interior/Station_BioLab/BioLab_IncubatorGlassSide_R | (0.20, -0.34, -6.70) | (0.02, 0.44, 0.44) | Mat_Glass_Tube |
+| SpaceStation_Interior/Station_BioLab/BioLab_IncubatorGlassSide_L | (0.70, -0.34, -6.70) | (0.02, 0.44, 0.44) | Mat_Glass_Tube |
+| SpaceStation_Interior/Station_BioLab/BioLab_Incubator_Glass | (0.45, -0.34, -6.92) | (0.50, 0.44, 0.02) | Mat_Glass_Tube |
+| SpaceStation_Interior/Station_BioLab/BioLab_GrowLED_Bar | (0.45, -0.13, -6.70) | (0.38, 0.02, 0.22) | Mat_Glow_GrowLED |
+| SpaceStation_Interior/Station_BioLab/BioLab_GrowHood | (0.45, -0.09, -6.70) | (0.54, 0.06, 0.48) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_BioLab/BioLab_FrontGrabRail_MountB | (-0.52, -0.73, -6.34) | (0.05, 0.05, 0.02) | Mat_Titanium |
+| SpaceStation_Interior/Station_BioLab/BioLab_FrontGrabRail_MountA | (0.52, -0.73, -6.34) | (0.05, 0.05, 0.02) | Mat_Titanium |
+| SpaceStation_Interior/Station_BioLab/BioLab_FrontGrabRail | (0.00, -0.73, -6.31) | (1.07, 0.02, 0.07) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Station_BioLab/BioLab_DeskTopMat | (0.00, -0.60, -6.68) | (1.68, 0.02, 0.56) | Mat_Dark_Metal |
+| SpaceStation_Interior/Station_BioLab/BioLab_ConsoleDesk | (0.00, -0.66, -6.70) | (1.84, 0.12, 0.70) | Mat_Hull_White |
+| SpaceStation_Interior/Section_NodeHub/PortalLabel_ToHab | (0.00, 1.18, 6.95) | (1.02, 0.05, 0.01) | Mat_Hull_White |
+| SpaceStation_Interior/Section_NodeHub/Node_WentianLED | (1.60, 0.68, 8.60) | (0.02, 0.02, 0.44) | Mat_Glow_Cyan |
+| SpaceStation_Interior/Section_NodeHub/Node_WentianLabel | (1.58, 0.78, 8.60) | (0.01, 0.04, 0.60) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_NodeHub/Node_SidePanel_R | (-1.62, -0.05, 9.55) | (0.08, 1.35, 0.62) | Mat_Service_Panel |
+| SpaceStation_Interior/Section_NodeHub/Node_SidePanel_L | (1.62, -0.05, 9.55) | (0.08, 1.35, 0.62) | Mat_Service_Panel |
+| SpaceStation_Interior/Section_NodeHub/Node_Screen_R | (-1.57, 0.22, 9.55) | (0.02, 0.24, 0.36) | Mat_Screen_Main |
+| SpaceStation_Interior/Section_NodeHub/Node_Screen_L | (1.57, 0.22, 9.55) | (0.02, 0.24, 0.36) | Mat_Screen_Main |
+| SpaceStation_Interior/Section_NodeHub/Node_O2Tank_R | (-1.48, -0.50, 9.85) | (0.16, 0.56, 0.16) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_NodeHub/Node_O2Tank_L | (1.48, -0.50, 9.85) | (0.16, 0.56, 0.16) | Mat_Hazard_Amber |
+| SpaceStation_Interior/Section_NodeHub/Node_MengtianLED | (-1.60, 0.68, 8.60) | (0.02, 0.02, 0.44) | Mat_Glow_Cyan |
+| SpaceStation_Interior/Section_NodeHub/Node_MengtianLabel | (-1.58, 0.78, 8.60) | (0.01, 0.04, 0.63) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_NodeHub/Node_LightStripF_R | (-0.54, 1.68, 7.45) | (0.11, 0.03, 0.72) | Mat_Glow_White |
+| SpaceStation_Interior/Section_NodeHub/Node_LightStripF_L | (0.54, 1.68, 7.45) | (0.11, 0.03, 0.72) | Mat_Glow_White |
+| SpaceStation_Interior/Section_NodeHub/Node_LightStrip_R | (-0.54, 1.68, 9.75) | (0.11, 0.03, 0.72) | Mat_Glow_White |
+| SpaceStation_Interior/Section_NodeHub/Node_LightStrip_L | (0.54, 1.68, 9.75) | (0.11, 0.03, 0.72) | Mat_Glow_White |
+| SpaceStation_Interior/Section_NodeHub/Node_HandrailFwd_R_MountB | (-1.18, 0.40, 6.97) | (0.05, 0.05, 0.02) | Mat_Titanium |
+| SpaceStation_Interior/Section_NodeHub/Node_HandrailFwd_R_MountA | (-1.18, -0.50, 6.97) | (0.05, 0.05, 0.02) | Mat_Titanium |
+| SpaceStation_Interior/Section_NodeHub/Node_HandrailFwd_R | (-1.18, -0.05, 7.00) | (0.03, 0.93, 0.08) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_NodeHub/Node_HandrailFwd_L_MountB | (1.18, 0.40, 6.97) | (0.05, 0.05, 0.02) | Mat_Titanium |
+| SpaceStation_Interior/Section_NodeHub/Node_HandrailFwd_L_MountA | (1.18, -0.50, 6.97) | (0.05, 0.05, 0.02) | Mat_Titanium |
+| SpaceStation_Interior/Section_NodeHub/Node_HandrailFwd_L | (1.18, -0.05, 7.00) | (0.03, 0.93, 0.08) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_NodeHub/Node_HandrailAft_R_MountB | (-1.02, 0.45, 10.34) | (0.05, 0.05, 0.02) | Mat_Titanium |
+| SpaceStation_Interior/Section_NodeHub/Node_HandrailAft_R_MountA | (-1.02, -0.45, 10.34) | (0.05, 0.05, 0.02) | Mat_Titanium |
+| SpaceStation_Interior/Section_NodeHub/Node_HandrailAft_R | (-1.02, 0.00, 10.31) | (0.03, 0.93, 0.08) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_NodeHub/Node_HandrailAft_L_MountB | (1.02, 0.45, 10.34) | (0.05, 0.05, 0.02) | Mat_Titanium |
+| SpaceStation_Interior/Section_NodeHub/Node_HandrailAft_L_MountA | (1.02, -0.45, 10.34) | (0.05, 0.05, 0.02) | Mat_Titanium |
+| SpaceStation_Interior/Section_NodeHub/Node_HandrailAft_L | (1.02, 0.00, 10.31) | (0.03, 0.93, 0.08) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_NodeHub/Node_EVALabel | (0.00, 1.66, 7.85) | (0.39, 0.01, 0.04) | Mat_Hazard_Amber |
+| SpaceStation_Interior/Section_NodeHub/Node_CeilingRail_R_MountB | (-0.58, 1.65, 7.55) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_NodeHub/Node_CeilingRail_R_MountA | (-0.58, 1.65, 9.60) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_NodeHub/Node_CeilingRail_R | (-0.58, 1.63, 8.58) | (0.03, 0.07, 2.08) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_NodeHub/Node_CeilingRail_L_MountB | (0.58, 1.65, 7.55) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_NodeHub/Node_CeilingRail_L_MountA | (0.58, 1.65, 9.60) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_NodeHub/Node_CeilingRail_L | (0.58, 1.63, 8.58) | (0.03, 0.07, 2.08) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_NodeHub/Node_AftLED | (0.00, 1.01, 10.31) | (0.85, 0.02, 0.01) | Mat_Glow_Green |
+| SpaceStation_Interior/Section_NodeHub/Node_AftHeader | (0.00, 1.15, 10.36) | (1.75, 0.34, 0.10) | Mat_Service_Panel |
+| SpaceStation_Interior/Section_NodeHub/BulkheadBack_Label | (0.00, 1.16, 10.31) | (0.91, 0.05, 0.01) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_NodeHub/Airlock_ZenithEVA/Airlock_ZenithEVA_Seal | (0.00, 1.63, 8.60) | (1.04, 0.04, 1.04) | Mat_Rubber |
+| SpaceStation_Interior/Section_NodeHub/Airlock_ZenithEVA/Airlock_ZenithEVA_Hinge/Airlock_ZenithEVA_WheelRim | (0.00, 1.54, 8.60) | (0.33, 0.03, 0.33) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_NodeHub/Airlock_ZenithEVA/Airlock_ZenithEVA_Hinge/Airlock_ZenithEVA_WheelHub | (0.00, 1.57, 8.60) | (0.10, 0.09, 0.10) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_NodeHub/Airlock_ZenithEVA/Airlock_ZenithEVA_Hinge/Airlock_ZenithEVA_Spoke_4 | (-0.05, 1.54, 8.55) | (0.11, 0.02, 0.11) | Mat_Chrome |
+| SpaceStation_Interior/Section_NodeHub/Airlock_ZenithEVA/Airlock_ZenithEVA_Hinge/Airlock_ZenithEVA_Spoke_3 | (0.05, 1.54, 8.55) | (0.11, 0.02, 0.11) | Mat_Chrome |
+| SpaceStation_Interior/Section_NodeHub/Airlock_ZenithEVA/Airlock_ZenithEVA_Hinge/Airlock_ZenithEVA_Spoke_2 | (0.05, 1.54, 8.65) | (0.11, 0.02, 0.11) | Mat_Chrome |
+| SpaceStation_Interior/Section_NodeHub/Airlock_ZenithEVA/Airlock_ZenithEVA_Hinge/Airlock_ZenithEVA_Spoke_1 | (-0.05, 1.54, 8.65) | (0.11, 0.02, 0.11) | Mat_Chrome |
+| SpaceStation_Interior/Section_NodeHub/Airlock_ZenithEVA/Airlock_ZenithEVA_Hinge/Airlock_ZenithEVA_LockLugs | (0.00, 1.61, 8.60) | (0.84, 0.03, 0.94) | Mat_Titanium |
+| SpaceStation_Interior/Section_NodeHub/Airlock_ZenithEVA/Airlock_ZenithEVA_Hinge/Airlock_ZenithEVA_InnerBezel | (0.00, 1.62, 8.60) | (0.84, 0.03, 0.84) | Mat_Service_Panel |
+| SpaceStation_Interior/Section_NodeHub/Airlock_ZenithEVA/Airlock_ZenithEVA_Hinge/Airlock_ZenithEVA_Door | (0.00, 1.67, 8.60) | (0.96, 0.09, 0.96) | Mat_Hull_White |
+| SpaceStation_Interior/Section_NodeHub/Airlock_ZenithEVA/Airlock_ZenithEVA_Hazard | (0.00, 1.62, 8.60) | (1.15, 0.01, 1.15) | Mat_Hazard_Amber |
+| SpaceStation_Interior/Section_NodeHub/Airlock_ZenithEVA/Airlock_ZenithEVA_Collar | (0.00, 1.68, 8.60) | (1.28, 0.12, 1.28) | Mat_Hull_White |
+| SpaceStation_Interior/Section_NodeHub/Airlock_ZenithEVA/Airlock_ZenithEVA_Bolts | (0.00, 1.61, 8.60) | (1.23, 0.02, 1.23) | Mat_Chrome |
+| SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_WheelRim | (-1.85, -0.23, 8.60) | (0.03, 0.38, 0.38) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_WheelHub | (-1.81, -0.23, 8.60) | (0.09, 0.10, 0.10) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Spoke_4 | (-1.84, -0.29, 8.54) | (0.02, 0.13, 0.13) | Mat_Chrome |
+| SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Spoke_3 | (-1.84, -0.29, 8.66) | (0.02, 0.13, 0.13) | Mat_Chrome |
+| SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Spoke_2 | (-1.84, -0.17, 8.66) | (0.02, 0.13, 0.13) | Mat_Chrome |
+| SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Spoke_1 | (-1.84, -0.17, 8.54) | (0.02, 0.13, 0.13) | Mat_Chrome |
+| SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Seal | (-1.76, -0.10, 8.60) | (0.04, 1.20, 1.20) | Mat_Rubber |
+| SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_PortholeRing | (-1.78, 0.10, 8.60) | (0.04, 0.25, 0.25) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_PortholeGlass | (-1.77, 0.10, 8.60) | (0.02, 0.19, 0.19) | Mat_Window_Glass |
+| SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_LockLugs | (-1.77, -0.10, 8.60) | (0.03, 1.07, 0.95) | Mat_Titanium |
+| SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_InnerBezel | (-1.77, -0.10, 8.60) | (0.03, 0.97, 0.97) | Mat_Service_Panel |
+| SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Hazard | (-1.77, -0.10, 8.60) | (0.01, 1.31, 1.31) | Mat_Hazard_Amber |
+| SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Door | (-1.72, -0.10, 8.60) | (0.09, 1.12, 1.12) | Mat_Hull_White |
+| SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Collar | (-1.70, -0.10, 8.60) | (0.12, 1.44, 1.44) | Mat_Hull_White |
+| SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Bolts | (-1.77, -0.10, 8.60) | (0.02, 1.38, 1.38) | Mat_Chrome |
+| SpaceStation_Interior/Section_NodeHub/Airlock_PortWentian/Airlock_PortWentian_WheelRim | (1.85, -0.23, 8.60) | (0.03, 0.38, 0.38) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_NodeHub/Airlock_PortWentian/Airlock_PortWentian_WheelHub | (1.81, -0.23, 8.60) | (0.09, 0.10, 0.10) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_NodeHub/Airlock_PortWentian/Airlock_PortWentian_Spoke_4 | (1.84, -0.29, 8.66) | (0.02, 0.13, 0.13) | Mat_Chrome |
+| SpaceStation_Interior/Section_NodeHub/Airlock_PortWentian/Airlock_PortWentian_Spoke_3 | (1.84, -0.29, 8.54) | (0.02, 0.13, 0.13) | Mat_Chrome |
+| SpaceStation_Interior/Section_NodeHub/Airlock_PortWentian/Airlock_PortWentian_Spoke_2 | (1.84, -0.17, 8.54) | (0.02, 0.13, 0.13) | Mat_Chrome |
+| SpaceStation_Interior/Section_NodeHub/Airlock_PortWentian/Airlock_PortWentian_Spoke_1 | (1.84, -0.17, 8.66) | (0.02, 0.13, 0.13) | Mat_Chrome |
+| SpaceStation_Interior/Section_NodeHub/Airlock_PortWentian/Airlock_PortWentian_Seal | (1.76, -0.10, 8.60) | (0.04, 1.20, 1.20) | Mat_Rubber |
+| SpaceStation_Interior/Section_NodeHub/Airlock_PortWentian/Airlock_PortWentian_PortholeRing | (1.78, 0.10, 8.60) | (0.04, 0.25, 0.25) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_NodeHub/Airlock_PortWentian/Airlock_PortWentian_PortholeGlass | (1.77, 0.10, 8.60) | (0.02, 0.19, 0.19) | Mat_Window_Glass |
+| SpaceStation_Interior/Section_NodeHub/Airlock_PortWentian/Airlock_PortWentian_LockLugs | (1.77, -0.10, 8.60) | (0.03, 1.07, 0.95) | Mat_Titanium |
+| SpaceStation_Interior/Section_NodeHub/Airlock_PortWentian/Airlock_PortWentian_InnerBezel | (1.77, -0.10, 8.60) | (0.03, 0.97, 0.97) | Mat_Service_Panel |
+| SpaceStation_Interior/Section_NodeHub/Airlock_PortWentian/Airlock_PortWentian_Hazard | (1.77, -0.10, 8.60) | (0.01, 1.31, 1.31) | Mat_Hazard_Amber |
+| SpaceStation_Interior/Section_NodeHub/Airlock_PortWentian/Airlock_PortWentian_Door | (1.72, -0.10, 8.60) | (0.09, 1.12, 1.12) | Mat_Hull_White |
+| SpaceStation_Interior/Section_NodeHub/Airlock_PortWentian/Airlock_PortWentian_Collar | (1.70, -0.10, 8.60) | (0.12, 1.44, 1.44) | Mat_Hull_White |
+| SpaceStation_Interior/Section_NodeHub/Airlock_PortWentian/Airlock_PortWentian_Bolts | (1.77, -0.10, 8.60) | (0.02, 1.38, 1.38) | Mat_Chrome |
+| SpaceStation_Interior/Section_NodeHub/Airlock_AftAxial/Airlock_AftAxial_WheelRim | (0.00, 0.11, 10.20) | (0.46, 0.46, 0.03) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_NodeHub/Airlock_AftAxial/Airlock_AftAxial_WheelHub | (0.00, 0.11, 10.23) | (0.10, 0.10, 0.09) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_NodeHub/Airlock_AftAxial/Airlock_AftAxial_Spoke_4 | (-0.08, 0.18, 10.20) | (0.15, 0.15, 0.02) | Mat_Chrome |
+| SpaceStation_Interior/Section_NodeHub/Airlock_AftAxial/Airlock_AftAxial_Spoke_3 | (0.08, 0.18, 10.20) | (0.15, 0.15, 0.02) | Mat_Chrome |
+| SpaceStation_Interior/Section_NodeHub/Airlock_AftAxial/Airlock_AftAxial_Spoke_2 | (0.08, 0.03, 10.20) | (0.15, 0.15, 0.02) | Mat_Chrome |
+| SpaceStation_Interior/Section_NodeHub/Airlock_AftAxial/Airlock_AftAxial_Spoke_1 | (-0.08, 0.03, 10.20) | (0.15, 0.15, 0.02) | Mat_Chrome |
+| SpaceStation_Interior/Section_NodeHub/Airlock_AftAxial/Airlock_AftAxial_Seal | (0.00, -0.05, 10.29) | (1.48, 1.48, 0.04) | Mat_Rubber |
+| SpaceStation_Interior/Section_NodeHub/Airlock_AftAxial/Airlock_AftAxial_PortholeRing | (0.00, -0.29, 10.27) | (0.32, 0.32, 0.04) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_NodeHub/Airlock_AftAxial/Airlock_AftAxial_PortholeGlass | (0.00, -0.29, 10.27) | (0.23, 0.23, 0.02) | Mat_Window_Glass |
+| SpaceStation_Interior/Section_NodeHub/Airlock_AftAxial/Airlock_AftAxial_LockLugs | (0.00, -0.05, 10.27) | (1.14, 1.29, 0.03) | Mat_Titanium |
+| SpaceStation_Interior/Section_NodeHub/Airlock_AftAxial/Airlock_AftAxial_InnerBezel | (0.00, -0.05, 10.28) | (1.21, 1.21, 0.03) | Mat_Service_Panel |
+| SpaceStation_Interior/Section_NodeHub/Airlock_AftAxial/Airlock_AftAxial_Hazard | (0.00, -0.05, 10.28) | (1.59, 1.59, 0.01) | Mat_Hazard_Amber |
+| SpaceStation_Interior/Section_NodeHub/Airlock_AftAxial/Airlock_AftAxial_Door | (0.00, -0.05, 10.33) | (1.40, 1.40, 0.09) | Mat_Hull_White |
+| SpaceStation_Interior/Section_NodeHub/Airlock_AftAxial/Airlock_AftAxial_Collar | (0.00, -0.05, 10.34) | (1.72, 1.72, 0.12) | Mat_Hull_White |
+| SpaceStation_Interior/Section_NodeHub/Airlock_AftAxial/Airlock_AftAxial_Bolts | (0.00, -0.05, 10.27) | (1.67, 1.66, 0.02) | Mat_Chrome |
+| SpaceStation_Interior/Section_Habitation/Trans_ToLabLabel | (0.00, 1.56, 2.28) | (1.39, 0.04, 0.01) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_Habitation/Trans_HeaderBeam | (0.00, 1.56, 2.35) | (1.48, 0.18, 0.12) | Mat_Service_Panel |
+| SpaceStation_Interior/Section_Habitation/SleepCabin2_WallFwd | (1.32, -0.10, 3.75) | (0.68, 1.92, 0.07) | Mat_Hab_Warm |
+| SpaceStation_Interior/Section_Habitation/SleepCabin2_StatusLED | (0.95, 0.90, 3.92) | (0.01, 0.02, 0.08) | Mat_Glow_Amber |
+| SpaceStation_Interior/Section_Habitation/SleepCabin2_Label | (0.95, 0.90, 4.40) | (0.01, 0.04, 0.38) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_Habitation/SleepCabin2_Header | (1.02, 0.90, 4.40) | (0.14, 0.24, 1.32) | Mat_Service_Panel |
+| SpaceStation_Interior/Section_Habitation/SleepCabin2_DoorInset | (0.97, 0.10, 4.40) | (0.02, 0.85, 0.88) | Mat_Quilted_Pad |
+| SpaceStation_Interior/Section_Habitation/SleepCabin2_DoorHandle_MountB | (0.95, 0.15, 3.96) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_Habitation/SleepCabin2_DoorHandle_MountA | (0.95, -0.35, 3.96) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_Habitation/SleepCabin2_DoorHandle | (0.93, -0.10, 3.96) | (0.06, 0.52, 0.02) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_Habitation/SleepCabin2_DoorClosed | (1.00, -0.16, 4.40) | (0.06, 1.82, 1.24) | Mat_Hab_Warm |
+| SpaceStation_Interior/Section_Habitation/SleepCabin1_WallMid | (1.32, -0.10, 5.05) | (0.68, 1.92, 0.08) | Mat_Hab_Warm |
+| SpaceStation_Interior/Section_Habitation/SleepCabin1_WallBack | (1.32, -0.10, 6.36) | (0.68, 1.92, 0.07) | Mat_Hab_Warm |
+| SpaceStation_Interior/Section_Habitation/SleepCabin1_Strap_12 | (1.38, 0.28, 5.58) | (0.02, 0.05, 0.56) | Mat_Velcro |
+| SpaceStation_Interior/Section_Habitation/SleepCabin1_Strap_8 | (1.38, -0.15, 5.58) | (0.02, 0.05, 0.56) | Mat_Velcro |
+| SpaceStation_Interior/Section_Habitation/SleepCabin1_Strap_3 | (1.38, -0.65, 5.58) | (0.02, 0.05, 0.56) | Mat_Velcro |
+| SpaceStation_Interior/Section_Habitation/SleepCabin1_StatusLED | (0.95, 0.90, 5.22) | (0.01, 0.02, 0.08) | Mat_Glow_Green |
+| SpaceStation_Interior/Section_Habitation/SleepCabin1_SleepBag | (1.48, -0.25, 5.58) | (0.19, 1.37, 0.54) | Mat_SleepBag |
+| SpaceStation_Interior/Section_Habitation/SleepCabin1_ReadLamp | (1.35, 0.62, 5.20) | (0.08, 0.03, 0.24) | Mat_Glow_Warm |
+| SpaceStation_Interior/Section_Habitation/SleepCabin1_PortholeGlass | (1.60, 0.18, 5.32) | (0.02, 0.28, 0.28) | Mat_Window_Glass |
+| SpaceStation_Interior/Section_Habitation/SleepCabin1_PortholeBezel | (1.59, 0.18, 5.32) | (0.05, 0.38, 0.38) | Mat_Titanium |
+| SpaceStation_Interior/Section_Habitation/SleepCabin1_Pillow | (1.46, 0.54, 5.58) | (0.14, 0.22, 0.36) | Mat_Hull_White |
+| SpaceStation_Interior/Section_Habitation/SleepCabin1_Label | (0.94, 0.90, 5.70) | (0.01, 0.04, 0.37) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_Habitation/SleepCabin1_InnerLiner | (1.62, -0.10, 5.70) | (0.05, 1.75, 1.22) | Mat_Quilted_Pad |
+| SpaceStation_Interior/Section_Habitation/SleepCabin1_Header | (1.02, 0.90, 5.70) | (0.14, 0.24, 1.34) | Mat_Service_Panel |
+| SpaceStation_Interior/Section_Habitation/SleepCabin1_DoorOpen | (1.00, -0.16, 6.12) | (0.05, 1.82, 0.44) | Mat_Hab_Warm |
+| SpaceStation_Interior/Section_Habitation/SleepCabin1_DoorHandle_MountB | (0.96, 0.15, 5.94) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_Habitation/SleepCabin1_DoorHandle_MountA | (0.96, -0.35, 5.94) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_Habitation/SleepCabin1_DoorHandle | (0.94, -0.10, 5.94) | (0.05, 0.52, 0.02) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_Habitation/MedBay_WallPanel | (1.58, -0.05, 3.02) | (0.08, 1.65, 1.18) | Mat_Hab_Warm |
+| SpaceStation_Interior/Section_Habitation/MedBay_Label | (1.52, 0.62, 3.02) | (0.01, 0.04, 0.65) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_Habitation/MedBay_GrabBar_MountB | (1.51, -0.48, 2.58) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_Habitation/MedBay_GrabBar_MountA | (1.51, -0.48, 3.45) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_Habitation/MedBay_GrabBar | (1.48, -0.48, 3.02) | (0.07, 0.03, 0.90) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_Habitation/MedBay_CrossV | (1.36, 0.18, 3.02) | (0.01, 0.22, 0.07) | Mat_ChinaRed |
+| SpaceStation_Interior/Section_Habitation/MedBay_CrossH | (1.36, 0.18, 3.02) | (0.01, 0.07, 0.22) | Mat_ChinaRed |
+| SpaceStation_Interior/Section_Habitation/MedBay_Cabinet | (1.46, 0.12, 3.02) | (0.20, 0.68, 0.72) | Mat_Hull_White |
+| SpaceStation_Interior/Section_Habitation/Hygiene_WallFwd | (-1.32, -0.10, 3.75) | (0.68, 1.92, 0.07) | Mat_Hab_Warm |
+| SpaceStation_Interior/Section_Habitation/Hygiene_WallAft | (-1.32, -0.10, 5.05) | (0.68, 1.92, 0.07) | Mat_Hab_Warm |
+| SpaceStation_Interior/Section_Habitation/Hygiene_StatusLED | (-0.95, 0.90, 3.92) | (0.01, 0.02, 0.08) | Mat_Glow_Cyan |
+| SpaceStation_Interior/Section_Habitation/Hygiene_Label | (-0.94, 0.90, 4.40) | (0.01, 0.04, 0.33) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_Habitation/Hygiene_Header | (-1.02, 0.90, 4.40) | (0.14, 0.24, 1.32) | Mat_Service_Panel |
+| SpaceStation_Interior/Section_Habitation/Hygiene_DoorHandle_MountB | (-0.95, 0.15, 3.96) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_Habitation/Hygiene_DoorHandle_MountA | (-0.95, -0.35, 3.96) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_Habitation/Hygiene_DoorHandle | (-0.93, -0.10, 3.96) | (0.06, 0.52, 0.02) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_Habitation/Hygiene_Door | (-1.00, -0.16, 4.40) | (0.06, 1.82, 1.24) | Mat_Service_Panel |
+| SpaceStation_Interior/Section_Habitation/Hab_OverheadLocker_R_3 | (-1.16, 1.30, 3.15) | (0.50, 0.45, 1.08) | Mat_Hab_Warm |
+| SpaceStation_Interior/Section_Habitation/Hab_OverheadLocker_R_2 | (-1.16, 1.30, 4.40) | (0.50, 0.45, 1.08) | Mat_Hab_Warm |
+| SpaceStation_Interior/Section_Habitation/Hab_OverheadLocker_R_1 | (-1.16, 1.30, 5.65) | (0.50, 0.45, 1.08) | Mat_Hab_Warm |
+| SpaceStation_Interior/Section_Habitation/Hab_OverheadLocker_L_3 | (1.16, 1.30, 3.15) | (0.50, 0.45, 1.08) | Mat_Hab_Warm |
+| SpaceStation_Interior/Section_Habitation/Hab_OverheadLocker_L_2 | (1.16, 1.30, 4.40) | (0.50, 0.45, 1.08) | Mat_Hab_Warm |
+| SpaceStation_Interior/Section_Habitation/Hab_OverheadLocker_L_1 | (1.16, 1.30, 5.65) | (0.50, 0.45, 1.08) | Mat_Hab_Warm |
+| SpaceStation_Interior/Section_Habitation/Hab_OverheadLatch_R_3 | (-1.09, 1.22, 3.15) | (0.04, 0.04, 0.18) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_Habitation/Hab_OverheadLatch_R_2 | (-1.09, 1.22, 4.40) | (0.04, 0.04, 0.18) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_Habitation/Hab_OverheadLatch_R_1 | (-1.09, 1.22, 5.65) | (0.04, 0.04, 0.18) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_Habitation/Hab_OverheadLatch_L_3 | (1.09, 1.22, 3.15) | (0.04, 0.04, 0.18) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_Habitation/Hab_OverheadLatch_L_2 | (1.09, 1.22, 4.40) | (0.04, 0.04, 0.18) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_Habitation/Hab_OverheadLatch_L_1 | (1.09, 1.22, 5.65) | (0.04, 0.04, 0.18) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_Habitation/Hab_LowerKick_R_3 | (-1.30, -1.22, 3.15) | (0.54, 0.59, 1.15) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_Habitation/Hab_LowerKick_R_2 | (-1.30, -1.22, 4.45) | (0.54, 0.59, 1.15) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_Habitation/Hab_LowerKick_R_1 | (-1.30, -1.22, 5.75) | (0.54, 0.59, 1.15) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_Habitation/Hab_LowerKick_L_3 | (1.30, -1.22, 3.15) | (0.54, 0.59, 1.15) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_Habitation/Hab_LowerKick_L_2 | (1.30, -1.22, 4.45) | (0.54, 0.59, 1.15) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_Habitation/Hab_LowerKick_L_1 | (1.30, -1.22, 5.75) | (0.54, 0.59, 1.15) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_Habitation/Hab_LightStrip_R | (-0.55, 1.61, 4.55) | (0.11, 0.05, 3.95) | Mat_Glow_Warm |
+| SpaceStation_Interior/Section_Habitation/Hab_LightStrip_L | (0.55, 1.61, 4.55) | (0.11, 0.05, 3.95) | Mat_Glow_Warm |
+| SpaceStation_Interior/Section_Habitation/Hab_LightHousing_R | (-0.56, 1.64, 4.55) | (0.19, 0.11, 4.15) | Mat_Titanium |
+| SpaceStation_Interior/Section_Habitation/Hab_LightHousing_L | (0.56, 1.64, 4.55) | (0.19, 0.11, 4.15) | Mat_Titanium |
+| SpaceStation_Interior/Section_Habitation/Hab_CeilRail_R_2_MountB | (-0.38, 1.63, 3.00) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_Habitation/Hab_CeilRail_R_2_MountA | (-0.38, 1.63, 4.20) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_Habitation/Hab_CeilRail_R_2 | (-0.38, 1.61, 3.60) | (0.03, 0.07, 1.23) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_Habitation/Hab_CeilRail_R_1_MountB | (-0.38, 1.63, 5.00) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_Habitation/Hab_CeilRail_R_1_MountA | (-0.38, 1.63, 6.20) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_Habitation/Hab_CeilRail_R_1 | (-0.38, 1.61, 5.60) | (0.03, 0.07, 1.23) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_Habitation/Hab_CeilRail_L_2_MountB | (0.38, 1.63, 3.00) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_Habitation/Hab_CeilRail_L_2_MountA | (0.38, 1.63, 4.20) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_Habitation/Hab_CeilRail_L_2 | (0.38, 1.61, 3.60) | (0.03, 0.07, 1.23) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_Habitation/Hab_CeilRail_L_1_MountB | (0.38, 1.63, 5.00) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_Habitation/Hab_CeilRail_L_1_MountA | (0.38, 1.63, 6.20) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_Habitation/Hab_CeilRail_L_1 | (0.38, 1.61, 5.60) | (0.03, 0.07, 1.23) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_Habitation/Hab_CeilingVents | (0.00, 1.64, 4.50) | (0.46, 0.02, 3.10) | Mat_Titanium |
+| SpaceStation_Interior/Section_Habitation/Hab_CeilingSpine | (0.00, 1.70, 4.55) | (0.76, 0.11, 4.35) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_Habitation/Galley_WaterUnit | (-1.18, 0.35, 5.36) | (0.34, 0.42, 0.52) | Mat_Hull_White |
+| SpaceStation_Interior/Section_Habitation/Galley_WaterRecess | (-1.02, 0.28, 5.36) | (0.06, 0.22, 0.32) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_Habitation/Galley_TableBraceB | (-1.12, -0.68, 5.30) | (0.54, 0.61, 0.04) | Mat_Titanium |
+| SpaceStation_Interior/Section_Habitation/Galley_TableBraceA | (-1.12, -0.68, 6.10) | (0.54, 0.61, 0.04) | Mat_Titanium |
+| SpaceStation_Interior/Section_Habitation/Galley_NozzleHot | (-1.03, 0.34, 5.30) | (0.03, 0.08, 0.03) | Mat_ChinaRed |
+| SpaceStation_Interior/Section_Habitation/Galley_NozzleCold | (-1.03, 0.34, 5.42) | (0.03, 0.08, 0.03) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_Habitation/Galley_MicrowaveWin | (-1.01, 0.35, 6.00) | (0.02, 0.22, 0.34) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_Habitation/Galley_MicrowaveLED | (-1.01, 0.42, 5.76) | (0.01, 0.03, 0.08) | Mat_Glow_Amber |
+| SpaceStation_Interior/Section_Habitation/Galley_MicrowaveBody | (-1.18, 0.35, 5.96) | (0.34, 0.38, 0.56) | Mat_Service_Panel |
+| SpaceStation_Interior/Section_Habitation/Galley_Label | (-1.16, 0.90, 5.70) | (0.01, 0.04, 0.61) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_Habitation/Galley_FoodTray_B | (-0.94, -0.38, 5.45) | (0.30, 0.02, 0.34) | Mat_Titanium |
+| SpaceStation_Interior/Section_Habitation/Galley_FoodTray_A | (-0.94, -0.38, 5.95) | (0.30, 0.02, 0.34) | Mat_Titanium |
+| SpaceStation_Interior/Section_Habitation/Galley_FoodPouch_B | (-0.94, -0.36, 5.45) | (0.18, 0.02, 0.14) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_Habitation/Galley_FoodPouch_A | (-0.94, -0.36, 5.95) | (0.18, 0.02, 0.14) | Mat_Hazard_Amber |
+| SpaceStation_Interior/Section_Habitation/Galley_DiningTable | (-0.95, -0.42, 5.70) | (0.56, 0.05, 1.12) | Mat_Hull_White |
+| SpaceStation_Interior/Section_Habitation/Galley_BackChassis | (-1.42, -0.05, 5.70) | (0.48, 1.85, 1.26) | Mat_Hab_Warm |
+| SpaceStation_Interior/Section_Habitation/Exercise_TreadmillBelt | (-1.22, -1.37, 3.02) | (0.44, 0.02, 0.96) | Mat_Rubber |
+| SpaceStation_Interior/Section_Habitation/Exercise_TreadmillBase | (-1.24, -1.42, 3.02) | (0.62, 0.10, 1.10) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_Habitation/Exercise_Screen | (-1.49, 0.18, 3.02) | (0.01, 0.22, 0.36) | Mat_Screen_Bio |
+| SpaceStation_Interior/Section_Habitation/Exercise_Post_B | (-1.50, -0.65, 2.60) | (0.04, 1.48, 0.04) | Mat_Titanium |
+| SpaceStation_Interior/Section_Habitation/Exercise_Post_A | (-1.50, -0.65, 3.45) | (0.04, 1.48, 0.04) | Mat_Titanium |
+| SpaceStation_Interior/Section_Habitation/Exercise_Label | (-1.54, 0.52, 3.02) | (0.01, 0.04, 0.42) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_Habitation/Exercise_GrabBar_MountB | (-1.51, -0.15, 2.64) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_Habitation/Exercise_GrabBar_MountA | (-1.51, -0.15, 3.40) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_Habitation/Exercise_GrabBar | (-1.48, -0.15, 3.02) | (0.07, 0.03, 0.79) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_Habitation/Exercise_Console | (-1.52, 0.18, 3.02) | (0.06, 0.30, 0.44) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_Habitation/Exercise_Bungee_B | (-1.31, -0.49, 2.81) | (0.40, 0.29, 0.43) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_Habitation/Exercise_Bungee_A | (-1.31, -0.49, 3.24) | (0.40, 0.29, 0.44) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CupolaObservatory/Cupola_SideRail_R_MountB | (-1.95, -0.26, -7.28) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CupolaObservatory/Cupola_SideRail_R_MountA | (-1.95, -0.26, -6.32) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CupolaObservatory/Cupola_SideRail_R | (-1.92, -0.26, -6.80) | (0.08, 0.03, 0.99) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CupolaObservatory/Cupola_SideRail_L_MountB | (1.95, -0.26, -7.28) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CupolaObservatory/Cupola_SideRail_L_MountA | (1.95, -0.26, -6.32) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CupolaObservatory/Cupola_SideRail_L | (1.92, -0.26, -6.80) | (0.08, 0.03, 0.99) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CupolaObservatory/Cupola_SideGlow_R | (-1.98, -0.15, -6.80) | (0.19, 0.02, 0.97) | Mat_Glow_Cyan |
+| SpaceStation_Interior/Section_CupolaObservatory/Cupola_SideGlow_L | (1.98, -0.15, -6.80) | (0.19, 0.02, 0.97) | Mat_Glow_Cyan |
+| SpaceStation_Interior/Section_CupolaObservatory/Cupola_SideGlass_R | (-2.02, 0.32, -6.80) | (0.32, 0.72, 1.05) | Mat_Screen_Main |
+| SpaceStation_Interior/Section_CupolaObservatory/Cupola_SideGlass_L | (2.02, 0.32, -6.80) | (0.32, 0.72, 1.05) | Mat_Screen_Main |
+| SpaceStation_Interior/Section_CupolaObservatory/Cupola_SideFrame_R | (-2.04, 0.32, -6.80) | (0.48, 0.93, 1.27) | Mat_Titanium |
+| SpaceStation_Interior/Section_CupolaObservatory/Cupola_SideFrame_L | (2.04, 0.32, -6.80) | (0.48, 0.93, 1.27) | Mat_Titanium |
+| SpaceStation_Interior/Section_CupolaObservatory/Cupola_CoveLED_R | (-1.15, 1.72, -6.65) | (0.11, 0.08, 1.95) | Mat_Glow_White |
+| SpaceStation_Interior/Section_CupolaObservatory/Cupola_CoveLED_L | (1.15, 1.72, -6.65) | (0.11, 0.08, 1.95) | Mat_Glow_White |
+| SpaceStation_Interior/Section_CupolaObservatory/CrewTablet_MountArm | (-1.73, 0.32, -7.41) | (0.43, 0.15, 0.12) | Mat_Titanium |
+| SpaceStation_Interior/Section_CupolaObservatory/CrewTablet_Assembly/CrewTablet_Screen | (-1.51, 0.25, -7.36) | (0.19, 0.20, 0.27) | Mat_Screen_Life |
+| SpaceStation_Interior/Section_CupolaObservatory/CrewTablet_Assembly/CrewTablet_Body | (-1.50, 0.25, -7.35) | (0.23, 0.24, 0.32) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_CoreLabHall/Wall_LowerKick_R_4 | (-1.76, -1.16, -4.32) | (0.72, 0.78, 1.42) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_CoreLabHall/Wall_LowerKick_R_3 | (-1.76, -1.16, -2.75) | (0.72, 0.78, 1.42) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_CoreLabHall/Wall_LowerKick_R_2 | (-1.76, -1.16, -1.08) | (0.72, 0.78, 1.42) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_CoreLabHall/Wall_LowerKick_R_1 | (-1.76, -1.16, 0.52) | (0.72, 0.78, 1.21) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_CoreLabHall/Wall_LowerKick_L_4 | (1.76, -1.16, -4.32) | (0.72, 0.78, 1.42) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_CoreLabHall/Wall_LowerKick_L_3 | (1.76, -1.16, -2.75) | (0.72, 0.78, 1.42) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_CoreLabHall/Wall_LowerKick_L_2 | (1.76, -1.16, -1.08) | (0.72, 0.78, 1.42) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_CoreLabHall/Wall_LowerKick_L_1 | (1.76, -1.16, 0.52) | (0.72, 0.78, 1.21) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_CoreLabHall/Station_PayloadStowage/PayloadBay_Shelf_3 | (1.64, -0.21, -2.35) | (0.34, 0.04, 1.50) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Station_PayloadStowage/PayloadBay_Shelf_2 | (1.64, -0.72, -2.35) | (0.34, 0.04, 1.50) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Station_PayloadStowage/PayloadBay_Shelf_1 | (1.64, -1.31, -2.35) | (0.34, 0.04, 1.50) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Station_PayloadStowage/PayloadBay_Label | (1.71, 0.47, -2.35) | (0.01, 0.05, 0.91) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_CoreLabHall/Station_PayloadStowage/PayloadBay_GrabRail_MountB | (1.43, 0.39, -3.01) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Station_PayloadStowage/PayloadBay_GrabRail_MountA | (1.43, 0.39, -1.69) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Station_PayloadStowage/PayloadBay_GrabRail | (1.41, 0.39, -2.35) | (0.07, 0.03, 1.35) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Station_PayloadStowage/PayloadBay_Frame | (1.90, -0.45, -2.35) | (0.36, 2.12, 1.66) | Mat_Liner_Cream |
+| SpaceStation_Interior/Section_CoreLabHall/Station_PayloadStowage/CTB_Tag_3_3 | (1.46, 0.09, -2.91) | (0.01, 0.03, 0.08) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Station_PayloadStowage/CTB_Tag_3_2 | (1.46, 0.09, -2.45) | (0.01, 0.03, 0.08) | Mat_Hazard_Amber |
+| SpaceStation_Interior/Section_CoreLabHall/Station_PayloadStowage/CTB_Tag_3_1 | (1.46, 0.09, -1.99) | (0.01, 0.03, 0.08) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Station_PayloadStowage/CTB_Tag_2_3 | (1.46, -0.42, -2.91) | (0.01, 0.03, 0.08) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Station_PayloadStowage/CTB_Tag_2_2 | (1.46, -0.42, -2.45) | (0.01, 0.03, 0.08) | Mat_Hazard_Amber |
+| SpaceStation_Interior/Section_CoreLabHall/Station_PayloadStowage/CTB_Tag_2_1 | (1.46, -0.42, -1.99) | (0.01, 0.03, 0.08) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Station_PayloadStowage/CTB_Tag_1_3 | (1.46, -1.01, -2.91) | (0.01, 0.03, 0.08) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Station_PayloadStowage/CTB_Tag_1_2 | (1.46, -1.01, -2.45) | (0.01, 0.03, 0.08) | Mat_Hazard_Amber |
+| SpaceStation_Interior/Section_CoreLabHall/Station_PayloadStowage/CTB_Tag_1_1 | (1.46, -1.01, -1.99) | (0.01, 0.03, 0.08) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Station_PayloadStowage/CTB_Strap_3_3 | (1.46, 0.01, -2.81) | (0.01, 0.04, 0.39) | Mat_Velcro |
+| SpaceStation_Interior/Section_CoreLabHall/Station_PayloadStowage/CTB_Strap_3_2 | (1.46, 0.01, -2.35) | (0.01, 0.04, 0.39) | Mat_Velcro |
+| SpaceStation_Interior/Section_CoreLabHall/Station_PayloadStowage/CTB_Strap_3_1 | (1.46, 0.01, -1.89) | (0.01, 0.04, 0.39) | Mat_Velcro |
+| SpaceStation_Interior/Section_CoreLabHall/Station_PayloadStowage/CTB_Strap_2_3 | (1.46, -0.50, -2.81) | (0.01, 0.04, 0.39) | Mat_Velcro |
+| SpaceStation_Interior/Section_CoreLabHall/Station_PayloadStowage/CTB_Strap_2_2 | (1.46, -0.50, -2.35) | (0.01, 0.04, 0.39) | Mat_Velcro |
+| SpaceStation_Interior/Section_CoreLabHall/Station_PayloadStowage/CTB_Strap_2_1 | (1.46, -0.50, -1.89) | (0.01, 0.04, 0.39) | Mat_Velcro |
+| SpaceStation_Interior/Section_CoreLabHall/Station_PayloadStowage/CTB_Strap_1_3 | (1.46, -1.09, -2.81) | (0.01, 0.04, 0.39) | Mat_Velcro |
+| SpaceStation_Interior/Section_CoreLabHall/Station_PayloadStowage/CTB_Strap_1_2 | (1.46, -1.09, -2.35) | (0.01, 0.04, 0.39) | Mat_Velcro |
+| SpaceStation_Interior/Section_CoreLabHall/Station_PayloadStowage/CTB_Strap_1_1 | (1.46, -1.09, -1.89) | (0.01, 0.04, 0.39) | Mat_Velcro |
+| SpaceStation_Interior/Section_CoreLabHall/Station_PayloadStowage/CTB_Bag_3_3 | (1.60, 0.01, -2.81) | (0.28, 0.32, 0.38) | Mat_Hull_White |
+| SpaceStation_Interior/Section_CoreLabHall/Station_PayloadStowage/CTB_Bag_3_2 | (1.60, 0.01, -2.35) | (0.28, 0.32, 0.38) | Mat_Service_Panel |
+| SpaceStation_Interior/Section_CoreLabHall/Station_PayloadStowage/CTB_Bag_3_1 | (1.60, 0.01, -1.89) | (0.28, 0.32, 0.38) | Mat_Hull_White |
+| SpaceStation_Interior/Section_CoreLabHall/Station_PayloadStowage/CTB_Bag_2_3 | (1.60, -0.50, -2.81) | (0.28, 0.32, 0.38) | Mat_Service_Panel |
+| SpaceStation_Interior/Section_CoreLabHall/Station_PayloadStowage/CTB_Bag_2_2 | (1.60, -0.50, -2.35) | (0.28, 0.32, 0.38) | Mat_Hull_White |
+| SpaceStation_Interior/Section_CoreLabHall/Station_PayloadStowage/CTB_Bag_2_1 | (1.60, -0.50, -1.89) | (0.28, 0.32, 0.38) | Mat_Service_Panel |
+| SpaceStation_Interior/Section_CoreLabHall/Station_PayloadStowage/CTB_Bag_1_3 | (1.60, -1.09, -2.81) | (0.28, 0.32, 0.38) | Mat_Hull_White |
+| SpaceStation_Interior/Section_CoreLabHall/Station_PayloadStowage/CTB_Bag_1_2 | (1.60, -1.09, -2.35) | (0.28, 0.32, 0.38) | Mat_Service_Panel |
+| SpaceStation_Interior/Section_CoreLabHall/Station_PayloadStowage/CTB_Bag_1_1 | (1.60, -1.09, -1.89) | (0.28, 0.32, 0.38) | Mat_Hull_White |
+| SpaceStation_Interior/Section_CoreLabHall/Station_MainFlightControl/FlightCtrl_StickGrip_THC | (-1.54, -0.46, 0.67) | (0.09, 0.16, 0.05) | Mat_Rubber |
+| SpaceStation_Interior/Section_CoreLabHall/Station_MainFlightControl/FlightCtrl_StickGrip_RHC | (-1.54, -0.46, 0.03) | (0.09, 0.16, 0.05) | Mat_Rubber |
+| SpaceStation_Interior/Section_CoreLabHall/Station_MainFlightControl/FlightCtrl_StickBase_THC | (-1.54, -0.55, 0.67) | (0.13, 0.05, 0.13) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Station_MainFlightControl/FlightCtrl_StickBase_RHC | (-1.54, -0.55, 0.03) | (0.13, 0.05, 0.13) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Station_MainFlightControl/FlightCtrl_StatusBar | (-1.77, 0.43, 0.35) | (0.02, 0.03, 1.24) | Mat_Glow_Cyan |
+| SpaceStation_Interior/Section_CoreLabHall/Station_MainFlightControl/FlightCtrl_MonGlass_3 | (-1.68, -0.17, -0.11) | (0.10, 0.24, 0.35) | Mat_Screen_Main |
+| SpaceStation_Interior/Section_CoreLabHall/Station_MainFlightControl/FlightCtrl_MonGlass_2 | (-1.68, -0.17, 0.35) | (0.01, 0.24, 0.36) | Mat_Screen_Life |
+| SpaceStation_Interior/Section_CoreLabHall/Station_MainFlightControl/FlightCtrl_MonGlass_1 | (-1.68, -0.17, 0.81) | (0.10, 0.24, 0.35) | Mat_Screen_Main |
+| SpaceStation_Interior/Section_CoreLabHall/Station_MainFlightControl/FlightCtrl_MonBezel_3 | (-1.70, -0.17, -0.11) | (0.15, 0.30, 0.42) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_CoreLabHall/Station_MainFlightControl/FlightCtrl_MonBezel_2 | (-1.70, -0.17, 0.35) | (0.05, 0.30, 0.42) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_CoreLabHall/Station_MainFlightControl/FlightCtrl_MonBezel_1 | (-1.70, -0.17, 0.81) | (0.15, 0.30, 0.42) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_CoreLabHall/Station_MainFlightControl/FlightCtrl_Label | (-1.76, 0.25, 0.35) | (0.01, 0.05, 0.87) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_CoreLabHall/Station_MainFlightControl/FlightCtrl_GrabBar_MountB | (-1.35, -0.61, -0.23) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Station_MainFlightControl/FlightCtrl_GrabBar_MountA | (-1.35, -0.61, 0.93) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Station_MainFlightControl/FlightCtrl_GrabBar | (-1.33, -0.61, 0.35) | (0.07, 0.03, 1.19) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Station_MainFlightControl/FlightCtrl_DeskShelf | (-1.60, -0.61, 0.35) | (0.48, 0.08, 1.54) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_CoreLabHall/Station_MainFlightControl/FlightCtrl_Cabinet | (-1.94, -0.45, 0.35) | (0.34, 2.12, 1.66) | Mat_Hull_White |
+| SpaceStation_Interior/Section_CoreLabHall/PortalLabel_ToCupola | (0.00, 1.72, -5.08) | (1.23, 0.05, 0.01) | Mat_Hull_White |
+| SpaceStation_Interior/Section_CoreLabHall/Overhead_Tag_R_4 | (-1.45, 1.63, -3.87) | (0.03, 0.04, 0.14) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Overhead_Tag_R_3 | (-1.45, 1.63, -2.30) | (0.03, 0.04, 0.14) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Overhead_Tag_R_2 | (-1.45, 1.63, -0.63) | (0.03, 0.04, 0.14) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Overhead_Tag_R_1 | (-1.45, 1.63, 1.05) | (0.03, 0.04, 0.14) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Overhead_Tag_L_4 | (1.45, 1.63, -3.87) | (0.03, 0.04, 0.14) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Overhead_Tag_L_3 | (1.45, 1.63, -2.30) | (0.03, 0.04, 0.14) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Overhead_Tag_L_2 | (1.45, 1.63, -0.63) | (0.03, 0.04, 0.14) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Overhead_Tag_L_1 | (1.45, 1.63, 1.05) | (0.03, 0.04, 0.14) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Overhead_Locker_R_4 | (-1.56, 1.72, -4.32) | (0.70, 0.59, 1.38) | Mat_Liner_Cream |
+| SpaceStation_Interior/Section_CoreLabHall/Overhead_Locker_R_3 | (-1.56, 1.72, -2.75) | (0.70, 0.59, 1.38) | Mat_Liner_Cream |
+| SpaceStation_Interior/Section_CoreLabHall/Overhead_Locker_R_2 | (-1.56, 1.72, -1.08) | (0.70, 0.59, 1.38) | Mat_Liner_Cream |
+| SpaceStation_Interior/Section_CoreLabHall/Overhead_Locker_R_1 | (-1.56, 1.72, 0.60) | (0.70, 0.59, 1.38) | Mat_Liner_Cream |
+| SpaceStation_Interior/Section_CoreLabHall/Overhead_Locker_L_4 | (1.56, 1.72, -4.32) | (0.70, 0.59, 1.38) | Mat_Liner_Cream |
+| SpaceStation_Interior/Section_CoreLabHall/Overhead_Locker_L_3 | (1.56, 1.72, -2.75) | (0.70, 0.59, 1.38) | Mat_Liner_Cream |
+| SpaceStation_Interior/Section_CoreLabHall/Overhead_Locker_L_2 | (1.56, 1.72, -1.08) | (0.70, 0.59, 1.38) | Mat_Liner_Cream |
+| SpaceStation_Interior/Section_CoreLabHall/Overhead_Locker_L_1 | (1.56, 1.72, 0.60) | (0.70, 0.59, 1.38) | Mat_Liner_Cream |
+| SpaceStation_Interior/Section_CoreLabHall/Overhead_Latch_R_4 | (-1.46, 1.62, -4.32) | (0.06, 0.06, 0.24) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_CoreLabHall/Overhead_Latch_R_3 | (-1.46, 1.62, -2.75) | (0.06, 0.06, 0.24) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_CoreLabHall/Overhead_Latch_R_2 | (-1.46, 1.62, -1.08) | (0.06, 0.06, 0.24) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_CoreLabHall/Overhead_Latch_R_1 | (-1.46, 1.62, 0.60) | (0.06, 0.06, 0.24) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_CoreLabHall/Overhead_Latch_L_4 | (1.46, 1.62, -4.32) | (0.06, 0.06, 0.24) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_CoreLabHall/Overhead_Latch_L_3 | (1.46, 1.62, -2.75) | (0.06, 0.06, 0.24) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_CoreLabHall/Overhead_Latch_L_2 | (1.46, 1.62, -1.08) | (0.06, 0.06, 0.24) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_CoreLabHall/Overhead_Latch_L_1 | (1.46, 1.62, 0.60) | (0.06, 0.06, 0.24) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabRib_R_4_MountB | (-2.05, 0.45, -5.05) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabRib_R_4_MountA | (-2.05, -0.35, -5.05) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabRib_R_4 | (-2.02, 0.05, -5.05) | (0.08, 0.83, 0.03) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabRib_R_3_MountB | (-2.05, 0.45, -3.55) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabRib_R_3_MountA | (-2.05, -0.35, -3.55) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabRib_R_3 | (-2.02, 0.05, -3.55) | (0.08, 0.83, 0.03) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabRib_R_2_MountB | (-2.05, 0.45, -1.90) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabRib_R_2_MountA | (-2.05, -0.35, -1.90) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabRib_R_2 | (-2.02, 0.05, -1.90) | (0.08, 0.83, 0.03) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabRib_R_1_MountB | (-2.05, 0.45, 1.42) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabRib_R_1_MountA | (-2.05, -0.35, 1.42) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabRib_R_1 | (-2.02, 0.05, 1.42) | (0.08, 0.83, 0.03) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabRib_L_4_MountB | (2.05, 0.45, -5.05) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabRib_L_4_MountA | (2.05, -0.35, -5.05) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabRib_L_4 | (2.02, 0.05, -5.05) | (0.08, 0.83, 0.03) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabRib_L_3_MountB | (2.05, 0.45, -3.55) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabRib_L_3_MountA | (2.05, -0.35, -3.55) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabRib_L_3 | (2.02, 0.05, -3.55) | (0.08, 0.83, 0.03) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabRib_L_2_MountB | (2.05, 0.45, -1.90) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabRib_L_2_MountA | (2.05, -0.35, -1.90) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabRib_L_2 | (2.02, 0.05, -1.90) | (0.08, 0.83, 0.03) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabRib_L_1_MountB | (2.05, 0.45, 1.42) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabRib_L_1_MountA | (2.05, -0.35, 1.42) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabRib_L_1 | (2.02, 0.05, 1.42) | (0.08, 0.83, 0.03) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabCeil_R_4_MountB | (-0.56, 2.12, -4.75) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabCeil_R_4_MountA | (-0.56, 2.12, -3.85) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabCeil_R_4 | (-0.56, 2.09, -4.30) | (0.03, 0.07, 0.93) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabCeil_R_3_MountB | (-0.56, 2.12, -3.20) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabCeil_R_3_MountA | (-0.56, 2.12, -2.25) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabCeil_R_3 | (-0.56, 2.09, -2.73) | (0.03, 0.07, 0.98) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabCeil_R_2_MountB | (-0.56, 2.12, -1.55) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabCeil_R_2_MountA | (-0.56, 2.12, -0.60) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabCeil_R_2 | (-0.56, 2.09, -1.08) | (0.03, 0.07, 0.98) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabCeil_R_1_MountB | (-0.56, 2.12, 0.10) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabCeil_R_1_MountA | (-0.56, 2.12, 1.05) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabCeil_R_1 | (-0.56, 2.09, 0.57) | (0.03, 0.07, 0.98) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabCeil_L_4_MountB | (0.56, 2.12, -4.75) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabCeil_L_4_MountA | (0.56, 2.12, -3.85) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabCeil_L_4 | (0.56, 2.09, -4.30) | (0.03, 0.07, 0.93) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabCeil_L_3_MountB | (0.56, 2.12, -3.20) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabCeil_L_3_MountA | (0.56, 2.12, -2.25) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabCeil_L_3 | (0.56, 2.09, -2.73) | (0.03, 0.07, 0.98) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabCeil_L_2_MountB | (0.56, 2.12, -1.55) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabCeil_L_2_MountA | (0.56, 2.12, -0.60) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabCeil_L_2 | (0.56, 2.09, -1.08) | (0.03, 0.07, 0.98) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabCeil_L_1_MountB | (0.56, 2.12, 0.10) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabCeil_L_1_MountA | (0.56, 2.12, 1.05) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_LabCeil_L_1 | (0.56, 2.09, 0.57) | (0.03, 0.07, 0.98) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_FwdUpper_R_MountB | (-2.13, 0.84, -4.78) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_FwdUpper_R_MountA | (-2.13, 0.84, -3.85) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_FwdUpper_R | (-2.10, 0.84, -4.32) | (0.08, 0.03, 0.96) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_FwdUpper_L_MountB | (2.13, 0.84, -4.78) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_FwdUpper_L_MountA | (2.13, 0.84, -3.85) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_FwdUpper_L | (2.10, 0.84, -4.32) | (0.08, 0.03, 0.96) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_FwdLower_R_MountB | (-2.11, -0.58, -4.78) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_FwdLower_R_MountA | (-2.11, -0.58, -3.85) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_FwdLower_R | (-2.08, -0.58, -4.32) | (0.08, 0.03, 0.96) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_FwdLower_L_MountB | (2.11, -0.58, -4.78) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_FwdLower_L_MountA | (2.11, -0.58, -3.85) | (0.02, 0.05, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Handrail_FwdLower_L | (2.08, -0.58, -4.32) | (0.08, 0.03, 0.96) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Conduit_Water_R | (-1.94, 1.28, -1.90) | (0.04, 0.04, 6.60) | Mat_Pipe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Conduit_Water_L | (1.94, 1.28, -1.90) | (0.04, 0.04, 6.60) | Mat_Pipe_Blue |
+| SpaceStation_Interior/Section_CoreLabHall/Conduit_PowerBus_R | (-1.99, 1.19, -1.90) | (0.03, 0.03, 6.60) | Mat_Pipe_Orange |
+| SpaceStation_Interior/Section_CoreLabHall/Conduit_PowerBus_L | (1.99, 1.19, -1.90) | (0.03, 0.03, 6.60) | Mat_Pipe_Orange |
+| SpaceStation_Interior/Section_CoreLabHall/Conduit_MainAir_R | (-1.88, 1.38, -1.90) | (0.06, 0.06, 6.60) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Conduit_MainAir_L | (1.88, 1.38, -1.90) | (0.06, 0.06, 6.60) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Conduit_Clamp_R_4 | (-1.96, 1.29, -4.32) | (0.24, 0.31, 0.06) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_CoreLabHall/Conduit_Clamp_R_3 | (-1.96, 1.29, -2.75) | (0.24, 0.31, 0.06) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_CoreLabHall/Conduit_Clamp_R_2 | (-1.96, 1.29, -1.08) | (0.24, 0.31, 0.06) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_CoreLabHall/Conduit_Clamp_R_1 | (-1.96, 1.29, 0.60) | (0.24, 0.31, 0.06) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_CoreLabHall/Conduit_Clamp_L_4 | (1.96, 1.29, -4.32) | (0.24, 0.31, 0.06) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_CoreLabHall/Conduit_Clamp_L_3 | (1.96, 1.29, -2.75) | (0.24, 0.31, 0.06) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_CoreLabHall/Conduit_Clamp_L_2 | (1.96, 1.29, -1.08) | (0.24, 0.31, 0.06) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_CoreLabHall/Conduit_Clamp_L_1 | (1.96, 1.29, 0.60) | (0.24, 0.31, 0.06) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_CoreLabHall/Ceiling_SpineFrame | (0.00, 2.20, -1.90) | (1.02, 0.14, 6.65) | Mat_Dark_Metal |
+| SpaceStation_Interior/Section_CoreLabHall/Ceiling_SensorPod_2 | (0.00, 2.11, -3.55) | (0.15, 0.05, 0.15) | Mat_Hull_White |
+| SpaceStation_Interior/Section_CoreLabHall/Ceiling_SensorPod_1 | (0.00, 2.11, -0.25) | (0.15, 0.05, 0.15) | Mat_Hull_White |
+| SpaceStation_Interior/Section_CoreLabHall/Ceiling_SensorLED_2 | (0.00, 2.08, -3.55) | (0.02, 0.01, 0.02) | Mat_Glow_Green |
+| SpaceStation_Interior/Section_CoreLabHall/Ceiling_SensorLED_1 | (0.00, 2.09, -0.25) | (0.02, 0.01, 0.02) | Mat_Glow_Green |
+| SpaceStation_Interior/Section_CoreLabHall/Ceiling_ECLSS_Vents | (0.00, 2.12, -1.88) | (0.68, 0.04, 5.91) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Cabin_WallPanel_R_Fwd | (-2.22, 0.08, -4.32) | (0.24, 1.62, 1.28) | Mat_Liner_Cream |
+| SpaceStation_Interior/Section_CoreLabHall/Cabin_WallPanel_L_Fwd | (2.22, 0.08, -4.32) | (0.24, 1.62, 1.28) | Mat_Liner_Cream |
+| SpaceStation_Interior/Section_CoreLabHall/Cabin_QuiltPad_R_Fwd | (-2.16, 0.36, -4.32) | (0.11, 0.72, 1.08) | Mat_Quilted_Pad |
+| SpaceStation_Interior/Section_CoreLabHall/Cabin_QuiltPad_L_Fwd | (2.16, 0.36, -4.32) | (0.11, 0.72, 1.08) | Mat_Quilted_Pad |
+| SpaceStation_Interior/Section_CoreLabHall/Cabin_LightStrip_R | (-0.75, 2.10, -1.90) | (0.14, 0.06, 6.20) | Mat_Glow_White |
+| SpaceStation_Interior/Section_CoreLabHall/Cabin_LightStrip_L | (0.75, 2.10, -1.90) | (0.14, 0.06, 6.20) | Mat_Glow_White |
+| SpaceStation_Interior/Section_CoreLabHall/Cabin_LightHousing_R | (-0.76, 2.14, -1.90) | (0.25, 0.15, 6.40) | Mat_Titanium |
+| SpaceStation_Interior/Section_CoreLabHall/Cabin_LightHousing_L | (0.76, 2.14, -1.90) | (0.25, 0.15, 6.40) | Mat_Titanium |
+| SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_ViewWindow | (0.00, -0.19, -5.74) | (0.23, 0.15, 0.01) | Mat_Glass_Tube |
+| SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_Substrate | (0.00, -0.25, -5.85) | (0.21, 0.03, 0.19) | Mat_Substrate |
+| SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_SideGlass_R | (-0.12, -0.19, -5.85) | (0.01, 0.15, 0.21) | Mat_Glass_Tube |
+| SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_SideGlass_L | (0.12, -0.19, -5.85) | (0.01, 0.15, 0.21) | Mat_Glass_Tube |
+| SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_SensorLED_3 | (-0.06, -0.30, -5.71) | (0.02, 0.01, 0.01) | Mat_Glow_Green |
+| SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_SensorLED_2 | (0.00, -0.30, -5.71) | (0.02, 0.01, 0.01) | Mat_Glow_Cyan |
+| SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_SensorLED_1 | (0.06, -0.30, -5.71) | (0.02, 0.01, 0.01) | Mat_Glow_Green |
+| SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_Seedlings | (0.01, -0.18, -5.85) | (0.23, 0.12, 0.18) | Mat_Seedling |
+| SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_Latch | (0.00, -0.12, -5.72) | (0.08, 0.04, 0.02) | Mat_Glow_Green |
+| SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_GrowStrip | (0.00, -0.11, -5.85) | (0.18, 0.01, 0.06) | Mat_Glow_GrowLED |
+| SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_Cover | (0.00, -0.10, -5.85) | (0.27, 0.03, 0.25) | Mat_Hull_White |
+| SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_CornerPost_R_F | (-0.12, -0.19, -5.74) | (0.02, 0.17, 0.02) | Mat_Titanium |
+| SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_CornerPost_R_B | (-0.12, -0.19, -5.96) | (0.02, 0.17, 0.02) | Mat_Titanium |
+| SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_CornerPost_L_F | (0.12, -0.19, -5.74) | (0.02, 0.17, 0.02) | Mat_Titanium |
+| SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_CornerPost_L_B | (0.12, -0.19, -5.96) | (0.02, 0.17, 0.02) | Mat_Titanium |
+| SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_CarryHandle | (0.00, -0.06, -5.85) | (0.12, 0.04, 0.01) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_BaseTrim | (0.00, -0.27, -5.85) | (0.25, 0.02, 0.23) | Mat_Titanium |
+| SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_BackPanel | (0.00, -0.19, -5.96) | (0.24, 0.16, 0.02) | Mat_Service_Panel |
+| SpaceStation_Interior/Prop_SpacePlantBox | (0.00, -0.30, -5.85) | (0.27, 0.07, 0.25) | Mat_Dark_Metal |
+| SpaceStation_Interior/Prop_O2Filter/O2Filter_TwistHandle | (-0.62, -0.25, -2.35) | (0.07, 0.02, 0.14) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Prop_O2Filter/O2Filter_StatusBand | (-0.71, -0.25, -2.35) | (0.02, 0.21, 0.21) | Mat_Glow_Cyan |
+| SpaceStation_Interior/Prop_O2Filter/O2Filter_ProtectiveCage | (-0.82, -0.25, -2.35) | (0.20, 0.20, 0.20) | Mat_Titanium |
+| SpaceStation_Interior/Prop_O2Filter/O2Filter_ORing | (-0.94, -0.25, -2.35) | (0.02, 0.21, 0.21) | Mat_Rubber |
+| SpaceStation_Interior/Prop_O2Filter/O2Filter_MidBand | (-0.82, -0.25, -2.35) | (0.03, 0.21, 0.21) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Prop_O2Filter/O2Filter_Cap_Rear | (-0.97, -0.25, -2.35) | (0.05, 0.21, 0.21) | Mat_Dark_Metal |
+| SpaceStation_Interior/Prop_O2Filter/O2Filter_Cap_Front | (-0.68, -0.25, -2.35) | (0.05, 0.21, 0.21) | Mat_Service_Panel |
+| SpaceStation_Interior/Prop_O2Filter/O2Filter_BayonetLug_4 | (-0.99, -0.35, -2.35) | (0.02, 0.02, 0.02) | Mat_Chrome |
+| SpaceStation_Interior/Prop_O2Filter/O2Filter_BayonetLug_3 | (-0.99, -0.25, -2.25) | (0.02, 0.02, 0.02) | Mat_Chrome |
+| SpaceStation_Interior/Prop_O2Filter/O2Filter_BayonetLug_2 | (-0.99, -0.15, -2.35) | (0.02, 0.02, 0.02) | Mat_Chrome |
+| SpaceStation_Interior/Prop_O2Filter/O2Filter_BayonetLug_1 | (-0.99, -0.25, -2.45) | (0.02, 0.02, 0.02) | Mat_Chrome |
+| SpaceStation_Interior/Prop_O2Filter | (-0.82, -0.25, -2.35) | (0.28, 0.16, 0.16) | Mat_Hull_White |
+| SpaceStation_Interior/Prop_BatteryCell/BatteryCell_TerminalHousing | (0.98, -0.28, 0.30) | (0.03, 0.16, 0.22) | Mat_Rubber |
+| SpaceStation_Interior/Prop_BatteryCell/BatteryCell_Status_5 | (0.74, -0.16, 0.24) | (0.03, 0.01, 0.02) | Mat_Glow_Amber |
+| SpaceStation_Interior/Prop_BatteryCell/BatteryCell_Status_4 | (0.74, -0.16, 0.27) | (0.03, 0.01, 0.02) | Mat_Glow_Amber |
+| SpaceStation_Interior/Prop_BatteryCell/BatteryCell_Status_3 | (0.74, -0.16, 0.30) | (0.03, 0.01, 0.02) | Mat_Glow_Amber |
+| SpaceStation_Interior/Prop_BatteryCell/BatteryCell_Status_2 | (0.74, -0.16, 0.33) | (0.03, 0.01, 0.02) | Mat_Glow_Amber |
+| SpaceStation_Interior/Prop_BatteryCell/BatteryCell_Status_1 | (0.74, -0.16, 0.36) | (0.03, 0.01, 0.02) | Mat_Glow_Amber |
+| SpaceStation_Interior/Prop_BatteryCell/BatteryCell_HeatSinkFins | (0.82, -0.28, 0.30) | (0.22, 0.17, 0.31) | Mat_Titanium |
+| SpaceStation_Interior/Prop_BatteryCell/BatteryCell_HazardTrim | (0.82, -0.16, 0.30) | (0.08, 0.01, 0.26) | Mat_Hazard_Amber |
+| SpaceStation_Interior/Prop_BatteryCell/BatteryCell_HandleFrame | (0.61, -0.28, 0.30) | (0.08, 0.02, 0.20) | Mat_Titanium |
+| SpaceStation_Interior/Prop_BatteryCell/BatteryCell_GripPlate | (0.66, -0.28, 0.30) | (0.03, 0.19, 0.24) | Mat_Dark_Metal |
+| SpaceStation_Interior/Prop_BatteryCell/BatteryCell_GripMount_B | (0.64, -0.28, 0.21) | (0.02, 0.04, 0.04) | Mat_Chrome |
+| SpaceStation_Interior/Prop_BatteryCell/BatteryCell_GripMount_A | (0.64, -0.28, 0.39) | (0.02, 0.04, 0.04) | Mat_Chrome |
+| SpaceStation_Interior/Prop_BatteryCell/BatteryCell_GripBar | (0.58, -0.28, 0.30) | (0.04, 0.04, 0.13) | Mat_Rubber |
+| SpaceStation_Interior/Prop_BatteryCell/BatteryCell_Contact_B | (1.00, -0.25, 0.24) | (0.04, 0.05, 0.05) | Mat_Contact_Copper |
+| SpaceStation_Interior/Prop_BatteryCell/BatteryCell_Contact_A | (1.00, -0.25, 0.37) | (0.04, 0.05, 0.05) | Mat_Contact_Copper |
+| SpaceStation_Interior/Prop_BatteryCell/BatteryCell_ChargeBezel | (0.74, -0.17, 0.30) | (0.06, 0.01, 0.18) | Mat_Dark_Metal |
+| SpaceStation_Interior/Prop_BatteryCell/BatteryCell_CenterBand | (0.82, -0.28, 0.30) | (0.10, 0.24, 0.30) | Mat_Dark_Metal |
+| SpaceStation_Interior/Prop_BatteryCell/BatteryCell_AlignPin | (1.00, -0.32, 0.30) | (0.04, 0.03, 0.03) | Mat_Chrome |
+| SpaceStation_Interior/Prop_BatteryCell | (0.82, -0.28, 0.30) | (0.32, 0.22, 0.28) | Mat_Hull_White |
+| SpaceStation_Interior/PortalRing_NodeHab_B | (0.00, -0.18, 6.66) | (2.44, 2.44, 0.08) | Mat_Hull_White |
+| SpaceStation_Interior/PortalRing_NodeHab_A | (0.00, -0.18, 6.94) | (2.44, 2.44, 0.08) | Mat_Hull_White |
+| SpaceStation_Interior/PortalRing_LabCupola_B | (0.00, 0.12, -5.41) | (3.32, 3.32, 0.10) | Mat_Hull_White |
+| SpaceStation_Interior/PortalRing_LabCupola_A | (0.00, 0.12, -5.09) | (3.32, 3.32, 0.10) | Mat_Hull_White |
+| SpaceStation_Interior/PortalGlow_NodeHab | (0.00, -0.18, 6.80) | (2.18, 2.18, 0.03) | Mat_Glow_Warm |
+| SpaceStation_Interior/PortalGlow_LabCupola | (0.00, 0.12, -5.25) | (2.99, 2.99, 0.03) | Mat_Glow_Cyan |
+| SpaceStation_Interior/Node_Rib_2_Flange | (0.00, 0.05, 7.30) | (3.26, 3.25, 0.08) | Mat_Titanium |
+| SpaceStation_Interior/Node_Rib_2 | (0.00, 0.07, 7.30) | (3.44, 3.38, 0.18) | Mat_Dark_Metal |
+| SpaceStation_Interior/Node_Rib_1_Flange | (0.00, 0.05, 9.90) | (3.26, 3.25, 0.08) | Mat_Titanium |
+| SpaceStation_Interior/Node_Rib_1 | (0.00, 0.07, 9.90) | (3.44, 3.38, 0.18) | Mat_Dark_Metal |
+| SpaceStation_Interior/Hab_Rib_4_Flange | (0.00, 0.05, 2.38) | (3.26, 3.25, 0.08) | Mat_Titanium |
+| SpaceStation_Interior/Hab_Rib_4 | (0.00, 0.07, 2.38) | (3.44, 3.38, 0.18) | Mat_Dark_Metal |
+| SpaceStation_Interior/Hab_Rib_3_Flange | (0.00, 0.05, 3.20) | (3.26, 3.25, 0.08) | Mat_Titanium |
+| SpaceStation_Interior/Hab_Rib_3 | (0.00, 0.07, 3.20) | (3.44, 3.38, 0.18) | Mat_Dark_Metal |
+| SpaceStation_Interior/Hab_Rib_2_Flange | (0.00, 0.05, 4.45) | (3.26, 3.25, 0.08) | Mat_Titanium |
+| SpaceStation_Interior/Hab_Rib_2 | (0.00, 0.07, 4.45) | (3.44, 3.38, 0.18) | Mat_Dark_Metal |
+| SpaceStation_Interior/Hab_Rib_1_Flange | (0.00, 0.05, 5.70) | (3.26, 3.25, 0.08) | Mat_Titanium |
+| SpaceStation_Interior/Hab_Rib_1 | (0.00, 0.07, 5.70) | (3.44, 3.38, 0.18) | Mat_Dark_Metal |
+| SpaceStation_Interior/FootRestraint_View/FootRestraint_View_Plate | (0.00, -1.53, -7.40) | (0.48, 0.01, 0.24) | Mat_Dark_Metal |
+| SpaceStation_Interior/FootRestraint_View/FootRestraint_View_Loop_R_MountB | (-0.19, -1.52, -7.38) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/FootRestraint_View/FootRestraint_View_Loop_R_MountA | (-0.06, -1.52, -7.38) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/FootRestraint_View/FootRestraint_View_Loop_R | (-0.12, -1.49, -7.38) | (0.15, 0.06, 0.02) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/FootRestraint_View/FootRestraint_View_Loop_L_MountB | (0.06, -1.52, -7.38) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/FootRestraint_View/FootRestraint_View_Loop_L_MountA | (0.19, -1.52, -7.38) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/FootRestraint_View/FootRestraint_View_Loop_L | (0.12, -1.49, -7.38) | (0.15, 0.06, 0.02) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/FootRestraint_Power/FootRestraint_Power_Plate | (0.98, -1.53, 0.35) | (0.24, 0.01, 0.48) | Mat_Dark_Metal |
+| SpaceStation_Interior/FootRestraint_Power/FootRestraint_Power_Loop_R_MountB | (0.96, -1.52, 0.17) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/FootRestraint_Power/FootRestraint_Power_Loop_R_MountA | (0.96, -1.52, 0.30) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/FootRestraint_Power/FootRestraint_Power_Loop_R | (0.96, -1.49, 0.23) | (0.02, 0.06, 0.15) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/FootRestraint_Power/FootRestraint_Power_Loop_L_MountB | (0.96, -1.52, 0.41) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/FootRestraint_Power/FootRestraint_Power_Loop_L_MountA | (0.96, -1.52, 0.54) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/FootRestraint_Power/FootRestraint_Power_Loop_L | (0.96, -1.49, 0.47) | (0.02, 0.06, 0.15) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/FootRestraint_Life/FootRestraint_Life_Plate | (-0.98, -1.53, -2.35) | (0.24, 0.01, 0.48) | Mat_Dark_Metal |
+| SpaceStation_Interior/FootRestraint_Life/FootRestraint_Life_Loop_R_MountB | (-0.96, -1.52, -2.16) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/FootRestraint_Life/FootRestraint_Life_Loop_R_MountA | (-0.96, -1.52, -2.29) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/FootRestraint_Life/FootRestraint_Life_Loop_R | (-0.96, -1.49, -2.23) | (0.02, 0.06, 0.15) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/FootRestraint_Life/FootRestraint_Life_Loop_L_MountB | (-0.96, -1.52, -2.40) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/FootRestraint_Life/FootRestraint_Life_Loop_L_MountA | (-0.96, -1.52, -2.53) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/FootRestraint_Life/FootRestraint_Life_Loop_L | (-0.96, -1.49, -2.47) | (0.02, 0.06, 0.15) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/FootRestraint_Ctrl/FootRestraint_Ctrl_Plate | (-0.98, -1.53, 0.35) | (0.24, 0.01, 0.48) | Mat_Dark_Metal |
+| SpaceStation_Interior/FootRestraint_Ctrl/FootRestraint_Ctrl_Loop_R_MountB | (-0.96, -1.52, 0.54) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/FootRestraint_Ctrl/FootRestraint_Ctrl_Loop_R_MountA | (-0.96, -1.52, 0.41) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/FootRestraint_Ctrl/FootRestraint_Ctrl_Loop_R | (-0.96, -1.49, 0.47) | (0.02, 0.06, 0.15) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/FootRestraint_Ctrl/FootRestraint_Ctrl_Loop_L_MountB | (-0.96, -1.52, 0.30) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/FootRestraint_Ctrl/FootRestraint_Ctrl_Loop_L_MountA | (-0.96, -1.52, 0.17) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/FootRestraint_Ctrl/FootRestraint_Ctrl_Loop_L | (-0.96, -1.49, 0.23) | (0.02, 0.06, 0.15) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/FootRestraint_Bio/FootRestraint_Bio_Plate | (0.00, -1.53, -5.90) | (0.48, 0.01, 0.24) | Mat_Dark_Metal |
+| SpaceStation_Interior/FootRestraint_Bio/FootRestraint_Bio_Loop_R_MountB | (-0.19, -1.52, -5.88) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/FootRestraint_Bio/FootRestraint_Bio_Loop_R_MountA | (-0.06, -1.52, -5.88) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/FootRestraint_Bio/FootRestraint_Bio_Loop_R | (-0.12, -1.49, -5.88) | (0.15, 0.06, 0.02) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/FootRestraint_Bio/FootRestraint_Bio_Loop_L_MountB | (0.06, -1.52, -5.88) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/FootRestraint_Bio/FootRestraint_Bio_Loop_L_MountA | (0.19, -1.52, -5.88) | (0.05, 0.02, 0.05) | Mat_Titanium |
+| SpaceStation_Interior/FootRestraint_Bio/FootRestraint_Bio_Loop_L | (0.12, -1.49, -5.88) | (0.15, 0.06, 0.02) | Mat_Tianhe_Blue |
+| SpaceStation_Interior/Exterior_Earth/Exterior_Earth_Atmosphere | (0.00, -4.35, -23.00) | (15.70, 15.70, 15.70) | Mat_Earth_Atmosphere |
+| SpaceStation_Interior/Exterior_Earth | (0.00, -4.35, -23.00) | (15.20, 15.20, 15.20) | Mat_Earth_Blue |
+| SpaceStation_Interior/EVA_AirlockBay_Root/EVA_SuitRack | (1.16, -0.52, 7.54) | (0.85, 2.05, 0.85) | Mat_Hazard_Amber |
+| SpaceStation_Interior/EVA_AirlockBay_Root/EVA_Suit_Display | (1.22, -0.62, 7.42) | (1.06, 1.79, 1.05) | Mat_EVA_SuitWhite |
+| SpaceStation_Interior/EVA_AirlockBay_Root/EVA_Helmet_Prop/EVA_Helmet_GoldVisor | (1.14, 0.47, 7.50) | (0.39, 0.24, 0.39) | Mat_EVA_GoldVisor |
+| SpaceStation_Interior/EVA_AirlockBay_Root/EVA_Helmet_Prop | (1.20, 0.38, 7.44) | (0.58, 0.39, 0.58) | Mat_EVA_SuitWhite |
+| SpaceStation_Interior/EVA_AirlockBay_Root/EVA_AirlockConsole/EVA_Btn_Repressurize | (-1.11, -0.14, 7.57) | (0.16, 0.09, 0.16) | Mat_EVA_BtnGreen |
+| SpaceStation_Interior/EVA_AirlockBay_Root/EVA_AirlockConsole/EVA_Btn_QuickEVA | (-0.99, -0.14, 7.46) | (0.16, 0.09, 0.16) | Mat_EVA_BtnBlue |
+| SpaceStation_Interior/EVA_AirlockBay_Root/EVA_AirlockConsole/EVA_Btn_Depressurize | (-1.22, -0.14, 7.68) | (0.16, 0.09, 0.16) | Mat_EVA_BtnAmber |
+| SpaceStation_Interior/EVA_AirlockBay_Root/EVA_AirlockConsole | (-1.22, -0.79, 7.45) | (0.77, 1.51, 0.76) | Mat_Dark_Metal |
+| SpaceStation_Interior/EVA_AirlockBay_Root/EVA_Airlock_Ladder | (0.00, 1.25, 7.66) | (1.17, 0.69, 0.80) | Mat_Titanium |
+| SpaceStation_Interior/Deck_TrenchRail_R | (-0.34, -1.54, 1.10) | (0.05, 0.02, 17.75) | Mat_Titanium |
+| SpaceStation_Interior/Deck_TrenchRail_L | (0.34, -1.54, 1.10) | (0.05, 0.02, 17.75) | Mat_Titanium |
+| SpaceStation_Interior/Deck_TileSmall_R_5 | (-0.64, -1.54, 3.10) | (0.52, 0.01, 1.24) | Mat_Service_Panel |
+| SpaceStation_Interior/Deck_TileSmall_R_4 | (-0.64, -1.54, 4.40) | (0.52, 0.01, 1.24) | Mat_Service_Panel |
+| SpaceStation_Interior/Deck_TileSmall_R_3 | (-0.64, -1.54, 5.80) | (0.52, 0.01, 1.24) | Mat_Service_Panel |
+| SpaceStation_Interior/Deck_TileSmall_R_2 | (-0.64, -1.54, 7.80) | (0.52, 0.01, 1.24) | Mat_Service_Panel |
+| SpaceStation_Interior/Deck_TileSmall_R_1 | (-0.64, -1.54, 9.30) | (0.52, 0.01, 1.24) | Mat_Service_Panel |
+| SpaceStation_Interior/Deck_TileSmall_L_5 | (0.64, -1.54, 3.10) | (0.52, 0.01, 1.24) | Mat_Service_Panel |
+| SpaceStation_Interior/Deck_TileSmall_L_4 | (0.64, -1.54, 4.40) | (0.52, 0.01, 1.24) | Mat_Service_Panel |
+| SpaceStation_Interior/Deck_TileSmall_L_3 | (0.64, -1.54, 5.80) | (0.52, 0.01, 1.24) | Mat_Service_Panel |
+| SpaceStation_Interior/Deck_TileSmall_L_2 | (0.64, -1.54, 7.80) | (0.52, 0.01, 1.24) | Mat_Service_Panel |
+| SpaceStation_Interior/Deck_TileSmall_L_1 | (0.64, -1.54, 9.30) | (0.52, 0.01, 1.24) | Mat_Service_Panel |
+| SpaceStation_Interior/Deck_TileLarge_R_6 | (-0.76, -1.55, -7.15) | (0.72, 0.01, 1.42) | Mat_Service_Panel |
+| SpaceStation_Interior/Deck_TileLarge_R_5 | (-0.84, -1.55, -5.75) | (0.88, 0.01, 1.42) | Mat_Service_Panel |
+| SpaceStation_Interior/Deck_TileLarge_R_4 | (-0.84, -1.55, -4.05) | (0.88, 0.01, 1.42) | Mat_Service_Panel |
+| SpaceStation_Interior/Deck_TileLarge_R_3 | (-0.84, -1.55, -2.45) | (0.88, 0.01, 1.42) | Mat_Service_Panel |
+| SpaceStation_Interior/Deck_TileLarge_R_2 | (-0.84, -1.55, -0.90) | (0.88, 0.01, 1.42) | Mat_Service_Panel |
+| SpaceStation_Interior/Deck_TileLarge_R_1 | (-0.84, -1.55, 0.65) | (0.88, 0.01, 1.42) | Mat_Service_Panel |
+| SpaceStation_Interior/Deck_TileLarge_L_6 | (0.76, -1.55, -7.15) | (0.72, 0.01, 1.42) | Mat_Service_Panel |
+| SpaceStation_Interior/Deck_TileLarge_L_5 | (0.84, -1.55, -5.75) | (0.88, 0.01, 1.42) | Mat_Service_Panel |
+| SpaceStation_Interior/Deck_TileLarge_L_4 | (0.84, -1.55, -4.05) | (0.88, 0.01, 1.42) | Mat_Service_Panel |
+| SpaceStation_Interior/Deck_TileLarge_L_3 | (0.84, -1.55, -2.45) | (0.88, 0.01, 1.42) | Mat_Service_Panel |
+| SpaceStation_Interior/Deck_TileLarge_L_2 | (0.84, -1.55, -0.90) | (0.88, 0.01, 1.42) | Mat_Service_Panel |
+| SpaceStation_Interior/Deck_TileLarge_L_1 | (0.84, -1.55, 0.65) | (0.88, 0.01, 1.42) | Mat_Service_Panel |
+| SpaceStation_Interior/Deck_PortalHazard_R_NodeHab | (-0.58, -1.54, 6.80) | (0.44, 0.01, 0.09) | Mat_Hazard_Amber |
+| SpaceStation_Interior/Deck_PortalHazard_R_LabCupola | (-0.58, -1.54, -5.25) | (0.44, 0.01, 0.09) | Mat_Hazard_Amber |
+| SpaceStation_Interior/Deck_PortalHazard_L_NodeHab | (0.58, -1.54, 6.80) | (0.44, 0.01, 0.09) | Mat_Hazard_Amber |
+| SpaceStation_Interior/Deck_PortalHazard_L_LabCupola | (0.58, -1.54, -5.25) | (0.44, 0.01, 0.09) | Mat_Hazard_Amber |
+| SpaceStation_Interior/Deck_LEDSmall_R | (-0.93, -1.52, 6.25) | (0.01, 0.02, 7.50) | Mat_Glow_Warm |
+| SpaceStation_Interior/Deck_LEDSmall_L | (0.93, -1.52, 6.25) | (0.01, 0.02, 7.50) | Mat_Glow_Warm |
+| SpaceStation_Interior/Deck_EdgeSmall_R | (-0.98, -1.52, 6.25) | (0.10, 0.05, 7.75) | Mat_Dark_Metal |
+| SpaceStation_Interior/Deck_EdgeSmall_L | (0.98, -1.52, 6.25) | (0.10, 0.05, 7.75) | Mat_Dark_Metal |
+| SpaceStation_Interior/Deck_CenterGrate | (0.00, -1.54, 1.10) | (0.64, 0.01, 17.65) | Mat_Floor_Grate |
+| SpaceStation_Interior/Cabin_Rib_5_Flange | (0.00, 0.29, -5.05) | (4.51, 3.75, 0.10) | Mat_Titanium |
+| SpaceStation_Interior/Cabin_Rib_5 | (0.00, 0.33, -5.05) | (4.76, 3.90, 0.22) | Mat_Dark_Metal |
+| SpaceStation_Interior/Cabin_Rib_4_Flange | (0.00, 0.29, -3.55) | (4.51, 3.75, 0.10) | Mat_Titanium |
+| SpaceStation_Interior/Cabin_Rib_4 | (0.00, 0.33, -3.55) | (4.76, 3.90, 0.22) | Mat_Dark_Metal |
+| SpaceStation_Interior/Cabin_Rib_3_Flange | (0.00, 0.29, -1.90) | (4.51, 3.75, 0.10) | Mat_Titanium |
+| SpaceStation_Interior/Cabin_Rib_3 | (0.00, 0.33, -1.90) | (4.76, 3.90, 0.22) | Mat_Dark_Metal |
+| SpaceStation_Interior/Cabin_Rib_2_Flange | (0.00, 0.29, -0.25) | (4.51, 3.75, 0.10) | Mat_Titanium |
+| SpaceStation_Interior/Cabin_Rib_2 | (0.00, 0.33, -0.25) | (4.76, 3.90, 0.22) | Mat_Dark_Metal |
+| SpaceStation_Interior/Cabin_Rib_1_Flange | (0.00, 0.29, 1.42) | (4.51, 3.75, 0.10) | Mat_Titanium |
+| SpaceStation_Interior/Cabin_Rib_1 | (0.00, 0.33, 1.42) | (4.76, 3.90, 0.22) | Mat_Dark_Metal |
+| SpaceStation_Interior/Cabin_Hull | (0.00, 0.33, 1.13) | (5.07, 4.19, 18.75) | Mat_Hull_White |
+| SpaceStation_Interior/Cabin_FloorGuideLED_R | (-1.31, -1.52, -2.35) | (0.01, 0.02, 7.40) | Mat_Glow_Cyan |
+| SpaceStation_Interior/Cabin_FloorGuideLED_L | (1.31, -1.52, -2.35) | (0.01, 0.02, 7.40) | Mat_Glow_Cyan |
+| SpaceStation_Interior/Cabin_Floor | (0.00, -1.61, 1.13) | (2.88, 0.12, 18.45) | Mat_Floor_Deck |
+| SpaceStation_Interior/Cabin_DeckEdge_R | (-1.36, -1.53, -2.35) | (0.11, 0.06, 7.60) | Mat_Dark_Metal |
+| SpaceStation_Interior/Cabin_DeckEdge_L | (1.36, -1.53, -2.35) | (0.11, 0.06, 7.60) | Mat_Dark_Metal |
+| SpaceStation_Interior/Bulkhead_Portal_NodeHab | (0.00, 0.07, 6.80) | (3.87, 3.86, 0.26) | Mat_Dark_Metal |
+| SpaceStation_Interior/Bulkhead_Portal_LabCupola | (0.00, 0.12, -5.25) | (5.26, 5.26, 0.30) | Mat_Dark_Metal |
+| SpaceStation_Interior/Bulkhead_Front | (0.00, 0.25, -8.23) | (4.52, 4.52, 0.30) | Mat_Dark_Metal |
+| SpaceStation_Interior/Bulkhead_Back | (0.00, 0.08, 10.48) | (3.88, 3.88, 0.22) | Mat_Dark_Metal |
+
+## 全部 Transform 路径
+
+SpaceStation_Interior  pos=(0.00, 0.00, 0.00)  active=True
+  Bulkhead_Back  pos=(0.00, 0.08, 10.48)  active=True
+  Bulkhead_Front  pos=(0.00, 0.00, 0.00)  active=True
+  Bulkhead_Portal_LabCupola  pos=(0.00, 0.00, 0.00)  active=True
+  Bulkhead_Portal_NodeHab  pos=(0.00, 0.00, 0.00)  active=True
+  Cabin_DeckEdge_L  pos=(1.36, -1.53, -2.35)  active=True
+  Cabin_DeckEdge_R  pos=(-1.36, -1.53, -2.35)  active=True
+  Cabin_Floor  pos=(0.00, 0.00, 0.00)  active=True
+  Cabin_FloorGuideLED_L  pos=(1.31, -1.52, -2.35)  active=True
+  Cabin_FloorGuideLED_R  pos=(-1.31, -1.52, -2.35)  active=True
+  Cabin_Hull  pos=(0.00, 0.00, 0.00)  active=True
+  Cabin_Rib_1  pos=(0.00, 0.00, 0.00)  active=True
+  Cabin_Rib_1_Flange  pos=(0.00, 0.00, 0.00)  active=True
+  Cabin_Rib_2  pos=(0.00, 0.00, 0.00)  active=True
+  Cabin_Rib_2_Flange  pos=(0.00, 0.00, 0.00)  active=True
+  Cabin_Rib_3  pos=(0.00, 0.00, 0.00)  active=True
+  Cabin_Rib_3_Flange  pos=(0.00, 0.00, 0.00)  active=True
+  Cabin_Rib_4  pos=(0.00, 0.00, 0.00)  active=True
+  Cabin_Rib_4_Flange  pos=(0.00, 0.00, 0.00)  active=True
+  Cabin_Rib_5  pos=(0.00, 0.00, 0.00)  active=True
+  Cabin_Rib_5_Flange  pos=(0.00, 0.00, 0.00)  active=True
+  Deck_CenterGrate  pos=(0.00, 0.00, 0.00)  active=True
+  Deck_EdgeSmall_L  pos=(0.98, -1.52, 6.25)  active=True
+  Deck_EdgeSmall_R  pos=(-0.98, -1.52, 6.25)  active=True
+  Deck_LEDSmall_L  pos=(0.93, -1.52, 6.25)  active=True
+  Deck_LEDSmall_R  pos=(-0.93, -1.52, 6.25)  active=True
+  Deck_PortalHazard_L_LabCupola  pos=(0.58, -1.54, -5.25)  active=True
+  Deck_PortalHazard_L_NodeHab  pos=(0.58, -1.54, 6.80)  active=True
+  Deck_PortalHazard_R_LabCupola  pos=(-0.58, -1.54, -5.25)  active=True
+  Deck_PortalHazard_R_NodeHab  pos=(-0.58, -1.54, 6.80)  active=True
+  Deck_TileLarge_L_1  pos=(0.84, -1.55, 0.65)  active=True
+  Deck_TileLarge_L_2  pos=(0.84, -1.55, -0.90)  active=True
+  Deck_TileLarge_L_3  pos=(0.84, -1.55, -2.45)  active=True
+  Deck_TileLarge_L_4  pos=(0.84, -1.55, -4.05)  active=True
+  Deck_TileLarge_L_5  pos=(0.84, -1.55, -5.75)  active=True
+  Deck_TileLarge_L_6  pos=(0.76, -1.55, -7.15)  active=True
+  Deck_TileLarge_R_1  pos=(-0.84, -1.55, 0.65)  active=True
+  Deck_TileLarge_R_2  pos=(-0.84, -1.55, -0.90)  active=True
+  Deck_TileLarge_R_3  pos=(-0.84, -1.55, -2.45)  active=True
+  Deck_TileLarge_R_4  pos=(-0.84, -1.55, -4.05)  active=True
+  Deck_TileLarge_R_5  pos=(-0.84, -1.55, -5.75)  active=True
+  Deck_TileLarge_R_6  pos=(-0.76, -1.55, -7.15)  active=True
+  Deck_TileSmall_L_1  pos=(0.64, -1.54, 9.30)  active=True
+  Deck_TileSmall_L_2  pos=(0.64, -1.54, 7.80)  active=True
+  Deck_TileSmall_L_3  pos=(0.64, -1.54, 5.80)  active=True
+  Deck_TileSmall_L_4  pos=(0.64, -1.54, 4.40)  active=True
+  Deck_TileSmall_L_5  pos=(0.64, -1.54, 3.10)  active=True
+  Deck_TileSmall_R_1  pos=(-0.64, -1.54, 9.30)  active=True
+  Deck_TileSmall_R_2  pos=(-0.64, -1.54, 7.80)  active=True
+  Deck_TileSmall_R_3  pos=(-0.64, -1.54, 5.80)  active=True
+  Deck_TileSmall_R_4  pos=(-0.64, -1.54, 4.40)  active=True
+  Deck_TileSmall_R_5  pos=(-0.64, -1.54, 3.10)  active=True
+  Deck_TrenchRail_L  pos=(0.34, -1.54, 1.10)  active=True
+  Deck_TrenchRail_R  pos=(-0.34, -1.54, 1.10)  active=True
+  EVA_AirlockBay_Root  pos=(0.00, 0.00, 0.00)  active=True
+    EVA_Airlock_Ladder  pos=(0.00, 0.15, 7.85)  active=True
+    EVA_AirlockConsole  pos=(-1.24, -0.25, 7.43)  active=True
+      EVA_Btn_Depressurize  pos=(-1.23, -0.16, 7.67)  active=True
+      EVA_Btn_QuickEVA  pos=(-1.00, -0.16, 7.45)  active=True
+      EVA_Btn_Repressurize  pos=(-1.11, -0.16, 7.56)  active=True
+      EVA_Console_Anchor  pos=(-1.24, -1.55, 7.43)  active=True
+    EVA_ExitHatch_Point  pos=(0.00, 1.25, 8.60)  active=True
+    EVA_Helmet_Prop  pos=(1.20, 0.35, 7.44)  active=True
+      EVA_Helmet_GoldVisor  pos=(1.20, 0.35, 7.44)  active=True
+      EVA_Helmet_Grab_Attach  pos=(1.20, 0.35, 7.44)  active=True
+    EVA_Suit_Display  pos=(1.20, -0.45, 7.44)  active=True
+      EVA_Suit_Equip_Trigger  pos=(1.04, -0.07, 7.61)  active=True
+    EVA_SuitRack  pos=(1.26, -0.35, 7.44)  active=True
+      EVA_Helmet_Mount  pos=(1.20, 0.35, 7.50)  active=True
+      EVA_SuitRack_Anchor  pos=(1.26, -1.55, 7.44)  active=True
+  Exterior_Earth  pos=(0.00, -4.35, -23.00)  active=True
+    Exterior_Earth_Atmosphere  pos=(0.00, -4.35, -23.00)  active=True
+  FootRestraint_Bio  pos=(0.00, -1.54, -5.90)  active=True
+    FootRestraint_Bio_Loop_L  pos=(0.00, -1.54, -5.90)  active=True
+    FootRestraint_Bio_Loop_L_MountA  pos=(0.19, -1.52, -5.88)  active=True
+    FootRestraint_Bio_Loop_L_MountB  pos=(0.06, -1.52, -5.88)  active=True
+    FootRestraint_Bio_Loop_R  pos=(0.00, -1.54, -5.90)  active=True
+    FootRestraint_Bio_Loop_R_MountA  pos=(-0.06, -1.52, -5.88)  active=True
+    FootRestraint_Bio_Loop_R_MountB  pos=(-0.19, -1.52, -5.88)  active=True
+    FootRestraint_Bio_Plate  pos=(0.00, -1.53, -5.90)  active=True
+  FootRestraint_Ctrl  pos=(-0.98, -1.54, 0.35)  active=True
+    FootRestraint_Ctrl_Loop_L  pos=(-0.98, -1.54, 0.35)  active=True
+    FootRestraint_Ctrl_Loop_L_MountA  pos=(-0.96, -1.52, 0.17)  active=True
+    FootRestraint_Ctrl_Loop_L_MountB  pos=(-0.96, -1.52, 0.30)  active=True
+    FootRestraint_Ctrl_Loop_R  pos=(-0.98, -1.54, 0.35)  active=True
+    FootRestraint_Ctrl_Loop_R_MountA  pos=(-0.96, -1.52, 0.41)  active=True
+    FootRestraint_Ctrl_Loop_R_MountB  pos=(-0.96, -1.52, 0.54)  active=True
+    FootRestraint_Ctrl_Plate  pos=(-0.98, -1.53, 0.35)  active=True
+  FootRestraint_Life  pos=(-0.98, -1.54, -2.35)  active=True
+    FootRestraint_Life_Loop_L  pos=(-0.98, -1.54, -2.35)  active=True
+    FootRestraint_Life_Loop_L_MountA  pos=(-0.96, -1.52, -2.53)  active=True
+    FootRestraint_Life_Loop_L_MountB  pos=(-0.96, -1.52, -2.40)  active=True
+    FootRestraint_Life_Loop_R  pos=(-0.98, -1.54, -2.35)  active=True
+    FootRestraint_Life_Loop_R_MountA  pos=(-0.96, -1.52, -2.29)  active=True
+    FootRestraint_Life_Loop_R_MountB  pos=(-0.96, -1.52, -2.16)  active=True
+    FootRestraint_Life_Plate  pos=(-0.98, -1.53, -2.35)  active=True
+  FootRestraint_Power  pos=(0.98, -1.54, 0.35)  active=True
+    FootRestraint_Power_Loop_L  pos=(0.98, -1.54, 0.35)  active=True
+    FootRestraint_Power_Loop_L_MountA  pos=(0.96, -1.52, 0.54)  active=True
+    FootRestraint_Power_Loop_L_MountB  pos=(0.96, -1.52, 0.41)  active=True
+    FootRestraint_Power_Loop_R  pos=(0.98, -1.54, 0.35)  active=True
+    FootRestraint_Power_Loop_R_MountA  pos=(0.96, -1.52, 0.30)  active=True
+    FootRestraint_Power_Loop_R_MountB  pos=(0.96, -1.52, 0.17)  active=True
+    FootRestraint_Power_Plate  pos=(0.98, -1.53, 0.35)  active=True
+  FootRestraint_View  pos=(0.00, -1.54, -7.40)  active=True
+    FootRestraint_View_Loop_L  pos=(0.00, -1.54, -7.40)  active=True
+    FootRestraint_View_Loop_L_MountA  pos=(0.19, -1.52, -7.38)  active=True
+    FootRestraint_View_Loop_L_MountB  pos=(0.06, -1.52, -7.38)  active=True
+    FootRestraint_View_Loop_R  pos=(0.00, -1.54, -7.40)  active=True
+    FootRestraint_View_Loop_R_MountA  pos=(-0.06, -1.52, -7.38)  active=True
+    FootRestraint_View_Loop_R_MountB  pos=(-0.19, -1.52, -7.38)  active=True
+    FootRestraint_View_Plate  pos=(0.00, -1.53, -7.40)  active=True
+  Hab_Rib_1  pos=(0.00, 0.00, 0.00)  active=True
+  Hab_Rib_1_Flange  pos=(0.00, 0.00, 0.00)  active=True
+  Hab_Rib_2  pos=(0.00, 0.00, 0.00)  active=True
+  Hab_Rib_2_Flange  pos=(0.00, 0.00, 0.00)  active=True
+  Hab_Rib_3  pos=(0.00, 0.00, 0.00)  active=True
+  Hab_Rib_3_Flange  pos=(0.00, 0.00, 0.00)  active=True
+  Hab_Rib_4  pos=(0.00, 0.00, 0.00)  active=True
+  Hab_Rib_4_Flange  pos=(0.00, 0.00, 0.00)  active=True
+  Node_Rib_1  pos=(0.00, 0.00, 0.00)  active=True
+  Node_Rib_1_Flange  pos=(0.00, 0.00, 0.00)  active=True
+  Node_Rib_2  pos=(0.00, 0.00, 0.00)  active=True
+  Node_Rib_2_Flange  pos=(0.00, 0.00, 0.00)  active=True
+  PortalGlow_LabCupola  pos=(0.00, 0.12, -5.25)  active=True
+  PortalGlow_NodeHab  pos=(0.00, -0.18, 6.80)  active=True
+  PortalRing_LabCupola_A  pos=(0.00, 0.12, -5.09)  active=True
+  PortalRing_LabCupola_B  pos=(0.00, 0.12, -5.41)  active=True
+  PortalRing_NodeHab_A  pos=(0.00, -0.18, 6.94)  active=True
+  PortalRing_NodeHab_B  pos=(0.00, -0.18, 6.66)  active=True
+  Prop_BatteryCell  pos=(0.82, -0.28, 0.30)  active=True
+    BatteryCell_AlignPin  pos=(1.00, -0.32, 0.30)  active=True
+    BatteryCell_CenterBand  pos=(0.82, -0.28, 0.30)  active=True
+    BatteryCell_ChargeBezel  pos=(0.74, -0.17, 0.30)  active=True
+    BatteryCell_Contact_A  pos=(1.00, -0.25, 0.37)  active=True
+    BatteryCell_Contact_B  pos=(1.00, -0.25, 0.24)  active=True
+    BatteryCell_Grab_Attach  pos=(0.82, -0.28, 0.30)  active=True
+    BatteryCell_GripBar  pos=(0.58, -0.28, 0.30)  active=True
+    BatteryCell_GripMount_A  pos=(0.64, -0.28, 0.39)  active=True
+    BatteryCell_GripMount_B  pos=(0.64, -0.28, 0.21)  active=True
+    BatteryCell_GripPlate  pos=(0.66, -0.28, 0.30)  active=True
+    BatteryCell_HandleFrame  pos=(0.82, -0.28, 0.30)  active=True
+    BatteryCell_HazardTrim  pos=(0.82, -0.16, 0.30)  active=True
+    BatteryCell_HeatSinkFins  pos=(0.82, -0.28, 0.30)  active=True
+    BatteryCell_Status_1  pos=(0.74, -0.16, 0.36)  active=True
+    BatteryCell_Status_2  pos=(0.74, -0.16, 0.33)  active=True
+    BatteryCell_Status_3  pos=(0.74, -0.16, 0.30)  active=True
+    BatteryCell_Status_4  pos=(0.74, -0.16, 0.27)  active=True
+    BatteryCell_Status_5  pos=(0.74, -0.16, 0.24)  active=True
+    BatteryCell_TerminalHousing  pos=(0.98, -0.28, 0.30)  active=True
+  Prop_O2Filter  pos=(-0.82, -0.25, -2.35)  active=True
+    O2Filter_BayonetLug_1  pos=(-0.99, -0.25, -2.45)  active=True
+    O2Filter_BayonetLug_2  pos=(-0.99, -0.15, -2.35)  active=True
+    O2Filter_BayonetLug_3  pos=(-0.99, -0.25, -2.25)  active=True
+    O2Filter_BayonetLug_4  pos=(-0.99, -0.35, -2.35)  active=True
+    O2Filter_Cap_Front  pos=(-0.68, -0.25, -2.35)  active=True
+    O2Filter_Cap_Rear  pos=(-0.97, -0.25, -2.35)  active=True
+    O2Filter_Grab_Attach  pos=(-0.82, -0.25, -2.35)  active=True
+    O2Filter_MidBand  pos=(-0.82, -0.25, -2.35)  active=True
+    O2Filter_ORing  pos=(-0.94, -0.25, -2.35)  active=True
+    O2Filter_ProtectiveCage  pos=(-0.82, -0.25, -2.35)  active=True
+    O2Filter_StatusBand  pos=(-0.71, -0.25, -2.35)  active=True
+    O2Filter_TwistHandle  pos=(-0.82, -0.25, -2.35)  active=True
+  Prop_SpacePlantBox  pos=(0.00, -0.30, -5.85)  active=True
+    PlantBox_BackPanel  pos=(0.00, -0.19, -5.96)  active=True
+    PlantBox_BaseTrim  pos=(0.00, -0.27, -5.85)  active=True
+    PlantBox_CarryHandle  pos=(0.00, -0.30, -5.85)  active=True
+    PlantBox_CornerPost_L_B  pos=(0.12, -0.19, -5.96)  active=True
+    PlantBox_CornerPost_L_F  pos=(0.12, -0.19, -5.74)  active=True
+    PlantBox_CornerPost_R_B  pos=(-0.12, -0.19, -5.96)  active=True
+    PlantBox_CornerPost_R_F  pos=(-0.12, -0.19, -5.74)  active=True
+    PlantBox_Cover  pos=(0.00, -0.10, -5.85)  active=True
+    PlantBox_GrowStrip  pos=(0.00, -0.11, -5.85)  active=True
+    PlantBox_Latch  pos=(0.00, -0.12, -5.72)  active=True
+    PlantBox_Seedlings  pos=(0.00, -0.30, -5.85)  active=True
+    PlantBox_SensorLED_1  pos=(0.06, -0.30, -5.71)  active=True
+    PlantBox_SensorLED_2  pos=(0.00, -0.30, -5.71)  active=True
+    PlantBox_SensorLED_3  pos=(-0.06, -0.30, -5.71)  active=True
+    PlantBox_SideGlass_L  pos=(0.12, -0.19, -5.85)  active=True
+    PlantBox_SideGlass_R  pos=(-0.12, -0.19, -5.85)  active=True
+    PlantBox_Substrate  pos=(0.00, -0.25, -5.85)  active=True
+    PlantBox_ViewWindow  pos=(0.00, -0.19, -5.74)  active=True
+    SpacePlantBox_Grab_Attach  pos=(0.00, -0.30, -5.85)  active=True
+  Section_CoreLabHall  pos=(0.00, 0.00, 0.00)  active=True
+    Cabin_LightHousing_L  pos=(0.76, 2.14, -1.90)  active=True
+    Cabin_LightHousing_R  pos=(-0.76, 2.14, -1.90)  active=True
+    Cabin_LightStrip_L  pos=(0.75, 2.10, -1.90)  active=True
+    Cabin_LightStrip_R  pos=(-0.75, 2.10, -1.90)  active=True
+    Cabin_QuiltPad_L_Fwd  pos=(2.16, 0.36, -4.32)  active=True
+    Cabin_QuiltPad_R_Fwd  pos=(-2.16, 0.36, -4.32)  active=True
+    Cabin_WallPanel_L_Fwd  pos=(2.22, 0.08, -4.32)  active=True
+    Cabin_WallPanel_R_Fwd  pos=(-2.22, 0.08, -4.32)  active=True
+    Ceiling_ECLSS_Vents  pos=(0.00, 0.00, 0.00)  active=True
+    Ceiling_SensorLED_1  pos=(0.00, 2.09, -0.25)  active=True
+    Ceiling_SensorLED_2  pos=(0.00, 2.08, -3.55)  active=True
+    Ceiling_SensorPod_1  pos=(0.00, 2.11, -0.25)  active=True
+    Ceiling_SensorPod_2  pos=(0.00, 2.11, -3.55)  active=True
+    Ceiling_SpineFrame  pos=(0.00, 2.20, -1.90)  active=True
+    Conduit_Clamp_L_1  pos=(1.96, 1.29, 0.60)  active=True
+    Conduit_Clamp_L_2  pos=(1.96, 1.29, -1.08)  active=True
+    Conduit_Clamp_L_3  pos=(1.96, 1.29, -2.75)  active=True
+    Conduit_Clamp_L_4  pos=(1.96, 1.29, -4.32)  active=True
+    Conduit_Clamp_R_1  pos=(-1.96, 1.29, 0.60)  active=True
+    Conduit_Clamp_R_2  pos=(-1.96, 1.29, -1.08)  active=True
+    Conduit_Clamp_R_3  pos=(-1.96, 1.29, -2.75)  active=True
+    Conduit_Clamp_R_4  pos=(-1.96, 1.29, -4.32)  active=True
+    Conduit_MainAir_L  pos=(1.88, 1.38, -1.90)  active=True
+    Conduit_MainAir_R  pos=(-1.88, 1.38, -1.90)  active=True
+    Conduit_PowerBus_L  pos=(1.99, 1.19, -1.90)  active=True
+    Conduit_PowerBus_R  pos=(-1.99, 1.19, -1.90)  active=True
+    Conduit_Water_L  pos=(1.94, 1.28, -1.90)  active=True
+    Conduit_Water_R  pos=(-1.94, 1.28, -1.90)  active=True
+    Handrail_FwdLower_L  pos=(0.00, 0.00, 0.00)  active=True
+    Handrail_FwdLower_L_MountA  pos=(2.11, -0.58, -3.85)  active=True
+    Handrail_FwdLower_L_MountB  pos=(2.11, -0.58, -4.78)  active=True
+    Handrail_FwdLower_R  pos=(0.00, 0.00, 0.00)  active=True
+    Handrail_FwdLower_R_MountA  pos=(-2.11, -0.58, -3.85)  active=True
+    Handrail_FwdLower_R_MountB  pos=(-2.11, -0.58, -4.78)  active=True
+    Handrail_FwdUpper_L  pos=(0.00, 0.00, 0.00)  active=True
+    Handrail_FwdUpper_L_MountA  pos=(2.13, 0.84, -3.85)  active=True
+    Handrail_FwdUpper_L_MountB  pos=(2.13, 0.84, -4.78)  active=True
+    Handrail_FwdUpper_R  pos=(0.00, 0.00, 0.00)  active=True
+    Handrail_FwdUpper_R_MountA  pos=(-2.13, 0.84, -3.85)  active=True
+    Handrail_FwdUpper_R_MountB  pos=(-2.13, 0.84, -4.78)  active=True
+    Handrail_LabCeil_L_1  pos=(0.00, 0.00, 0.00)  active=True
+    Handrail_LabCeil_L_1_MountA  pos=(0.56, 2.12, 1.05)  active=True
+    Handrail_LabCeil_L_1_MountB  pos=(0.56, 2.12, 0.10)  active=True
+    Handrail_LabCeil_L_2  pos=(0.00, 0.00, 0.00)  active=True
+    Handrail_LabCeil_L_2_MountA  pos=(0.56, 2.12, -0.60)  active=True
+    Handrail_LabCeil_L_2_MountB  pos=(0.56, 2.12, -1.55)  active=True
+    Handrail_LabCeil_L_3  pos=(0.00, 0.00, 0.00)  active=True
+    Handrail_LabCeil_L_3_MountA  pos=(0.56, 2.12, -2.25)  active=True
+    Handrail_LabCeil_L_3_MountB  pos=(0.56, 2.12, -3.20)  active=True
+    Handrail_LabCeil_L_4  pos=(0.00, 0.00, 0.00)  active=True
+    Handrail_LabCeil_L_4_MountA  pos=(0.56, 2.12, -3.85)  active=True
+    Handrail_LabCeil_L_4_MountB  pos=(0.56, 2.12, -4.75)  active=True
+    Handrail_LabCeil_R_1  pos=(0.00, 0.00, 0.00)  active=True
+    Handrail_LabCeil_R_1_MountA  pos=(-0.56, 2.12, 1.05)  active=True
+    Handrail_LabCeil_R_1_MountB  pos=(-0.56, 2.12, 0.10)  active=True
+    Handrail_LabCeil_R_2  pos=(0.00, 0.00, 0.00)  active=True
+    Handrail_LabCeil_R_2_MountA  pos=(-0.56, 2.12, -0.60)  active=True
+    Handrail_LabCeil_R_2_MountB  pos=(-0.56, 2.12, -1.55)  active=True
+    Handrail_LabCeil_R_3  pos=(0.00, 0.00, 0.00)  active=True
+    Handrail_LabCeil_R_3_MountA  pos=(-0.56, 2.12, -2.25)  active=True
+    Handrail_LabCeil_R_3_MountB  pos=(-0.56, 2.12, -3.20)  active=True
+    Handrail_LabCeil_R_4  pos=(0.00, 0.00, 0.00)  active=True
+    Handrail_LabCeil_R_4_MountA  pos=(-0.56, 2.12, -3.85)  active=True
+    Handrail_LabCeil_R_4_MountB  pos=(-0.56, 2.12, -4.75)  active=True
+    Handrail_LabRib_L_1  pos=(0.00, 0.00, 0.00)  active=True
+    Handrail_LabRib_L_1_MountA  pos=(2.05, -0.35, 1.42)  active=True
+    Handrail_LabRib_L_1_MountB  pos=(2.05, 0.45, 1.42)  active=True
+    Handrail_LabRib_L_2  pos=(0.00, 0.00, 0.00)  active=True
+    Handrail_LabRib_L_2_MountA  pos=(2.05, -0.35, -1.90)  active=True
+    Handrail_LabRib_L_2_MountB  pos=(2.05, 0.45, -1.90)  active=True
+    Handrail_LabRib_L_3  pos=(0.00, 0.00, 0.00)  active=True
+    Handrail_LabRib_L_3_MountA  pos=(2.05, -0.35, -3.55)  active=True
+    Handrail_LabRib_L_3_MountB  pos=(2.05, 0.45, -3.55)  active=True
+    Handrail_LabRib_L_4  pos=(0.00, 0.00, 0.00)  active=True
+    Handrail_LabRib_L_4_MountA  pos=(2.05, -0.35, -5.05)  active=True
+    Handrail_LabRib_L_4_MountB  pos=(2.05, 0.45, -5.05)  active=True
+    Handrail_LabRib_R_1  pos=(0.00, 0.00, 0.00)  active=True
+    Handrail_LabRib_R_1_MountA  pos=(-2.05, -0.35, 1.42)  active=True
+    Handrail_LabRib_R_1_MountB  pos=(-2.05, 0.45, 1.42)  active=True
+    Handrail_LabRib_R_2  pos=(0.00, 0.00, 0.00)  active=True
+    Handrail_LabRib_R_2_MountA  pos=(-2.05, -0.35, -1.90)  active=True
+    Handrail_LabRib_R_2_MountB  pos=(-2.05, 0.45, -1.90)  active=True
+    Handrail_LabRib_R_3  pos=(0.00, 0.00, 0.00)  active=True
+    Handrail_LabRib_R_3_MountA  pos=(-2.05, -0.35, -3.55)  active=True
+    Handrail_LabRib_R_3_MountB  pos=(-2.05, 0.45, -3.55)  active=True
+    Handrail_LabRib_R_4  pos=(0.00, 0.00, 0.00)  active=True
+    Handrail_LabRib_R_4_MountA  pos=(-2.05, -0.35, -5.05)  active=True
+    Handrail_LabRib_R_4_MountB  pos=(-2.05, 0.45, -5.05)  active=True
+    Overhead_Latch_L_1  pos=(1.46, 1.62, 0.60)  active=True
+    Overhead_Latch_L_2  pos=(1.46, 1.62, -1.08)  active=True
+    Overhead_Latch_L_3  pos=(1.46, 1.62, -2.75)  active=True
+    Overhead_Latch_L_4  pos=(1.46, 1.62, -4.32)  active=True
+    Overhead_Latch_R_1  pos=(-1.46, 1.62, 0.60)  active=True
+    Overhead_Latch_R_2  pos=(-1.46, 1.62, -1.08)  active=True
+    Overhead_Latch_R_3  pos=(-1.46, 1.62, -2.75)  active=True
+    Overhead_Latch_R_4  pos=(-1.46, 1.62, -4.32)  active=True
+    Overhead_Locker_L_1  pos=(1.56, 1.72, 0.60)  active=True
+    Overhead_Locker_L_2  pos=(1.56, 1.72, -1.08)  active=True
+    Overhead_Locker_L_3  pos=(1.56, 1.72, -2.75)  active=True
+    Overhead_Locker_L_4  pos=(1.56, 1.72, -4.32)  active=True
+    Overhead_Locker_R_1  pos=(-1.56, 1.72, 0.60)  active=True
+    Overhead_Locker_R_2  pos=(-1.56, 1.72, -1.08)  active=True
+    Overhead_Locker_R_3  pos=(-1.56, 1.72, -2.75)  active=True
+    Overhead_Locker_R_4  pos=(-1.56, 1.72, -4.32)  active=True
+    Overhead_Tag_L_1  pos=(1.45, 1.63, 1.05)  active=True
+    Overhead_Tag_L_2  pos=(1.45, 1.63, -0.63)  active=True
+    Overhead_Tag_L_3  pos=(1.45, 1.63, -2.30)  active=True
+    Overhead_Tag_L_4  pos=(1.45, 1.63, -3.87)  active=True
+    Overhead_Tag_R_1  pos=(-1.45, 1.63, 1.05)  active=True
+    Overhead_Tag_R_2  pos=(-1.45, 1.63, -0.63)  active=True
+    Overhead_Tag_R_3  pos=(-1.45, 1.63, -2.30)  active=True
+    Overhead_Tag_R_4  pos=(-1.45, 1.63, -3.87)  active=True
+    PortalLabel_ToCupola  pos=(0.00, 1.72, -5.08)  active=True
+    Station_MainFlightControl  pos=(-1.78, -1.55, 0.35)  active=True
+      FlightCtrl_Cabinet  pos=(-1.94, -0.45, 0.35)  active=True
+      FlightCtrl_DeskShelf  pos=(-1.60, -0.61, 0.35)  active=True
+      FlightCtrl_GrabBar  pos=(-1.78, -1.55, 0.35)  active=True
+      FlightCtrl_GrabBar_MountA  pos=(-1.35, -0.61, 0.93)  active=True
+      FlightCtrl_GrabBar_MountB  pos=(-1.35, -0.61, -0.23)  active=True
+      FlightCtrl_Label  pos=(-1.76, 0.25, 0.35)  active=True
+      FlightCtrl_MonBezel_1  pos=(-1.70, -0.17, 0.81)  active=True
+      FlightCtrl_MonBezel_2  pos=(-1.70, -0.17, 0.35)  active=True
+      FlightCtrl_MonBezel_3  pos=(-1.70, -0.17, -0.11)  active=True
+      FlightCtrl_MonGlass_1  pos=(-1.68, -0.17, 0.81)  active=True
+      FlightCtrl_MonGlass_2  pos=(-1.68, -0.17, 0.35)  active=True
+      FlightCtrl_MonGlass_3  pos=(-1.68, -0.17, -0.11)  active=True
+      FlightCtrl_StatusBar  pos=(-1.77, 0.43, 0.35)  active=True
+      FlightCtrl_StickBase_RHC  pos=(-1.54, -0.55, 0.03)  active=True
+      FlightCtrl_StickBase_THC  pos=(-1.54, -0.55, 0.67)  active=True
+      FlightCtrl_StickGrip_RHC  pos=(-1.54, -0.46, 0.03)  active=True
+      FlightCtrl_StickGrip_THC  pos=(-1.54, -0.46, 0.67)  active=True
+    Station_PayloadStowage  pos=(1.78, -1.55, -2.35)  active=True
+      CTB_Bag_1_1  pos=(1.60, -1.09, -1.89)  active=True
+      CTB_Bag_1_2  pos=(1.60, -1.09, -2.35)  active=True
+      CTB_Bag_1_3  pos=(1.60, -1.09, -2.81)  active=True
+      CTB_Bag_2_1  pos=(1.60, -0.50, -1.89)  active=True
+      CTB_Bag_2_2  pos=(1.60, -0.50, -2.35)  active=True
+      CTB_Bag_2_3  pos=(1.60, -0.50, -2.81)  active=True
+      CTB_Bag_3_1  pos=(1.60, 0.01, -1.89)  active=True
+      CTB_Bag_3_2  pos=(1.60, 0.01, -2.35)  active=True
+      CTB_Bag_3_3  pos=(1.60, 0.01, -2.81)  active=True
+      CTB_Strap_1_1  pos=(1.46, -1.09, -1.89)  active=True
+      CTB_Strap_1_2  pos=(1.46, -1.09, -2.35)  active=True
+      CTB_Strap_1_3  pos=(1.46, -1.09, -2.81)  active=True
+      CTB_Strap_2_1  pos=(1.46, -0.50, -1.89)  active=True
+      CTB_Strap_2_2  pos=(1.46, -0.50, -2.35)  active=True
+      CTB_Strap_2_3  pos=(1.46, -0.50, -2.81)  active=True
+      CTB_Strap_3_1  pos=(1.46, 0.01, -1.89)  active=True
+      CTB_Strap_3_2  pos=(1.46, 0.01, -2.35)  active=True
+      CTB_Strap_3_3  pos=(1.46, 0.01, -2.81)  active=True
+      CTB_Tag_1_1  pos=(1.46, -1.01, -1.99)  active=True
+      CTB_Tag_1_2  pos=(1.46, -1.01, -2.45)  active=True
+      CTB_Tag_1_3  pos=(1.46, -1.01, -2.91)  active=True
+      CTB_Tag_2_1  pos=(1.46, -0.42, -1.99)  active=True
+      CTB_Tag_2_2  pos=(1.46, -0.42, -2.45)  active=True
+      CTB_Tag_2_3  pos=(1.46, -0.42, -2.91)  active=True
+      CTB_Tag_3_1  pos=(1.46, 0.09, -1.99)  active=True
+      CTB_Tag_3_2  pos=(1.46, 0.09, -2.45)  active=True
+      CTB_Tag_3_3  pos=(1.46, 0.09, -2.91)  active=True
+      PayloadBay_Frame  pos=(1.90, -0.45, -2.35)  active=True
+      PayloadBay_GrabRail  pos=(1.78, -1.55, -2.35)  active=True
+      PayloadBay_GrabRail_MountA  pos=(1.43, 0.39, -1.69)  active=True
+      PayloadBay_GrabRail_MountB  pos=(1.43, 0.39, -3.01)  active=True
+      PayloadBay_Label  pos=(1.71, 0.47, -2.35)  active=True
+      PayloadBay_Shelf_1  pos=(1.64, -1.31, -2.35)  active=True
+      PayloadBay_Shelf_2  pos=(1.64, -0.72, -2.35)  active=True
+      PayloadBay_Shelf_3  pos=(1.64, -0.21, -2.35)  active=True
+    Wall_LowerKick_L_1  pos=(1.76, -1.16, 0.52)  active=True
+    Wall_LowerKick_L_2  pos=(1.76, -1.16, -1.08)  active=True
+    Wall_LowerKick_L_3  pos=(1.76, -1.16, -2.75)  active=True
+    Wall_LowerKick_L_4  pos=(1.76, -1.16, -4.32)  active=True
+    Wall_LowerKick_R_1  pos=(-1.76, -1.16, 0.52)  active=True
+    Wall_LowerKick_R_2  pos=(-1.76, -1.16, -1.08)  active=True
+    Wall_LowerKick_R_3  pos=(-1.76, -1.16, -2.75)  active=True
+    Wall_LowerKick_R_4  pos=(-1.76, -1.16, -4.32)  active=True
+  Section_CupolaObservatory  pos=(0.00, 0.00, 0.00)  active=True
+    CrewTablet_Assembly  pos=(-1.50, 0.25, -7.35)  active=True
+      CrewTablet_Body  pos=(-1.50, 0.25, -7.35)  active=True
+      CrewTablet_Screen  pos=(-1.51, 0.25, -7.36)  active=True
+    CrewTablet_MountArm  pos=(0.00, 0.00, 0.00)  active=True
+    Cupola_CoveLED_L  pos=(1.15, 1.72, -6.65)  active=True
+    Cupola_CoveLED_R  pos=(-1.15, 1.72, -6.65)  active=True
+    Cupola_SideFrame_L  pos=(2.04, 0.32, -6.80)  active=True
+    Cupola_SideFrame_R  pos=(-2.04, 0.32, -6.80)  active=True
+    Cupola_SideGlass_L  pos=(2.02, 0.32, -6.80)  active=True
+    Cupola_SideGlass_R  pos=(-2.02, 0.32, -6.80)  active=True
+    Cupola_SideGlow_L  pos=(1.98, -0.15, -6.80)  active=True
+    Cupola_SideGlow_R  pos=(-1.98, -0.15, -6.80)  active=True
+    Cupola_SideRail_L  pos=(0.00, 0.00, 0.00)  active=True
+    Cupola_SideRail_L_MountA  pos=(1.95, -0.26, -6.32)  active=True
+    Cupola_SideRail_L_MountB  pos=(1.95, -0.26, -7.28)  active=True
+    Cupola_SideRail_R  pos=(0.00, 0.00, 0.00)  active=True
+    Cupola_SideRail_R_MountA  pos=(-1.95, -0.26, -6.32)  active=True
+    Cupola_SideRail_R_MountB  pos=(-1.95, -0.26, -7.28)  active=True
+  Section_Habitation  pos=(0.00, 0.00, 0.00)  active=True
+    Exercise_Bungee_A  pos=(0.00, 0.00, 0.00)  active=True
+    Exercise_Bungee_B  pos=(0.00, 0.00, 0.00)  active=True
+    Exercise_Console  pos=(-1.52, 0.18, 3.02)  active=True
+    Exercise_GrabBar  pos=(0.00, 0.00, 0.00)  active=True
+    Exercise_GrabBar_MountA  pos=(-1.51, -0.15, 3.40)  active=True
+    Exercise_GrabBar_MountB  pos=(-1.51, -0.15, 2.64)  active=True
+    Exercise_Label  pos=(-1.54, 0.52, 3.02)  active=True
+    Exercise_Post_A  pos=(-1.50, -0.65, 3.45)  active=True
+    Exercise_Post_B  pos=(-1.50, -0.65, 2.60)  active=True
+    Exercise_Screen  pos=(-1.49, 0.18, 3.02)  active=True
+    Exercise_TreadmillBase  pos=(-1.24, -1.42, 3.02)  active=True
+    Exercise_TreadmillBelt  pos=(-1.22, -1.36, 3.02)  active=True
+    Galley_BackChassis  pos=(-1.42, -0.05, 5.70)  active=True
+    Galley_DiningTable  pos=(-0.95, -0.42, 5.70)  active=True
+    Galley_FoodPouch_A  pos=(-0.94, -0.36, 5.95)  active=True
+    Galley_FoodPouch_B  pos=(-0.94, -0.36, 5.45)  active=True
+    Galley_FoodTray_A  pos=(-0.94, -0.38, 5.95)  active=True
+    Galley_FoodTray_B  pos=(-0.94, -0.38, 5.45)  active=True
+    Galley_Label  pos=(-1.16, 0.90, 5.70)  active=True
+    Galley_MicrowaveBody  pos=(-1.18, 0.35, 5.96)  active=True
+    Galley_MicrowaveLED  pos=(-1.01, 0.42, 5.76)  active=True
+    Galley_MicrowaveWin  pos=(-1.01, 0.35, 6.00)  active=True
+    Galley_NozzleCold  pos=(-1.03, 0.34, 5.42)  active=True
+    Galley_NozzleHot  pos=(-1.03, 0.34, 5.30)  active=True
+    Galley_TableBraceA  pos=(-1.12, -0.68, 6.10)  active=True
+    Galley_TableBraceB  pos=(-1.12, -0.68, 5.30)  active=True
+    Galley_WaterRecess  pos=(-1.02, 0.28, 5.36)  active=True
+    Galley_WaterUnit  pos=(-1.18, 0.35, 5.36)  active=True
+    Hab_CeilingSpine  pos=(0.00, 1.70, 4.55)  active=True
+    Hab_CeilingVents  pos=(0.00, 0.00, 0.00)  active=True
+    Hab_CeilRail_L_1  pos=(0.00, 0.00, 0.00)  active=True
+    Hab_CeilRail_L_1_MountA  pos=(0.38, 1.63, 6.20)  active=True
+    Hab_CeilRail_L_1_MountB  pos=(0.38, 1.63, 5.00)  active=True
+    Hab_CeilRail_L_2  pos=(0.00, 0.00, 0.00)  active=True
+    Hab_CeilRail_L_2_MountA  pos=(0.38, 1.63, 4.20)  active=True
+    Hab_CeilRail_L_2_MountB  pos=(0.38, 1.63, 3.00)  active=True
+    Hab_CeilRail_R_1  pos=(0.00, 0.00, 0.00)  active=True
+    Hab_CeilRail_R_1_MountA  pos=(-0.38, 1.63, 6.20)  active=True
+    Hab_CeilRail_R_1_MountB  pos=(-0.38, 1.63, 5.00)  active=True
+    Hab_CeilRail_R_2  pos=(0.00, 0.00, 0.00)  active=True
+    Hab_CeilRail_R_2_MountA  pos=(-0.38, 1.63, 4.20)  active=True
+    Hab_CeilRail_R_2_MountB  pos=(-0.38, 1.63, 3.00)  active=True
+    Hab_LightHousing_L  pos=(0.56, 1.64, 4.55)  active=True
+    Hab_LightHousing_R  pos=(-0.56, 1.64, 4.55)  active=True
+    Hab_LightStrip_L  pos=(0.55, 1.61, 4.55)  active=True
+    Hab_LightStrip_R  pos=(-0.55, 1.61, 4.55)  active=True
+    Hab_LowerKick_L_1  pos=(1.30, -1.22, 5.75)  active=True
+    Hab_LowerKick_L_2  pos=(1.30, -1.22, 4.45)  active=True
+    Hab_LowerKick_L_3  pos=(1.30, -1.22, 3.15)  active=True
+    Hab_LowerKick_R_1  pos=(-1.30, -1.22, 5.75)  active=True
+    Hab_LowerKick_R_2  pos=(-1.30, -1.22, 4.45)  active=True
+    Hab_LowerKick_R_3  pos=(-1.30, -1.22, 3.15)  active=True
+    Hab_OverheadLatch_L_1  pos=(1.09, 1.22, 5.65)  active=True
+    Hab_OverheadLatch_L_2  pos=(1.09, 1.22, 4.40)  active=True
+    Hab_OverheadLatch_L_3  pos=(1.09, 1.22, 3.15)  active=True
+    Hab_OverheadLatch_R_1  pos=(-1.09, 1.22, 5.65)  active=True
+    Hab_OverheadLatch_R_2  pos=(-1.09, 1.22, 4.40)  active=True
+    Hab_OverheadLatch_R_3  pos=(-1.09, 1.22, 3.15)  active=True
+    Hab_OverheadLocker_L_1  pos=(1.16, 1.30, 5.65)  active=True
+    Hab_OverheadLocker_L_2  pos=(1.16, 1.30, 4.40)  active=True
+    Hab_OverheadLocker_L_3  pos=(1.16, 1.30, 3.15)  active=True
+    Hab_OverheadLocker_R_1  pos=(-1.16, 1.30, 5.65)  active=True
+    Hab_OverheadLocker_R_2  pos=(-1.16, 1.30, 4.40)  active=True
+    Hab_OverheadLocker_R_3  pos=(-1.16, 1.30, 3.15)  active=True
+    Hygiene_Door  pos=(-1.00, -0.16, 4.40)  active=True
+    Hygiene_DoorHandle  pos=(0.00, 0.00, 0.00)  active=True
+    Hygiene_DoorHandle_MountA  pos=(-0.95, -0.35, 3.96)  active=True
+    Hygiene_DoorHandle_MountB  pos=(-0.95, 0.15, 3.96)  active=True
+    Hygiene_Header  pos=(-1.02, 0.90, 4.40)  active=True
+    Hygiene_Label  pos=(-0.95, 0.90, 4.40)  active=True
+    Hygiene_StatusLED  pos=(-0.95, 0.90, 3.92)  active=True
+    Hygiene_WallAft  pos=(-1.32, -0.10, 5.05)  active=True
+    Hygiene_WallFwd  pos=(-1.32, -0.10, 3.75)  active=True
+    MedBay_Cabinet  pos=(1.46, 0.12, 3.02)  active=True
+    MedBay_CrossH  pos=(1.36, 0.18, 3.02)  active=True
+    MedBay_CrossV  pos=(1.36, 0.18, 3.02)  active=True
+    MedBay_GrabBar  pos=(0.00, 0.00, 0.00)  active=True
+    MedBay_GrabBar_MountA  pos=(1.51, -0.48, 3.45)  active=True
+    MedBay_GrabBar_MountB  pos=(1.51, -0.48, 2.58)  active=True
+    MedBay_Label  pos=(1.52, 0.62, 3.02)  active=True
+    MedBay_WallPanel  pos=(1.58, -0.05, 3.02)  active=True
+    SleepCabin1_DoorHandle  pos=(0.00, 0.00, 0.00)  active=True
+    SleepCabin1_DoorHandle_MountA  pos=(0.96, -0.35, 5.94)  active=True
+    SleepCabin1_DoorHandle_MountB  pos=(0.96, 0.15, 5.94)  active=True
+    SleepCabin1_DoorOpen  pos=(1.00, -0.16, 6.12)  active=True
+    SleepCabin1_Header  pos=(1.02, 0.90, 5.70)  active=True
+    SleepCabin1_InnerLiner  pos=(1.62, -0.10, 5.70)  active=True
+    SleepCabin1_Label  pos=(0.95, 0.90, 5.70)  active=True
+    SleepCabin1_Pillow  pos=(1.46, 0.54, 5.58)  active=True
+    SleepCabin1_PortholeBezel  pos=(1.59, 0.18, 5.32)  active=True
+    SleepCabin1_PortholeGlass  pos=(1.60, 0.18, 5.32)  active=True
+    SleepCabin1_ReadLamp  pos=(1.35, 0.62, 5.20)  active=True
+    SleepCabin1_SleepBag  pos=(1.48, -0.25, 5.58)  active=True
+    SleepCabin1_StatusLED  pos=(0.95, 0.90, 5.22)  active=True
+    SleepCabin1_Strap_3  pos=(1.38, -0.65, 5.58)  active=True
+    SleepCabin1_Strap_8  pos=(1.38, -0.15, 5.58)  active=True
+    SleepCabin1_Strap_12  pos=(1.38, 0.28, 5.58)  active=True
+    SleepCabin1_WallBack  pos=(1.32, -0.10, 6.36)  active=True
+    SleepCabin1_WallMid  pos=(1.32, -0.10, 5.05)  active=True
+    SleepCabin2_DoorClosed  pos=(1.00, -0.16, 4.40)  active=True
+    SleepCabin2_DoorHandle  pos=(0.00, 0.00, 0.00)  active=True
+    SleepCabin2_DoorHandle_MountA  pos=(0.95, -0.35, 3.96)  active=True
+    SleepCabin2_DoorHandle_MountB  pos=(0.95, 0.15, 3.96)  active=True
+    SleepCabin2_DoorInset  pos=(0.97, 0.10, 4.40)  active=True
+    SleepCabin2_Header  pos=(1.02, 0.90, 4.40)  active=True
+    SleepCabin2_Label  pos=(0.95, 0.90, 4.40)  active=True
+    SleepCabin2_StatusLED  pos=(0.95, 0.90, 3.92)  active=True
+    SleepCabin2_WallFwd  pos=(1.32, -0.10, 3.75)  active=True
+    Trans_HeaderBeam  pos=(0.00, 1.56, 2.35)  active=True
+    Trans_ToLabLabel  pos=(0.00, 1.56, 2.28)  active=True
+  Section_NodeHub  pos=(0.00, 0.00, 0.00)  active=True
+    Airlock_AftAxial  pos=(0.00, -0.05, 10.38)  active=True
+      Airlock_AftAxial_Bolts  pos=(0.00, -0.05, 10.38)  active=True
+      Airlock_AftAxial_Collar  pos=(0.00, -0.05, 10.34)  active=True
+      Airlock_AftAxial_Door  pos=(0.00, -0.05, 10.33)  active=True
+      Airlock_AftAxial_Hazard  pos=(0.00, -0.05, 10.28)  active=True
+      Airlock_AftAxial_InnerBezel  pos=(0.00, -0.05, 10.28)  active=True
+      Airlock_AftAxial_LockLugs  pos=(0.00, -0.05, 10.38)  active=True
+      Airlock_AftAxial_PortholeGlass  pos=(0.00, -0.29, 10.27)  active=True
+      Airlock_AftAxial_PortholeRing  pos=(0.00, -0.29, 10.27)  active=True
+      Airlock_AftAxial_Seal  pos=(0.00, -0.05, 10.29)  active=True
+      Airlock_AftAxial_Spoke_1  pos=(-0.08, 0.03, 10.20)  active=True
+      Airlock_AftAxial_Spoke_2  pos=(0.08, 0.03, 10.20)  active=True
+      Airlock_AftAxial_Spoke_3  pos=(0.08, 0.18, 10.20)  active=True
+      Airlock_AftAxial_Spoke_4  pos=(-0.08, 0.18, 10.20)  active=True
+      Airlock_AftAxial_WheelHub  pos=(0.00, 0.11, 10.23)  active=True
+      Airlock_AftAxial_WheelRim  pos=(0.00, -0.05, 10.38)  active=True
+    Airlock_PortWentian  pos=(1.66, -0.10, 8.60)  active=True
+      Airlock_PortWentian_Bolts  pos=(1.66, -0.10, 8.60)  active=True
+      Airlock_PortWentian_Collar  pos=(1.70, -0.10, 8.60)  active=True
+      Airlock_PortWentian_Door  pos=(1.72, -0.10, 8.60)  active=True
+      Airlock_PortWentian_Hazard  pos=(1.77, -0.10, 8.60)  active=True
+      Airlock_PortWentian_InnerBezel  pos=(1.77, -0.10, 8.60)  active=True
+      Airlock_PortWentian_LockLugs  pos=(1.66, -0.10, 8.60)  active=True
+      Airlock_PortWentian_PortholeGlass  pos=(1.77, 0.10, 8.60)  active=True
+      Airlock_PortWentian_PortholeRing  pos=(1.78, 0.10, 8.60)  active=True
+      Airlock_PortWentian_Seal  pos=(1.76, -0.10, 8.60)  active=True
+      Airlock_PortWentian_Spoke_1  pos=(1.84, -0.17, 8.66)  active=True
+      Airlock_PortWentian_Spoke_2  pos=(1.84, -0.17, 8.54)  active=True
+      Airlock_PortWentian_Spoke_3  pos=(1.84, -0.29, 8.54)  active=True
+      Airlock_PortWentian_Spoke_4  pos=(1.84, -0.29, 8.66)  active=True
+      Airlock_PortWentian_WheelHub  pos=(1.82, -0.23, 8.60)  active=True
+      Airlock_PortWentian_WheelRim  pos=(1.66, -0.10, 8.60)  active=True
+    Airlock_StarboardMengtian  pos=(-1.66, -0.10, 8.60)  active=True
+      Airlock_StarboardMengtian_Bolts  pos=(-1.66, -0.10, 8.60)  active=True
+      Airlock_StarboardMengtian_Collar  pos=(-1.70, -0.10, 8.60)  active=True
+      Airlock_StarboardMengtian_Door  pos=(-1.72, -0.10, 8.60)  active=True
+      Airlock_StarboardMengtian_Hazard  pos=(-1.77, -0.10, 8.60)  active=True
+      Airlock_StarboardMengtian_InnerBezel  pos=(-1.77, -0.10, 8.60)  active=True
+      Airlock_StarboardMengtian_LockLugs  pos=(-1.66, -0.10, 8.60)  active=True
+      Airlock_StarboardMengtian_PortholeGlass  pos=(-1.77, 0.10, 8.60)  active=True
+      Airlock_StarboardMengtian_PortholeRing  pos=(-1.78, 0.10, 8.60)  active=True
+      Airlock_StarboardMengtian_Seal  pos=(-1.76, -0.10, 8.60)  active=True
+      Airlock_StarboardMengtian_Spoke_1  pos=(-1.84, -0.17, 8.54)  active=True
+      Airlock_StarboardMengtian_Spoke_2  pos=(-1.84, -0.17, 8.66)  active=True
+      Airlock_StarboardMengtian_Spoke_3  pos=(-1.84, -0.29, 8.66)  active=True
+      Airlock_StarboardMengtian_Spoke_4  pos=(-1.84, -0.29, 8.54)  active=True
+      Airlock_StarboardMengtian_WheelHub  pos=(-1.82, -0.23, 8.60)  active=True
+      Airlock_StarboardMengtian_WheelRim  pos=(-1.66, -0.10, 8.60)  active=True
+    Airlock_ZenithEVA  pos=(0.00, 1.72, 8.60)  active=True
+      Airlock_ZenithEVA_Bolts  pos=(0.00, 1.72, 8.60)  active=True
+      Airlock_ZenithEVA_Collar  pos=(0.00, 1.68, 8.60)  active=True
+      Airlock_ZenithEVA_Hazard  pos=(0.00, 1.62, 8.60)  active=True
+      Airlock_ZenithEVA_Hinge  pos=(0.48, 1.67, 8.60)  active=True
+        Airlock_ZenithEVA_Door  pos=(0.00, 1.67, 8.60)  active=True
+        Airlock_ZenithEVA_InnerBezel  pos=(0.00, 1.62, 8.60)  active=True
+        Airlock_ZenithEVA_LockLugs  pos=(0.00, 1.72, 8.60)  active=True
+        Airlock_ZenithEVA_Spoke_1  pos=(-0.05, 1.54, 8.65)  active=True
+        Airlock_ZenithEVA_Spoke_2  pos=(0.05, 1.54, 8.65)  active=True
+        Airlock_ZenithEVA_Spoke_3  pos=(0.05, 1.54, 8.55)  active=True
+        Airlock_ZenithEVA_Spoke_4  pos=(-0.05, 1.54, 8.55)  active=True
+        Airlock_ZenithEVA_WheelHub  pos=(0.00, 1.57, 8.60)  active=True
+        Airlock_ZenithEVA_WheelRim  pos=(0.00, 1.72, 8.60)  active=True
+      Airlock_ZenithEVA_Seal  pos=(0.00, 1.63, 8.60)  active=True
+    BulkheadBack_Label  pos=(0.00, 1.16, 10.31)  active=True
+    Node_AftHeader  pos=(0.00, 1.15, 10.36)  active=True
+    Node_AftLED  pos=(0.00, 1.01, 10.31)  active=True
+    Node_CeilingRail_L  pos=(0.00, 0.00, 0.00)  active=True
+    Node_CeilingRail_L_MountA  pos=(0.58, 1.65, 9.60)  active=True
+    Node_CeilingRail_L_MountB  pos=(0.58, 1.65, 7.55)  active=True
+    Node_CeilingRail_R  pos=(0.00, 0.00, 0.00)  active=True
+    Node_CeilingRail_R_MountA  pos=(-0.58, 1.65, 9.60)  active=True
+    Node_CeilingRail_R_MountB  pos=(-0.58, 1.65, 7.55)  active=True
+    Node_EVALabel  pos=(0.00, 1.66, 7.85)  active=True
+    Node_HandrailAft_L  pos=(0.00, 0.00, 0.00)  active=True
+    Node_HandrailAft_L_MountA  pos=(1.02, -0.45, 10.34)  active=True
+    Node_HandrailAft_L_MountB  pos=(1.02, 0.45, 10.34)  active=True
+    Node_HandrailAft_R  pos=(0.00, 0.00, 0.00)  active=True
+    Node_HandrailAft_R_MountA  pos=(-1.02, -0.45, 10.34)  active=True
+    Node_HandrailAft_R_MountB  pos=(-1.02, 0.45, 10.34)  active=True
+    Node_HandrailFwd_L  pos=(0.00, 0.00, 0.00)  active=True
+    Node_HandrailFwd_L_MountA  pos=(1.18, -0.50, 6.97)  active=True
+    Node_HandrailFwd_L_MountB  pos=(1.18, 0.40, 6.97)  active=True
+    Node_HandrailFwd_R  pos=(0.00, 0.00, 0.00)  active=True
+    Node_HandrailFwd_R_MountA  pos=(-1.18, -0.50, 6.97)  active=True
+    Node_HandrailFwd_R_MountB  pos=(-1.18, 0.40, 6.97)  active=True
+    Node_LightStrip_L  pos=(0.54, 1.68, 9.75)  active=True
+    Node_LightStrip_R  pos=(-0.54, 1.68, 9.75)  active=True
+    Node_LightStripF_L  pos=(0.54, 1.68, 7.45)  active=True
+    Node_LightStripF_R  pos=(-0.54, 1.68, 7.45)  active=True
+    Node_MengtianLabel  pos=(-1.58, 0.78, 8.60)  active=True
+    Node_MengtianLED  pos=(-1.60, 0.68, 8.60)  active=True
+    Node_O2Tank_L  pos=(1.48, -0.50, 9.85)  active=True
+    Node_O2Tank_R  pos=(-1.48, -0.50, 9.85)  active=True
+    Node_Screen_L  pos=(1.57, 0.22, 9.55)  active=True
+    Node_Screen_R  pos=(-1.57, 0.22, 9.55)  active=True
+    Node_SidePanel_L  pos=(1.62, -0.05, 9.55)  active=True
+    Node_SidePanel_R  pos=(-1.62, -0.05, 9.55)  active=True
+    Node_WentianLabel  pos=(1.58, 0.78, 8.60)  active=True
+    Node_WentianLED  pos=(1.60, 0.68, 8.60)  active=True
+    PortalLabel_ToHab  pos=(0.00, 1.18, 6.95)  active=True
+  Station_BioLab  pos=(0.00, -1.55, -6.70)  active=True
+    BioLab_ConsoleDesk  pos=(0.00, -0.66, -6.70)  active=True
+    BioLab_DeskTopMat  pos=(0.00, -0.60, -6.68)  active=True
+    BioLab_FrontGrabRail  pos=(0.00, -1.55, -6.70)  active=True
+    BioLab_FrontGrabRail_MountA  pos=(0.52, -0.73, -6.34)  active=True
+    BioLab_FrontGrabRail_MountB  pos=(-0.52, -0.73, -6.34)  active=True
+    BioLab_GrowHood  pos=(0.45, -0.09, -6.70)  active=True
+    BioLab_GrowLED_Bar  pos=(0.45, -0.13, -6.70)  active=True
+    BioLab_Incubator_Glass  pos=(0.45, -0.34, -6.92)  active=True
+    BioLab_IncubatorGlassSide_L  pos=(0.70, -0.34, -6.70)  active=True
+    BioLab_IncubatorGlassSide_R  pos=(0.20, -0.34, -6.70)  active=True
+    BioLab_IncubatorPost_L_B  pos=(0.70, -0.34, -6.92)  active=True
+    BioLab_IncubatorPost_L_F  pos=(0.70, -0.34, -6.48)  active=True
+    BioLab_IncubatorPost_R_B  pos=(0.20, -0.34, -6.92)  active=True
+    BioLab_IncubatorPost_R_F  pos=(0.20, -0.34, -6.48)  active=True
+    BioLab_InstrumentPanel  pos=(-0.36, -0.51, -6.74)  active=True
+    BioLab_Keypad  pos=(0.00, -1.55, -6.70)  active=True
+    BioLab_Label  pos=(0.00, -0.65, -6.34)  active=True
+    BioLab_Launch_Button  pos=(-0.56, -0.40, -6.67)  active=True
+    BioLab_Launch_Button_Collar  pos=(-0.56, -0.43, -6.68)  active=True
+    BioLab_Launch_Button_HazardRing  pos=(-0.56, -0.41, -6.67)  active=True
+    BioLab_Pedestal_L  pos=(0.76, -1.11, -6.76)  active=True
+    BioLab_Pedestal_R  pos=(-0.76, -1.11, -6.76)  active=True
+    BioLab_PedestalTrim_L  pos=(0.76, -1.09, -6.48)  active=True
+    BioLab_PedestalTrim_R  pos=(-0.76, -1.09, -6.48)  active=True
+    BioLab_Socket_Attach  pos=(0.45, -0.48, -6.70)  active=True
+    BioLab_Socket_Frame  pos=(0.45, -0.59, -6.70)  active=True
+      BioLab_Socket_Base  pos=(0.45, -0.57, -6.70)  active=True
+      BioLab_Socket_Guide_A  pos=(0.63, -0.53, -6.70)  active=True
+      BioLab_Socket_Guide_B  pos=(0.28, -0.53, -6.70)  active=True
+      BioLab_Socket_Status_A  pos=(0.45, -0.57, -6.54)  active=True
+      BioLab_Socket_Status_B  pos=(0.45, -0.57, -6.86)  active=True
+    BioLab_TelemetryScreen  pos=(-0.18, -0.42, -6.77)  active=True
+    BioLab_UnderChassis  pos=(0.00, -1.11, -6.86)  active=True
+    BioLab_UnderGlow  pos=(0.00, -0.73, -6.52)  active=True
+    BioLab_Vial_1  pos=(-0.81, -0.50, -6.77)  active=True
+    BioLab_Vial_2  pos=(-0.81, -0.50, -6.82)  active=True
+    BioLab_Vial_3  pos=(-0.81, -0.50, -6.88)  active=True
+    BioLab_Vial_4  pos=(-0.81, -0.50, -6.93)  active=True
+    BioLab_VialCap_1  pos=(-0.81, -0.44, -6.77)  active=True
+    BioLab_VialCap_2  pos=(-0.81, -0.44, -6.82)  active=True
+    BioLab_VialCap_3  pos=(-0.81, -0.44, -6.88)  active=True
+    BioLab_VialCap_4  pos=(-0.81, -0.44, -6.93)  active=True
+    BioLab_VialRackBase  pos=(-0.81, -0.57, -6.86)  active=True
+  Station_LifeSupport  pos=(-1.78, -1.55, -2.35)  active=True
+    LifeSupport_Cabinet  pos=(-1.98, -0.05, -2.35)  active=True
+    LifeSupport_Cabinet_BayFloorTrim  pos=(-1.62, -0.69, -2.10)  active=True
+    LifeSupport_Cabinet_BayRoofTrim  pos=(-1.62, -0.12, -2.10)  active=True
+    LifeSupport_Cabinet_CoolingLouvers  pos=(-1.78, -1.55, -2.35)  active=True
+    LifeSupport_Cabinet_Drawer_A  pos=(-1.45, -1.09, -1.97)  active=True
+    LifeSupport_Cabinet_Drawer_B  pos=(-1.45, -1.09, -2.73)  active=True
+    LifeSupport_Cabinet_DrawerHandle_A  pos=(-1.78, -1.55, -2.35)  active=True
+    LifeSupport_Cabinet_DrawerHandle_A_MountA  pos=(-1.42, -0.93, -1.81)  active=True
+    LifeSupport_Cabinet_DrawerHandle_A_MountB  pos=(-1.42, -0.93, -2.13)  active=True
+    LifeSupport_Cabinet_DrawerHandle_B  pos=(-1.78, -1.55, -2.35)  active=True
+    LifeSupport_Cabinet_DrawerHandle_B_MountA  pos=(-1.42, -0.93, -2.57)  active=True
+    LifeSupport_Cabinet_DrawerHandle_B_MountB  pos=(-1.42, -0.93, -2.89)  active=True
+    LifeSupport_Cabinet_FrameRail_Back  pos=(-1.60, -0.45, -1.53)  active=True
+    LifeSupport_Cabinet_FrameRail_Front  pos=(-1.60, -0.45, -3.17)  active=True
+    LifeSupport_Cabinet_LowerPlinth  pos=(-1.78, -1.55, -2.35)  active=True
+    LifeSupport_Cabinet_PanelLower  pos=(-1.56, -1.11, -2.35)  active=True
+    LifeSupport_Cabinet_PanelUpper  pos=(-1.64, 0.25, -2.35)  active=True
+    LifeSupport_Cabinet_RecessLeft  pos=(-1.64, -0.40, -1.69)  active=True
+    LifeSupport_Cabinet_RecessRight  pos=(-1.64, -0.40, -2.76)  active=True
+    LifeSupport_Cabinet_ScreenBezel  pos=(-1.45, 0.17, -2.51)  active=True
+    LifeSupport_Cabinet_ScreenGlass  pos=(-1.42, 0.17, -2.51)  active=True
+    LifeSupport_Cabinet_Status  pos=(-1.45, 0.49, -2.35)  active=True
+    LifeSupport_Cabinet_Switches  pos=(-1.78, -1.55, -2.35)  active=True
+    LifeSupport_Cabinet_SwitchPlate  pos=(-1.45, 0.07, -1.89)  active=True
+    LifeSupport_Cabinet_TopHandrail  pos=(-1.78, -1.55, -2.35)  active=True
+    LifeSupport_Cabinet_TopHandrail_MountA  pos=(-1.44, 0.39, -1.67)  active=True
+    LifeSupport_Cabinet_TopHandrail_MountB  pos=(-1.44, 0.39, -2.17)  active=True
+    LifeSupport_Cabinet_Umbilical_1  pos=(-1.78, -1.55, -2.35)  active=True
+    LifeSupport_Cabinet_Umbilical_2  pos=(-1.78, -1.55, -2.35)  active=True
+    LifeSupport_Cabinet_Umbilical_3  pos=(-1.78, -1.55, -2.35)  active=True
+    LifeSupport_Label  pos=(-1.44, 0.27, -1.85)  active=True
+    LifeSupport_O2_CoreRod  pos=(-1.38, -0.40, -2.91)  active=True
+    LifeSupport_O2_Diffuser  pos=(-1.38, -0.77, -2.91)  active=True
+    LifeSupport_O2_Tube  pos=(-1.38, -0.40, -2.91)  active=True
+    LifeSupport_PipeBot  pos=(-1.78, -1.55, -2.35)  active=True
+    LifeSupport_PipeTop  pos=(-1.78, -1.55, -2.35)  active=True
+    LifeSupport_PressureFace  pos=(-1.42, -0.31, -2.51)  active=True
+    LifeSupport_PressureGauge  pos=(-1.44, -0.31, -2.51)  active=True
+    LifeSupport_Restart_Button  pos=(-1.42, -0.57, -2.51)  active=True
+    LifeSupport_Restart_Button_Collar  pos=(-1.45, -0.57, -2.51)  active=True
+    LifeSupport_Restart_Button_HazardRing  pos=(-1.42, -0.57, -2.51)  active=True
+    LifeSupport_Socket_Attach  pos=(-1.40, -0.40, -2.10)  active=True
+    LifeSupport_Socket_Cavity  pos=(-1.62, -0.40, -2.10)  active=True
+    LifeSupport_Socket_Frame  pos=(-1.44, -0.40, -2.10)  active=True
+    LifeSupport_Socket_GlowRing  pos=(-1.41, -0.40, -2.10)  active=True
+    LifeSupport_SocketLug_1  pos=(-1.42, -0.29, -2.21)  active=True
+    LifeSupport_SocketLug_2  pos=(-1.42, -0.29, -1.99)  active=True
+    LifeSupport_SocketLug_3  pos=(-1.42, -0.51, -1.99)  active=True
+    LifeSupport_SocketLug_4  pos=(-1.42, -0.51, -2.21)  active=True
+    LifeSupport_TieRod_1  pos=(-1.46, -0.40, -2.99)  active=True
+    LifeSupport_TieRod_2  pos=(-1.30, -0.40, -2.99)  active=True
+    LifeSupport_TieRod_3  pos=(-1.30, -0.40, -2.83)  active=True
+    LifeSupport_TieRod_4  pos=(-1.46, -0.40, -2.83)  active=True
+    LifeSupport_Tube_Base  pos=(-1.38, -0.85, -2.91)  active=True
+    LifeSupport_Tube_Cap  pos=(-1.38, 0.05, -2.91)  active=True
+    LifeSupport_TubeRing_Base  pos=(-1.38, -0.85, -2.91)  active=True
+    LifeSupport_TubeRing_Cap  pos=(-1.38, 0.05, -2.91)  active=True
+  Station_Power  pos=(1.78, -1.55, 0.35)  active=True
+    Power_Cabinet  pos=(1.98, -0.05, 0.35)  active=True
+    Power_Cabinet_BayFloorTrim  pos=(1.62, -0.68, 0.60)  active=True
+    Power_Cabinet_BayRoofTrim  pos=(1.62, -0.11, 0.60)  active=True
+    Power_Cabinet_CoolingLouvers  pos=(1.78, -1.55, 0.35)  active=True
+    Power_Cabinet_Drawer_A  pos=(1.45, -1.09, 0.73)  active=True
+    Power_Cabinet_Drawer_B  pos=(1.45, -1.09, -0.03)  active=True
+    Power_Cabinet_DrawerHandle_A  pos=(1.78, -1.55, 0.35)  active=True
+    Power_Cabinet_DrawerHandle_A_MountA  pos=(1.42, -0.93, 0.89)  active=True
+    Power_Cabinet_DrawerHandle_A_MountB  pos=(1.42, -0.93, 0.57)  active=True
+    Power_Cabinet_DrawerHandle_B  pos=(1.78, -1.55, 0.35)  active=True
+    Power_Cabinet_DrawerHandle_B_MountA  pos=(1.42, -0.93, 0.13)  active=True
+    Power_Cabinet_DrawerHandle_B_MountB  pos=(1.42, -0.93, -0.19)  active=True
+    Power_Cabinet_FrameRail_Back  pos=(1.60, -0.45, 1.17)  active=True
+    Power_Cabinet_FrameRail_Front  pos=(1.60, -0.45, -0.47)  active=True
+    Power_Cabinet_LowerPlinth  pos=(1.78, -1.55, 0.35)  active=True
+    Power_Cabinet_PanelLower  pos=(1.56, -1.11, 0.35)  active=True
+    Power_Cabinet_PanelUpper  pos=(1.64, 0.25, 0.35)  active=True
+    Power_Cabinet_RecessLeft  pos=(1.64, -0.40, 1.01)  active=True
+    Power_Cabinet_RecessRight  pos=(1.64, -0.40, -0.06)  active=True
+    Power_Cabinet_ScreenBezel  pos=(1.45, 0.17, -0.03)  active=True
+    Power_Cabinet_ScreenGlass  pos=(1.42, 0.17, -0.03)  active=True
+    Power_Cabinet_Status  pos=(1.45, 0.49, 0.35)  active=True
+    Power_Cabinet_Switches  pos=(1.78, -1.55, 0.35)  active=True
+    Power_Cabinet_SwitchPlate  pos=(1.45, 0.07, 0.81)  active=True
+    Power_Cabinet_TopHandrail  pos=(1.78, -1.55, 0.35)  active=True
+    Power_Cabinet_TopHandrail_MountA  pos=(1.44, 0.39, 1.03)  active=True
+    Power_Cabinet_TopHandrail_MountB  pos=(1.44, 0.39, 0.53)  active=True
+    Power_Cabinet_Umbilical_1  pos=(1.78, -1.55, 0.35)  active=True
+    Power_Cabinet_Umbilical_2  pos=(1.78, -1.55, 0.35)  active=True
+    Power_Cabinet_Umbilical_3  pos=(1.78, -1.55, 0.35)  active=True
+    Power_GaugeBezel_A  pos=(1.44, -0.21, -0.15)  active=True
+    Power_GaugeBezel_V  pos=(1.44, -0.21, 0.09)  active=True
+    Power_GaugeFace_A  pos=(1.42, -0.21, -0.15)  active=True
+    Power_GaugeFace_V  pos=(1.42, -0.21, 0.09)  active=True
+    Power_HV_Harness  pos=(1.78, -1.55, 0.35)  active=True
+    Power_Label  pos=(1.44, 0.27, 0.81)  active=True
+    Power_Restart_Button  pos=(1.42, -0.43, -0.03)  active=True
+    Power_Restart_Button_Collar  pos=(1.45, -0.43, -0.03)  active=True
+    Power_Restart_Button_HazardRing  pos=(1.42, -0.43, -0.03)  active=True
+    Power_Socket_Attach  pos=(1.42, -0.40, 0.60)  active=True
+    Power_Socket_Frame  pos=(1.44, -0.40, 0.60)  active=True
+      Power_BusContact_Neg  pos=(1.75, -0.37, 0.54)  active=True
+      Power_BusContact_Pos  pos=(1.75, -0.37, 0.67)  active=True
+      Power_Socket_Backplane  pos=(1.78, -0.40, 0.60)  active=True
+      Power_Socket_Guide_A  pos=(1.59, -0.40, 0.80)  active=True
+      Power_Socket_Guide_B  pos=(1.59, -0.40, 0.41)  active=True
+      Power_Socket_Status_A  pos=(1.43, -0.58, 0.60)  active=True
+      Power_Socket_Status_B  pos=(1.43, -0.21, 0.60)  active=True
+  Window_Actuator_L_Bottom  pos=(1.54, -1.36, -7.86)  active=True
+  Window_Actuator_L_Top  pos=(1.54, 1.86, -7.86)  active=True
+  Window_Actuator_R_Bottom  pos=(-1.54, -1.36, -7.86)  active=True
+  Window_Actuator_R_Top  pos=(-1.54, 1.86, -7.86)  active=True
+  Window_AmbientRing  pos=(0.00, 0.25, -7.98)  active=True
+  Window_Cupola_Brackets  pos=(0.00, 0.00, 0.00)  active=True
+  Window_Cupola_OuterRing  pos=(0.00, 0.25, -8.34)  active=True
+  Window_Frame_Bolts  pos=(0.00, 0.00, 0.00)  active=True
+  Window_Frame_InnerTrim  pos=(0.00, 0.25, -8.14)  active=True
+  Window_Frame_Ring  pos=(0.00, 0.25, -8.02)  active=True
+  Window_Glass_Pane  pos=(0.00, 0.25, -8.22)  active=True
+  Window_Handrail_L  pos=(0.00, 0.00, 0.00)  active=True
+  Window_Handrail_L_MountA  pos=(1.72, -0.35, -7.97)  active=True
+  Window_Handrail_L_MountB  pos=(1.72, 0.80, -7.97)  active=True
+  Window_Handrail_R  pos=(0.00, 0.00, 0.00)  active=True
+  Window_Handrail_R_MountA  pos=(-1.72, -0.35, -7.97)  active=True
+  Window_Handrail_R_MountB  pos=(-1.72, 0.80, -7.97)  active=True
+  Window_HeaderLabel  pos=(0.00, 1.78, -7.74)  active=True
+  Window_LeadScrew_L  pos=(1.52, 0.25, -7.89)  active=True
+  Window_LeadScrew_R  pos=(-1.52, 0.25, -7.89)  active=True
+  Window_PocketTrim_Bottom  pos=(0.00, -1.28, -7.76)  active=True
+  Window_PocketTrim_Top  pos=(0.00, 1.78, -7.76)  active=True
+  Window_Rail_L  pos=(1.54, 0.25, -7.90)  active=True
+  Window_Rail_Pocket_Bottom  pos=(0.00, -1.28, -7.87)  active=True
+  Window_Rail_Pocket_Top  pos=(0.00, 1.78, -7.87)  active=True
+  Window_Rail_R  pos=(-1.54, 0.25, -7.90)  active=True
+  Window_RailSlot_L  pos=(1.51, 0.25, -7.89)  active=True
+  Window_RailSlot_R  pos=(-1.51, 0.25, -7.89)  active=True
+  Window_Seal  pos=(0.00, 0.25, -7.93)  active=True
+  Window_Shutter_Bottom  pos=(0.00, -0.43, -8.02)  active=True
+    Window_Shutter_Bottom_Carriage_L  pos=(1.45, -0.43, -7.99)  active=True
+    Window_Shutter_Bottom_Carriage_R  pos=(-1.45, -0.43, -7.99)  active=True
+    Window_Shutter_Bottom_CenterSpine  pos=(0.00, -0.43, -7.99)  active=True
+    Window_Shutter_Bottom_HazardStrip  pos=(0.00, 0.22, -7.97)  active=True
+    Window_Shutter_Bottom_Rib_1  pos=(0.00, -0.81, -7.99)  active=True
+    Window_Shutter_Bottom_Rib_2  pos=(0.00, -0.43, -7.99)  active=True
+    Window_Shutter_Bottom_Rib_3  pos=(0.00, -0.05, -7.99)  active=True
+    Window_Shutter_Bottom_SealLip  pos=(0.00, 0.22, -8.00)  active=True
+  Window_Shutter_Bottom_Closed  pos=(0.00, -0.43, -8.02)  active=True
+  Window_Shutter_Bottom_Open  pos=(0.00, -1.28, -8.02)  active=True
+  Window_Shutter_Top  pos=(0.00, 0.93, -8.02)  active=True
+    Window_Shutter_Top_Carriage_L  pos=(1.45, 0.93, -7.99)  active=True
+    Window_Shutter_Top_Carriage_R  pos=(-1.45, 0.93, -7.99)  active=True
+    Window_Shutter_Top_CenterSpine  pos=(0.00, 0.93, -7.99)  active=True
+    Window_Shutter_Top_HazardStrip  pos=(0.00, 0.28, -7.97)  active=True
+    Window_Shutter_Top_Rib_1  pos=(0.00, 0.55, -7.99)  active=True
+    Window_Shutter_Top_Rib_2  pos=(0.00, 0.93, -7.99)  active=True
+    Window_Shutter_Top_Rib_3  pos=(0.00, 1.31, -7.99)  active=True
+    Window_Shutter_Top_SealLip  pos=(0.00, 0.28, -7.99)  active=True
+  Window_Shutter_Top_Closed  pos=(0.00, 0.93, -8.02)  active=True
+  Window_Shutter_Top_Open  pos=(0.00, 1.78, -8.02)  active=True
+Cabin_Lights  pos=(0.00, 0.00, 0.00)  active=True
+  Light_NodeHub  pos=(0.00, 1.25, 8.60)  active=True
+  Light_Habitation  pos=(0.00, 1.25, 4.60)  active=True
+  Light_CoreLabHall  pos=(0.00, 1.65, -1.30)  active=True
+  Light_CupolaObservatory  pos=(0.00, 1.35, -6.65)  active=True
+Sun_DirectionalLight  pos=(0.00, 10.00, 0.00)  active=True
+Global Volume  pos=(0.00, 0.00, 0.00)  active=True
+Main Camera  pos=(0.00, 0.10, 2.20)  active=True
+
+## 关键字命中（候选挂点）
+
+[window] SpaceStation_Interior/Window_Shutter_Top/Window_Shutter_Top_SealLip  center=(0.00, 0.28, -8.00)  size=(2.84, 0.07, 0.05)
+[window] SpaceStation_Interior/Window_Shutter_Top/Window_Shutter_Top_Rib_3  center=(0.00, 1.31, -7.99)  size=(2.68, 0.14, 0.03)
+[window] SpaceStation_Interior/Window_Shutter_Top/Window_Shutter_Top_Rib_2  center=(0.00, 0.93, -7.99)  size=(2.68, 0.14, 0.03)
+[window] SpaceStation_Interior/Window_Shutter_Top/Window_Shutter_Top_Rib_1  center=(0.00, 0.55, -7.99)  size=(2.68, 0.14, 0.03)
+[window] SpaceStation_Interior/Window_Shutter_Top/Window_Shutter_Top_HazardStrip  center=(0.00, 0.28, -7.97)  size=(1.80, 0.03, 0.01)
+[window] SpaceStation_Interior/Window_Shutter_Top/Window_Shutter_Top_CenterSpine  center=(0.00, 0.93, -7.99)  size=(0.18, 1.22, 0.04)
+[window] SpaceStation_Interior/Window_Shutter_Top/Window_Shutter_Top_Carriage_R  center=(-1.45, 0.93, -7.99)  size=(0.11, 0.56, 0.09)
+[window] SpaceStation_Interior/Window_Shutter_Top/Window_Shutter_Top_Carriage_L  center=(1.45, 0.93, -7.99)  size=(0.11, 0.56, 0.09)
+[window] SpaceStation_Interior/Window_Shutter_Top  center=(0.00, 0.93, -8.02)  size=(2.88, 1.36, 0.06)
+[window] SpaceStation_Interior/Window_Shutter_Bottom/Window_Shutter_Bottom_SealLip  center=(0.00, 0.22, -8.00)  size=(2.84, 0.07, 0.05)
+[window] SpaceStation_Interior/Window_Shutter_Bottom/Window_Shutter_Bottom_Rib_3  center=(0.00, -0.05, -7.99)  size=(2.68, 0.14, 0.03)
+[window] SpaceStation_Interior/Window_Shutter_Bottom/Window_Shutter_Bottom_Rib_2  center=(0.00, -0.43, -7.99)  size=(2.68, 0.14, 0.03)
+[window] SpaceStation_Interior/Window_Shutter_Bottom/Window_Shutter_Bottom_Rib_1  center=(0.00, -0.81, -7.99)  size=(2.68, 0.14, 0.03)
+[window] SpaceStation_Interior/Window_Shutter_Bottom/Window_Shutter_Bottom_HazardStrip  center=(0.00, 0.22, -7.97)  size=(1.80, 0.03, 0.01)
+[window] SpaceStation_Interior/Window_Shutter_Bottom/Window_Shutter_Bottom_CenterSpine  center=(0.00, -0.43, -7.99)  size=(0.18, 1.22, 0.04)
+[window] SpaceStation_Interior/Window_Shutter_Bottom/Window_Shutter_Bottom_Carriage_R  center=(-1.45, -0.43, -7.99)  size=(0.11, 0.56, 0.09)
+[window] SpaceStation_Interior/Window_Shutter_Bottom/Window_Shutter_Bottom_Carriage_L  center=(1.45, -0.43, -7.99)  size=(0.11, 0.56, 0.09)
+[window] SpaceStation_Interior/Window_Shutter_Bottom  center=(0.00, -0.43, -8.02)  size=(2.88, 1.36, 0.06)
+[window] SpaceStation_Interior/Window_Seal  center=(0.00, 0.25, -7.93)  size=(2.74, 2.74, 0.06)
+[window] SpaceStation_Interior/Window_RailSlot_R  center=(-1.51, 0.25, -7.89)  size=(0.04, 3.10, 0.06)
+[window] SpaceStation_Interior/Window_RailSlot_L  center=(1.51, 0.25, -7.89)  size=(0.04, 3.10, 0.06)
+[window] SpaceStation_Interior/Window_Rail_R  center=(-1.54, 0.25, -7.90)  size=(0.10, 3.24, 0.14)
+[window] SpaceStation_Interior/Window_Rail_Pocket_Top  center=(0.00, 1.78, -7.87)  size=(3.18, 0.30, 0.22)
+[window] SpaceStation_Interior/Window_Rail_Pocket_Bottom  center=(0.00, -1.28, -7.87)  size=(3.18, 0.30, 0.22)
+[window] SpaceStation_Interior/Window_Rail_L  center=(1.54, 0.25, -7.90)  size=(0.10, 3.24, 0.14)
+[window] SpaceStation_Interior/Window_PocketTrim_Top  center=(0.00, 1.78, -7.76)  size=(2.75, 0.10, 0.03)
+[window] SpaceStation_Interior/Window_PocketTrim_Bottom  center=(0.00, -1.28, -7.76)  size=(2.75, 0.10, 0.03)
+[window] SpaceStation_Interior/Window_LeadScrew_R  center=(-1.52, 0.25, -7.89)  size=(0.03, 3.12, 0.03)
+[window] SpaceStation_Interior/Window_LeadScrew_L  center=(1.52, 0.25, -7.89)  size=(0.03, 3.12, 0.03)
+[window] SpaceStation_Interior/Window_HeaderLabel  center=(0.00, 1.78, -7.74)  size=(1.29, 0.05, 0.01)
+[window] SpaceStation_Interior/Window_Handrail_R_MountB  center=(-1.72, 0.80, -7.97)  size=(0.05, 0.05, 0.02)
+[window] SpaceStation_Interior/Window_Handrail_R_MountA  center=(-1.72, -0.35, -7.97)  size=(0.05, 0.05, 0.02)
+[window] SpaceStation_Interior/Window_Handrail_R  center=(-1.72, 0.22, -7.94)  size=(0.03, 1.18, 0.08)
+[window] SpaceStation_Interior/Window_Handrail_L_MountB  center=(1.72, 0.80, -7.97)  size=(0.05, 0.05, 0.02)
+[window] SpaceStation_Interior/Window_Handrail_L_MountA  center=(1.72, -0.35, -7.97)  size=(0.05, 0.05, 0.02)
+[window] SpaceStation_Interior/Window_Handrail_L  center=(1.72, 0.22, -7.94)  size=(0.03, 1.18, 0.08)
+[window] SpaceStation_Interior/Window_Glass_Pane  center=(0.00, 0.25, -8.22)  size=(2.72, 2.72, 0.02)
+[window] SpaceStation_Interior/Window_Frame_Ring  center=(0.00, 0.25, -8.02)  size=(3.12, 3.12, 0.18)
+[window] SpaceStation_Interior/Window_Frame_InnerTrim  center=(0.00, 0.25, -8.14)  size=(2.80, 2.80, 0.24)
+[window] SpaceStation_Interior/Window_Frame_Bolts  center=(0.00, 0.25, -7.93)  size=(2.96, 2.98, 0.02)
+[window] SpaceStation_Interior/Window_Cupola_OuterRing  center=(0.00, 0.25, -8.34)  size=(2.76, 2.76, 0.10)
+[window] SpaceStation_Interior/Window_Cupola_Brackets  center=(0.00, 0.25, -8.32)  size=(2.44, 2.78, 0.08)
+[window] SpaceStation_Interior/Window_AmbientRing  center=(0.00, 0.25, -7.98)  size=(2.79, 2.79, 0.02)
+[window] SpaceStation_Interior/Window_Actuator_R_Top  center=(-1.54, 1.86, -7.86)  size=(0.14, 0.16, 0.18)
+[window] SpaceStation_Interior/Window_Actuator_R_Bottom  center=(-1.54, -1.36, -7.86)  size=(0.14, 0.16, 0.18)
+[window] SpaceStation_Interior/Window_Actuator_L_Top  center=(1.54, 1.86, -7.86)  size=(0.14, 0.16, 0.18)
+[window] SpaceStation_Interior/Window_Actuator_L_Bottom  center=(1.54, -1.36, -7.86)  size=(0.14, 0.16, 0.18)
+[power] SpaceStation_Interior/Station_Power/Power_Socket_Frame/Power_Socket_Status_B  center=(1.43, -0.21, 0.60)  size=(0.02, 0.03, 0.38)
+[power] SpaceStation_Interior/Station_Power/Power_Socket_Frame/Power_Socket_Status_A  center=(1.43, -0.58, 0.60)  size=(0.02, 0.03, 0.38)
+[power] SpaceStation_Interior/Station_Power/Power_Socket_Frame/Power_Socket_Guide_B  center=(1.59, -0.40, 0.41)  size=(0.26, 0.34, 0.04)
+[power] SpaceStation_Interior/Station_Power/Power_Socket_Frame/Power_Socket_Guide_A  center=(1.59, -0.40, 0.80)  size=(0.26, 0.34, 0.04)
+[power] SpaceStation_Interior/Station_Power/Power_Socket_Frame/Power_Socket_Backplane  center=(1.78, -0.40, 0.60)  size=(0.04, 0.32, 0.36)
+[power] SpaceStation_Interior/Station_Power/Power_Socket_Frame/Power_BusContact_Pos  center=(1.75, -0.37, 0.67)  size=(0.04, 0.06, 0.06)
+[power] SpaceStation_Interior/Station_Power/Power_Socket_Frame/Power_BusContact_Neg  center=(1.75, -0.37, 0.54)  size=(0.04, 0.06, 0.06)
+[power] SpaceStation_Interior/Station_Power/Power_Restart_Button_HazardRing  center=(1.42, -0.43, -0.03)  size=(0.01, 0.19, 0.19)
+[power] SpaceStation_Interior/Station_Power/Power_Restart_Button_Collar  center=(1.45, -0.43, -0.03)  size=(0.04, 0.19, 0.19)
+[power] SpaceStation_Interior/Station_Power/Power_Restart_Button  center=(1.42, -0.43, -0.03)  size=(0.06, 0.14, 0.14)
+[power] SpaceStation_Interior/Station_Power/Power_Label  center=(1.44, 0.27, 0.81)  size=(0.01, 0.05, 0.49)
+[power] SpaceStation_Interior/Station_Power/Power_HV_Harness  center=(1.43, -0.36, -0.35)  size=(0.09, 0.63, 0.07)
+[power] SpaceStation_Interior/Station_Power/Power_GaugeFace_V  center=(1.42, -0.21, 0.09)  size=(0.01, 0.09, 0.09)
+[power] SpaceStation_Interior/Station_Power/Power_GaugeFace_A  center=(1.42, -0.21, -0.15)  size=(0.01, 0.09, 0.09)
+[power] SpaceStation_Interior/Station_Power/Power_GaugeBezel_V  center=(1.44, -0.21, 0.09)  size=(0.03, 0.11, 0.11)
+[power] SpaceStation_Interior/Station_Power/Power_GaugeBezel_A  center=(1.44, -0.21, -0.15)  size=(0.03, 0.11, 0.11)
+[power] SpaceStation_Interior/Station_Power/Power_Cabinet_Umbilical_3  center=(1.90, 0.90, -0.15)  size=(0.12, 0.60, 0.04)
+[power] SpaceStation_Interior/Station_Power/Power_Cabinet_Umbilical_2  center=(1.90, 0.90, 0.80)  size=(0.11, 0.59, 0.03)
+[power] SpaceStation_Interior/Station_Power/Power_Cabinet_Umbilical_1  center=(1.90, 0.90, 0.90)  size=(0.12, 0.60, 0.04)
+[power] SpaceStation_Interior/Station_Power/Power_Cabinet_TopHandrail_MountB  center=(1.44, 0.39, 0.53)  size=(0.02, 0.05, 0.05)
+[power] SpaceStation_Interior/Station_Power/Power_Cabinet_TopHandrail_MountA  center=(1.44, 0.39, 1.03)  size=(0.02, 0.05, 0.05)
+[power] SpaceStation_Interior/Station_Power/Power_Cabinet_TopHandrail  center=(1.42, 0.39, 0.78)  size=(0.07, 0.02, 0.52)
+[power] SpaceStation_Interior/Station_Power/Power_Cabinet_SwitchPlate  center=(1.45, 0.07, 0.81)  size=(0.02, 0.11, 0.44)
+[power] SpaceStation_Interior/Station_Power/Power_Cabinet_Switches  center=(1.43, 0.07, 0.81)  size=(0.03, 0.04, 0.33)
+[power] SpaceStation_Interior/Station_Power/Power_Cabinet_Status  center=(1.45, 0.49, 0.35)  size=(0.03, 0.03, 1.25)
+[power] SpaceStation_Interior/Station_Power/Power_Cabinet_ScreenGlass  center=(1.42, 0.17, -0.03)  size=(0.01, 0.26, 0.48)
+[power] SpaceStation_Interior/Station_Power/Power_Cabinet_ScreenBezel  center=(1.45, 0.17, -0.03)  size=(0.05, 0.34, 0.56)
+[power] SpaceStation_Interior/Station_Power/Power_Cabinet_RecessRight  center=(1.64, -0.40, -0.06)  size=(0.38, 0.58, 0.80)
+[power] SpaceStation_Interior/Station_Power/Power_Cabinet_RecessLeft  center=(1.64, -0.40, 1.01)  size=(0.38, 0.58, 0.30)
+[power] SpaceStation_Interior/Station_Power/Power_Cabinet_PanelUpper  center=(1.64, 0.25, 0.35)  size=(0.38, 0.72, 1.62)
+[power] SpaceStation_Interior/Station_Power/Power_Cabinet_PanelLower  center=(1.56, -1.11, 0.35)  size=(0.22, 0.84, 1.58)
+[power] SpaceStation_Interior/Station_Power/Power_Cabinet_LowerPlinth  center=(1.79, -1.12, 0.35)  size=(0.66, 0.86, 1.64)
+[power] SpaceStation_Interior/Station_Power/Power_Cabinet_FrameRail_Front  center=(1.60, -0.45, -0.47)  size=(0.34, 2.14, 0.06)
+[power] SpaceStation_Interior/Station_Power/Power_Cabinet_FrameRail_Back  center=(1.60, -0.45, 1.17)  size=(0.34, 2.14, 0.06)
+[power] SpaceStation_Interior/Station_Power/Power_Cabinet_DrawerHandle_B_MountB  center=(1.42, -0.93, -0.19)  size=(0.02, 0.05, 0.05)
+[power] SpaceStation_Interior/Station_Power/Power_Cabinet_DrawerHandle_B_MountA  center=(1.42, -0.93, 0.13)  size=(0.02, 0.05, 0.05)
+[power] SpaceStation_Interior/Station_Power/Power_Cabinet_DrawerHandle_B  center=(1.41, -0.93, -0.03)  size=(0.04, 0.02, 0.34)
+[power] SpaceStation_Interior/Station_Power/Power_Cabinet_DrawerHandle_A_MountB  center=(1.42, -0.93, 0.57)  size=(0.02, 0.05, 0.05)
+[power] SpaceStation_Interior/Station_Power/Power_Cabinet_DrawerHandle_A_MountA  center=(1.42, -0.93, 0.89)  size=(0.02, 0.05, 0.05)
+[power] SpaceStation_Interior/Station_Power/Power_Cabinet_DrawerHandle_A  center=(1.41, -0.93, 0.73)  size=(0.04, 0.02, 0.34)
+[power] SpaceStation_Interior/Station_Power/Power_Cabinet_Drawer_B  center=(1.45, -1.09, -0.03)  size=(0.04, 0.56, 0.68)
+[power] SpaceStation_Interior/Station_Power/Power_Cabinet_Drawer_A  center=(1.45, -1.09, 0.73)  size=(0.04, 0.56, 0.68)
+[power] SpaceStation_Interior/Station_Power/Power_Cabinet_CoolingLouvers  center=(1.43, -1.23, 0.35)  size=(0.01, 0.21, 1.28)
+[power] SpaceStation_Interior/Station_Power/Power_Cabinet_BayRoofTrim  center=(1.62, -0.11, 0.60)  size=(0.36, 0.03, 0.52)
+[power] SpaceStation_Interior/Station_Power/Power_Cabinet_BayFloorTrim  center=(1.62, -0.68, 0.60)  size=(0.36, 0.03, 0.52)
+[power] SpaceStation_Interior/Station_Power/Power_Cabinet  center=(1.98, -0.05, 0.35)  size=(0.28, 1.34, 1.66)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_TubeRing_Cap  center=(-1.38, 0.05, -2.91)  size=(0.27, 0.02, 0.27)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_TubeRing_Base  center=(-1.38, -0.85, -2.91)  size=(0.27, 0.02, 0.27)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Tube_Cap  center=(-1.38, 0.05, -2.91)  size=(0.25, 0.08, 0.25)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Tube_Base  center=(-1.38, -0.85, -2.91)  size=(0.25, 0.08, 0.25)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_TieRod_4  center=(-1.46, -0.40, -2.83)  size=(0.01, 0.90, 0.01)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_TieRod_3  center=(-1.30, -0.40, -2.83)  size=(0.01, 0.90, 0.01)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_TieRod_2  center=(-1.30, -0.40, -2.99)  size=(0.01, 0.90, 0.01)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_TieRod_1  center=(-1.46, -0.40, -2.99)  size=(0.01, 0.90, 0.01)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_SocketLug_4  center=(-1.42, -0.51, -2.21)  size=(0.03, 0.03, 0.03)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_SocketLug_3  center=(-1.42, -0.51, -1.99)  size=(0.03, 0.03, 0.03)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_SocketLug_2  center=(-1.42, -0.29, -1.99)  size=(0.03, 0.03, 0.03)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_SocketLug_1  center=(-1.42, -0.29, -2.21)  size=(0.03, 0.03, 0.03)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Socket_GlowRing  center=(-1.41, -0.40, -2.10)  size=(0.02, 0.29, 0.29)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Socket_Frame  center=(-1.44, -0.40, -2.10)  size=(0.07, 0.33, 0.33)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Socket_Cavity  center=(-1.62, -0.40, -2.10)  size=(0.34, 0.22, 0.22)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Restart_Button_HazardRing  center=(-1.42, -0.57, -2.51)  size=(0.01, 0.19, 0.19)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Restart_Button_Collar  center=(-1.45, -0.57, -2.51)  size=(0.04, 0.19, 0.19)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Restart_Button  center=(-1.42, -0.57, -2.51)  size=(0.06, 0.14, 0.14)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_PressureGauge  center=(-1.44, -0.31, -2.51)  size=(0.03, 0.12, 0.12)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_PressureFace  center=(-1.42, -0.31, -2.51)  size=(0.01, 0.10, 0.10)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_PipeTop  center=(-1.42, 0.14, -2.91)  size=(0.12, 0.10, 0.04)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_PipeBot  center=(-1.42, -0.95, -2.91)  size=(0.12, 0.12, 0.04)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_O2_Tube  center=(-1.38, -0.40, -2.91)  size=(0.19, 0.88, 0.19)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_O2_Diffuser  center=(-1.38, -0.77, -2.91)  size=(0.15, 0.04, 0.15)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_O2_CoreRod  center=(-1.38, -0.40, -2.91)  size=(0.05, 0.82, 0.05)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Label  center=(-1.44, 0.27, -1.85)  size=(0.01, 0.05, 0.43)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_Umbilical_3  center=(-1.90, 0.90, -2.85)  size=(0.12, 0.60, 0.04)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_Umbilical_2  center=(-1.90, 0.90, -1.90)  size=(0.11, 0.59, 0.03)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_Umbilical_1  center=(-1.90, 0.90, -1.80)  size=(0.12, 0.60, 0.04)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_TopHandrail_MountB  center=(-1.44, 0.39, -2.17)  size=(0.02, 0.05, 0.05)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_TopHandrail_MountA  center=(-1.44, 0.39, -1.67)  size=(0.02, 0.05, 0.05)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_TopHandrail  center=(-1.42, 0.39, -1.92)  size=(0.07, 0.02, 0.52)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_SwitchPlate  center=(-1.45, 0.07, -1.89)  size=(0.02, 0.11, 0.44)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_Switches  center=(-1.43, 0.07, -1.89)  size=(0.03, 0.04, 0.33)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_Status  center=(-1.45, 0.49, -2.35)  size=(0.03, 0.03, 1.25)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_ScreenGlass  center=(-1.42, 0.17, -2.51)  size=(0.01, 0.26, 0.48)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_ScreenBezel  center=(-1.45, 0.17, -2.51)  size=(0.05, 0.34, 0.56)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_RecessRight  center=(-1.64, -0.40, -2.76)  size=(0.38, 0.58, 0.80)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_RecessLeft  center=(-1.64, -0.40, -1.69)  size=(0.38, 0.58, 0.30)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_PanelUpper  center=(-1.64, 0.25, -2.35)  size=(0.38, 0.72, 1.62)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_PanelLower  center=(-1.56, -1.11, -2.35)  size=(0.22, 0.84, 1.58)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_LowerPlinth  center=(-1.79, -1.12, -2.35)  size=(0.66, 0.86, 1.64)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_FrameRail_Front  center=(-1.60, -0.45, -3.17)  size=(0.34, 2.14, 0.06)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_FrameRail_Back  center=(-1.60, -0.45, -1.53)  size=(0.34, 2.14, 0.06)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_DrawerHandle_B_MountB  center=(-1.42, -0.93, -2.89)  size=(0.02, 0.05, 0.05)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_DrawerHandle_B_MountA  center=(-1.42, -0.93, -2.57)  size=(0.02, 0.05, 0.05)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_DrawerHandle_B  center=(-1.41, -0.93, -2.73)  size=(0.04, 0.02, 0.34)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_DrawerHandle_A_MountB  center=(-1.42, -0.93, -2.13)  size=(0.02, 0.05, 0.05)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_DrawerHandle_A_MountA  center=(-1.42, -0.93, -1.81)  size=(0.02, 0.05, 0.05)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_DrawerHandle_A  center=(-1.41, -0.93, -1.97)  size=(0.04, 0.02, 0.34)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_Drawer_B  center=(-1.45, -1.09, -2.73)  size=(0.04, 0.56, 0.68)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_Drawer_A  center=(-1.45, -1.09, -1.97)  size=(0.04, 0.56, 0.68)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_CoolingLouvers  center=(-1.43, -1.23, -2.35)  size=(0.01, 0.21, 1.28)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_BayRoofTrim  center=(-1.62, -0.12, -2.10)  size=(0.36, 0.03, 0.52)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_BayFloorTrim  center=(-1.62, -0.69, -2.10)  size=(0.36, 0.03, 0.52)
+[life] SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet  center=(-1.98, -0.05, -2.35)  size=(0.28, 1.34, 1.66)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_VialRackBase  center=(-0.81, -0.57, -6.86)  size=(0.11, 0.05, 0.26)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_VialCap_4  center=(-0.81, -0.44, -6.93)  size=(0.03, 0.02, 0.03)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_VialCap_3  center=(-0.81, -0.44, -6.88)  size=(0.03, 0.02, 0.03)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_VialCap_2  center=(-0.81, -0.44, -6.82)  size=(0.03, 0.02, 0.03)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_VialCap_1  center=(-0.81, -0.44, -6.77)  size=(0.03, 0.02, 0.03)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_Vial_4  center=(-0.81, -0.50, -6.93)  size=(0.03, 0.11, 0.03)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_Vial_3  center=(-0.81, -0.50, -6.88)  size=(0.03, 0.11, 0.03)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_Vial_2  center=(-0.81, -0.50, -6.82)  size=(0.03, 0.11, 0.03)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_Vial_1  center=(-0.81, -0.50, -6.77)  size=(0.03, 0.11, 0.03)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_UnderGlow  center=(0.00, -0.73, -6.52)  size=(1.20, 0.02, 0.02)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_UnderChassis  center=(0.00, -1.11, -6.86)  size=(1.30, 0.78, 0.34)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_TelemetryScreen  center=(-0.18, -0.42, -6.77)  size=(0.40, 0.09, 0.25)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_Socket_Frame/BioLab_Socket_Status_B  center=(0.45, -0.57, -6.86)  size=(0.34, 0.02, 0.03)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_Socket_Frame/BioLab_Socket_Status_A  center=(0.45, -0.57, -6.54)  size=(0.34, 0.02, 0.03)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_Socket_Frame/BioLab_Socket_Guide_B  center=(0.28, -0.53, -6.70)  size=(0.04, 0.13, 0.36)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_Socket_Frame/BioLab_Socket_Guide_A  center=(0.63, -0.53, -6.70)  size=(0.04, 0.13, 0.36)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_Socket_Frame/BioLab_Socket_Base  center=(0.45, -0.57, -6.70)  size=(0.30, 0.04, 0.28)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_PedestalTrim_R  center=(-0.76, -1.09, -6.48)  size=(0.16, 0.68, 0.03)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_PedestalTrim_L  center=(0.76, -1.09, -6.48)  size=(0.16, 0.68, 0.03)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_Pedestal_R  center=(-0.76, -1.11, -6.76)  size=(0.24, 0.86, 0.54)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_Pedestal_L  center=(0.76, -1.11, -6.76)  size=(0.24, 0.86, 0.54)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_Launch_Button_HazardRing  center=(-0.56, -0.41, -6.67)  size=(0.19, 0.07, 0.18)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_Launch_Button_Collar  center=(-0.56, -0.43, -6.68)  size=(0.19, 0.09, 0.19)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_Launch_Button  center=(-0.56, -0.40, -6.67)  size=(0.14, 0.09, 0.15)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_Label  center=(0.00, -0.64, -6.34)  size=(0.30, 0.04, 0.01)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_Keypad  center=(-0.18, -0.47, -6.59)  size=(0.24, 0.04, 0.07)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_InstrumentPanel  center=(-0.36, -0.51, -6.74)  size=(0.82, 0.27, 0.50)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_IncubatorPost_R_F  center=(0.20, -0.34, -6.48)  size=(0.04, 0.48, 0.04)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_IncubatorPost_R_B  center=(0.20, -0.34, -6.92)  size=(0.04, 0.48, 0.04)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_IncubatorPost_L_F  center=(0.70, -0.34, -6.48)  size=(0.04, 0.48, 0.04)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_IncubatorPost_L_B  center=(0.70, -0.34, -6.92)  size=(0.04, 0.48, 0.04)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_IncubatorGlassSide_R  center=(0.20, -0.34, -6.70)  size=(0.02, 0.44, 0.44)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_IncubatorGlassSide_L  center=(0.70, -0.34, -6.70)  size=(0.02, 0.44, 0.44)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_Incubator_Glass  center=(0.45, -0.34, -6.92)  size=(0.50, 0.44, 0.02)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_GrowLED_Bar  center=(0.45, -0.13, -6.70)  size=(0.38, 0.02, 0.22)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_GrowHood  center=(0.45, -0.09, -6.70)  size=(0.54, 0.06, 0.48)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_FrontGrabRail_MountB  center=(-0.52, -0.73, -6.34)  size=(0.05, 0.05, 0.02)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_FrontGrabRail_MountA  center=(0.52, -0.73, -6.34)  size=(0.05, 0.05, 0.02)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_FrontGrabRail  center=(0.00, -0.73, -6.31)  size=(1.07, 0.02, 0.07)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_DeskTopMat  center=(0.00, -0.60, -6.68)  size=(1.68, 0.02, 0.56)
+[bio] SpaceStation_Interior/Station_BioLab/BioLab_ConsoleDesk  center=(0.00, -0.66, -6.70)  size=(1.84, 0.12, 0.70)
+[o2] SpaceStation_Interior/Section_NodeHub/Node_O2Tank_R  center=(-1.48, -0.50, 9.85)  size=(0.16, 0.56, 0.16)
+[o2] SpaceStation_Interior/Section_NodeHub/Node_O2Tank_L  center=(1.48, -0.50, 9.85)  size=(0.16, 0.56, 0.16)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_ZenithEVA/Airlock_ZenithEVA_Seal  center=(0.00, 1.63, 8.60)  size=(1.04, 0.04, 1.04)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_ZenithEVA/Airlock_ZenithEVA_Hinge/Airlock_ZenithEVA_WheelRim  center=(0.00, 1.54, 8.60)  size=(0.33, 0.03, 0.33)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_ZenithEVA/Airlock_ZenithEVA_Hinge/Airlock_ZenithEVA_WheelHub  center=(0.00, 1.57, 8.60)  size=(0.10, 0.09, 0.10)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_ZenithEVA/Airlock_ZenithEVA_Hinge/Airlock_ZenithEVA_Spoke_4  center=(-0.05, 1.54, 8.55)  size=(0.11, 0.02, 0.11)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_ZenithEVA/Airlock_ZenithEVA_Hinge/Airlock_ZenithEVA_Spoke_3  center=(0.05, 1.54, 8.55)  size=(0.11, 0.02, 0.11)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_ZenithEVA/Airlock_ZenithEVA_Hinge/Airlock_ZenithEVA_Spoke_2  center=(0.05, 1.54, 8.65)  size=(0.11, 0.02, 0.11)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_ZenithEVA/Airlock_ZenithEVA_Hinge/Airlock_ZenithEVA_Spoke_1  center=(-0.05, 1.54, 8.65)  size=(0.11, 0.02, 0.11)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_ZenithEVA/Airlock_ZenithEVA_Hinge/Airlock_ZenithEVA_LockLugs  center=(0.00, 1.61, 8.60)  size=(0.84, 0.03, 0.94)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_ZenithEVA/Airlock_ZenithEVA_Hinge/Airlock_ZenithEVA_InnerBezel  center=(0.00, 1.62, 8.60)  size=(0.84, 0.03, 0.84)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_ZenithEVA/Airlock_ZenithEVA_Hinge/Airlock_ZenithEVA_Door  center=(0.00, 1.67, 8.60)  size=(0.96, 0.09, 0.96)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_ZenithEVA/Airlock_ZenithEVA_Hazard  center=(0.00, 1.62, 8.60)  size=(1.15, 0.01, 1.15)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_ZenithEVA/Airlock_ZenithEVA_Collar  center=(0.00, 1.68, 8.60)  size=(1.28, 0.12, 1.28)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_ZenithEVA/Airlock_ZenithEVA_Bolts  center=(0.00, 1.61, 8.60)  size=(1.23, 0.02, 1.23)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_WheelRim  center=(-1.85, -0.23, 8.60)  size=(0.03, 0.38, 0.38)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_WheelHub  center=(-1.81, -0.23, 8.60)  size=(0.09, 0.10, 0.10)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Spoke_4  center=(-1.84, -0.29, 8.54)  size=(0.02, 0.13, 0.13)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Spoke_3  center=(-1.84, -0.29, 8.66)  size=(0.02, 0.13, 0.13)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Spoke_2  center=(-1.84, -0.17, 8.66)  size=(0.02, 0.13, 0.13)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Spoke_1  center=(-1.84, -0.17, 8.54)  size=(0.02, 0.13, 0.13)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Seal  center=(-1.76, -0.10, 8.60)  size=(0.04, 1.20, 1.20)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_PortholeRing  center=(-1.78, 0.10, 8.60)  size=(0.04, 0.25, 0.25)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_PortholeGlass  center=(-1.77, 0.10, 8.60)  size=(0.02, 0.19, 0.19)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_LockLugs  center=(-1.77, -0.10, 8.60)  size=(0.03, 1.07, 0.95)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_InnerBezel  center=(-1.77, -0.10, 8.60)  size=(0.03, 0.97, 0.97)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Hazard  center=(-1.77, -0.10, 8.60)  size=(0.01, 1.31, 1.31)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Door  center=(-1.72, -0.10, 8.60)  size=(0.09, 1.12, 1.12)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Collar  center=(-1.70, -0.10, 8.60)  size=(0.12, 1.44, 1.44)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Bolts  center=(-1.77, -0.10, 8.60)  size=(0.02, 1.38, 1.38)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_PortWentian/Airlock_PortWentian_WheelRim  center=(1.85, -0.23, 8.60)  size=(0.03, 0.38, 0.38)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_PortWentian/Airlock_PortWentian_WheelHub  center=(1.81, -0.23, 8.60)  size=(0.09, 0.10, 0.10)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_PortWentian/Airlock_PortWentian_Spoke_4  center=(1.84, -0.29, 8.66)  size=(0.02, 0.13, 0.13)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_PortWentian/Airlock_PortWentian_Spoke_3  center=(1.84, -0.29, 8.54)  size=(0.02, 0.13, 0.13)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_PortWentian/Airlock_PortWentian_Spoke_2  center=(1.84, -0.17, 8.54)  size=(0.02, 0.13, 0.13)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_PortWentian/Airlock_PortWentian_Spoke_1  center=(1.84, -0.17, 8.66)  size=(0.02, 0.13, 0.13)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_PortWentian/Airlock_PortWentian_Seal  center=(1.76, -0.10, 8.60)  size=(0.04, 1.20, 1.20)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_PortWentian/Airlock_PortWentian_PortholeRing  center=(1.78, 0.10, 8.60)  size=(0.04, 0.25, 0.25)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_PortWentian/Airlock_PortWentian_PortholeGlass  center=(1.77, 0.10, 8.60)  size=(0.02, 0.19, 0.19)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_PortWentian/Airlock_PortWentian_LockLugs  center=(1.77, -0.10, 8.60)  size=(0.03, 1.07, 0.95)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_PortWentian/Airlock_PortWentian_InnerBezel  center=(1.77, -0.10, 8.60)  size=(0.03, 0.97, 0.97)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_PortWentian/Airlock_PortWentian_Hazard  center=(1.77, -0.10, 8.60)  size=(0.01, 1.31, 1.31)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_PortWentian/Airlock_PortWentian_Door  center=(1.72, -0.10, 8.60)  size=(0.09, 1.12, 1.12)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_PortWentian/Airlock_PortWentian_Collar  center=(1.70, -0.10, 8.60)  size=(0.12, 1.44, 1.44)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_PortWentian/Airlock_PortWentian_Bolts  center=(1.77, -0.10, 8.60)  size=(0.02, 1.38, 1.38)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_AftAxial/Airlock_AftAxial_WheelRim  center=(0.00, 0.11, 10.20)  size=(0.46, 0.46, 0.03)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_AftAxial/Airlock_AftAxial_WheelHub  center=(0.00, 0.11, 10.23)  size=(0.10, 0.10, 0.09)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_AftAxial/Airlock_AftAxial_Spoke_4  center=(-0.08, 0.18, 10.20)  size=(0.15, 0.15, 0.02)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_AftAxial/Airlock_AftAxial_Spoke_3  center=(0.08, 0.18, 10.20)  size=(0.15, 0.15, 0.02)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_AftAxial/Airlock_AftAxial_Spoke_2  center=(0.08, 0.03, 10.20)  size=(0.15, 0.15, 0.02)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_AftAxial/Airlock_AftAxial_Spoke_1  center=(-0.08, 0.03, 10.20)  size=(0.15, 0.15, 0.02)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_AftAxial/Airlock_AftAxial_Seal  center=(0.00, -0.05, 10.29)  size=(1.48, 1.48, 0.04)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_AftAxial/Airlock_AftAxial_PortholeRing  center=(0.00, -0.29, 10.27)  size=(0.32, 0.32, 0.04)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_AftAxial/Airlock_AftAxial_PortholeGlass  center=(0.00, -0.29, 10.27)  size=(0.23, 0.23, 0.02)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_AftAxial/Airlock_AftAxial_LockLugs  center=(0.00, -0.05, 10.27)  size=(1.14, 1.29, 0.03)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_AftAxial/Airlock_AftAxial_InnerBezel  center=(0.00, -0.05, 10.28)  size=(1.21, 1.21, 0.03)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_AftAxial/Airlock_AftAxial_Hazard  center=(0.00, -0.05, 10.28)  size=(1.59, 1.59, 0.01)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_AftAxial/Airlock_AftAxial_Door  center=(0.00, -0.05, 10.33)  size=(1.40, 1.40, 0.09)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_AftAxial/Airlock_AftAxial_Collar  center=(0.00, -0.05, 10.34)  size=(1.72, 1.72, 0.12)
+[airlock] SpaceStation_Interior/Section_NodeHub/Airlock_AftAxial/Airlock_AftAxial_Bolts  center=(0.00, -0.05, 10.27)  size=(1.67, 1.66, 0.02)
+[cabinet] SpaceStation_Interior/Section_Habitation/MedBay_Cabinet  center=(1.46, 0.12, 3.02)  size=(0.20, 0.68, 0.72)
+[cupola] SpaceStation_Interior/Section_CupolaObservatory/Cupola_SideRail_R_MountB  center=(-1.95, -0.26, -7.28)  size=(0.02, 0.05, 0.05)
+[cupola] SpaceStation_Interior/Section_CupolaObservatory/Cupola_SideRail_R_MountA  center=(-1.95, -0.26, -6.32)  size=(0.02, 0.05, 0.05)
+[cupola] SpaceStation_Interior/Section_CupolaObservatory/Cupola_SideRail_R  center=(-1.92, -0.26, -6.80)  size=(0.08, 0.03, 0.99)
+[cupola] SpaceStation_Interior/Section_CupolaObservatory/Cupola_SideRail_L_MountB  center=(1.95, -0.26, -7.28)  size=(0.02, 0.05, 0.05)
+[cupola] SpaceStation_Interior/Section_CupolaObservatory/Cupola_SideRail_L_MountA  center=(1.95, -0.26, -6.32)  size=(0.02, 0.05, 0.05)
+[cupola] SpaceStation_Interior/Section_CupolaObservatory/Cupola_SideRail_L  center=(1.92, -0.26, -6.80)  size=(0.08, 0.03, 0.99)
+[cupola] SpaceStation_Interior/Section_CupolaObservatory/Cupola_SideGlow_R  center=(-1.98, -0.15, -6.80)  size=(0.19, 0.02, 0.97)
+[cupola] SpaceStation_Interior/Section_CupolaObservatory/Cupola_SideGlow_L  center=(1.98, -0.15, -6.80)  size=(0.19, 0.02, 0.97)
+[cupola] SpaceStation_Interior/Section_CupolaObservatory/Cupola_SideGlass_R  center=(-2.02, 0.32, -6.80)  size=(0.32, 0.72, 1.05)
+[cupola] SpaceStation_Interior/Section_CupolaObservatory/Cupola_SideGlass_L  center=(2.02, 0.32, -6.80)  size=(0.32, 0.72, 1.05)
+[cupola] SpaceStation_Interior/Section_CupolaObservatory/Cupola_SideFrame_R  center=(-2.04, 0.32, -6.80)  size=(0.48, 0.93, 1.27)
+[cupola] SpaceStation_Interior/Section_CupolaObservatory/Cupola_SideFrame_L  center=(2.04, 0.32, -6.80)  size=(0.48, 0.93, 1.27)
+[cupola] SpaceStation_Interior/Section_CupolaObservatory/Cupola_CoveLED_R  center=(-1.15, 1.72, -6.65)  size=(0.11, 0.08, 1.95)
+[cupola] SpaceStation_Interior/Section_CupolaObservatory/Cupola_CoveLED_L  center=(1.15, 1.72, -6.65)  size=(0.11, 0.08, 1.95)
+[cupola] SpaceStation_Interior/Section_CupolaObservatory/CrewTablet_MountArm  center=(-1.73, 0.32, -7.41)  size=(0.43, 0.15, 0.12)
+[cupola] SpaceStation_Interior/Section_CupolaObservatory/CrewTablet_Assembly/CrewTablet_Screen  center=(-1.51, 0.25, -7.36)  size=(0.19, 0.20, 0.27)
+[cupola] SpaceStation_Interior/Section_CupolaObservatory/CrewTablet_Assembly/CrewTablet_Body  center=(-1.50, 0.25, -7.35)  size=(0.23, 0.24, 0.32)
+[cabinet] SpaceStation_Interior/Section_CoreLabHall/Station_MainFlightControl/FlightCtrl_Cabinet  center=(-1.94, -0.45, 0.35)  size=(0.34, 2.12, 1.66)
+[cupola] SpaceStation_Interior/Section_CoreLabHall/PortalLabel_ToCupola  center=(0.00, 1.72, -5.08)  size=(1.23, 0.05, 0.01)
+[power] SpaceStation_Interior/Section_CoreLabHall/Conduit_PowerBus_R  center=(-1.99, 1.19, -1.90)  size=(0.03, 0.03, 6.60)
+[power] SpaceStation_Interior/Section_CoreLabHall/Conduit_PowerBus_L  center=(1.99, 1.19, -1.90)  size=(0.03, 0.03, 6.60)
+[plant] SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_ViewWindow  center=(0.00, -0.19, -5.74)  size=(0.23, 0.15, 0.01)
+[plant] SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_Substrate  center=(0.00, -0.25, -5.85)  size=(0.21, 0.03, 0.19)
+[plant] SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_SideGlass_R  center=(-0.12, -0.19, -5.85)  size=(0.01, 0.15, 0.21)
+[plant] SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_SideGlass_L  center=(0.12, -0.19, -5.85)  size=(0.01, 0.15, 0.21)
+[plant] SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_SensorLED_3  center=(-0.06, -0.30, -5.71)  size=(0.02, 0.01, 0.01)
+[plant] SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_SensorLED_2  center=(0.00, -0.30, -5.71)  size=(0.02, 0.01, 0.01)
+[plant] SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_SensorLED_1  center=(0.06, -0.30, -5.71)  size=(0.02, 0.01, 0.01)
+[plant] SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_Seedlings  center=(0.01, -0.18, -5.85)  size=(0.23, 0.12, 0.18)
+[plant] SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_Latch  center=(0.00, -0.12, -5.72)  size=(0.08, 0.04, 0.02)
+[plant] SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_GrowStrip  center=(0.00, -0.11, -5.85)  size=(0.18, 0.01, 0.06)
+[plant] SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_Cover  center=(0.00, -0.10, -5.85)  size=(0.27, 0.03, 0.25)
+[plant] SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_CornerPost_R_F  center=(-0.12, -0.19, -5.74)  size=(0.02, 0.17, 0.02)
+[plant] SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_CornerPost_R_B  center=(-0.12, -0.19, -5.96)  size=(0.02, 0.17, 0.02)
+[plant] SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_CornerPost_L_F  center=(0.12, -0.19, -5.74)  size=(0.02, 0.17, 0.02)
+[plant] SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_CornerPost_L_B  center=(0.12, -0.19, -5.96)  size=(0.02, 0.17, 0.02)
+[plant] SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_CarryHandle  center=(0.00, -0.06, -5.85)  size=(0.12, 0.04, 0.01)
+[plant] SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_BaseTrim  center=(0.00, -0.27, -5.85)  size=(0.25, 0.02, 0.23)
+[plant] SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_BackPanel  center=(0.00, -0.19, -5.96)  size=(0.24, 0.16, 0.02)
+[plant] SpaceStation_Interior/Prop_SpacePlantBox  center=(0.00, -0.30, -5.85)  size=(0.27, 0.07, 0.25)
+[o2] SpaceStation_Interior/Prop_O2Filter/O2Filter_TwistHandle  center=(-0.62, -0.25, -2.35)  size=(0.07, 0.02, 0.14)
+[o2] SpaceStation_Interior/Prop_O2Filter/O2Filter_StatusBand  center=(-0.71, -0.25, -2.35)  size=(0.02, 0.21, 0.21)
+[o2] SpaceStation_Interior/Prop_O2Filter/O2Filter_ProtectiveCage  center=(-0.82, -0.25, -2.35)  size=(0.20, 0.20, 0.20)
+[o2] SpaceStation_Interior/Prop_O2Filter/O2Filter_ORing  center=(-0.94, -0.25, -2.35)  size=(0.02, 0.21, 0.21)
+[o2] SpaceStation_Interior/Prop_O2Filter/O2Filter_MidBand  center=(-0.82, -0.25, -2.35)  size=(0.03, 0.21, 0.21)
+[o2] SpaceStation_Interior/Prop_O2Filter/O2Filter_Cap_Rear  center=(-0.97, -0.25, -2.35)  size=(0.05, 0.21, 0.21)
+[o2] SpaceStation_Interior/Prop_O2Filter/O2Filter_Cap_Front  center=(-0.68, -0.25, -2.35)  size=(0.05, 0.21, 0.21)
+[o2] SpaceStation_Interior/Prop_O2Filter/O2Filter_BayonetLug_4  center=(-0.99, -0.35, -2.35)  size=(0.02, 0.02, 0.02)
+[o2] SpaceStation_Interior/Prop_O2Filter/O2Filter_BayonetLug_3  center=(-0.99, -0.25, -2.25)  size=(0.02, 0.02, 0.02)
+[o2] SpaceStation_Interior/Prop_O2Filter/O2Filter_BayonetLug_2  center=(-0.99, -0.15, -2.35)  size=(0.02, 0.02, 0.02)
+[o2] SpaceStation_Interior/Prop_O2Filter/O2Filter_BayonetLug_1  center=(-0.99, -0.25, -2.45)  size=(0.02, 0.02, 0.02)
+[o2] SpaceStation_Interior/Prop_O2Filter  center=(-0.82, -0.25, -2.35)  size=(0.28, 0.16, 0.16)
+[cupola] SpaceStation_Interior/PortalRing_LabCupola_B  center=(0.00, 0.12, -5.41)  size=(3.32, 3.32, 0.10)
+[cupola] SpaceStation_Interior/PortalRing_LabCupola_A  center=(0.00, 0.12, -5.09)  size=(3.32, 3.32, 0.10)
+[cupola] SpaceStation_Interior/PortalGlow_LabCupola  center=(0.00, 0.12, -5.25)  size=(2.99, 2.99, 0.03)
+[power] SpaceStation_Interior/FootRestraint_Power/FootRestraint_Power_Plate  center=(0.98, -1.53, 0.35)  size=(0.24, 0.01, 0.48)
+[power] SpaceStation_Interior/FootRestraint_Power/FootRestraint_Power_Loop_R_MountB  center=(0.96, -1.52, 0.17)  size=(0.05, 0.02, 0.05)
+[power] SpaceStation_Interior/FootRestraint_Power/FootRestraint_Power_Loop_R_MountA  center=(0.96, -1.52, 0.30)  size=(0.05, 0.02, 0.05)
+[power] SpaceStation_Interior/FootRestraint_Power/FootRestraint_Power_Loop_R  center=(0.96, -1.49, 0.23)  size=(0.02, 0.06, 0.15)
+[power] SpaceStation_Interior/FootRestraint_Power/FootRestraint_Power_Loop_L_MountB  center=(0.96, -1.52, 0.41)  size=(0.05, 0.02, 0.05)
+[power] SpaceStation_Interior/FootRestraint_Power/FootRestraint_Power_Loop_L_MountA  center=(0.96, -1.52, 0.54)  size=(0.05, 0.02, 0.05)
+[power] SpaceStation_Interior/FootRestraint_Power/FootRestraint_Power_Loop_L  center=(0.96, -1.49, 0.47)  size=(0.02, 0.06, 0.15)
+[life] SpaceStation_Interior/FootRestraint_Life/FootRestraint_Life_Plate  center=(-0.98, -1.53, -2.35)  size=(0.24, 0.01, 0.48)
+[life] SpaceStation_Interior/FootRestraint_Life/FootRestraint_Life_Loop_R_MountB  center=(-0.96, -1.52, -2.16)  size=(0.05, 0.02, 0.05)
+[life] SpaceStation_Interior/FootRestraint_Life/FootRestraint_Life_Loop_R_MountA  center=(-0.96, -1.52, -2.29)  size=(0.05, 0.02, 0.05)
+[life] SpaceStation_Interior/FootRestraint_Life/FootRestraint_Life_Loop_R  center=(-0.96, -1.49, -2.23)  size=(0.02, 0.06, 0.15)
+[life] SpaceStation_Interior/FootRestraint_Life/FootRestraint_Life_Loop_L_MountB  center=(-0.96, -1.52, -2.40)  size=(0.05, 0.02, 0.05)
+[life] SpaceStation_Interior/FootRestraint_Life/FootRestraint_Life_Loop_L_MountA  center=(-0.96, -1.52, -2.53)  size=(0.05, 0.02, 0.05)
+[life] SpaceStation_Interior/FootRestraint_Life/FootRestraint_Life_Loop_L  center=(-0.96, -1.49, -2.47)  size=(0.02, 0.06, 0.15)
+[bio] SpaceStation_Interior/FootRestraint_Bio/FootRestraint_Bio_Plate  center=(0.00, -1.53, -5.90)  size=(0.48, 0.01, 0.24)
+[bio] SpaceStation_Interior/FootRestraint_Bio/FootRestraint_Bio_Loop_R_MountB  center=(-0.19, -1.52, -5.88)  size=(0.05, 0.02, 0.05)
+[bio] SpaceStation_Interior/FootRestraint_Bio/FootRestraint_Bio_Loop_R_MountA  center=(-0.06, -1.52, -5.88)  size=(0.05, 0.02, 0.05)
+[bio] SpaceStation_Interior/FootRestraint_Bio/FootRestraint_Bio_Loop_R  center=(-0.12, -1.49, -5.88)  size=(0.15, 0.06, 0.02)
+[bio] SpaceStation_Interior/FootRestraint_Bio/FootRestraint_Bio_Loop_L_MountB  center=(0.06, -1.52, -5.88)  size=(0.05, 0.02, 0.05)
+[bio] SpaceStation_Interior/FootRestraint_Bio/FootRestraint_Bio_Loop_L_MountA  center=(0.19, -1.52, -5.88)  size=(0.05, 0.02, 0.05)
+[bio] SpaceStation_Interior/FootRestraint_Bio/FootRestraint_Bio_Loop_L  center=(0.12, -1.49, -5.88)  size=(0.15, 0.06, 0.02)
+[earth] SpaceStation_Interior/Exterior_Earth/Exterior_Earth_Atmosphere  center=(0.00, -4.35, -23.00)  size=(15.70, 15.70, 15.70)
+[earth] SpaceStation_Interior/Exterior_Earth  center=(0.00, -4.35, -23.00)  size=(15.20, 15.20, 15.20)
+[rack] SpaceStation_Interior/EVA_AirlockBay_Root/EVA_SuitRack  center=(1.16, -0.52, 7.54)  size=(0.85, 2.05, 0.85)
+[airlock] SpaceStation_Interior/EVA_AirlockBay_Root/EVA_Suit_Display  center=(1.22, -0.62, 7.42)  size=(1.06, 1.79, 1.05)
+[airlock] SpaceStation_Interior/EVA_AirlockBay_Root/EVA_Helmet_Prop/EVA_Helmet_GoldVisor  center=(1.14, 0.47, 7.50)  size=(0.39, 0.24, 0.39)
+[airlock] SpaceStation_Interior/EVA_AirlockBay_Root/EVA_Helmet_Prop  center=(1.20, 0.38, 7.44)  size=(0.58, 0.39, 0.58)
+[airlock] SpaceStation_Interior/EVA_AirlockBay_Root/EVA_AirlockConsole/EVA_Btn_Repressurize  center=(-1.11, -0.14, 7.57)  size=(0.16, 0.09, 0.16)
+[airlock] SpaceStation_Interior/EVA_AirlockBay_Root/EVA_AirlockConsole/EVA_Btn_QuickEVA  center=(-0.99, -0.14, 7.46)  size=(0.16, 0.09, 0.16)
+[airlock] SpaceStation_Interior/EVA_AirlockBay_Root/EVA_AirlockConsole/EVA_Btn_Depressurize  center=(-1.22, -0.14, 7.68)  size=(0.16, 0.09, 0.16)
+[airlock] SpaceStation_Interior/EVA_AirlockBay_Root/EVA_AirlockConsole  center=(-1.22, -0.79, 7.45)  size=(0.77, 1.51, 0.76)
+[airlock] SpaceStation_Interior/EVA_AirlockBay_Root/EVA_Airlock_Ladder  center=(0.00, 1.25, 7.66)  size=(1.17, 0.69, 0.80)
+[cupola] SpaceStation_Interior/Deck_PortalHazard_R_LabCupola  center=(-0.58, -1.54, -5.25)  size=(0.44, 0.01, 0.09)
+[cupola] SpaceStation_Interior/Deck_PortalHazard_L_LabCupola  center=(0.58, -1.54, -5.25)  size=(0.44, 0.01, 0.09)
+[cupola] SpaceStation_Interior/Bulkhead_Portal_LabCupola  center=(0.00, 0.12, -5.25)  size=(5.26, 5.26, 0.30)

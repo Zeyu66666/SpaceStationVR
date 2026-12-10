@@ -9,4 +9,5 @@ EditorBuildSettings:
     path: Assets/_Project/Scenes/MainStation.unity
     guid: f74771693dbe9344498a8c3b6a028935
   m_configObjects:
+    Unity.XR.PXR.Settings: {fileID: 11400000, guid: a374a14834486eb488981b62d848907d, type: 2}
     com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 50858fcb13a087641af8f9180f66b9bb, type: 2}
