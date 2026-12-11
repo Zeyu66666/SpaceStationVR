@@ -104,10 +104,13 @@ namespace SpaceStationVR.Integration.EditorTools
             // 4. 给真实地板 Cabin_Floor 配置 MeshCollider + TeleportationArea
             ConfigureCabinFloorTeleport(interior.transform, teleportProvider);
 
-            // 5. 为 3 个真实失重道具挂载物理与抓取
-            WireProp(interior.transform, "Prop_BatteryCell", "BatteryCell_Grab_Attach", "PowerPart", xrManager);
-            WireProp(interior.transform, "Prop_O2Filter", "O2Filter_Grab_Attach", "LifePart", xrManager);
-            WireProp(interior.transform, "Prop_SpacePlantBox", "SpacePlantBox_Grab_Attach", "BioPart", xrManager);
+            // 5. 为 3 个真实失重道具挂载物理与抓取（悬空于舱室中上层空间，错开各自插槽增强 3D 失重探索感）
+            WireProp(interior.transform, "Prop_BatteryCell", "BatteryCell_Grab_Attach", "PowerPart", xrManager,
+                new Vector3(-0.45f, 0.72f, -1.15f), Quaternion.Euler(14f, 38f, -11f));
+            WireProp(interior.transform, "Prop_O2Filter", "O2Filter_Grab_Attach", "LifePart", xrManager,
+                new Vector3(0.55f, 0.88f, 1.05f), Quaternion.Euler(-16f, -42f, 12f));
+            WireProp(interior.transform, "Prop_SpacePlantBox", "SpacePlantBox_Grab_Attach", "BioPart", xrManager,
+                new Vector3(-0.48f, 0.58f, -5.85f), Quaternion.Euler(11f, 24f, 15f));
 
             // 6. 为 3 个真实工位配置插槽、按钮与 RepairStation
             var powerStation = WireStation(
@@ -155,6 +158,18 @@ namespace SpaceStationVR.Integration.EditorTools
             var audioGo = InstantiateSystemPrefab(AudioPrefabPath, "StationAudioManager", systemsRoot.transform,
                 Vector3.zero, Quaternion.identity);
             var audioMgr = audioGo.GetComponent<StationAudioManager>();
+            EnsureAndBindStationAudioClips(audioMgr, systemsRoot.transform);
+
+            // 8b. 舱内隐形防穿墙边界 + 失重零件防撞飞守卫 + 20 根蓝色扶手 3D 微重力悬浮系统 + 环控微尘粒子
+            var boundariesGo = BuildCabinBoundaryColliders(systemsRoot.transform);
+            var containment = systemsRoot.AddComponent<StationPropContainment>();
+            containment.Bind(rig.transform, boundariesGo.transform);
+
+            var interiorHandrails = WireInteriorHandrails(interior.transform, xrManager);
+            var microGrav = systemsRoot.AddComponent<StationMicroGravityPlayer>();
+            microGrav.Bind(rig.transform, vrMainCamera.transform.parent, interior, interiorHandrails);
+
+            BuildCabinAirMotes(systemsRoot.transform);
 
             var perf = systemsRoot.AddComponent<StationPerformanceSettings>();
             perf.targetFrameRate = 72;
@@ -521,13 +536,19 @@ namespace SpaceStationVR.Integration.EditorTools
             string propName,
             string attachChildName,
             string layerName,
-            XRInteractionManager xrManager)
+            XRInteractionManager xrManager,
+            Vector3 elevatedWorldPos,
+            Quaternion elevatedWorldRot)
         {
             var propTf = FindDescendant(interiorRoot, propName);
             if (propTf == null)
             {
                 throw new InvalidOperationException("找不到失重道具节点：" + propName);
             }
+
+            // 悬空于舱室中上层自由空间，模拟真实失重散落漂浮
+            propTf.SetPositionAndRotation(elevatedWorldPos, elevatedWorldRot);
+            MarkDirty(propTf);
 
             var attachTf = FindDescendant(propTf, attachChildName);
             if (attachTf == null)
@@ -1241,6 +1262,398 @@ namespace SpaceStationVR.Integration.EditorTools
         {
             float n = Mathf.Sin(x * 127.1f + y * 311.7f + z * 74.7f) * 43758.5453123f;
             return n - Mathf.Floor(n);
+        }
+
+        // ------------------------------------------------------------------
+        // 真实空间站沉浸增强：舱内防穿墙边界、20 根扶手交互、7 组空间站声景、微重力微尘
+        // ------------------------------------------------------------------
+
+        private static GameObject BuildCabinBoundaryColliders(Transform parent)
+        {
+            var root = new GameObject("Cabin_BoundaryColliders");
+            root.transform.SetParent(parent, false);
+            root.layer = 2; // Ignore Raycast：拦截刚体防穿墙，绝不挡住 VR 瞬移射线与鼠标点击
+
+            var pMat = new PhysicMaterial("CabinBoundary_LowBounce")
+            {
+                bounciness = 0.25f,
+                dynamicFriction = 0.08f,
+                staticFriction = 0.08f,
+                bounceCombine = PhysicMaterialCombine.Minimum,
+                frictionCombine = PhysicMaterialCombine.Minimum
+            };
+
+            void AddWall(string wallName, Vector3 center, Vector3 size)
+            {
+                var go = new GameObject(wallName);
+                go.layer = 2;
+                go.transform.SetParent(root.transform, false);
+                go.transform.position = center;
+                var box = go.AddComponent<BoxCollider>();
+                box.size = size;
+                box.sharedMaterial = pMat;
+            }
+
+            // 左右舱壁、顶棚与前后舱壁，将飘飞零件柔和兜在四舱内部
+            AddWall("Wall_Port", new Vector3(-1.72f, 0.20f, 1.0f), new Vector3(0.24f, 4.2f, 18.6f));
+            AddWall("Wall_Starboard", new Vector3(1.72f, 0.20f, 1.0f), new Vector3(0.24f, 4.2f, 18.6f));
+            AddWall("Wall_Ceiling", new Vector3(0.0f, 1.88f, 1.0f), new Vector3(3.8f, 0.24f, 18.6f));
+            AddWall("Wall_Aft", new Vector3(0.0f, 0.20f, 9.75f), new Vector3(3.6f, 4.2f, 0.24f));
+            AddWall("Wall_ForwardCupola", new Vector3(0.0f, 0.20f, -7.75f), new Vector3(3.6f, 4.2f, 0.24f));
+
+            return root;
+        }
+
+        private static List<StationInteriorHandrail> WireInteriorHandrails(Transform interiorRoot, XRInteractionManager xrManager)
+        {
+            var result = new List<StationInteriorHandrail>();
+            int defaultMask = InteractionLayerMask.GetMask("Default");
+            if (defaultMask == 0) defaultMask = 1;
+
+            foreach (var tr in interiorRoot.GetComponentsInChildren<Transform>(true))
+            {
+                if (tr == null) continue;
+                if (!tr.name.StartsWith("Handrail_", StringComparison.Ordinal)) continue;
+                if (tr.name.IndexOf("Mount", StringComparison.OrdinalIgnoreCase) >= 0) continue;
+                if (tr.GetComponentInChildren<Renderer>(true) == null) continue;
+
+                var boxes = tr.GetComponents<BoxCollider>();
+                BoxCollider box = boxes.Length > 0 ? boxes[0] : tr.gameObject.AddComponent<BoxCollider>();
+                for (int i = 1; i < boxes.Length; i++) UnityEngine.Object.DestroyImmediate(boxes[i]);
+                FitBoxColliderToRenderers(tr, box, minWorldSize: 0.14f);
+                box.isTrigger = true; // Trigger 避免阻挡失重零件，同时支持 XR/鼠标精准点选抓拉
+                MarkDirty(box);
+
+                var simple = tr.GetComponent<XRSimpleInteractable>();
+                if (simple == null) simple = tr.gameObject.AddComponent<XRSimpleInteractable>();
+                simple.interactionManager = xrManager;
+                simple.interactionLayers = defaultMask;
+                simple.colliders.Clear();
+                simple.colliders.Add(box);
+                MarkDirty(simple);
+
+                var rail = tr.GetComponent<StationInteriorHandrail>();
+                if (rail == null) rail = tr.gameObject.AddComponent<StationInteriorHandrail>();
+                string label = tr.name.Contains("Ceil") ? "顶棚天和扶手" :
+                               tr.name.Contains("Rib") ? "核心大厅舱壁扶手" : "穹顶通道扶手";
+                rail.Bind(simple, label);
+                MarkDirty(rail);
+
+                result.Add(rail);
+            }
+
+            return result;
+        }
+
+        private static void BuildCabinAirMotes(Transform parent)
+        {
+            const string matPath = "Assets/_Project/Integration/Materials/Mat_CabinAirMotes.mat";
+            Directory.CreateDirectory(Path.GetDirectoryName(matPath));
+
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            if (mat == null)
+            {
+                Shader sh = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+                if (sh == null) sh = Shader.Find("Particles/Standard Unlit");
+                mat = new Material(sh);
+                AssetDatabase.CreateAsset(mat, matPath);
+            }
+
+            // 严格配置透明叠加混合态，确保微尘渲染为柔和圆点而非硬边方块
+            mat.SetFloat("_Surface", 1f);
+            mat.SetFloat("_Blend", 1f); // Additive
+            mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            mat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.One);
+            mat.SetFloat("_ZWrite", 0f);
+            mat.SetFloat("_AlphaClip", 0f);
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mat.SetOverrideTag("RenderType", "Transparent");
+            mat.renderQueue = 3000;
+            mat.SetColor("_BaseColor", new Color(0.75f, 0.90f, 1f, 0.30f));
+            var circleTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/VFX_Audio/Textures/VFX_SoftCircle.png");
+            if (circleTex != null) mat.SetTexture("_BaseMap", circleTex);
+            EditorUtility.SetDirty(mat);
+
+            var go = new GameObject("VFX_CabinAirMotes");
+            go.transform.SetParent(parent, false);
+            go.transform.position = new Vector3(0f, 0.15f, 0.6f);
+
+            var ps = go.AddComponent<ParticleSystem>();
+            var main = ps.main;
+            main.loop = true;
+            main.prewarm = true;
+            main.startLifetime = new ParticleSystem.MinMaxCurve(5.5f, 9.0f);
+            main.startSpeed = new ParticleSystem.MinMaxCurve(0.015f, 0.045f);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.008f, 0.018f);
+            main.startColor = new ParticleSystem.MinMaxGradient(
+                new Color(0.70f, 0.88f, 1.0f, 0.20f),
+                new Color(1.0f, 0.96f, 0.86f, 0.28f));
+            main.maxParticles = 64;
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+
+            var emission = ps.emission;
+            emission.enabled = true;
+            emission.rateOverTime = 9f;
+
+            var shape = ps.shape;
+            shape.enabled = true;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = new Vector3(2.5f, 2.6f, 15.5f);
+
+            var vel = ps.velocityOverLifetime;
+            vel.enabled = true;
+            vel.space = ParticleSystemSimulationSpace.World;
+            vel.x = new ParticleSystem.MinMaxCurve(-0.012f, 0.012f);
+            vel.y = new ParticleSystem.MinMaxCurve(-0.008f, 0.010f);
+            vel.z = new ParticleSystem.MinMaxCurve(-0.035f, -0.010f); // 模拟天和环控系统轻微轴向层流通风
+
+            var colOverLife = ps.colorOverLifetime;
+            colOverLife.enabled = true;
+            var grad = new Gradient();
+            grad.SetKeys(
+                new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) },
+                new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, 0.2f), new GradientAlphaKey(1f, 0.8f), new GradientAlphaKey(0f, 1f) });
+            colOverLife.color = grad;
+
+            var pr = go.GetComponent<ParticleSystemRenderer>();
+            if (pr != null)
+            {
+                pr.sharedMaterial = mat;
+                pr.renderMode = ParticleSystemRenderMode.Billboard;
+            }
+        }
+
+        private static void EnsureAndBindStationAudioClips(StationAudioManager audioMgr, Transform systemsRoot)
+        {
+            const string audioDir = "Assets/_Project/Integration/Audio";
+            Directory.CreateDirectory(audioDir);
+
+            string humPath = audioDir + "/Station_ECLSS_Hum.wav";
+            string alertPath = audioDir + "/Station_AlertLoop.wav";
+            string snapPath = audioDir + "/Station_SocketSnap.wav";
+            string btnPath = audioDir + "/Station_ButtonClick.wav";
+            string onlinePath = audioDir + "/Station_SystemOnline.wav";
+            string shutterPath = audioDir + "/Station_ShutterOpen.wav";
+            string bgmPath = audioDir + "/Station_SpaceBGM.wav";
+
+            WriteWavIfMissing(humPath, SynthCabinEclssHum(4.0f));
+            WriteWavIfMissing(alertPath, SynthStationAlert(2.4f));
+            WriteWavIfMissing(snapPath, SynthSocketSnap(0.22f));
+            WriteWavIfMissing(btnPath, SynthButtonClick(0.11f));
+            WriteWavIfMissing(onlinePath, SynthSystemOnline(0.75f));
+            WriteWavIfMissing(shutterPath, SynthShutterMotor(2.4f));
+            WriteWavIfMissing(bgmPath, SynthSpaceAmbientPad(6.0f));
+
+            AssetDatabase.Refresh();
+
+            var humClip = AssetDatabase.LoadAssetAtPath<AudioClip>(humPath);
+            var alertClip = AssetDatabase.LoadAssetAtPath<AudioClip>(alertPath);
+            var snapClip = AssetDatabase.LoadAssetAtPath<AudioClip>(snapPath);
+            var btnClip = AssetDatabase.LoadAssetAtPath<AudioClip>(btnPath);
+            var onlineClip = AssetDatabase.LoadAssetAtPath<AudioClip>(onlinePath);
+            var shutterClip = AssetDatabase.LoadAssetAtPath<AudioClip>(shutterPath);
+            var bgmClip = AssetDatabase.LoadAssetAtPath<AudioClip>(bgmPath);
+
+            if (audioMgr != null)
+            {
+                audioMgr.alertLoop = alertClip;
+                audioMgr.socketSnap = snapClip;
+                audioMgr.buttonClick = btnClip;
+                audioMgr.systemOnline = onlineClip;
+                audioMgr.shutterOpen = shutterClip;
+                audioMgr.spaceBGM = bgmClip;
+                audioMgr.alertVolume = 0.24f;
+                audioMgr.bgmVolume = 0.30f;
+                audioMgr.sfxVolume = 0.72f;
+                MarkDirty(audioMgr);
+            }
+
+            // 真实空间站常驻环控生保风机低频嗡鸣（出舱进入真空时会被 EVAAudioAtmosphere 自动渐弱至绝对静音）
+            var humGo = new GameObject("AudioSource_CabinECLSSHum");
+            humGo.transform.SetParent(systemsRoot, false);
+            var humSrc = humGo.AddComponent<AudioSource>();
+            humSrc.clip = humClip;
+            humSrc.loop = true;
+            humSrc.playOnAwake = true;
+            humSrc.spatialBlend = 0f;
+            humSrc.volume = 0.22f;
+            MarkDirty(humSrc);
+        }
+
+        private static void WriteWavIfMissing(string assetPath, float[] samples)
+        {
+            string fullPath = Path.GetFullPath(assetPath);
+            if (File.Exists(fullPath)) return;
+
+            const int sampleRate = 22050;
+            using (var fs = new FileStream(fullPath, FileMode.Create, FileAccess.Write))
+            using (var bw = new BinaryWriter(fs))
+            {
+                int dataLen = samples.Length * 2;
+                bw.Write(System.Text.Encoding.ASCII.GetBytes("RIFF"));
+                bw.Write(36 + dataLen);
+                bw.Write(System.Text.Encoding.ASCII.GetBytes("WAVE"));
+                bw.Write(System.Text.Encoding.ASCII.GetBytes("fmt "));
+                bw.Write(16);
+                bw.Write((short)1);
+                bw.Write((short)1);
+                bw.Write(sampleRate);
+                bw.Write(sampleRate * 2);
+                bw.Write((short)2);
+                bw.Write((short)16);
+                bw.Write(System.Text.Encoding.ASCII.GetBytes("data"));
+                bw.Write(dataLen);
+
+                for (int i = 0; i < samples.Length; i++)
+                {
+                    short pcm = (short)Mathf.Clamp(Mathf.RoundToInt(samples[i] * 32767f), -32768, 32767);
+                    bw.Write(pcm);
+                }
+            }
+        }
+
+        private static float[] SynthCabinEclssHum(float seconds)
+        {
+            const int sr = 22050;
+            int n = Mathf.RoundToInt(seconds * sr);
+            var s = new float[n];
+            var rng = new System.Random(101);
+            float lp = 0f;
+            float lp2 = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)sr;
+                // 整数周期频率确保 4.0s 无缝循环
+                float hum = Mathf.Sin(2f * Mathf.PI * 58f * t) * 0.24f
+                          + Mathf.Sin(2f * Mathf.PI * 116f * t) * 0.11f
+                          + Mathf.Sin(2f * Mathf.PI * 174f * t) * 0.04f;
+                float white = (float)(rng.NextDouble() * 2.0 - 1.0);
+                lp = lp * 0.94f + white * 0.06f;
+                lp2 = lp2 * 0.88f + lp * 0.12f;
+                float mod = 0.92f + 0.08f * Mathf.Sin(2f * Mathf.PI * 0.25f * t);
+                s[i] = Mathf.Clamp((hum + lp2 * 0.45f) * 0.42f * mod, -0.9f, 0.9f);
+            }
+            // 首尾 30ms 交叉平滑消除循环接缝
+            int xf = Mathf.Min(660, n / 8);
+            for (int i = 0; i < xf; i++)
+            {
+                float a = i / (float)xf;
+                s[i] = Mathf.Lerp(s[n - xf + i], s[i], a);
+            }
+            return s;
+        }
+
+        private static float[] SynthStationAlert(float seconds)
+        {
+            const int sr = 22050;
+            int n = Mathf.RoundToInt(seconds * sr);
+            var s = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)sr;
+                float env = 0f;
+                float freq = 420f;
+                if (t < 0.22f) { env = Mathf.Sin(Mathf.PI * t / 0.22f); freq = 440f; }
+                else if (t >= 0.30f && t < 0.52f) { env = Mathf.Sin(Mathf.PI * (t - 0.30f) / 0.22f); freq = 350f; }
+                float wave = Mathf.Sin(2f * Mathf.PI * freq * t) * 0.7f + Mathf.Sin(2f * Mathf.PI * freq * 2f * t) * 0.15f;
+                s[i] = wave * env * 0.38f;
+            }
+            return s;
+        }
+
+        private static float[] SynthSocketSnap(float seconds)
+        {
+            const int sr = 22050;
+            int n = Mathf.RoundToInt(seconds * sr);
+            var s = new float[n];
+            var rng = new System.Random(202);
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)sr;
+                float click1 = Mathf.Exp(-t * 48f) * (Mathf.Sin(2f * Mathf.PI * 780f * t) * 0.6f + (float)(rng.NextDouble() * 2 - 1) * 0.25f);
+                float click2 = t > 0.055f ? Mathf.Exp(-(t - 0.055f) * 35f) * Mathf.Sin(2f * Mathf.PI * 1180f * (t - 0.055f)) * 0.55f : 0f;
+                s[i] = Mathf.Clamp((click1 + click2) * 0.75f, -0.95f, 0.95f);
+            }
+            return s;
+        }
+
+        private static float[] SynthButtonClick(float seconds)
+        {
+            const int sr = 22050;
+            int n = Mathf.RoundToInt(seconds * sr);
+            var s = new float[n];
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)sr;
+                float env = Mathf.Exp(-t * 55f);
+                s[i] = (Mathf.Sin(2f * Mathf.PI * 920f * t) * 0.6f + Mathf.Sin(2f * Mathf.PI * 1420f * t) * 0.35f) * env * 0.65f;
+            }
+            return s;
+        }
+
+        private static float[] SynthSystemOnline(float seconds)
+        {
+            const int sr = 22050;
+            int n = Mathf.RoundToInt(seconds * sr);
+            var s = new float[n];
+            float[] notes = { 523.25f, 659.25f, 783.99f };
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)sr;
+                float sum = 0f;
+                for (int k = 0; k < notes.Length; k++)
+                {
+                    float start = k * 0.14f;
+                    if (t >= start)
+                    {
+                        float lt = t - start;
+                        float env = Mathf.Min(1f, lt / 0.015f) * Mathf.Exp(-lt * 4.5f);
+                        sum += (Mathf.Sin(2f * Mathf.PI * notes[k] * lt) * 0.75f + Mathf.Sin(2f * Mathf.PI * notes[k] * 2f * lt) * 0.18f) * env;
+                    }
+                }
+                s[i] = Mathf.Clamp(sum * 0.32f, -0.9f, 0.9f);
+            }
+            return s;
+        }
+
+        private static float[] SynthShutterMotor(float seconds)
+        {
+            const int sr = 22050;
+            int n = Mathf.RoundToInt(seconds * sr);
+            var s = new float[n];
+            var rng = new System.Random(303);
+            float lp = 0f;
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)sr;
+                float env = Mathf.Clamp01(t / 0.25f) * Mathf.Clamp01((seconds - t) / 0.35f);
+                float pitch = 95f + 22f * Mathf.Sin(Mathf.PI * t / seconds);
+                float motor = Mathf.Sin(2f * Mathf.PI * pitch * t) * 0.35f + Mathf.Sin(2f * Mathf.PI * pitch * 2.02f * t) * 0.18f;
+                lp = lp * 0.90f + (float)(rng.NextDouble() * 2 - 1) * 0.10f;
+                s[i] = (motor + lp * 0.25f) * env * 0.50f;
+            }
+            return s;
+        }
+
+        private static float[] SynthSpaceAmbientPad(float seconds)
+        {
+            const int sr = 22050;
+            int n = Mathf.RoundToInt(seconds * sr);
+            var s = new float[n];
+            // 整数倍循环周期，构造温暖空灵的太空 Cmaj9 和弦
+            float[] freqs = { 131f, 196f, 247f, 294f, 330f };
+            for (int i = 0; i < n; i++)
+            {
+                float t = i / (float)sr;
+                float sum = 0f;
+                for (int k = 0; k < freqs.Length; k++)
+                {
+                    float slow = 0.72f + 0.28f * Mathf.Sin(2f * Mathf.PI * ((k + 1) / seconds) * t);
+                    sum += Mathf.Sin(2f * Mathf.PI * freqs[k] * t) * (0.20f / (1f + k * 0.2f)) * slow;
+                }
+                s[i] = Mathf.Clamp(sum * 0.75f, -0.85f, 0.85f);
+            }
+            return s;
         }
     }
 }
