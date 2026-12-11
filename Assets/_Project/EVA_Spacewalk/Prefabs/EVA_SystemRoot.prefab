@@ -5160,10 +5160,11 @@ MonoBehaviour:
   audioAtmosphere: {fileID: 3021419466866127032}
   mouseSensitivity: 0.18
   arrowTurnSpeed: 85
-  indoorMoveSpeed: 2.4
+  indoorMoveSpeed: 2
   exteriorDriftSpeed: 1.4
-  sprintMultiplier: 1.65
+  sprintMultiplier: 1.6
   interactMaxDistance: 26
+  propGrabMaxDistance: 6.5
   desktopEyeHeight: 1.36144
 --- !u!120 &3605060386925279604
 LineRenderer:

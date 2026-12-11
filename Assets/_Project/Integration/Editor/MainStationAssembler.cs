@@ -143,12 +143,12 @@ namespace SpaceStationVR.Integration.EditorTools
             var systemsRoot = RecreateCleanRoot("Station_Systems");
 
             var sparks = InstantiateSystemPrefab(SparksPrefabPath, "VFX_PowerSparks", systemsRoot.transform,
-                new Vector3(1.58f, -0.40f, 0.60f), Quaternion.identity);
+                new Vector3(1.44f, -0.36f, 0.58f), Quaternion.Euler(0f, -90f, 0f));
             var sparksCtl = sparks.GetComponent<VfxStateController>();
 
             var bubbles = InstantiateSystemPrefab(BubblesPrefabPath, "VFX_OxygenBubbles", systemsRoot.transform,
-                new Vector3(-1.38f, -0.78f, -2.91f), Quaternion.identity);
-            FitBubblesToTube(bubbles);
+                new Vector3(-1.38f, -0.78f, -2.91f), Quaternion.Euler(-90f, 0f, 0f));
+            FitBubblesToTube(bubbles, interior.transform);
             var bubblesCtl = bubbles.GetComponent<VfxStateController>();
 
             var grow = InstantiateSystemPrefab(GrowPrefabPath, "VFX_BioGrowLight", systemsRoot.transform,
@@ -172,14 +172,19 @@ namespace SpaceStationVR.Integration.EditorTools
             BuildCabinAirMotes(systemsRoot.transform);
 
             var perf = systemsRoot.AddComponent<StationPerformanceSettings>();
-            perf.targetFrameRate = 72;
+            // PCVR 博物馆旗舰画质优先（不限制 PC 帧数上限；Android 一体机由 StationQualityProfile 自动兜底回落 72Hz）
+            perf.targetFrameRate = -1;
             perf.disableVSync = true;
-            perf.shadowDistance = 18f;
-            perf.pixelLightCount = 1;
-            perf.eyeTextureResolutionScale = 1f;
+            perf.shadowDistance = 60f;
+            perf.pixelLightCount = 8;
+            perf.eyeTextureResolutionScale = 1.25f;
             perf.useOcclusionMesh = true;
             perf.neverSleep = true;
             perf.applyOnAwake = true;
+
+            systemsRoot.AddComponent<StationQualityProfile>();
+            var screenDriver = systemsRoot.AddComponent<StationTelemetryScreenDriver>();
+            screenDriver.BakeScreenSlotsInEditor();
 
             var bridge = systemsRoot.AddComponent<StationAudioBridge>();
             bridge.Bind(
@@ -211,6 +216,9 @@ namespace SpaceStationVR.Integration.EditorTools
             // 10. 绑定 StationMissionManager 的 5 个持久化 UnityEvent
             WireMissionEvents(mission, sparksCtl, bubblesCtl, growCtl, audioMgr, earthRotator);
             MarkDirty(mission);
+
+            // 11. 同步博物馆展陈级色温补光、全舱 LightProbeGroup 与 5 枚反射探针（复用已烘焙 cubemap）
+            MuseumVisualUpgrader.SetupMuseumLightingAndProbesInOpenScene(isMainStation: true, bakeProbes: false);
 
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene))
@@ -764,6 +772,13 @@ namespace SpaceStationVR.Integration.EditorTools
                 }
             }
 
+            // 润色主场景全息终端实例的面板玻璃质感与防重影守卫（不修改成员 C 预制体/脚本）
+            StyleHoloTerminalGlassInstance(terminal.transform);
+            if (terminal.GetComponent<StationHoloTerminalPolish>() == null)
+            {
+                terminal.AddComponent<StationHoloTerminalPolish>();
+            }
+
             var canvas = terminal.GetComponent<Canvas>();
             if (canvas == null)
             {
@@ -811,6 +826,49 @@ namespace SpaceStationVR.Integration.EditorTools
             manager.SetShutters(topSetup, bottomSetup);
             MarkDirty(manager);
             return manager;
+        }
+
+        /// <summary>
+        /// 仅在 MainStation 场景实例上把成员 C 的全息终端润色为深海半透明玻璃 + 发光青边框
+        /// （原 Border 子节点为实心青块且在父级之上绘制，替换为空心 9-Slice 边框精灵即可立刻恢复高对比可读性）。
+        /// </summary>
+        private static void StyleHoloTerminalGlassInstance(Transform terminalRoot)
+        {
+            if (terminalRoot == null) return;
+            var borderSprite = AssetDatabase.LoadAssetAtPath<Sprite>(MuseumPBRTextureGenerator.HoloBorderSpritePath);
+
+            foreach (var img in terminalRoot.GetComponentsInChildren<UnityEngine.UI.Image>(true))
+            {
+                if (img == null) continue;
+                string n = img.gameObject.name;
+                if (n == "Border")
+                {
+                    if (borderSprite != null)
+                    {
+                        img.sprite = borderSprite;
+                        img.type = UnityEngine.UI.Image.Type.Sliced;
+                        img.fillCenter = false;
+                        img.color = new Color(0.24f, 0.88f, 1.0f, 0.92f);
+                    }
+                    else
+                    {
+                        img.color = new Color(0.24f, 0.88f, 1.0f, 0.08f);
+                    }
+                    MarkDirty(img);
+                }
+                else if (n.StartsWith("Panel_", StringComparison.Ordinal))
+                {
+                    // 结算页叠在 HUD 上方时采用更高不透明度，避免底层绿色文字透字干扰
+                    float alpha = (n == "Panel_Result" || n.StartsWith("Panel_Science", StringComparison.Ordinal)) ? 0.96f : 0.86f;
+                    img.color = new Color(0.014f, 0.048f, 0.098f, alpha);
+                    MarkDirty(img);
+                }
+                else if (n.StartsWith("Btn_", StringComparison.Ordinal))
+                {
+                    img.color = new Color(0.06f, 0.36f, 0.62f, 0.92f);
+                    MarkDirty(img);
+                }
+            }
         }
 
         private static void WireMissionEvents(
@@ -880,18 +938,72 @@ namespace SpaceStationVR.Integration.EditorTools
             return go;
         }
 
-        private static void FitBubblesToTube(GameObject bubbles)
+        private static void FitBubblesToTube(GameObject bubbles, Transform interiorRoot)
         {
+            // 自动定位环控生保工位真实玻璃柱（Mat_Glass_Tube）的精确三维包围盒，
+            // 并沿 -90° X 旋转粒子系统使 Box 发射方向(+Z)竖直向上，确保气泡 100% 在玻璃柱内部垂直上浮！
+            Renderer tubeRenderer = null;
+            if (interiorRoot != null)
+            {
+                var lifeStation = FindDescendant(interiorRoot, "Station_LifeSupport");
+                Transform searchRoot = lifeStation != null ? lifeStation : interiorRoot;
+                foreach (var r in searchRoot.GetComponentsInChildren<Renderer>(true))
+                {
+                    if (r == null) continue;
+                    var mats = r.sharedMaterials;
+                    if (mats == null) continue;
+                    for (int i = 0; i < mats.Length; i++)
+                    {
+                        if (mats[i] != null && mats[i].name.StartsWith("Mat_Glass_Tube", StringComparison.Ordinal))
+                        {
+                            tubeRenderer = r;
+                            break;
+                        }
+                    }
+                    if (tubeRenderer != null) break;
+                }
+            }
+
+            float tubeRadius = 0.075f;
+            float tubeHeight = 0.88f;
+            if (tubeRenderer != null)
+            {
+                Bounds b = tubeRenderer.bounds;
+                bubbles.transform.position = new Vector3(b.center.x, b.min.y + 0.06f, b.center.z);
+                bubbles.transform.rotation = Quaternion.Euler(-90f, 0f, 0f);
+                tubeRadius = Mathf.Clamp(Mathf.Min(b.extents.x, b.extents.z) * 0.58f, 0.04f, 0.14f);
+                tubeHeight = Mathf.Clamp(b.size.y * 0.84f, 0.45f, 1.40f);
+            }
+            else
+            {
+                bubbles.transform.rotation = Quaternion.Euler(-90f, 0f, 0f);
+            }
+
             var ps = bubbles.GetComponent<ParticleSystem>();
             if (ps == null) return;
 
             var shape = ps.shape;
-            shape.scale = new Vector3(0.18f, 0.005f, 0.18f);
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.angle = 0f;
+            shape.radius = tubeRadius;
+            shape.radiusThickness = 0.85f;
+            shape.scale = Vector3.one;
 
+            float speedMin = 0.26f;
+            float speedMax = 0.32f;
+            float maxSafeLife = Mathf.Clamp((tubeHeight * 0.78f) / speedMax, 0.8f, 2.2f);
+            float minSafeLife = maxSafeLife * 0.72f;
             var main = ps.main;
-            main.startSpeed = new ParticleSystem.MinMaxCurve(0.18f, 0.34f);
-            main.startSize = new ParticleSystem.MinMaxCurve(0.012f, 0.028f);
+            main.gravityModifier = 0f;
+            main.startSpeed = new ParticleSystem.MinMaxCurve(speedMin, speedMax);
+            main.startLifetime = new ParticleSystem.MinMaxCurve(minSafeLife, maxSafeLife);
+            main.startSize = new ParticleSystem.MinMaxCurve(0.014f, 0.028f);
+
+            var emission = ps.emission;
+            emission.rateOverTime = 28f;
+
             EditorUtility.SetDirty(ps);
+            EditorUtility.SetDirty(bubbles.transform);
         }
 
         private static void FitBoxColliderToRenderers(Transform target, BoxCollider box, float minWorldSize)
@@ -1351,27 +1463,22 @@ namespace SpaceStationVR.Integration.EditorTools
             Directory.CreateDirectory(Path.GetDirectoryName(matPath));
 
             var mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            Shader moteSh = Shader.Find("StarInspector/CabinAirMote");
+            if (moteSh == null) moteSh = Shader.Find("Universal Render Pipeline/Particles/Unlit");
             if (mat == null)
             {
-                Shader sh = Shader.Find("Universal Render Pipeline/Particles/Unlit");
-                if (sh == null) sh = Shader.Find("Particles/Standard Unlit");
-                mat = new Material(sh);
+                mat = new Material(moteSh);
                 AssetDatabase.CreateAsset(mat, matPath);
             }
+            else if (moteSh != null && mat.shader != moteSh)
+            {
+                mat.shader = moteSh;
+            }
 
-            // 严格配置透明叠加混合态，确保微尘渲染为柔和圆点而非硬边方块
-            mat.SetFloat("_Surface", 1f);
-            mat.SetFloat("_Blend", 1f); // Additive
-            mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
-            mat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.One);
-            mat.SetFloat("_ZWrite", 0f);
-            mat.SetFloat("_AlphaClip", 0f);
-            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            mat.SetOverrideTag("RenderType", "Transparent");
+            // 使用程序化高斯柔光圆点着色器，100% 消除硬边方块粒子
+            mat.SetColor("_BaseColor", new Color(0.75f, 0.90f, 1f, 0.28f));
+            if (mat.HasProperty("_Softness")) mat.SetFloat("_Softness", 7.8f);
             mat.renderQueue = 3000;
-            mat.SetColor("_BaseColor", new Color(0.75f, 0.90f, 1f, 0.30f));
-            var circleTex = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/_Project/VFX_Audio/Textures/VFX_SoftCircle.png");
-            if (circleTex != null) mat.SetTexture("_BaseMap", circleTex);
             EditorUtility.SetDirty(mat);
 
             var go = new GameObject("VFX_CabinAirMotes");
