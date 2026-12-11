@@ -40,6 +40,7 @@ Shader "StarInspector/SpaceTelemetryScreen"
             #pragma vertex vert
             #pragma fragment frag
             #pragma multi_compile_instancing
+            #pragma multi_compile _ _FORWARD_PLUS
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
 
@@ -407,7 +408,8 @@ Shader "StarInspector/SpaceTelemetryScreen"
                 half3 V = GetWorldSpaceNormalizeViewDir(IN.positionWS);
                 half ndv = saturate(dot((half3)N, V));
                 half fresnel = pow(max(1.0h - ndv, 1e-4h), 4.0h);
-                half3 envSpec = GlossyEnvironmentReflection(reflect(-V, (half3)N), IN.positionWS, 0.08h, 1.0h);
+                half3 envSpec = GlossyEnvironmentReflection(
+                    reflect(-V, (half3)N), IN.positionWS, 0.08h, 1.0h, GetNormalizedScreenSpaceUV(IN.positionCS));
 
                 half3 finalColor = screenCol * _EmissionGain + envSpec * (0.06h + 0.26h * fresnel);
                 return half4(finalColor, 1.0h);

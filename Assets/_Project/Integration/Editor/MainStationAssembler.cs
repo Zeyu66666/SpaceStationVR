@@ -160,14 +160,15 @@ namespace SpaceStationVR.Integration.EditorTools
             var audioMgr = audioGo.GetComponent<StationAudioManager>();
             EnsureAndBindStationAudioClips(audioMgr, systemsRoot.transform);
 
-            // 8b. 舱内隐形防穿墙边界 + 失重零件防撞飞守卫 + 20 根蓝色扶手 3D 微重力悬浮系统 + 环控微尘粒子
+            // 8b. 舱内全段八角形+隔墙防穿模物理碰撞体 + 失重零件守卫 + 全舱 30+ 蓝色扶手真实微重力系统 + 14 件周边失重物品群 + 环控微尘
             var boundariesGo = BuildCabinBoundaryColliders(systemsRoot.transform);
             var containment = systemsRoot.AddComponent<StationPropContainment>();
             containment.Bind(rig.transform, boundariesGo.transform);
 
+            var ambientPropsGo = BuildAmbientZeroGProps(systemsRoot.transform, xrManager);
             var interiorHandrails = WireInteriorHandrails(interior.transform, xrManager);
             var microGrav = systemsRoot.AddComponent<StationMicroGravityPlayer>();
-            microGrav.Bind(rig.transform, vrMainCamera.transform.parent, interior, interiorHandrails);
+            microGrav.Bind(rig.transform, vrMainCamera.transform.parent, interior, interiorHandrails, boundariesGo, ambientPropsGo);
 
             BuildCabinAirMotes(systemsRoot.transform);
 
@@ -1136,16 +1137,21 @@ namespace SpaceStationVR.Integration.EditorTools
 
             Directory.CreateDirectory(matDir);
 
-            // 1. 生成 512x256 无接缝球面 FBM 地球纹理（深海蓝 + 绿褐大陆 + 稀薄白云）
-            GenerateEarthTexturePng(texPath, 512, 256);
+            // 1. 生成 2048x1024 无接缝球面高精地球纹理（RGB=海陆地形色彩不含糊云，Alpha=精确陆地/海洋掩码）
+            GenerateEarthTexturePng(texPath, 2048, 1024);
             AssetDatabase.ImportAsset(texPath, ImportAssetOptions.ForceUpdate);
             if (AssetImporter.GetAtPath(texPath) is TextureImporter ti)
             {
                 ti.wrapModeU = TextureWrapMode.Repeat;
                 ti.wrapModeV = TextureWrapMode.Clamp;
                 ti.sRGBTexture = true;
+                ti.alphaIsTransparency = false;
+                ti.alphaSource = TextureImporterAlphaSource.FromInput;
                 ti.mipmapEnabled = true;
-                ti.maxTextureSize = 512;
+                ti.filterMode = FilterMode.Trilinear;
+                ti.anisoLevel = 16;
+                ti.textureCompression = TextureImporterCompression.Uncompressed;
+                ti.maxTextureSize = 2048;
                 ti.SaveAndReimport();
             }
             var earthTex = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
@@ -1165,21 +1171,26 @@ namespace SpaceStationVR.Integration.EditorTools
                 throw new InvalidOperationException("找不到着色器：StarInspector/EarthAtmosphereRim");
             }
 
-            // 2. 创建或更新无 UV 球面投影地球地表材质
+            // 2. 创建或更新 P1 博物馆级 4K 轨道地球材质（GPU 无限分形微细节 + 双层自转云系 + 云影 + 洋面高光 + 晨昏线夜景灯火）
             var earthMat = LoadOrCreateMaterial(earthMatPath, earthShader);
             earthMat.SetTexture("_BaseMap", earthTex);
-            earthMat.SetColor("_BaseColor", new Color(0.95f, 0.97f, 1.0f, 1f));
+            earthMat.SetColor("_BaseColor", new Color(0.96f, 0.98f, 1.0f, 1f));
             earthMat.SetVector("_PoleAxis", new Vector4(localPole.x, localPole.y, localPole.z, 0f));
             earthMat.SetFloat("_LonOffset", 0.30f);
-            earthMat.SetColor("_RimColor", new Color(0.20f, 0.56f, 1.0f, 1f));
-            earthMat.SetFloat("_RimStrength", 0.42f);
+            earthMat.SetColor("_RimColor", new Color(0.24f, 0.62f, 1.0f, 1f));
+            earthMat.SetFloat("_RimStrength", 0.58f);
+            earthMat.SetFloat("_CloudCoverage", 0.48f);
+            earthMat.SetFloat("_CloudSpeed", 0.014f);
+            earthMat.SetFloat("_OceanSpecStrength", 0.72f);
+            earthMat.SetFloat("_CityLightStrength", 1.35f);
             EditorUtility.SetDirty(earthMat);
 
-            // 3. 创建或更新掠射角菲涅尔大气边缘光晕材质，中心完全透明不洗白地球
+            // 3. 创建或更新物理瑞利散射大气边缘光晕材质（柔和双峰自然衰减，彻底消除硬蓝套壳边）
             var atmoMat = LoadOrCreateMaterial(atmoMatPath, atmoShader);
-            atmoMat.SetColor("_RimColor", new Color(0.26f, 0.64f, 1.0f, 1f));
-            atmoMat.SetFloat("_RimPower", 3.6f);
-            atmoMat.SetFloat("_RimIntensity", 0.85f);
+            atmoMat.SetColor("_RimColor", new Color(0.24f, 0.62f, 1.0f, 1f));
+            atmoMat.SetColor("_SunsetColor", new Color(1.0f, 0.46f, 0.16f, 1f));
+            atmoMat.SetFloat("_RimPower", 3.2f);
+            atmoMat.SetFloat("_RimIntensity", 0.92f);
             EditorUtility.SetDirty(atmoMat);
 
             AssetDatabase.SaveAssets();
@@ -1251,22 +1262,27 @@ namespace SpaceStationVR.Integration.EditorTools
 
         private static void GenerateEarthTexturePng(string assetPath, int width, int height)
         {
-            var tex = new Texture2D(width, height, TextureFormat.RGB24, false);
+            var tex = new Texture2D(width, height, TextureFormat.RGBA32, false);
             var pixels = new Color32[width * height];
 
-            Color deepOcean = new Color(0.02f, 0.12f, 0.38f);
-            Color shallowOcean = new Color(0.05f, 0.30f, 0.62f);
-            Color forest = new Color(0.11f, 0.36f, 0.14f);
-            Color desert = new Color(0.50f, 0.43f, 0.24f);
-            Color ice = new Color(0.84f, 0.90f, 0.96f);
-            Color cloudWhite = new Color(0.96f, 0.98f, 1.00f);
+            Color abyssOcean = new Color(0.012f, 0.065f, 0.22f);
+            Color deepOcean = new Color(0.022f, 0.14f, 0.40f);
+            Color shallowOcean = new Color(0.045f, 0.36f, 0.62f);
+            Color coastalTurq = new Color(0.10f, 0.50f, 0.64f);
+            Color denseForest = new Color(0.075f, 0.25f, 0.095f);
+            Color temperateGreen = new Color(0.16f, 0.34f, 0.14f);
+            Color savanna = new Color(0.42f, 0.40f, 0.21f);
+            Color desert = new Color(0.64f, 0.53f, 0.34f);
+            Color mountainRock = new Color(0.38f, 0.35f, 0.32f);
+            Color snowPeak = new Color(0.88f, 0.92f, 0.97f);
 
-            for (int y = 0; y < height; y++)
+            System.Threading.Tasks.Parallel.For(0, height, y =>
             {
                 float v = (y + 0.5f) / height;
-                float theta = (v - 0.5f) * Mathf.PI; // -pi/2 .. +pi/2
+                float theta = (v - 0.5f) * Mathf.PI;
                 float cosT = Mathf.Cos(theta);
                 float ny = Mathf.Sin(theta);
+                float absLat = Mathf.Abs(ny);
 
                 for (int x = 0; x < width; x++)
                 {
@@ -1275,42 +1291,61 @@ namespace SpaceStationVR.Integration.EditorTools
                     float nx = cosT * Mathf.Cos(phi);
                     float nz = cosT * Mathf.Sin(phi);
 
-                    // FBM 输出集中在 [0.35, 0.65]，用线性增益拉开大陆与海洋反差
-                    float cont = Mathf.Clamp01((Fbm3D(nx * 2.1f + 3.1f, ny * 2.1f - 1.4f, nz * 2.1f + 0.7f, 5) - 0.5f) * 2.6f + 0.5f);
-                    float biome = Mathf.Clamp01((Fbm3D(nx * 4.2f - 5.2f, ny * 4.2f + 2.3f, nz * 4.2f - 1.9f, 4) - 0.5f) * 2.6f + 0.5f);
+                    // 领域扭曲（Domain Warping）构造高精自然大陆板块与锯齿海岸线
+                    float wx = Fbm3D(nx * 2.4f + 4.1f, ny * 2.4f - 2.2f, nz * 2.4f + 1.3f, 4) - 0.5f;
+                    float wy = Fbm3D(nx * 2.4f - 1.7f, ny * 2.4f + 3.5f, nz * 2.4f - 2.9f, 4) - 0.5f;
+                    float wz = Fbm3D(nx * 2.4f + 0.9f, ny * 2.4f + 1.1f, nz * 2.4f + 5.2f, 4) - 0.5f;
 
-                    Color c;
-                    if (cont < 0.54f)
-                    {
-                        float shelf = SmoothRange(0.28f, 0.54f, cont);
-                        c = Color.Lerp(deepOcean, shallowOcean, shelf);
-                    }
-                    else
-                    {
-                        float elev = Mathf.Clamp01((cont - 0.54f) / 0.32f);
-                        float arid = SmoothRange(0.32f, 0.72f, biome + elev * 0.22f);
-                        c = Color.Lerp(forest, desert, arid);
-                    }
+                    float qx = nx * 2.05f + wx * 0.65f;
+                    float qy = ny * 2.05f + wy * 0.65f;
+                    float qz = nz * 2.05f + wz * 0.65f;
 
-                    // 极冠冰雪：仅南北极高纬区（注意用 SmoothRange 而非 Unity 的 Mathf.SmoothStep(from,to,t)）
-                    float polar = SmoothRange(0.84f, 0.95f, Mathf.Abs(ny) + (cont - 0.5f) * 0.08f);
-                    c = Color.Lerp(c, ice, polar);
+                    float macro = Fbm3D(qx + 3.1f, qy - 1.4f, qz + 0.7f, 6);
+                    float micro = Fbm3D(nx * 14.0f - 2.3f, ny * 14.0f + 6.1f, nz * 14.0f + 3.8f, 4) - 0.5f;
+                    float cont = Mathf.Clamp01((macro - 0.5f) * 2.75f + 0.5f + micro * 0.16f);
 
-                    // 絮状白云带：留出大片清晰蓝海与绿褐大陆
-                    float warpX = nx * 3.0f + biome * 0.9f;
-                    float warpY = ny * 3.8f + cont * 0.7f;
-                    float warpZ = nz * 3.0f - biome * 0.8f;
-                    float cloudRaw = Fbm3D(warpX + 11.3f, warpY + 4.7f, warpZ - 8.2f, 4);
-                    float cloudVal = Mathf.Clamp01((cloudRaw - 0.5f) * 2.8f + 0.5f);
-                    if (cloudVal > 0.58f)
-                    {
-                        float cloudAlpha = Mathf.Clamp(SmoothRange(0.58f, 0.86f, cloudVal) * 0.75f, 0f, 0.75f);
-                        c = Color.Lerp(c, cloudWhite, cloudAlpha);
-                    }
+                    // 脊状山脉噪声
+                    float ridgeRaw = 1f - Mathf.Abs(Fbm3D(nx * 6.5f + 7.2f, ny * 6.5f - 3.4f, nz * 6.5f + 2.1f, 5) * 2f - 1f);
+                    float ridge = ridgeRaw * ridgeRaw;
+                    float humidity = Mathf.Clamp01((Fbm3D(nx * 3.8f - 5.2f, ny * 3.8f + 2.3f, nz * 3.8f - 1.9f, 4) - 0.5f) * 2.4f + 0.5f);
 
-                    pixels[y * width + x] = (Color32)c;
+                    const float seaLevel = 0.535f;
+                    float landMask = SmoothRange(seaLevel - 0.012f, seaLevel + 0.012f, cont);
+
+                    // 海洋深浅过渡 + 大陆架碧蓝浅海
+                    float depthT = SmoothRange(0.18f, seaLevel, cont);
+                    Color oceanCol = Color.Lerp(abyssOcean, deepOcean, SmoothRange(0.0f, 0.72f, depthT));
+                    oceanCol = Color.Lerp(oceanCol, shallowOcean, SmoothRange(0.68f, 0.96f, depthT));
+                    oceanCol = Color.Lerp(oceanCol, coastalTurq, SmoothRange(0.92f, 1.0f, depthT) * 0.75f);
+
+                    // 陆地生态带（热带雨林 / 温带森林 / 副热带沙漠带 / 褶皱山脉与雪线）
+                    float elev = Mathf.Clamp01((cont - seaLevel) / 0.34f);
+                    float desertBelt = Mathf.Exp(-Mathf.Pow((absLat - 0.42f) / 0.22f, 2f));
+                    float aridity = Mathf.Clamp01((1f - humidity) * 0.75f + desertBelt * 0.52f - elev * 0.18f);
+
+                    Color landCol = Color.Lerp(denseForest, temperateGreen, SmoothRange(0.15f, 0.65f, absLat + humidity * 0.2f));
+                    landCol = Color.Lerp(landCol, savanna, SmoothRange(0.38f, 0.62f, aridity));
+                    landCol = Color.Lerp(landCol, desert, SmoothRange(0.56f, 0.82f, aridity));
+
+                    float mountainMask = SmoothRange(0.42f, 0.85f, elev * 0.75f + ridge * 0.65f);
+                    landCol = Color.Lerp(landCol, mountainRock, mountainMask * 0.72f);
+                    landCol = Color.Lerp(landCol, snowPeak, SmoothRange(0.68f, 0.94f, elev + ridge * 0.45f) * 0.85f);
+
+                    Color c = Color.Lerp(oceanCol, landCol, landMask);
+
+                    // 极地冰盖（清晰自然边缘，不混云）
+                    float polar = SmoothRange(0.83f, 0.93f, absLat + micro * 0.09f + (cont - 0.5f) * 0.06f);
+                    c = Color.Lerp(c, snowPeak, polar);
+
+                    // Alpha 严格存储陆地掩码（冰盖也抑制洋面高光）
+                    float finalLandMask = Mathf.Clamp01(Mathf.Max(landMask, polar * 0.9f));
+                    pixels[y * width + x] = new Color32(
+                        (byte)Mathf.Clamp(Mathf.RoundToInt(c.r * 255f), 0, 255),
+                        (byte)Mathf.Clamp(Mathf.RoundToInt(c.g * 255f), 0, 255),
+                        (byte)Mathf.Clamp(Mathf.RoundToInt(c.b * 255f), 0, 255),
+                        (byte)Mathf.Clamp(Mathf.RoundToInt(finalLandMask * 255f), 0, 255));
                 }
-            }
+            });
 
             tex.SetPixels32(pixels);
             tex.Apply();
@@ -1372,8 +1407,12 @@ namespace SpaceStationVR.Integration.EditorTools
 
         private static float Hash3(int x, int y, int z)
         {
-            float n = Mathf.Sin(x * 127.1f + y * 311.7f + z * 74.7f) * 43758.5453123f;
-            return n - Mathf.Floor(n);
+            unchecked
+            {
+                uint h = (uint)x * 374761393u + (uint)y * 668265263u + (uint)z * 2147483647u;
+                h = (h ^ (h >> 13)) * 1274126177u;
+                return ((h ^ (h >> 16)) & 0x00FFFFFFu) * (1f / 16777216f);
+            }
         }
 
         // ------------------------------------------------------------------
@@ -1384,7 +1423,7 @@ namespace SpaceStationVR.Integration.EditorTools
         {
             var root = new GameObject("Cabin_BoundaryColliders");
             root.transform.SetParent(parent, false);
-            root.layer = 2; // Ignore Raycast：拦截刚体防穿墙，绝不挡住 VR 瞬移射线与鼠标点击
+            root.layer = 2; // Ignore Raycast：拦截玩家头部球体与失重道具防穿墙，绝不干扰 XR 瞬移射线
 
             var pMat = new PhysicMaterial("CabinBoundary_LowBounce")
             {
@@ -1395,23 +1434,75 @@ namespace SpaceStationVR.Integration.EditorTools
                 frictionCombine = PhysicMaterialCombine.Minimum
             };
 
-            void AddWall(string wallName, Vector3 center, Vector3 size)
+            void AddWall(string wallName, Vector3 center, Vector3 size, Vector3 euler = default)
             {
                 var go = new GameObject(wallName);
                 go.layer = 2;
                 go.transform.SetParent(root.transform, false);
                 go.transform.position = center;
+                if (euler != default) go.transform.rotation = Quaternion.Euler(euler);
                 var box = go.AddComponent<BoxCollider>();
                 box.size = size;
                 box.sharedMaterial = pMat;
             }
 
-            // 左右舱壁、顶棚与前后舱壁，将飘飞零件柔和兜在四舱内部
-            AddWall("Wall_Port", new Vector3(-1.72f, 0.20f, 1.0f), new Vector3(0.24f, 4.2f, 18.6f));
-            AddWall("Wall_Starboard", new Vector3(1.72f, 0.20f, 1.0f), new Vector3(0.24f, 4.2f, 18.6f));
-            AddWall("Wall_Ceiling", new Vector3(0.0f, 1.88f, 1.0f), new Vector3(3.8f, 0.24f, 18.6f));
-            AddWall("Wall_Aft", new Vector3(0.0f, 0.20f, 9.75f), new Vector3(3.6f, 4.2f, 0.24f));
-            AddWall("Wall_ForwardCupola", new Vector3(0.0f, 0.20f, -7.75f), new Vector3(3.6f, 4.2f, 0.24f));
+            // 1. 四舱外轮廓主边界（左右侧壁、地板、顶棚、前后端壁）
+            AddWall("Wall_Port", new Vector3(-1.74f, 0.15f, 1.2f), new Vector3(0.24f, 4.0f, 19.2f));
+            AddWall("Wall_Starboard", new Vector3(1.74f, 0.15f, 1.2f), new Vector3(0.24f, 4.0f, 19.2f));
+            AddWall("Wall_Floor", new Vector3(0.0f, -1.66f, 1.2f), new Vector3(3.8f, 0.24f, 19.2f));
+            AddWall("Wall_Ceiling_Core", new Vector3(0.0f, 1.88f, -1.4f), new Vector3(3.8f, 0.24f, 13.5f));
+            AddWall("Wall_Ceiling_Hab", new Vector3(0.0f, 1.56f, 4.6f), new Vector3(3.4f, 0.24f, 4.7f));
+            AddWall("Wall_Ceiling_Node", new Vector3(0.0f, 1.72f, 8.6f), new Vector3(3.4f, 0.24f, 3.6f));
+            AddWall("Wall_Aft", new Vector3(0.0f, 0.15f, 10.22f), new Vector3(3.6f, 4.0f, 0.24f));
+            AddWall("Wall_ForwardCupola", new Vector3(0.0f, 0.15f, -7.82f), new Vector3(3.6f, 4.0f, 0.24f));
+
+            // 2. 核心大厅 & 穹顶八角斜顶储物柜与斜踢脚板（彻底根治抬头/斜飞穿进斜顶与吊柜）
+            AddWall("Core_UpperBevel_L", new Vector3(1.48f, 1.56f, -1.4f), new Vector3(0.75f, 0.55f, 7.6f), new Vector3(0f, 0f, -42f));
+            AddWall("Core_UpperBevel_R", new Vector3(-1.48f, 1.56f, -1.4f), new Vector3(0.75f, 0.55f, 7.6f), new Vector3(0f, 0f, 42f));
+            AddWall("Core_LowerKick_L", new Vector3(1.56f, -1.24f, -1.4f), new Vector3(0.68f, 0.62f, 7.6f), new Vector3(0f, 0f, 42f));
+            AddWall("Core_LowerKick_R", new Vector3(-1.56f, -1.24f, -1.4f), new Vector3(0.68f, 0.62f, 7.6f), new Vector3(0f, 0f, -42f));
+
+            // 3. 核心大厅四大机柜实心防穿模碰撞体
+            AddWall("Cabinet_Power", new Vector3(1.58f, -0.35f, 0.35f), new Vector3(0.36f, 2.25f, 1.66f));
+            AddWall("Cabinet_LifeSupport", new Vector3(-1.58f, -0.35f, -2.35f), new Vector3(0.36f, 2.25f, 1.66f));
+            AddWall("Cabinet_PayloadStowage", new Vector3(1.58f, -0.42f, -2.35f), new Vector3(0.36f, 2.05f, 1.56f));
+            AddWall("Cabinet_FlightControl", new Vector3(-1.80f, -0.45f, 0.35f), new Vector3(0.38f, 2.15f, 1.68f));
+            AddWall("Cabinet_FlightDesk", new Vector3(-1.58f, -0.62f, 0.35f), new Vector3(0.46f, 0.14f, 1.56f));
+
+            // 4. 生活起居舱隔墙与家具（彻底根治穿进左右睡眠舱/卫生间/餐桌，同时阻断隔墙点击宇航服）
+            AddWall("Hab_SleepCabin2_Block", new Vector3(1.34f, -0.05f, 4.40f), new Vector3(0.76f, 2.25f, 1.38f));
+            AddWall("Hab_SleepCabin1_WallMid", new Vector3(1.32f, -0.05f, 5.05f), new Vector3(0.74f, 2.15f, 0.14f));
+            AddWall("Hab_SleepCabin1_WallBack", new Vector3(1.32f, -0.05f, 6.36f), new Vector3(0.74f, 2.15f, 0.14f));
+            AddWall("Hab_SleepCabin1_DoorOpen", new Vector3(1.00f, -0.10f, 6.12f), new Vector3(0.10f, 1.95f, 0.48f));
+            AddWall("Hab_SleepCabin1_Inner", new Vector3(1.56f, -0.05f, 5.70f), new Vector3(0.24f, 2.05f, 1.32f));
+            AddWall("Hab_SleepCabin1_Header", new Vector3(1.02f, 1.05f, 5.70f), new Vector3(0.22f, 0.55f, 1.38f));
+            AddWall("Hab_Hygiene_Block", new Vector3(-1.34f, -0.05f, 4.40f), new Vector3(0.80f, 2.25f, 1.38f));
+            AddWall("Hab_Galley_Table", new Vector3(-0.98f, -0.42f, 5.70f), new Vector3(0.56f, 0.14f, 1.16f));
+            AddWall("Hab_Galley_Unit", new Vector3(-1.38f, 0.15f, 5.70f), new Vector3(0.56f, 1.95f, 1.36f));
+            AddWall("Hab_MedBay_Side", new Vector3(1.54f, -0.05f, 3.02f), new Vector3(0.30f, 1.95f, 1.32f));
+            AddWall("Hab_Exercise_Side", new Vector3(-1.54f, -0.05f, 3.02f), new Vector3(0.30f, 1.95f, 1.32f));
+            AddWall("Hab_UpperBevel_L", new Vector3(1.30f, 1.35f, 4.60f), new Vector3(0.70f, 0.50f, 4.65f), new Vector3(0f, 0f, -40f));
+            AddWall("Hab_UpperBevel_R", new Vector3(-1.30f, 1.35f, 4.60f), new Vector3(0.70f, 0.50f, 4.65f), new Vector3(0f, 0f, 40f));
+
+            // 5. 舱间过道隔墙边框（起居↔核心 z=2.28、起居↔节点气闸 z=6.95、核心↔穹顶 z=-5.08）
+            //    留出中央净空圆形通道，四周封严以防穿模与隔墙射线误点
+            void AddArchFrame(string prefix, float z, float openHalfW, float openMinY, float openMaxY)
+            {
+                AddWall(prefix + "_Left", new Vector3(openHalfW + 0.55f, 0.10f, z), new Vector3(1.10f, 3.4f, 0.24f));
+                AddWall(prefix + "_Right", new Vector3(-(openHalfW + 0.55f), 0.10f, z), new Vector3(1.10f, 3.4f, 0.24f));
+                AddWall(prefix + "_Top", new Vector3(0f, openMaxY + 0.50f, z), new Vector3(3.4f, 1.00f, 0.24f));
+                AddWall(prefix + "_Bot", new Vector3(0f, openMinY - 0.50f, z), new Vector3(3.4f, 1.00f, 0.24f));
+            }
+            AddArchFrame("Arch_CoreToCupola", -5.08f, 1.06f, -1.25f, 1.25f);
+            AddArchFrame("Arch_HabToCore", 2.28f, 0.96f, -1.25f, 1.20f);
+            AddArchFrame("Arch_HabToNode", 6.95f, 0.96f, -1.15f, 1.10f);
+
+            // 6. 穹顶生物实验台与节点气闸控制台/斜顶
+            AddWall("Cupola_BioDesk", new Vector3(0.0f, -0.82f, -6.70f), new Vector3(1.86f, 0.44f, 0.72f));
+            AddWall("Cupola_GrowHood", new Vector3(0.45f, -0.32f, -6.70f), new Vector3(0.56f, 0.52f, 0.50f));
+            AddWall("Node_AirlockConsole", new Vector3(-1.22f, -0.78f, 7.45f), new Vector3(0.56f, 1.48f, 0.56f));
+            AddWall("Node_UpperBevel_L", new Vector3(1.42f, 1.44f, 8.60f), new Vector3(0.70f, 0.50f, 3.30f), new Vector3(0f, 0f, -42f));
+            AddWall("Node_UpperBevel_R", new Vector3(-1.42f, 1.44f, 8.60f), new Vector3(0.70f, 0.50f, 3.30f), new Vector3(0f, 0f, 42f));
 
             return root;
         }
@@ -1425,14 +1516,26 @@ namespace SpaceStationVR.Integration.EditorTools
             foreach (var tr in interiorRoot.GetComponentsInChildren<Transform>(true))
             {
                 if (tr == null) continue;
-                if (!tr.name.StartsWith("Handrail_", StringComparison.Ordinal)) continue;
-                if (tr.name.IndexOf("Mount", StringComparison.OrdinalIgnoreCase) >= 0) continue;
+                string n = tr.name;
+                if (n.IndexOf("Mount", StringComparison.OrdinalIgnoreCase) >= 0) continue;
+                if (n.StartsWith("EVA_", StringComparison.Ordinal)) continue;
+
+                bool isRail =
+                    n.StartsWith("Handrail_", StringComparison.Ordinal) ||
+                    n.StartsWith("Node_Handrail", StringComparison.Ordinal) ||
+                    n.StartsWith("Node_CeilingRail", StringComparison.Ordinal) ||
+                    n.StartsWith("Window_Handrail", StringComparison.Ordinal) ||
+                    n.EndsWith("_GrabBar", StringComparison.Ordinal) ||
+                    n.EndsWith("_FrontGrabRail", StringComparison.Ordinal) ||
+                    n.EndsWith("_DoorHandle", StringComparison.Ordinal);
+
+                if (!isRail) continue;
                 if (tr.GetComponentInChildren<Renderer>(true) == null) continue;
 
                 var boxes = tr.GetComponents<BoxCollider>();
                 BoxCollider box = boxes.Length > 0 ? boxes[0] : tr.gameObject.AddComponent<BoxCollider>();
                 for (int i = 1; i < boxes.Length; i++) UnityEngine.Object.DestroyImmediate(boxes[i]);
-                FitBoxColliderToRenderers(tr, box, minWorldSize: 0.14f);
+                FitBoxColliderToRenderers(tr, box, minWorldSize: 0.16f);
                 box.isTrigger = true; // Trigger 避免阻挡失重零件，同时支持 XR/鼠标精准点选抓拉
                 MarkDirty(box);
 
@@ -1446,15 +1549,188 @@ namespace SpaceStationVR.Integration.EditorTools
 
                 var rail = tr.GetComponent<StationInteriorHandrail>();
                 if (rail == null) rail = tr.gameObject.AddComponent<StationInteriorHandrail>();
-                string label = tr.name.Contains("Ceil") ? "顶棚天和扶手" :
-                               tr.name.Contains("Rib") ? "核心大厅舱壁扶手" : "穹顶通道扶手";
+                string label =
+                    n.Contains("Ceil") ? "顶棚天和扶手" :
+                    n.Contains("Node_") ? "节点气闸蓝扶手" :
+                    n.Contains("Window_") ? "穹顶观景窗扶手" :
+                    n.Contains("FlightCtrl") ? "飞控台天和扶手" :
+                    n.Contains("BioLab") ? "生物实验台扶手" :
+                    n.Contains("MedBay") || n.Contains("SleepCabin") ? "起居舱天和扶手" :
+                    n.Contains("Rib") ? "核心大厅舱壁扶手" : "穹顶通道扶手";
                 rail.Bind(simple, label);
                 MarkDirty(rail);
 
                 result.Add(rail);
             }
 
+            Debug.Log($"[MainStationAssembler] 已挂载全舱 {result.Count} 根天和蓝扶手微重力交互锚点。");
             return result;
+        }
+
+        /// <summary>
+        /// 按老师建议生成 14 件"周边失重物品群"（天宫光学水球、航天签字笔、饮水软袋、扳手、相机、漂浮柑橘与飘带）：
+        /// 仅挂载 StationAmbientZeroGProp + XRSimpleInteractable（绝不挂 ZeroGProp，零干扰主线 3 个任务零件）。
+        /// </summary>
+        private static GameObject BuildAmbientZeroGProps(Transform parent, XRInteractionManager xrManager)
+        {
+            var root = new GameObject("Station_AmbientZeroGProps");
+            root.transform.SetParent(parent, false);
+
+            Material waterMat = EnsureWaterDropletMaterial();
+            Material matTi = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art_Blender/Materials/Mat_Titanium.mat");
+            Material matBlue = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art_Blender/Materials/Mat_Tianhe_Blue.mat");
+            Material matDark = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art_Blender/Materials/Mat_Dark_Metal.mat");
+            Material matChrome = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art_Blender/Materials/Mat_Chrome.mat");
+            Material matAmber = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art_Blender/Materials/Mat_Hazard_Amber.mat");
+            Material matRed = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art_Blender/Materials/Mat_ChinaRed.mat");
+            Material matWhite = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art_Blender/Materials/Mat_Hull_White.mat");
+            Material matCyan = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art_Blender/Materials/Mat_Glow_Cyan.mat");
+            Material matOrange = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art_Blender/Materials/Mat_Pipe_Orange.mat");
+            Material matLeaf = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Art_Blender/Materials/Mat_Seedling.mat");
+
+            int defaultMask = InteractionLayerMask.GetMask("Default");
+            if (defaultMask == 0) defaultMask = 1;
+
+            GameObject CreatePart(Transform p, PrimitiveType type, string n, Vector3 lp, Vector3 le, Vector3 ls, Material mat)
+            {
+                var g = GameObject.CreatePrimitive(type);
+                g.name = n;
+                var c = g.GetComponent<Collider>();
+                if (c != null) UnityEngine.Object.DestroyImmediate(c);
+                g.transform.SetParent(p, false);
+                g.transform.localPosition = lp;
+                g.transform.localRotation = Quaternion.Euler(le);
+                g.transform.localScale = ls;
+                if (mat != null) g.GetComponent<Renderer>().sharedMaterial = mat;
+                return g;
+            }
+
+            GameObject CreateAmbientHost(
+                string goName,
+                string label,
+                Vector3 pos,
+                Vector3 euler,
+                StationAmbientZeroGProp.AmbientKind kind,
+                float colliderRadius,
+                float wander,
+                float spinDeg,
+                float phase)
+            {
+                var host = new GameObject(goName);
+                host.transform.SetParent(root.transform, false);
+                host.transform.position = pos;
+                host.transform.rotation = Quaternion.Euler(euler);
+
+                var col = host.AddComponent<SphereCollider>();
+                col.radius = Mathf.Max(0.07f, colliderRadius);
+                col.isTrigger = true;
+
+                var simple = host.AddComponent<XRSimpleInteractable>();
+                simple.interactionManager = xrManager;
+                simple.interactionLayers = defaultMask;
+                simple.colliders.Clear();
+                simple.colliders.Add(col);
+
+                var prop = host.AddComponent<StationAmbientZeroGProp>();
+                prop.Configure(label, kind, colliderRadius, wander, spinDeg, phase);
+                return host;
+            }
+
+            void SpawnWaterDrop(string n, string label, Vector3 pos, float diameter, float phase, float wander = 0.34f)
+            {
+                var host = CreateAmbientHost(n, label, pos, Vector3.zero,
+                    StationAmbientZeroGProp.AmbientKind.WaterDroplet, diameter * 0.55f, wander, 10f, phase);
+                CreatePart(host.transform, PrimitiveType.Sphere, "DropletMesh", Vector3.zero, Vector3.zero, Vector3.one * diameter, waterMat);
+            }
+
+            // 1. 核心实验大厅（5 件：双光学水球 + 航天签字笔 + 太空饮水软袋 + 微重力扳手）
+            SpawnWaterDrop("Ambient_WaterDrop_CoreMain", "天宫光学水球（核心大厅）", new Vector3(-0.42f, 0.14f, -0.75f), 0.088f, 0.7f);
+            SpawnWaterDrop("Ambient_WaterDrop_CoreSub", "伴飞微水珠（核心大厅）", new Vector3(-0.24f, 0.28f, -0.58f), 0.044f, 2.3f);
+
+            var pen = CreateAmbientHost("Ambient_AerospacePen_Core", "失重航天签字笔", new Vector3(-0.82f, -0.04f, 0.62f),
+                new Vector3(24f, 35f, -48f), StationAmbientZeroGProp.AmbientKind.FreeFloatingProp, 0.08f, 0.36f, 22f, 1.4f);
+            CreatePart(pen.transform, PrimitiveType.Cylinder, "Barrel", Vector3.zero, Vector3.zero, new Vector3(0.015f, 0.082f, 0.015f), matChrome);
+            CreatePart(pen.transform, PrimitiveType.Cylinder, "Grip", new Vector3(0f, -0.025f, 0f), Vector3.zero, new Vector3(0.017f, 0.032f, 0.017f), matBlue);
+            CreatePart(pen.transform, PrimitiveType.Cube, "Clip", new Vector3(0.012f, 0.035f, 0f), Vector3.zero, new Vector3(0.005f, 0.048f, 0.006f), matDark);
+            CreatePart(pen.transform, PrimitiveType.Sphere, "Tip", new Vector3(0f, -0.082f, 0f), Vector3.zero, new Vector3(0.010f, 0.016f, 0.010f), matTi);
+
+            var pouch = CreateAmbientHost("Ambient_DrinkPouch_Core", "太空饮水软袋", new Vector3(0.72f, 0.16f, -1.68f),
+                new Vector3(-16f, 42f, 22f), StationAmbientZeroGProp.AmbientKind.FreeFloatingProp, 0.09f, 0.40f, 14f, 3.1f);
+            CreatePart(pouch.transform, PrimitiveType.Cube, "FoilBody", Vector3.zero, Vector3.zero, new Vector3(0.11f, 0.16f, 0.036f), matChrome);
+            CreatePart(pouch.transform, PrimitiveType.Cube, "LabelBand", new Vector3(0f, 0.01f, 0f), Vector3.zero, new Vector3(0.114f, 0.045f, 0.039f), matBlue);
+            CreatePart(pouch.transform, PrimitiveType.Cylinder, "Straw", new Vector3(0f, 0.115f, 0f), new Vector3(0f, 0f, -14f), new Vector3(0.009f, 0.045f, 0.009f), matWhite);
+
+            var wrench = CreateAmbientHost("Ambient_Wrench_Power", "失重钛合金扳手", new Vector3(0.72f, -0.14f, 0.72f),
+                new Vector3(38f, -20f, 55f), StationAmbientZeroGProp.AmbientKind.FreeFloatingProp, 0.095f, 0.36f, 19f, 4.6f);
+            CreatePart(wrench.transform, PrimitiveType.Cube, "Shaft", Vector3.zero, Vector3.zero, new Vector3(0.022f, 0.19f, 0.010f), matTi);
+            CreatePart(wrench.transform, PrimitiveType.Cube, "HeadTop", new Vector3(0f, 0.105f, 0f), Vector3.zero, new Vector3(0.052f, 0.038f, 0.014f), matChrome);
+            CreatePart(wrench.transform, PrimitiveType.Cube, "GripBand", new Vector3(0f, -0.02f, 0f), Vector3.zero, new Vector3(0.026f, 0.055f, 0.014f), matAmber);
+
+            // 2. 穹顶观景舱（3 件：穹顶大窗前双折射水球低幅缓漂稳居地球明亮盘面上方，完全避开生物罩顶 + 轨道观测相机）
+            SpawnWaterDrop("Ambient_WaterDrop_CupolaLarge", "穹顶天宫水球（折射地球）", new Vector3(-0.14f, 0.16f, -6.16f), 0.092f, 1.9f, wander: 0.09f);
+            SpawnWaterDrop("Ambient_WaterDrop_CupolaSmall", "穹顶伴飞水珠", new Vector3(-0.26f, 0.24f, -6.12f), 0.048f, 3.7f, wander: 0.09f);
+
+            var camProp = CreateAmbientHost("Ambient_OrbitalCamera_Cupola", "航天员轨道相机", new Vector3(0.56f, 0.24f, -5.82f),
+                new Vector3(12f, -145f, -18f), StationAmbientZeroGProp.AmbientKind.FreeFloatingProp, 0.095f, 0.34f, 11f, 5.2f);
+            CreatePart(camProp.transform, PrimitiveType.Cube, "CamBody", Vector3.zero, Vector3.zero, new Vector3(0.13f, 0.088f, 0.068f), matDark);
+            CreatePart(camProp.transform, PrimitiveType.Cylinder, "LensBarrel", new Vector3(0f, 0f, 0.055f), new Vector3(90f, 0f, 0f), new Vector3(0.058f, 0.042f, 0.058f), matTi);
+            CreatePart(camProp.transform, PrimitiveType.Cylinder, "LensGlass", new Vector3(0f, 0f, 0.096f), new Vector3(90f, 0f, 0f), new Vector3(0.048f, 0.006f, 0.048f), waterMat);
+            CreatePart(camProp.transform, PrimitiveType.Cube, "RedRing", new Vector3(0f, 0f, 0.072f), Vector3.zero, new Vector3(0.060f, 0.060f, 0.008f), matRed);
+
+            // 3. 生活起居舱（4 件：餐桌水球 + 漂浮太空柑橘 + 巡检记事板 + 通风飘动挂绳）
+            SpawnWaterDrop("Ambient_WaterDrop_Galley", "餐桌悬浮水球", new Vector3(-0.34f, -0.06f, 5.52f), 0.068f, 2.8f);
+
+            var fruit = CreateAmbientHost("Ambient_FloatingCitrus_Hab", "失重太空柑橘", new Vector3(-0.46f, -0.15f, 5.84f),
+                new Vector3(15f, 25f, 10f), StationAmbientZeroGProp.AmbientKind.FreeFloatingProp, 0.06f, 0.30f, 16f, 6.1f);
+            CreatePart(fruit.transform, PrimitiveType.Sphere, "FruitBody", Vector3.zero, Vector3.zero, new Vector3(0.078f, 0.072f, 0.078f), matOrange);
+            CreatePart(fruit.transform, PrimitiveType.Cylinder, "Stem", new Vector3(0f, 0.040f, 0f), new Vector3(10f, 0f, 8f), new Vector3(0.008f, 0.012f, 0.008f), matLeaf);
+
+            var slate = CreateAmbientHost("Ambient_Clipboard_Hab", "失重巡检手账板", new Vector3(0.32f, 0.02f, 4.78f),
+                new Vector3(-18f, 28f, 14f), StationAmbientZeroGProp.AmbientKind.FreeFloatingProp, 0.11f, 0.30f, 12f, 0.9f);
+            CreatePart(slate.transform, PrimitiveType.Cube, "Board", Vector3.zero, Vector3.zero, new Vector3(0.18f, 0.24f, 0.012f), matDark);
+            CreatePart(slate.transform, PrimitiveType.Cube, "Page", new Vector3(0f, -0.01f, 0.008f), Vector3.zero, new Vector3(0.15f, 0.19f, 0.004f), matWhite);
+            CreatePart(slate.transform, PrimitiveType.Cube, "GlowHeader", new Vector3(0f, 0.095f, 0.009f), Vector3.zero, new Vector3(0.14f, 0.018f, 0.005f), matCyan);
+
+            var strapHab = CreateAmbientHost("Ambient_Strap_Habitation", "失重通风飘动挂绳（起居舱）", new Vector3(0.84f, 0.30f, 5.95f),
+                new Vector3(0f, -20f, 18f), StationAmbientZeroGProp.AmbientKind.TetheredStrap, 0.09f, 0.12f, 0f, 1.2f);
+            CreatePart(strapHab.transform, PrimitiveType.Cube, "StrapRibbon", new Vector3(0f, -0.15f, 0f), Vector3.zero, new Vector3(0.024f, 0.30f, 0.005f), matBlue);
+            CreatePart(strapHab.transform, PrimitiveType.Cube, "StrapTip", new Vector3(0f, -0.31f, 0f), Vector3.zero, new Vector3(0.032f, 0.036f, 0.012f), matAmber);
+
+            // 4. 节点气闸舱（2 件：安全挂绳飘带 + 微重力标定魔方）
+            var strapNode = CreateAmbientHost("Ambient_Strap_NodeHub", "失重安全挂绳（节点气闸）", new Vector3(1.12f, 0.18f, 7.18f),
+                new Vector3(6f, 15f, -16f), StationAmbientZeroGProp.AmbientKind.TetheredStrap, 0.09f, 0.12f, 0f, 3.5f);
+            CreatePart(strapNode.transform, PrimitiveType.Cube, "StrapRibbon", new Vector3(0f, -0.16f, 0f), Vector3.zero, new Vector3(0.026f, 0.32f, 0.006f), matAmber);
+            CreatePart(strapNode.transform, PrimitiveType.Cube, "Hook", new Vector3(0f, -0.33f, 0f), Vector3.zero, new Vector3(0.028f, 0.036f, 0.014f), matChrome);
+
+            var cube = CreateAmbientHost("Ambient_CalibCube_NodeHub", "失重姿态标定块", new Vector3(0.45f, 0.18f, 8.22f),
+                new Vector3(32f, 45f, 18f), StationAmbientZeroGProp.AmbientKind.FreeFloatingProp, 0.075f, 0.35f, 18f, 4.1f);
+            CreatePart(cube.transform, PrimitiveType.Cube, "CoreCube", Vector3.zero, Vector3.zero, Vector3.one * 0.078f, matTi);
+            CreatePart(cube.transform, PrimitiveType.Cube, "RedBandX", Vector3.zero, Vector3.zero, new Vector3(0.082f, 0.022f, 0.082f), matRed);
+            CreatePart(cube.transform, PrimitiveType.Cube, "BlueBandY", Vector3.zero, Vector3.zero, new Vector3(0.022f, 0.082f, 0.082f), matBlue);
+
+            return root;
+        }
+
+        private static Material EnsureWaterDropletMaterial()
+        {
+            const string path = "Assets/_Project/Integration/Materials/Mat_ZeroG_WaterDroplet.mat";
+            Shader glassSh = Shader.Find("StarInspector/MuseumAerospaceGlass");
+            if (glassSh == null) glassSh = Shader.Find("Universal Render Pipeline/Lit");
+            var mat = LoadOrCreateMaterial(path, glassSh);
+            mat.SetColor("_BaseColor", new Color(0.90f, 0.98f, 1.0f, 0.07f));
+            mat.SetColor("_CoatingColor", new Color(0.68f, 0.94f, 1.0f, 1.0f));
+            mat.SetFloat("_CoatingStrength", 0.85f);
+            mat.SetFloat("_Metallic", 0.01f);
+            mat.SetFloat("_Smoothness", 0.99f);
+            mat.SetFloat("_FresnelPower", 3.4f);
+            mat.SetFloat("_FresnelBias", 0.03f);
+            mat.SetFloat("_RefractionStrength", 0.074f);
+            mat.SetFloat("_ReflectionIntensity", 0.55f);
+            mat.SetFloat("_DirectSpecIntensity", 1.25f);
+            mat.SetFloat("_Cull", 2f);
+            mat.renderQueue = 3020;
+            EditorUtility.SetDirty(mat);
+            return mat;
         }
 
         private static void BuildCabinAirMotes(Transform parent)

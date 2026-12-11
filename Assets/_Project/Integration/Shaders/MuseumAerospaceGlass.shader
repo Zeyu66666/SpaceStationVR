@@ -9,8 +9,9 @@ Shader "StarInspector/MuseumAerospaceGlass"
         _Smoothness ("Optical Smoothness", Range(0.5, 1.0)) = 0.96
         _FresnelPower ("Fresnel Power", Range(1, 8)) = 3.8
         _FresnelBias ("Fresnel Base Reflectance", Range(0, 0.5)) = 0.06
-        _RefractionStrength ("Refraction Offset", Range(0, 0.04)) = 0.012
+        _RefractionStrength ("Refraction Offset", Range(0, 0.08)) = 0.012
         _ReflectionIntensity ("Environment Reflection Intensity", Range(0, 2.5)) = 1.25
+        _DirectSpecIntensity ("Direct Point/Sun Specular Intensity", Range(0, 2.0)) = 1.0
         _Cull ("Cull Mode (0=Off, 2=Back)", Float) = 2.0
     }
 
@@ -39,6 +40,7 @@ Shader "StarInspector/MuseumAerospaceGlass"
             #pragma fragment frag
 
             #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
+            #pragma multi_compile _ _FORWARD_PLUS
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BLENDING
             #pragma multi_compile_fragment _ _REFLECTION_PROBE_BOX_PROJECTION
             #pragma multi_compile_instancing
@@ -74,6 +76,7 @@ Shader "StarInspector/MuseumAerospaceGlass"
                 half _FresnelBias;
                 float _RefractionStrength;
                 half _ReflectionIntensity;
+                half _DirectSpecIntensity;
                 float _Cull;
             CBUFFER_END
 
@@ -122,23 +125,34 @@ Shader "StarInspector/MuseumAerospaceGlass"
                 // Subtle chromatic optical tint on refracted background
                 half3 transmitted = sceneCol * lerp(half3(1.0h, 1.0h, 1.0h), _BaseColor.rgb, _BaseColor.a * 0.85h);
 
-                // Box-projected environment reflection probe sampling
+                // Box-projected environment reflection probe sampling (Forward+ cluster-aware)
+                float2 normalizedScreenUV = GetNormalizedScreenSpaceUV(IN.positionCS);
                 half3 R = reflect(-V, N);
                 half perceptualRoughness = 1.0h - _Smoothness;
-                half3 envReflect = GlossyEnvironmentReflection(R, IN.positionWS, perceptualRoughness, 1.0h) * _ReflectionIntensity;
+                half3 envReflect = GlossyEnvironmentReflection(R, IN.positionWS, perceptualRoughness, 1.0h, normalizedScreenUV) * _ReflectionIntensity;
 
-                // Crisp direct specular from main sun + nearby cabin lights
+                // Crisp direct specular from main sun + nearby cabin lights (Forward & Forward+)
                 Light mainLight = GetMainLight();
                 half3 specTotal = mainLight.color * SpecularHighlight(N, V, mainLight.direction, _Smoothness);
 
                 #if defined(_ADDITIONAL_LIGHTS)
-                uint lightCount = GetAdditionalLightsCount();
-                for (uint li = 0u; li < lightCount; ++li)
+                InputData inputData = (InputData)0;
+                inputData.positionWS = IN.positionWS;
+                inputData.normalizedScreenSpaceUV = normalizedScreenUV;
+                uint pixelLightCount = GetAdditionalLightsCount();
+                #if USE_FORWARD_PLUS
+                for (uint fpDirIdx = 0u; fpDirIdx < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); ++fpDirIdx)
                 {
-                    Light addL = GetAdditionalLight(li, IN.positionWS);
+                    Light addL = GetAdditionalLight(fpDirIdx, IN.positionWS);
                     specTotal += addL.color * addL.distanceAttenuation * SpecularHighlight(N, V, addL.direction, _Smoothness) * 0.65h;
                 }
                 #endif
+                LIGHT_LOOP_BEGIN(pixelLightCount)
+                    Light addL = GetAdditionalLight(lightIndex, IN.positionWS);
+                    specTotal += addL.color * addL.distanceAttenuation * SpecularHighlight(N, V, addL.direction, _Smoothness) * 0.65h;
+                LIGHT_LOOP_END
+                #endif
+                specTotal *= _DirectSpecIntensity;
 
                 // Optical anti-reflective coating / gold film sheen at grazing angles
                 half3 coatingTint = lerp(half3(1.0h, 1.0h, 1.0h), _CoatingColor.rgb, _CoatingStrength * (0.35h + 0.65h * fresnel));

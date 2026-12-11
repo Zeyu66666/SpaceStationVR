@@ -150,6 +150,7 @@ namespace SpaceStationVR.Integration.EditorTools
             }
 
             var rendererSo = new SerializedObject(rendererData);
+            SetInt(rendererSo, "m_RenderingMode", (int)RenderingMode.ForwardPlus); // Forward+ 消除单物体 8 光源上限与转头打光闪烁
             SetInt(rendererSo, "m_CopyDepthMode", 1); // AfterOpaques
             SetInt(rendererSo, "m_IntermediateTextureMode", 1); // Always
             SetInt(rendererSo, "m_ShadowTransparentReceive", 1);
@@ -595,10 +596,11 @@ namespace SpaceStationVR.Integration.EditorTools
                 coating: new Color(0.32f, 0.86f, 1.0f, 1.0f),
                 coatingStr: 0.78f, metallic: 0.06f, smooth: 0.98f, fresnelPow: 3.1f, fresnelBias: 0.09f, refract: 0.011f, refl: 1.65f, cull: 2f, queue: 2950);
 
+            // 穹顶观景大窗：抗反射航空石英玻璃（抑制舱内点光镜面圆斑，保证窗外 4K 地球零杂光干扰）
             UpgradeGlassMaterial("Mat_Window_Glass", glassShader,
-                baseCol: new Color(0.80f, 0.94f, 1.0f, 0.08f),
+                baseCol: new Color(0.84f, 0.95f, 1.0f, 0.05f),
                 coating: new Color(0.36f, 0.78f, 1.0f, 1.0f),
-                coatingStr: 0.50f, metallic: 0.04f, smooth: 0.98f, fresnelPow: 4.2f, fresnelBias: 0.05f, refract: 0.002f, refl: 1.10f, cull: 2f, queue: 2950);
+                coatingStr: 0.25f, metallic: 0.02f, smooth: 0.98f, fresnelPow: 4.8f, fresnelBias: 0.02f, refract: 0.001f, refl: 0.35f, cull: 2f, queue: 2950, directSpec: 0.02f);
 
             UpgradeGlassMaterial("Mat_EVA_ClearVisor", glassShader,
                 baseCol: new Color(0.82f, 0.94f, 1.0f, 0.15f),
@@ -646,7 +648,7 @@ namespace SpaceStationVR.Integration.EditorTools
 
         private static void UpgradeGlassMaterial(
             string matName, Shader shader, Color baseCol, Color coating, float coatingStr,
-            float metallic, float smooth, float fresnelPow, float fresnelBias, float refract, float refl, float cull, int queue = 3000)
+            float metallic, float smooth, float fresnelPow, float fresnelBias, float refract, float refl, float cull, int queue = 3000, float directSpec = 1.0f)
         {
             string path = $"{ArtMaterialDir}/{matName}.mat";
             var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -662,6 +664,7 @@ namespace SpaceStationVR.Integration.EditorTools
             mat.SetFloat("_FresnelBias", fresnelBias);
             mat.SetFloat("_RefractionStrength", refract);
             mat.SetFloat("_ReflectionIntensity", refl);
+            mat.SetFloat("_DirectSpecIntensity", directSpec);
             mat.SetFloat("_Cull", cull);
             mat.renderQueue = queue;
             EditorUtility.SetDirty(mat);
@@ -915,24 +918,21 @@ namespace SpaceStationVR.Integration.EditorTools
         {
             if (interior == null) return;
 
-            // 1) 为所有使用 Mat_Dark_Metal 的 3D 舱壁铭牌分配双面金属材质（避免任何单面法线翻转）
-            Material twoSidedLabelMat = EnsureTwoSidedDarkLabelMaterial();
-            if (twoSidedLabelMat != null)
+            // 1) 恢复全舱单面正常深金属铭牌（避免任何过道拱门背面透出镜像反字）
+            var stdDarkMetal = AssetDatabase.LoadAssetAtPath<Material>(ArtMaterialDir + "/Mat_Dark_Metal.mat");
+            if (stdDarkMetal != null)
             {
                 foreach (var r in interior.GetComponentsInChildren<Renderer>(true))
                 {
                     if (r == null) continue;
-                    if (!r.name.EndsWith("_Label", StringComparison.Ordinal) &&
-                        !r.name.EndsWith("Label", StringComparison.Ordinal)) continue;
                     var mats = r.sharedMaterials;
                     if (mats == null || mats.Length == 0) continue;
                     bool changed = false;
                     for (int i = 0; i < mats.Length; i++)
                     {
-                        if (mats[i] != null && (mats[i].name.StartsWith("Mat_Dark_Metal", StringComparison.Ordinal) ||
-                                                mats[i].name.StartsWith("Mat_Label_DarkMetal_2Sided", StringComparison.Ordinal)))
+                        if (mats[i] != null && mats[i].name.StartsWith("Mat_Label_DarkMetal_2Sided", StringComparison.Ordinal))
                         {
-                            mats[i] = twoSidedLabelMat;
+                            mats[i] = stdDarkMetal;
                             changed = true;
                         }
                     }
@@ -945,47 +945,133 @@ namespace SpaceStationVR.Integration.EditorTools
             }
 
             // 1b) FlightCtrl_Label 在原 FBX 中被过度减面（仅 396 面且缺失字横与侧壁），隐藏其破损网格，
-            //     并在完全相同位置（面板前 6mm）生成高精度 SDF 3D TextMeshPro 铭牌 "TIANHE FLIGHT CONTROL"
-            var flightLabel = FindDescendantByName(interior.transform, "FlightCtrl_Label");
-            if (flightLabel != null)
-            {
-                var origMr = flightLabel.GetComponent<Renderer>();
-                if (origMr != null)
-                {
-                    origMr.enabled = false;
-                    EditorUtility.SetDirty(origMr);
-                }
+            //     并在面板前 6mm 生成高精度单面 SDF 3D TextMeshPro 铭牌 "TIANHE FLIGHT CONTROL"
+            ReplaceLabelWithCrispTMP(
+                interior.transform,
+                interiorAccentsRoot,
+                origName: "FlightCtrl_Label",
+                tmpName: "FlightCtrl_Label_CrispTMP",
+                text: "TIANHE FLIGHT CONTROL",
+                worldPos: new Vector3(-1.763f, 0.25f, 0.35f),
+                worldRot: Quaternion.LookRotation(Vector3.left, Vector3.up),
+                fontSize: 0.62f,
+                charSpacing: 6f,
+                boxSize: new Vector2(1.10f, 0.14f),
+                textColor: new Color(0.08f, 0.10f, 0.13f, 1f));
 
-                if (interiorAccentsRoot != null)
-                {
-                    var tmpGo = new GameObject("FlightCtrl_Label_CrispTMP");
-                    tmpGo.transform.SetParent(interiorAccentsRoot, false);
-                    tmpGo.transform.position = new Vector3(-1.763f, 0.25f, 0.35f);
-                    // TMP 正面朝 -Z，LookRotation(left, up) 使 -forward = +X（朝向走廊）且 right = +Z（左至右正读）
-                    tmpGo.transform.rotation = Quaternion.LookRotation(Vector3.left, Vector3.up);
-                    tmpGo.transform.localScale = Vector3.one;
+            // 1c) Trans_ToLabLabel（起居舱望向核心大厅的过道门眉铭牌）：Trans_HeaderBeam 占据 z∈[2.29, 2.41]，
+            //     在 +Z 前表面 z=2.417 生成单面正读 SDF 铭牌 "CORE LAB HALL · POWER · ECLSS · CUPOLA"
+            ReplaceLabelWithCrispTMP(
+                interior.transform,
+                interiorAccentsRoot,
+                origName: "Trans_ToLabLabel",
+                tmpName: "Trans_ToLabLabel_CrispTMP",
+                text: "CORE LAB HALL  ·  POWER  ·  ECLSS  ·  CUPOLA",
+                worldPos: new Vector3(0.0f, 1.56f, 2.417f),
+                // TMP 正面朝 -forward：LookRotation(back, up) 使正面朝 +Z（面对起居舱），right = -X（从左到右正读）
+                worldRot: Quaternion.LookRotation(Vector3.back, Vector3.up),
+                fontSize: 0.44f,
+                charSpacing: 5f,
+                boxSize: new Vector2(1.44f, 0.14f),
+                textColor: new Color(0.07f, 0.09f, 0.12f, 1f));
 
-                    var tmp = tmpGo.AddComponent<TextMeshPro>();
-                    var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(
-                        "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
-                    if (font != null) tmp.font = font;
-                    tmp.text = "TIANHE FLIGHT CONTROL";
-                    tmp.fontSize = 0.62f;
-                    tmp.fontStyle = FontStyles.Bold;
-                    tmp.characterSpacing = 6f;
-                    tmp.alignment = TextAlignmentOptions.Center;
-                    tmp.enableWordWrapping = false;
-                    tmp.color = new Color(0.08f, 0.10f, 0.13f, 1f);
-                    tmp.rectTransform.sizeDelta = new Vector2(1.10f, 0.14f);
-                    EditorUtility.SetDirty(tmpGo);
-                }
-            }
+            // 1d) Exercise_Label 原 FBX 网格减面且压在黑色竖向结构肋上，替换为贴于健身屏正上方的高清 SDF 铭牌（完全避开右侧黑肋）
+            ReplaceLabelWithCrispTMP(
+                interior.transform,
+                interiorAccentsRoot,
+                origName: "Exercise_Label",
+                tmpName: "Exercise_Label_CrispTMP",
+                text: "ZERO-G FITNESS",
+                worldPos: new Vector3(-1.486f, 0.44f, 2.95f),
+                worldRot: Quaternion.LookRotation(Vector3.left, Vector3.up),
+                fontSize: 0.33f,
+                charSpacing: 3.5f,
+                boxSize: new Vector2(0.36f, 0.09f),
+                textColor: new Color(0.04f, 0.05f, 0.07f, 1f));
 
             // 2) 修正节点舱左右侧向对接口（问天/梦天侧门）在原 FBX 中朝外翻转且直径超出平直侧壁的问题：
             //    以 WheelHub（或渲染包围盒中心）检测真实朝向，翻转 180° 使门板/视窗/螺栓/警示环/蓝手轮朝向舱内，
             //    并将法兰缩至 1.16m、居中贴合平直侧壁（x = ∓1.625m）彻底消除斜角穿模与壁面渗入
             FixNodeSideAirlockHatch(interior.transform, "Airlock_StarboardMengtian", wallX: -1.625f, inwardSignX: +1f);
             FixNodeSideAirlockHatch(interior.transform, "Airlock_PortWentian", wallX: +1.625f, inwardSignX: -1f);
+
+            // 3) 细节铭牌避让与穹顶平板转向（消除文字被蓝扶手遮挡，并让穹顶平板遥测屏正对宇航员）
+            var cargoLabel = FindDescendantByName(interior.transform, "PayloadBay_Label");
+            if (cargoLabel != null)
+            {
+                Vector3 p = cargoLabel.position;
+                p.y = 0.56f;
+                cargoLabel.position = p;
+                EditorUtility.SetDirty(cargoLabel);
+            }
+
+            var cupolaPortalLabel = FindDescendantByName(interior.transform, "PortalLabel_ToCupola");
+            if (cupolaPortalLabel != null)
+            {
+                Vector3 p = cupolaPortalLabel.position;
+                p.y = 1.79f;
+                cupolaPortalLabel.position = p;
+                EditorUtility.SetDirty(cupolaPortalLabel);
+            }
+
+            var tablet = FindDescendantByName(interior.transform, "CrewTablet_Assembly");
+            if (tablet != null)
+            {
+                var scr = FindDescendantByName(tablet, "CrewTablet_Screen");
+                var body = FindDescendantByName(tablet, "CrewTablet_Body");
+                if (scr != null && body != null && scr.position.z < body.position.z)
+                {
+                    tablet.Rotate(Vector3.up, 180f, Space.World);
+                    EditorUtility.SetDirty(tablet);
+                }
+            }
+        }
+
+        private static void ReplaceLabelWithCrispTMP(
+            Transform interiorRoot,
+            Transform interiorAccentsRoot,
+            string origName,
+            string tmpName,
+            string text,
+            Vector3 worldPos,
+            Quaternion worldRot,
+            float fontSize,
+            float charSpacing,
+            Vector2 boxSize,
+            Color textColor)
+        {
+            var orig = FindDescendantByName(interiorRoot, origName);
+            if (orig != null)
+            {
+                var origMr = orig.GetComponent<Renderer>();
+                if (origMr != null)
+                {
+                    origMr.enabled = false;
+                    EditorUtility.SetDirty(origMr);
+                }
+            }
+
+            if (interiorAccentsRoot == null) return;
+
+            var tmpGo = new GameObject(tmpName);
+            tmpGo.transform.SetParent(interiorAccentsRoot, false);
+            tmpGo.transform.position = worldPos;
+            tmpGo.transform.rotation = worldRot;
+            tmpGo.transform.localScale = Vector3.one;
+
+            var tmp = tmpGo.AddComponent<TextMeshPro>();
+            var font = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>(
+                "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset");
+            if (font != null) tmp.font = font;
+            tmp.text = text;
+            tmp.fontSize = fontSize;
+            tmp.fontStyle = FontStyles.Bold;
+            tmp.characterSpacing = charSpacing;
+            tmp.alignment = TextAlignmentOptions.Center;
+            tmp.enableWordWrapping = false;
+            tmp.color = textColor;
+            tmp.rectTransform.sizeDelta = boxSize;
+            EditorUtility.SetDirty(tmpGo);
         }
 
         private static Material EnsureTwoSidedDarkLabelMaterial()

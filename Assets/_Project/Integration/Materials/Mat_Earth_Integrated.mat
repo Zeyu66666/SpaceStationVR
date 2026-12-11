@@ -87,8 +87,11 @@ Material:
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
     - _BumpScale: 1
+    - _CityLightStrength: 1.35
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
+    - _CloudCoverage: 0.48
+    - _CloudSpeed: 0.014
     - _Cull: 2
     - _Cutoff: 0.5
     - _DetailAlbedoMapScale: 1
@@ -102,10 +105,11 @@ Material:
     - _LonOffset: 0.3
     - _Metallic: 0
     - _OcclusionStrength: 1
+    - _OceanSpecStrength: 0.72
     - _Parallax: 0.005
     - _QueueOffset: 0
     - _ReceiveShadows: 1
-    - _RimStrength: 0.42
+    - _RimStrength: 0.58
     - _Smoothness: 0.25
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1
@@ -115,11 +119,11 @@ Material:
     - _WorkflowMode: 1
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 0.95, g: 0.97, b: 1, a: 1}
+    - _BaseColor: {r: 0.96, g: 0.98, b: 1, a: 1}
     - _Color: {r: 0.88, g: 0.92, b: 0.97999996, a: 1}
     - _EmissionColor: {r: 0.01, g: 0.04, b: 0.12, a: 1}
     - _PoleAxis: {r: 0, g: -0.0000001192093, b: 1, a: 0}
-    - _RimColor: {r: 0.2, g: 0.56, b: 1, a: 1}
+    - _RimColor: {r: 0.24, g: 0.62, b: 1, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []
 --- !u!114 &3980783753549909395

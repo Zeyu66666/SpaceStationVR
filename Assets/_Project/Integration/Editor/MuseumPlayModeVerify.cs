@@ -206,7 +206,18 @@ namespace SpaceStationVR.Integration.EditorTools
             Check(probes.Length >= 5 && bakedProbes >= 5, $"5 枚反射探针就位且全部绑定烘焙立方体贴图（总计 {probes.Length}，已绑定 {bakedProbes}）");
 
             var lpgs = UnityEngine.Object.FindObjectsOfType<LightProbeGroup>(true);
-            Check(lpgs.Length >= 1 && lpgs[0].probePositions.Length >= 60, $"全舱 LightProbeGroup 就位（探针数 { (lpgs.Length > 0 ? lpgs[0].probePositions.Length : 0) }）");
+            Check(lpgs.Length >= 1 && lpgs[0].probePositions.Length >= 60, $"全舱 LightProbeGroup 就位（探针数 {(lpgs.Length > 0 ? lpgs[0].probePositions.Length : 0)}）");
+
+            // 核验 URP Forward+ 渲染路径、全舱扶手与周边失重摆件
+            var rendererAsset = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(MuseumVisualUpgrader.RendererAssetPath);
+            bool isForwardPlus = rendererAsset != null && rendererAsset.renderingMode == RenderingMode.ForwardPlus;
+            Check(isForwardPlus, $"URP Forward+ 簇光照路径已启用（{rendererAsset?.renderingMode}）");
+
+            var interiorRails = UnityEngine.Object.FindObjectsOfType<StationInteriorHandrail>(true);
+            Check(interiorRails.Length >= 28, $"全舱四舱段天和蓝色扶手就位（实际 {interiorRails.Length} 根）");
+
+            var ambientProps = UnityEngine.Object.FindObjectsOfType<StationAmbientZeroGProp>(true);
+            Check(ambientProps.Length >= 12, $"周边失重物品群（水球/航天日用品/飘带）就位（实际 {ambientProps.Length} 件）");
 
             // 核验全场景 0 个报错着色器
             int brokenMats = 0;
@@ -295,6 +306,16 @@ namespace SpaceStationVR.Integration.EditorTools
                 // Shot 06: 节点气闸舱飞天宇航服凯夫拉织纹 + 镜面镀金面罩 + 气闸气压监控屏
                 Render1080p(cam, new Vector3(0.15f, 0.10f, 9.50f), new Vector3(-0.22f, -0.22f, 7.35f), 64f,
                     Path.Combine(outDir, $"{stage}_06_airlock_suit_showcase.png"));
+
+                // Shot 08 & 09: 同机位起居舱左右转头打光稳定性 A/B 对照（保留 ZERO-G FITNESS 墙面同框对照，并完整框入拱门 Trans_ToLabLabel 正读铭牌）
+                Render1080p(cam, new Vector3(0.18f, 0.18f, 4.35f), new Vector3(-0.98f, 0.52f, 2.35f), 72f,
+                    Path.Combine(outDir, $"{stage}_08_hab_turn_right_light.png"));
+                Render1080p(cam, new Vector3(0.18f, 0.18f, 4.35f), new Vector3(-0.22f, 0.62f, 1.75f), 74f,
+                    Path.Combine(outDir, $"{stage}_09_hab_turn_left_light.png"));
+
+                // Shot 10: 穹顶大窗 4K 轨道地球（含昼夜晨昏线与城市灯火）+ 瑞利大气光晕 + 窗前悬浮天宫光学水球特写
+                Render1080p(cam, new Vector3(-0.18f, 0.16f, -5.50f), new Vector3(-0.08f, 0.12f, -12.0f), 58f,
+                    Path.Combine(outDir, $"{stage}_10_cupola_earth_4k_waterdrop.png"));
 
                 // Shot 07: 舱外太空漫步全景（温暖金色 MLI 隔热箔 + 高光泽单晶硅太阳翼 + 无缝 4K 深空星空 + 机械臂 + 地球）
                 if (interior != null) interior.SetActive(false);

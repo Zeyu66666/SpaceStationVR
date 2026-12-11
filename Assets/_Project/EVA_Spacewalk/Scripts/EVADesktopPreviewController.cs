@@ -432,6 +432,21 @@ namespace SpaceStationVR.EVA
                 return;
             }
 
+            // 真实微重力模式：Space 键执行"蹬壁 / 推扶手借力弹射"
+            bool realisticMode = !isOutside && microGravityPlayer != null && microGravityPlayer.RealisticZeroGMode;
+            if (realisticMode && kb.spaceKey.wasPressedThisFrame)
+            {
+                if (microGravityPlayer.TryPushOffLaunch(mainCamera.transform.forward))
+                {
+                    audioAtmosphere?.PlayBoneConductionTap(null, 0.25f, 0.08f);
+                    ShowToast("已借力蹬壁/推扶手弹射！靠惯性飘行，点蓝扶手或按 C 制动");
+                }
+                else
+                {
+                    ShowToast("当前失重悬空无支点 · 请左键点击蓝色扶手抓拉借力（或按 V 切自由模式）");
+                }
+            }
+
             float forward = 0f;
             float strafe = 0f;
             float vertical = 0f;
@@ -439,7 +454,7 @@ namespace SpaceStationVR.EVA
             if (kb.sKey.isPressed) forward -= 1f;
             if (kb.dKey.isPressed) strafe += 1f;
             if (kb.aKey.isPressed) strafe -= 1f;
-            if (kb.eKey.isPressed || kb.spaceKey.isPressed) vertical += 1f;
+            if (kb.eKey.isPressed || (!realisticMode && kb.spaceKey.isPressed)) vertical += 1f;
             if (kb.qKey.isPressed || kb.leftCtrlKey.isPressed) vertical -= 1f;
 
             bool hasInput = Mathf.Abs(forward) > 1e-3f || Mathf.Abs(strafe) > 1e-3f || Mathf.Abs(vertical) > 1e-3f;
@@ -501,6 +516,16 @@ namespace SpaceStationVR.EVA
         {
             var kb = Keyboard.current;
             if (kb == null) return;
+
+            // V 键：一键切换「真实微重力·扶手/蹬壁借力」与「自由漫游演示」
+            if (kb.vKey.wasPressedThisFrame && microGravityPlayer != null)
+            {
+                microGravityPlayer.RealisticZeroGMode = !microGravityPlayer.RealisticZeroGMode;
+                ShowToast(microGravityPlayer.RealisticZeroGMode
+                    ? "已切换：真实微重力·扶手/蹬壁借力模式（点蓝扶手抓拉，Space 蹬壁弹射）"
+                    : "已切换：自由漫游演示模式（WASD/Space/Ctrl 全向自由漂浮）");
+                return;
+            }
 
             // X 键：松手轻放当前抓取的维修零件
             if (kb.xKey.wasPressedThisFrame && HeldProp != null)
@@ -746,11 +771,20 @@ namespace SpaceStationVR.EVA
             var hits = Physics.RaycastAll(ray, interactMaxDistance, RaycastLayerMask, QueryTriggerInteraction.Collide);
             Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
 
+            // 舱内隔墙遮挡校验：允许点到贴墙安装的扶手/按钮（+0.09m 容差），但严禁隔墙点穿到隔壁舱室
+            float wallOccludeDist = interactMaxDistance;
+            bool isOutsideNow = airlockSequence != null && airlockSequence.IsOutside;
+            if (!isOutsideNow && Physics.Raycast(ray, out RaycastHit wallHit, interactMaxDistance, 1 << 2, QueryTriggerInteraction.Ignore))
+            {
+                wallOccludeDist = wallHit.distance + 0.09f;
+            }
+
             var held = HeldProp;
             RaycastHit? chosenHit = null;
 
             for (int i = 0; i < hits.Length; i++)
             {
+                if (hits[i].distance > wallOccludeDist) break;
                 var col = hits[i].collider;
                 if (col == null) continue;
                 // 跳过手里正拿着的零件自身，避免挡住前方插槽
@@ -872,6 +906,13 @@ namespace SpaceStationVR.EVA
                 }
             }
 
+            // 5b. 舱内失重周边物件（水球 / 签字笔 / 饮水袋 / 扳手 / 飘带：轻拨互动体验失重）
+            var ambientProp = col.GetComponentInParent<StationAmbientZeroGProp>();
+            if (ambientProp != null && dist <= 5.5f)
+            {
+                return "左键轻拨：" + ambientProp.DisplayName + "（微重力失重互动）";
+            }
+
             // 6. 维修工位重启按钮或其他 XRSimpleInteractable
             var simple = col.GetComponentInParent<XRSimpleInteractable>();
             if (simple != null && simple.enabled)
@@ -940,7 +981,20 @@ namespace SpaceStationVR.EVA
             if (interiorRail != null && (airlockSequence == null || !airlockSequence.IsOutside))
             {
                 microGravityPlayer?.GlideToHandrail(interiorRail);
-                ShowToast("已借力飘靠至 " + interiorRail.DisplayLabel + "（抓稳制动）");
+                ShowToast("已抓稳 " + interiorRail.DisplayLabel + "（WASD 爬行 / Space 蹬壁弹射）");
+                return;
+            }
+
+            // 3b. 舱内失重周边物件轻拨
+            var ambientProp = col.GetComponentInParent<StationAmbientZeroGProp>();
+            if (ambientProp != null)
+            {
+                Vector3 impulse = mainCamera != null
+                    ? (mainCamera.transform.forward * 0.65f + Vector3.up * 0.12f)
+                    : Vector3.forward * 0.65f;
+                ambientProp.Nudge(impulse);
+                audioAtmosphere?.PlayBoneConductionTap(null, 0.16f, 0.06f);
+                ShowToast("轻拨 " + ambientProp.DisplayName + " · 观察失重漂浮翻滚与碰壁反弹");
                 return;
             }
 
@@ -1220,19 +1274,29 @@ namespace SpaceStationVR.EVA
             if (!showHelpOverlay) return;
 
             bool isOutside = airlockSequence != null && airlockSequence.IsOutside;
+            bool realisticMode = !isOutside && microGravityPlayer != null && microGravityPlayer.RealisticZeroGMode;
             string phaseText = isOutside
                 ? (spaceLocomotion != null && spaceLocomotion.IsJetpackEnabled ? "舱外 · 喷气背包模式" : "舱外 · 扶手漫步模式")
-                : (HeldProp != null ? ("舱内失重 · 手持 " + GetPropDisplayName(HeldProp.name)) : "舱内 · 3D微重力失重悬浮");
+                : (HeldProp != null
+                    ? ("舱内失重 · 手持 " + GetPropDisplayName(HeldProp.name))
+                    : (realisticMode ? "舱内 · 真实微重力（扶手/蹬壁借力）" : "舱内 · 自由漫游演示模式"));
 
-            float panelW = 472f;
-            float panelH = 148f;
+            string leverageHint = (!isOutside && realisticMode && microGravityPlayer != null)
+                ? ("状态：" + microGravityPlayer.CurrentLeverageLabel + "\n")
+                : "";
+
+            float panelW = 500f;
+            float panelH = realisticMode ? 174f : 154f;
             GUILayout.BeginArea(new Rect(14f, 14f, panelW, panelH), boxStyle);
             GUILayout.Label("PC 空间站试玩  |  " + phaseText, titleStyle);
             GUILayout.Label(
+                leverageHint +
                 "视角：按住右键拖动转头（Tab 自由鼠标视角，Esc 解锁）\n" +
-                "失重漂浮：WASD 3D飘行 · E/Space上浮 · Q/Ctrl下潜 · C键制动\n" +
-                "抓放维修：左键抓高空零件 → 左键插槽安装(防呆) → 重启钮 · X轻放\n" +
-                "舱内辅助：左键点蓝扶手飘靠 · M 启动主线巡检 · H 隐藏提示\n" +
+                (realisticMode
+                    ? "微重力移动：左键点蓝扶手抓拉 · 扶壁/扶手时 WASD 爬行 · Space 蹬壁弹射 · C 制动 · V 切自由模式\n"
+                    : "自由漫游：WASD 3D飘行 · E/Space上浮 · Q/Ctrl下潜 · C键制动 · V 切真实微重力\n") +
+                "抓放/失重：左键抓维修零件→插槽→重启钮(X放) · 左键轻拨水球/漂浮物体验失重\n" +
+                "舱内辅助：M 启动主线巡检 · H 隐藏提示\n" +
                 "EVA出舱：1穿服 2戴盔 3泄压 4出舱 · F一键出舱 · G滤光 J喷气 R机械臂 T返舱",
                 bodyStyle);
             GUILayout.EndArea();
