@@ -3,6 +3,10 @@ Shader "StarInspector/EarthOrbitalSphere"
     Properties
     {
         _BaseMap ("Earth Albedo (RGB) + LandMask (A)", 2D) = "white" {}
+        _NightMap ("Real Night Lights (RGB)", 2D) = "black" {}
+        _CloudMap ("Real Cloud Deck (R)", 2D) = "black" {}
+        _NightStrength ("Night Map Strength", Range(0, 3)) = 1.0
+        _CloudMapStrength ("Real Cloud Strength", Range(0, 1.5)) = 1.0
         _BaseColor ("Tint", Color) = (1, 1, 1, 1)
         _PoleAxis ("Local Pole Axis", Vector) = (0, 0, 1, 0)
         _LonOffset ("Longitude Offset", Range(0, 1)) = 0.30
@@ -60,9 +64,17 @@ Shader "StarInspector/EarthOrbitalSphere"
 
             TEXTURE2D(_BaseMap);
             SAMPLER(sampler_BaseMap);
+            TEXTURE2D(_NightMap);
+            SAMPLER(sampler_NightMap);
+            TEXTURE2D(_CloudMap);
+            SAMPLER(sampler_CloudMap);
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseMap_ST;
+                float4 _NightMap_ST;
+                float4 _CloudMap_ST;
+                half _NightStrength;
+                half _CloudMapStrength;
                 half4 _BaseColor;
                 float4 _PoleAxis;
                 float _LonOffset;
@@ -198,7 +210,11 @@ Shader "StarInspector/EarthOrbitalSphere"
                 // Seamless equirectangular sampling with zero seam derivative glitch
                 float u = frac(phi / 6.28318530718 + 0.5 + _LonOffset);
                 float v = asin(latSin) / 3.14159265359 + 0.5;
-                half4 baseSample = SAMPLE_TEXTURE2D_LOD(_BaseMap, sampler_BaseMap, float2(u, v), 0);
+                half4 baseSample = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, float2(u, v));
+                float cloudU = frac(u + _Time.y * _CloudSpeed * 0.010);
+                half cloudTex = SAMPLE_TEXTURE2D(_CloudMap, sampler_CloudMap, float2(cloudU, v)).r;
+                half cloudTexShadow = SAMPLE_TEXTURE2D(_CloudMap, sampler_CloudMap, float2(frac(cloudU + 0.006), v)).r;
+                half3 nightSample = SAMPLE_TEXTURE2D(_NightMap, sampler_NightMap, float2(u, v)).rgb;
 
                 // Infinite-resolution GPU 4K fractal micro-detail for razor-sharp coastlines, mountain chains & ocean texture
                 float coastFbm = Fbm5(nOS * 26.0 + float3(2.1, -4.3, 1.7));
@@ -207,25 +223,26 @@ Shader "StarInspector/EarthOrbitalSphere"
                 float polarMask = smoothstep(0.76, 0.89, abs(latSin));
                 float nonPolar = 1.0 - polarMask;
 
-                // Razor-sharp fractal coastline edge (eliminates painterly 2K blur at close Cupola zoom!)
+                // The 4K Blue Marble source already carries real coastline detail; only a gentle
+                // sub-pixel shoreline break-up is added so it does not look like a clean vector edge.
                 float coastBand = smoothstep(0.03, 0.35, baseSample.a) * smoothstep(0.97, 0.65, baseSample.a);
-                float sharpLand = smoothstep(0.45, 0.55, baseSample.a + (coastFbm - 0.5) * 0.38 * coastBand + (fineDetail - 0.5) * 0.14 * coastBand);
+                float sharpLand = smoothstep(0.42, 0.58, baseSample.a + (coastFbm - 0.5) * 0.10 * coastBand);
                 float landMask = lerp(sharpLand, baseSample.a, polarMask);
 
                 // Crisp coastal turquoise reef shelf right along ocean side of sharpened shoreline
-                float shallowShelf = saturate((1.0 - landMask) * smoothstep(0.14, 0.48, baseSample.a + (coastFbm - 0.5) * 0.18));
+                float shallowShelf = saturate((1.0 - landMask) * smoothstep(0.14, 0.48, baseSample.a + (coastFbm - 0.5) * 0.10));
                 float ridgeRaw = 1.0 - abs(Fbm4(nOS * 34.0 + float3(6.1, -2.7, 3.3)) * 2.0 - 1.0);
                 float mountainRidge = ridgeRaw * ridgeRaw * nonPolar;
 
-                half3 oceanDetailCol = lerp(baseSample.rgb, half3(0.06h, 0.44h, 0.66h), (half)(shallowShelf * 0.68));
-                oceanDetailCol *= (half)(0.92 + 0.12 * coastFbm + 0.06 * fineDetail);
+                half3 oceanDetailCol = lerp(baseSample.rgb, half3(0.06h, 0.44h, 0.66h), (half)(shallowShelf * 0.52));
+                oceanDetailCol *= (half)(0.96 + 0.045 * coastFbm + 0.025 * fineDetail);
 
                 half3 landDetailCol = baseSample.rgb * half3(
-                    (half)(0.80 + 0.36 * coastFbm + 0.12 * (fineDetail - 0.5) + 0.06 * (ultraFine - 0.5)),
-                    (half)(0.82 + 0.32 * fineDetail + 0.10 * (coastFbm - 0.5)),
-                    (half)(0.80 + 0.28 * coastFbm + 0.08 * (ultraFine - 0.5)));
-                // Subtle snow/granite highlights on crisp mountain chains (suppressed on smooth polar ice!)
-                landDetailCol = lerp(landDetailCol, half3(0.72h, 0.76h, 0.82h), (half)(smoothstep(0.58, 0.88, mountainRidge) * 0.38));
+                    (half)(0.96 + 0.065 * coastFbm + 0.035 * (fineDetail - 0.5)),
+                    (half)(0.96 + 0.060 * fineDetail + 0.030 * (coastFbm - 0.5)),
+                    (half)(0.95 + 0.055 * coastFbm + 0.025 * (ultraFine - 0.5)));
+                // Subtle snow/granite highlights on mountain chains (suppressed on smooth polar ice).
+                landDetailCol = lerp(landDetailCol, half3(0.76h, 0.79h, 0.84h), (half)(smoothstep(0.62, 0.92, mountainRidge) * 0.24));
 
                 half3 surfaceAlbedo = lerp(oceanDetailCol, landDetailCol, (half)landMask) * _BaseColor.rgb;
                 surfaceAlbedo = lerp(surfaceAlbedo, baseSample.rgb * (half)(0.96 + 0.08 * fineDetail), (half)polarMask);
@@ -235,7 +252,7 @@ Shader "StarInspector/EarthOrbitalSphere"
                 float h0 = Fbm4(nOS * 42.0);
                 float hx = Fbm4(normalize(nOS + tAxis * eps) * 42.0);
                 float hy = Fbm4(normalize(nOS + bAxis * eps) * 42.0);
-                float bumpStrength = 1.25 * landMask * nonPolar * (0.45 + 0.85 * mountainRidge);
+                float bumpStrength = 0.42 * landMask * nonPolar * (0.45 + 0.55 * mountainRidge);
                 float3 bumpOS = normalize(nOS - (tAxis * (hx - h0) + bAxis * (hy - h0)) * bumpStrength);
                 half3 geomNormalWS = SafeNormalize(IN.normalWS);
                 half3 litNormalWS = SafeNormalize(TransformObjectToWorldNormal(bumpOS));
@@ -244,12 +261,13 @@ Shader "StarInspector/EarthOrbitalSphere"
                 // Dramatic oblique grazing orbital sun so Cupola displays sunlit continents + diagonal sunset terminator + golden night city lights
                 float3 orbitalSunWS = normalize(float3(0.88, 0.34, 0.02));
                 half3 lightDirWS = (half3)orbitalSunWS;
-                float3 lightDirOS = SafeNormalize(TransformWorldToObjectDir(orbitalSunWS));
-
-                // Dual-layer animated cloud deck + real directional cloud shadow cast onto Earth surface
-                float cloudAlpha = SampleClouds(nOS, pole, _Time.y);
-                float cloudShadowSample = SampleClouds(normalize(nOS + lightDirOS * 0.014), pole, _Time.y);
-                float cloudShadow = 1.0 - cloudShadowSample * 0.52;
+                // Real Blue Marble cloud deck (4K, slowly advected) with a restrained procedural
+                // high-frequency veil so close-up cloud edges keep moving without losing the real fronts.
+                float realCloud = smoothstep(0.025, 0.58, cloudTex * _CloudMapStrength);
+                float veil = Fbm4(nOS * 74.0 + float3(4.1, -1.7, 2.9));
+                float cloudAlpha = saturate(realCloud * (0.84 + 0.28 * veil));
+                float cloudShadowSample = smoothstep(0.025, 0.62, cloudTexShadow * _CloudMapStrength);
+                float cloudShadow = 1.0 - cloudShadowSample * 0.38;
 
                 // Physical orbital illumination + crisp twilight sunset terminator band
                 half ndlRaw = dot(geomNormalWS, lightDirWS);
@@ -271,13 +289,11 @@ Shader "StarInspector/EarthOrbitalSphere"
                 half surfaceDiff = (0.04h + 0.98h * pow(max(ndlRelief, 1e-4h), 0.78h)) * dayFactor * (half)cloudShadow;
                 half3 litSurface = surfaceAlbedo * (sunCol * surfaceDiff + half3(0.018h, 0.032h, 0.068h) * (1.0h - dayFactor)) + sunGlint;
 
-                // Night-side golden urban city lights (vivid coastal/temperate clusters on dark side of terminator)
-                float temperateBelt = smoothstep(0.78, 0.26, abs(latSin));
-                float cityMacro = smoothstep(0.46, 0.72, Fbm4(nOS * 15.0 + float3(7.4, -3.1, 2.2)));
-                float citySparks = pow(saturate(Noise3D(nOS * 110.0) * 1.18), 4.2);
-                float cityCore = pow(saturate(Noise3D(nOS * 44.0 + float3(3.1, 8.2, -1.7)) * 1.14), 3.6);
-                float cityIntensity = landMask * nonPolar * temperateBelt * cityMacro * (citySparks * 1.15 + cityCore * 0.85) * (1.0 - cloudAlpha * 0.65);
-                half3 cityGlow = half3(1.0h, 0.78h, 0.38h) * (half)cityIntensity * nightFactor * _CityLightStrength * 1.35h;
+                // Real night-lights map, gated hard so the dark landmasses in the texture
+                // do not lift the night side into a muddy grey.
+                half nightLum = max(nightSample.r, max(nightSample.g, nightSample.b));
+                half cityMask = smoothstep(0.012h, 0.26h, nightLum);
+                half3 cityGlow = nightSample * cityMask * (half)nightFactor * _CityLightStrength * _NightStrength * 1.55h * (1.0h - (half)cloudAlpha * 0.55h);
 
                 // Lit swirling cloud tops (pure luminous white on day side, warm amber on twilight edge)
                 half cloudDiff = (0.07h + 0.96h * pow(max(saturate(ndlRaw), 1e-4h), 0.72h)) * dayFactor;
