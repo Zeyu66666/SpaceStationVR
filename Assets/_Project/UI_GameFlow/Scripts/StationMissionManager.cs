@@ -62,6 +62,8 @@ namespace StarPatrol.UI
 
         [Header("面板")]
         public List<GameObject> sciencePanels = new List<GameObject>();
+        [Tooltip("完整模式默认不自动开窗：由玩家抵近穹顶或主动操作触发")]
+        public bool openWindowOnAllFixed = true;
         public GameObject resultPanel;
         public TMPro.TMP_Text resultSummaryText;
 
@@ -77,6 +79,7 @@ namespace StarPatrol.UI
         public UnityEvent OnBioFixedEvent = new UnityEvent();
         public UnityEvent OnAllFixedEvent = new UnityEvent();
         public UnityEvent OnMissionResetEvent = new UnityEvent();
+        public UnityEvent OnWindowOpenedEvent = new UnityEvent();
 
         /// <summary>场景中唯一的任务状态机实例</summary>
         public static StationMissionManager Instance { get; private set; }
@@ -88,12 +91,56 @@ namespace StarPatrol.UI
         public bool IsMissionRunning { get; private set; }
         public bool IsMissionComplete { get; private set; }
         public bool IsWindowOpening => shutterRoutine != null;
+        public bool WindowOpenedThisRun { get; private set; }
+        /// <summary>遮板真正开完（不是按下开窗那一刻）。正式出舱只看这个。</summary>
+        public bool WindowFullyOpen { get; private set; }
+        public bool CanOpenWindow => IsAllFixed && IsMissionRunning && !WindowOpenedThisRun && shutterRoutine == null;
+        public bool AutoOpenWindowInShort => true;
         public float ElapsedSeconds => elapsed;
         public float TotalTime { get; private set; }
         public int FixedCount => (IsPowerFixed ? 1 : 0) + (IsLifeFixed ? 1 : 0) + (IsBioFixed ? 1 : 0);
 
-        /// <summary>严格小于 sRankSeconds 才是 S（恰好 120 秒评 A）</summary>
-        public string Grade => TotalTime < sRankSeconds ? "S" : "A";
+        /// <summary>按完成质量出报告，时间只记录不降级：短版三站恢复即 S；完整版按舱外核查点数。</summary>
+        public string Grade => !FullPatrol ? "S" :
+            CheckpointsCompleted >= 3 ? "S" : CheckpointsCompleted > 0 ? "A" : "B";
+        public bool FullPatrol { get; private set; }
+        public float IndoorTime { get; private set; }
+        public float EvaTime { get; private set; }
+        public int CheckpointsCompleted { get; private set; }
+        public int CardsRead { get; private set; }
+        public int Diagnosed { get; private set; }
+        public bool IsDiagnosed(int i) => (Diagnosed & (1 << i)) != 0;
+        public void Diagnose(int i)
+        {
+            if (FullPatrol && IsMissionRunning && !IsMissionComplete && i >= 0 && i < 3)
+                Diagnosed |= 1 << i;
+        }
+
+        public enum StationStage { Fault = 0, Inserted = 1, Ready = 2, Online = 3 }
+        readonly StationStage[] stages = new StationStage[3];
+        public StationStage GetStage(int i) => i >= 0 && i < 3 ? stages[i] : StationStage.Fault;
+        public void SetStage(int i, StationStage stage)
+        {
+            if (i < 0 || i >= 3 || stages[i] == stage) return;
+            stages[i] = stage;
+        }
+        public void ReadCard() => CardsRead = Mathf.Min(3,CardsRead + 1);
+        public void SetInspectionProgress(int count) => CheckpointsCompleted = Mathf.Clamp(count,0,3);
+        public void FinishReturn(float outsideSeconds)
+        {
+            if (!FullPatrol || !IsAllFixed || !IsMissionRunning || IsMissionComplete) return;
+            EvaTime = outsideSeconds;
+            TotalTime = elapsed;
+            IsMissionComplete = true;
+            if (!IsWindowOpening) ShowResult();
+        }
+
+        public void StartFullPatrol()
+        {
+            if (IsMissionRunning) return;
+            FullPatrol = true;
+            StartMission();
+        }
 
         readonly bool[] fixedStates = new bool[3];
         readonly List<LightSetup> lightSetups = new List<LightSetup>();
@@ -143,6 +190,9 @@ namespace StarPatrol.UI
             IsMissionRunning = true;
             IsMissionComplete = false;
             resultShown = false;
+            WindowOpenedThisRun = false;
+            WindowFullyOpen = false;
+            for (int i = 0; i < stages.Length; i++) stages[i] = StationStage.Fault;
             elapsed = 0f;
             TotalTime = 0f;
             for (int i = 0; i < fixedStates.Length; i++) fixedStates[i] = false;
@@ -161,7 +211,12 @@ namespace StarPatrol.UI
         {
             if (shutterRoutine != null) { StopCoroutine(shutterRoutine); shutterRoutine = null; }
             suppressEvents = true;
-
+            FullPatrol = false;
+            WindowOpenedThisRun = false;
+            WindowFullyOpen = false;
+            for (int i = 0; i < stages.Length; i++) stages[i] = StationStage.Fault;
+            CardsRead = Diagnosed = CheckpointsCompleted = 0;
+            IndoorTime = EvaTime = 0;
             IsMissionRunning = false;
             IsMissionComplete = false;
             resultShown = false;
@@ -404,8 +459,21 @@ namespace StarPatrol.UI
                 yield return null;
             }
             ApplyShutterProgress(1f);
-            ShowResult();
+            if (IsMissionComplete) ShowResult();
             shutterRoutine = null;
+            WindowOpenedThisRun = true;
+            WindowFullyOpen = true;
+            OnWindowOpenedEvent?.Invoke();
+        }
+
+        /// <summary>整局只开一次窗；完整模式由抵近穹顶或主动操作调用。</summary>
+        public bool TryOpenWindow()
+        {
+            if (!CanOpenWindow) return false;
+            WindowOpenedThisRun = true;
+            shutterRoutine = StartCoroutine(OpenWindowRoutine());
+            Debug.Log("[C] 舷窗开启（本局首次）");
+            return true;
         }
 
         // ------------------------------------------------------------ 状态机
@@ -422,6 +490,7 @@ namespace StarPatrol.UI
                 return;
             }
             fixedStates[index] = true;
+            stages[index] = StationStage.Online;
 
             switch ((StationKind)index)
             {
@@ -437,10 +506,14 @@ namespace StarPatrol.UI
 
             if (IsAllFixed && !IsMissionComplete)
             {
-                IsMissionComplete = true;
-                TotalTime = elapsed;
+                IndoorTime = elapsed;
+                if (!FullPatrol)
+                {
+                    IsMissionComplete = true;
+                    TotalTime = elapsed;
+                }
                 OnAllFixedEvent?.Invoke();
-                if (shutterRoutine == null) shutterRoutine = StartCoroutine(OpenWindowRoutine());
+                if (!FullPatrol || openWindowOnAllFixed) TryOpenWindow();
             }
         }
 
