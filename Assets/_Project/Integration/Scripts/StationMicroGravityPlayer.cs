@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.XR;
 using UnityEngine.XR.Interaction.Toolkit;
 
 namespace SpaceStationVR.Integration
@@ -9,9 +10,10 @@ namespace SpaceStationVR.Integration
     /// 1. 头部球体（0.27m）+ 躯干球体（0.24m）真实物理 SphereCast + ClosestPoint 防穿模与顺滑贴壁滑移，
     ///    彻底杜绝相机穿入八角斜顶、顶棚储物柜、起居舱睡眠舱隔墙与机柜；
     /// 2. 默认启用「真实微重力 · 扶手/蹬壁借力」模式：悬空无支点时无法凭空喷气直飞，需抓取/点击全舱 30+ 根天和蓝扶手
-    ///    或贴壁借力推送/按 Space 蹬壁弹射，配合低空气阻尼（0.24）实现真实空间站失重滑行；随时可按 V 切换自由演示模式；
+    ///    或贴壁借力推送/按 Space 蹬壁弹射，配合低空气阻尼（0.13）实现真实空间站失重滑行；随时可按 V 切换自由演示模式；
     /// 3. 出舱（SpaceStation_Interior 隐藏）时自动休眠并同步关闭内舱碰撞盒与舱内失重摆件，绝不干扰 EVA 舱外漫步。
     /// </summary>
+    [DefaultExecutionOrder(100)]
     [DisallowMultipleComponent]
     public class StationMicroGravityPlayer : MonoBehaviour
     {
@@ -25,11 +27,11 @@ namespace SpaceStationVR.Integration
         [Header("真实微重力（扶手/蹬壁借力）参数")]
         [SerializeField] private bool realisticZeroGMode = true;
         [SerializeField] private float realisticWallAccel = 2.45f;
-        [SerializeField] private float realisticMaxSpeed = 1.45f;
-        [SerializeField] private float realisticLinearDrag = 0.24f;
+        [SerializeField] private float realisticMaxSpeed = 1.05f;
+        [SerializeField] private float realisticLinearDrag = 0.13f;
         [SerializeField] private float midAirSwimAccel = 0.18f;
         [SerializeField] private float midAirMaxSwimSpeed = 0.24f;
-        [SerializeField] private float pushOffImpulseSpeed = 1.38f;
+        [SerializeField] private float pushOffImpulseSpeed = 1.0f;
         [SerializeField] private float leverageReachRadius = 0.62f;
 
         [Header("演示自由漫游模式参数（按 V 切换）")]
@@ -38,17 +40,11 @@ namespace SpaceStationVR.Integration
         [SerializeField] private float freeFlyLinearDrag = 1.45f;
 
         [Header("扶手抓拉与防穿模物理球体")]
-        [SerializeField] private float handrailPullMultiplier = 1.25f;
+        [SerializeField] private float handrailPullMultiplier = 1f;
         [SerializeField] private float handrailGlideDuration = 0.52f;
         [SerializeField] private float headCollisionRadius = 0.27f;
         [SerializeField] private float bodyCollisionRadius = 0.24f;
         [SerializeField] private float bodyVerticalOffset = 0.44f;
-
-        [Header("防晕动微重力悬浮呼吸微荡")]
-        [SerializeField] private bool enableMicroBob = true;
-        [SerializeField] private float bobVerticalAmplitude = 0.018f;
-        [SerializeField] private float bobLateralAmplitude = 0.008f;
-        [SerializeField] private float bobFrequency = 1.35f;
 
         private const int BoundaryLayerMask = 1 << 2; // Cabin_BoundaryColliders
 
@@ -56,28 +52,36 @@ namespace SpaceStationVR.Integration
         private readonly Collider[] overlapBuffer = new Collider[32];
 
         private Vector3 velocity;
-        private Vector3 appliedBobOffset;
+
         private IXRInteractor activeGrabHand;
         private Vector3 lastHandLocalPos;
         private Vector3 lastPullVelocity;
         private bool isGlidingToHandrail;
-        private Vector3 glideStartPos;
+        private StationInteriorHandrail glideRail;
+        private float blockedTime;
+        private bool lastPush, lastBrake;
+        private readonly List<IXRInteractor> gripOrder = new List<IXRInteractor>(2);
+        private readonly Dictionary<IXRInteractor, StationInteriorHandrail> grabs = new Dictionary<IXRInteractor, StationInteriorHandrail>();
+        public bool IsGliding => isGlidingToHandrail;
+        public float CruiseLimit => Mathf.Min(realisticMaxSpeed,1.05f);
         private Vector3 glideTargetPos;
-        private float glideElapsed;
+
         private StationInteriorHandrail anchoredHandrail;
-        private Vector3 anchoredHandrailPos;
+
         private Transform cachedMainCam;
 
         public Vector3 CurrentVelocity => velocity;
         public bool IsIndoorsActive => spaceStationInterior == null || spaceStationInterior.activeInHierarchy;
-        public bool IsFloatingOffFloor => playerRig != null && playerRig.position.y > -1.45f;
+        public bool IsFloatingOffFloor => playerRig && IsIndoorsActive &&
+            !Sweep(GetHeadWorldPosition() - Vector3.up*bodyVerticalOffset,.08f,Vector3.down,out _,1.04f);
         public bool RealisticZeroGMode
         {
             get => realisticZeroGMode;
             set
             {
+                Brake();
                 realisticZeroGMode = value;
-                if (!value) anchoredHandrail = null;
+
             }
         }
         public bool IsAnchoredToHandrail => anchoredHandrail != null;
@@ -110,7 +114,7 @@ namespace SpaceStationVR.Integration
         private void OnDestroy()
         {
             UnregisterHandrails();
-            ClearAppliedBob();
+
         }
 
         private void ResolveFallbackRefs()
@@ -172,287 +176,257 @@ namespace SpaceStationVR.Integration
             handrails.Clear();
         }
 
-        /// <summary>施加 3D 微重力推进输入（真实微重力下区分扶手/贴壁借力与悬空微调；自由模式全向推进）。</summary>
+        // Keep XR Starter Assets from applying a second displacement or gravity.
+        private void Start()
+        {
+            if (!playerRig) return;
+            foreach (var provider in playerRig.GetComponentsInChildren<LocomotionProvider>(true))
+                if (provider is ContinuousMoveProviderBase || provider is GrabMoveProvider ||
+                    provider is TwoHandedGrabMoveProvider) provider.enabled = false;
+        }
+
         public void ApplyIndoorThrust(Vector3 worldDir, float speedMultiplier, float dt)
         {
-            if (!IsIndoorsActive || playerRig == null || dt <= 1e-6f) return;
-            if (worldDir.sqrMagnitude <= 1e-4f) return;
-
-            isGlidingToHandrail = false;
-            Vector3 dir = worldDir.normalized;
-            float mult = Mathf.Max(0.5f, speedMultiplier);
-
+            if (!isActiveAndEnabled || !IsIndoorsActive || !playerRig || activeGrabHand != null ||
+                dt <= 0 || worldDir.sqrMagnitude < .0001f) return;
+            CancelGlide();
+            dt = Mathf.Min(dt,.05f);
+            var input = Vector3.ClampMagnitude(worldDir,1);
             if (!realisticZeroGMode)
             {
-                float maxSpeed = freeFlyMaxSpeed * mult;
-                float accel = freeFlyAcceleration * mult;
-                velocity += dir * (accel * dt);
-                if (velocity.magnitude > maxSpeed) velocity = velocity.normalized * maxSpeed;
+                velocity = Vector3.MoveTowards(velocity,input * freeFlyMaxSpeed * Mathf.Clamp(speedMultiplier,.5f,1.45f),freeFlyAcceleration*dt);
                 return;
             }
-
-            // 真实微重力模式：若抓住扶手或身旁有舱壁/扶手可借力，则可沿壁/扶手顺畅推动爬行；
-            // 若完全悬空在舱中央无任何支点，则仅允许极微弱的"划水姿态微调"
             RefreshSurfaceLeverage();
             if (HasSurfaceLeverage)
             {
-                if (anchoredHandrail != null)
-                {
-                    Vector3 headPos = GetHeadWorldPosition();
-                    if (Vector3.Distance(headPos, anchoredHandrailPos) > 0.95f)
-                    {
-                        anchoredHandrail = null;
-                    }
-                }
-
-                float maxSpeed = realisticMaxSpeed * Mathf.Min(mult, 1.35f);
-                velocity += dir * (realisticWallAccel * dt);
-                if (velocity.magnitude > maxSpeed) velocity = velocity.normalized * maxSpeed;
+                anchoredHandrail = null;
+                velocity = Vector3.MoveTowards(velocity,input * CruiseLimit,realisticWallAccel * dt);
             }
             else
             {
-                // 悬空无支点：仅极微弱的姿态微调（防止彻底死锁，同时强烈传递"没抓扶手推不动"的失重真实感）
-                float curAlong = Vector3.Dot(velocity, dir);
-                if (curAlong < midAirMaxSwimSpeed)
-                {
-                    velocity += dir * (midAirSwimAccel * dt);
-                }
+                // Very low assisted steering prevents stranding in the middle of a bay.
+                // A matching input must never brake a faster coast.
+                float goal = midAirMaxSwimSpeed * input.magnitude;
+                float along = Vector3.Dot(velocity,input.normalized);
+                if (along < goal) velocity += input.normalized * Mathf.Min(goal-along,midAirSwimAccel*dt);
+                velocity = Vector3.ClampMagnitude(velocity,CruiseLimit);
             }
         }
 
-        /// <summary>蹬壁/推扶手弹射：在抓握扶手或贴近舱壁时朝目标方向借力反推，进入低阻尼失重滑行。</summary>
         public bool TryPushOffLaunch(Vector3 launchDir)
         {
-            if (!IsIndoorsActive || playerRig == null) return false;
-            if (launchDir.sqrMagnitude < 1e-4f) return false;
-
+            if (!isActiveAndEnabled || !IsIndoorsActive || !playerRig || launchDir.sqrMagnitude < .0001f) return false;
             RefreshSurfaceLeverage();
-            if (realisticZeroGMode && !HasSurfaceLeverage)
-            {
-                return false;
-            }
-
-            isGlidingToHandrail = false;
-            anchoredHandrail = null;
-            velocity = launchDir.normalized * pushOffImpulseSpeed;
+            if (realisticZeroGMode && !HasSurfaceLeverage) return false;
+            Brake();
+            velocity = launchDir.normalized * Mathf.Min(pushOffImpulseSpeed,1f);
             return true;
         }
 
-        /// <summary>抓稳制动：瞬间清零漂移惯性（模拟手抓住扶手停稳）。</summary>
+        void CancelGlide()
+        {
+            isGlidingToHandrail = false;
+            glideRail = null;
+            blockedTime = 0;
+        }
+
         public void Brake()
         {
-            velocity = Vector3.zero;
-            lastPullVelocity = Vector3.zero;
-            isGlidingToHandrail = false;
+            velocity = lastPullVelocity = Vector3.zero;
+            CancelGlide();
+            activeGrabHand = null;
+            anchoredHandrail = null;
+            gripOrder.Clear();
+            grabs.Clear();
         }
 
-        /// <summary>平滑飘向指定舱内扶手旁并抓稳停靠（自动经物理防穿模解算，绝不撞进顶棚或墙壁）。</summary>
+        void OnDisable() => Brake();
+
+        static Vector3 RailPoint(StationInteriorHandrail rail, Vector3 origin)
+        {
+            var col = rail.ContactCollider;
+            return col ? col.ClosestPoint(origin) : rail.transform.position;
+        }
+
         public void GlideToHandrail(StationInteriorHandrail rail)
         {
-            if (!IsIndoorsActive || playerRig == null || rail == null) return;
-            var col = rail.GetComponentInChildren<Collider>();
-            Vector3 railCenter = col != null ? col.bounds.center : rail.transform.position;
-
-            // 计算从扶手指向舱室中轴线的安全内缩停靠点（保证头部距扶手 0.42~0.55 m 且远离斜顶/侧壁）
-            Vector3 headOffset = GetHeadWorldPosition() - playerRig.position;
-            Vector3 desiredHead = railCenter;
-
-            if (Mathf.Abs(railCenter.x) > 0.65f)
-            {
-                desiredHead.x -= Mathf.Sign(railCenter.x) * 0.48f;
-            }
-            if (railCenter.y > 0.95f)
-            {
-                desiredHead.y -= 0.46f;
-            }
-            else if (railCenter.y < -0.75f)
-            {
-                desiredHead.y += 0.42f;
-            }
-
-            Vector3 desiredRigPos = ResolveSafeRigPosition(desiredHead - headOffset, out _);
-            glideStartPos = playerRig.position;
-            glideTargetPos = desiredRigPos;
-            glideElapsed = 0f;
+            if (!isActiveAndEnabled || !IsIndoorsActive || !playerRig || !rail || activeGrabHand != null) return;
+            var head = GetHeadWorldPosition();
+            var point = RailPoint(rail,head);
+            var inward = new Vector3(-point.x,-point.y,0);
+            if (inward.sqrMagnitude < .01f) inward = head-point;
+            Brake();
+            glideTargetPos = ResolveSafeRigPosition(point + inward.normalized*.46f - (head-playerRig.position),out _);
+            glideRail = rail;
             isGlidingToHandrail = true;
-            anchoredHandrail = rail;
-            anchoredHandrailPos = railCenter;
-            velocity = Vector3.zero;
         }
 
-        private void OnHandrailGrabStarted(StationInteriorHandrail rail, SelectEnterEventArgs args)
+        void SetGrip(IXRInteractor interactor)
         {
-            if (!IsIndoorsActive || playerRig == null) return;
-            isGlidingToHandrail = false;
-            activeGrabHand = args.interactorObject;
-            anchoredHandrail = rail;
-            var col = rail != null ? rail.GetComponentInChildren<Collider>() : null;
-            anchoredHandrailPos = col != null ? col.bounds.center : (rail != null ? rail.transform.position : GetHeadWorldPosition());
-            if (activeGrabHand != null)
-            {
-                lastHandLocalPos = playerRig.InverseTransformPoint(activeGrabHand.transform.position);
-            }
-            velocity = Vector3.zero;
+            anchoredHandrail = grabs[interactor];
+            activeGrabHand = interactor;
+            lastHandLocalPos = playerRig.InverseTransformPoint(interactor.transform.position);
+            velocity = lastPullVelocity = Vector3.zero;
+            CancelGlide();
+        }
+
+        void OnHandrailGrabStarted(StationInteriorHandrail rail, SelectEnterEventArgs args)
+        {
+            if (!isActiveAndEnabled || !IsIndoorsActive || !playerRig) return;
+            var hand = args.interactorObject;
+            if (hand == null) return;
+            var pos = hand.transform.position;
+            if ((RailPoint(rail,pos)-pos).sqrMagnitude > .32f*.32f) { GlideToHandrail(rail); return; }
+            gripOrder.Remove(hand);
+            gripOrder.Add(hand);
+            grabs[hand] = rail;
+            SetGrip(hand);
+        }
+
+        void OnHandrailGrabEnded(StationInteriorHandrail rail, SelectExitEventArgs args)
+        {
+            var hand = args.interactorObject;
+            if (hand == null || !grabs.Remove(hand)) return;
+            gripOrder.Remove(hand);
+            if (activeGrabHand != hand) return;
+            if (gripOrder.Count > 0) { SetGrip(gripOrder[gripOrder.Count-1]); return; }
+            activeGrabHand = null;
+            anchoredHandrail = null;
+            velocity = args.isCanceled || lastPullVelocity.magnitude < .055f ? Vector3.zero :
+                Vector3.ClampMagnitude(lastPullVelocity,CruiseLimit);
             lastPullVelocity = Vector3.zero;
         }
 
-        private void OnHandrailGrabEnded(StationInteriorHandrail rail, SelectExitEventArgs args)
+        void OnHandrailActivated(StationInteriorHandrail rail, ActivateEventArgs args) => GlideToHandrail(rail);
+
+        void ReadStick(float dt)
         {
-            if (activeGrabHand == args.interactorObject)
-            {
-                activeGrabHand = null;
-                anchoredHandrail = null;
-                velocity = Vector3.ClampMagnitude(lastPullVelocity, realisticMaxSpeed);
-            }
+            if (!XRSettings.isDeviceActive || !cachedMainCam) return;
+            var left = InputDevices.GetDeviceAtXRNode(XRNode.LeftHand);
+            left.TryGetFeatureValue(CommonUsages.primaryButton,out bool push);
+            left.TryGetFeatureValue(CommonUsages.secondaryButton,out bool brake);
+            if (brake && !lastBrake) Brake();
+            else if (push && !lastPush) TryPushOffLaunch(cachedMainCam.forward);
+            lastBrake = brake;
+            lastPush = push;
+            if (brake || !left.TryGetFeatureValue(CommonUsages.primary2DAxis,out var axis) || axis.magnitude < .19f) return;
+            float strength = Mathf.InverseLerp(.19f,1f,axis.magnitude);
+            ApplyIndoorThrust((cachedMainCam.forward*axis.y+cachedMainCam.right*axis.x).normalized*strength,1,dt);
         }
 
-        private void OnHandrailActivated(StationInteriorHandrail rail, ActivateEventArgs args)
+        void Update()
         {
-            GlideToHandrail(rail);
-        }
-
-        private void Update()
-        {
-            if (playerRig == null) ResolveFallbackRefs();
-            if (playerRig == null) return;
-
+            if (!playerRig) ResolveFallbackRefs();
+            if (!playerRig) return;
             bool indoors = IsIndoorsActive;
-            if (cabinBoundaryRoot != null && cabinBoundaryRoot.activeSelf != indoors)
-            {
-                cabinBoundaryRoot.SetActive(indoors);
-            }
-            if (ambientZeroGPropsRoot != null && ambientZeroGPropsRoot.activeSelf != indoors)
-            {
-                ambientZeroGPropsRoot.SetActive(indoors);
-            }
-
+            if (cabinBoundaryRoot && cabinBoundaryRoot.activeSelf != indoors) cabinBoundaryRoot.SetActive(indoors);
+            if (ambientZeroGPropsRoot && ambientZeroGPropsRoot.activeSelf != indoors) ambientZeroGPropsRoot.SetActive(indoors);
             if (!indoors)
             {
-                velocity = Vector3.zero;
-                activeGrabHand = null;
-                anchoredHandrail = null;
-                isGlidingToHandrail = false;
+                Brake();
                 HasSurfaceLeverage = false;
-                ClearAppliedBob();
                 return;
             }
-
-            if (Application.isBatchMode) return;
-
-            float dt = Time.deltaTime;
-            if (dt <= 1e-6f) return;
-
-            // 1. 扶手平滑停靠缓动（每帧过物理碰撞解算，绝不穿过隔墙或斜顶）
-            if (isGlidingToHandrail)
-            {
-                glideElapsed += dt;
-                float u = Mathf.Clamp01(glideElapsed / Mathf.Max(0.15f, handrailGlideDuration));
-                float eased = u * u * (3f - 2f * u);
-                Vector3 desired = Vector3.Lerp(glideStartPos, glideTargetPos, eased);
-                MoveRigSafely(desired - playerRig.position);
-                if (u >= 1f)
-                {
-                    isGlidingToHandrail = false;
-                    velocity = Vector3.zero;
-                }
-            }
-            // 2. VR 双手抓扶手拉动反推
+            float dt = Mathf.Min(Time.deltaTime,.05f);
+            if (dt <= 0) return;
+            ReadStick(dt);
+            if (isGlidingToHandrail) TickGlide(dt);
             else if (activeGrabHand != null)
             {
-                Vector3 currentLocal = playerRig.InverseTransformPoint(activeGrabHand.transform.position);
-                Vector3 localDelta = currentLocal - lastHandLocalPos;
-                lastHandLocalPos = currentLocal;
-
-                Vector3 worldMove = -playerRig.TransformVector(localDelta) * handrailPullMultiplier;
-                Vector3 before = playerRig.position;
-                MoveRigSafely(worldMove);
-                Vector3 actualMove = playerRig.position - before;
-                lastPullVelocity = Vector3.Lerp(lastPullVelocity, actualMove / dt, 0.45f);
+                var local = playerRig.InverseTransformPoint(activeGrabHand.transform.position);
+                var delta = lastHandLocalPos - local;
+                lastHandLocalPos = local;
+                // Reject a tracking recenter instead of converting it to a throw.
+                if (delta.magnitude > .18f) { lastPullVelocity = Vector3.zero; return; }
+                var before = playerRig.position;
+                MoveRigSafely(Vector3.ClampMagnitude(playerRig.TransformVector(delta)*handrailPullMultiplier,CruiseLimit*dt));
+                var measured = (playerRig.position-before)/dt;
+                lastPullVelocity = Vector3.Lerp(lastPullVelocity,measured,1-Mathf.Exp(-22*dt));
             }
-            // 3. 3D 失重惯性滑行 + 物理碰撞滑动 + 空气阻尼
-            else if (velocity.sqrMagnitude > 1e-5f)
+            else if (velocity.sqrMagnitude > .0001f)
             {
-                MoveRigSafely(velocity * dt);
-
-                float activeDrag = realisticZeroGMode ? realisticLinearDrag : freeFlyLinearDrag;
-                if (realisticZeroGMode && anchoredHandrail != null)
-                {
-                    activeDrag = 2.6f; // 手扶着扶手时容易稳住
-                }
-
-                float damp = Mathf.Exp(-activeDrag * dt);
-                velocity *= damp;
-                if (velocity.sqrMagnitude < 0.0002f) velocity = Vector3.zero;
+                float drag = Mathf.Max(.001f, realisticZeroGMode ? realisticLinearDrag : freeFlyLinearDrag);
+                float decay = Mathf.Exp(-drag*dt);
+                MoveRigSafely(velocity*((1-decay)/drag));
+                velocity *= decay;
+                if (velocity.sqrMagnitude < .0001f) velocity = Vector3.zero;
             }
-            else
-            {
-                // 静止时也做一次轻量防穿模校正（避免 VR 实体走动把头探进墙壁）
-                playerRig.position = ResolveSafeRigPosition(playerRig.position, out _);
-            }
-
+            else playerRig.position = ResolveSafeRigPosition(playerRig.position,out _);
             RefreshSurfaceLeverage();
-
-            // 4. 极轻微失重悬浮呼吸微荡（叠加到 CameraOffset，零翻滚防晕动）
-            UpdateMicroBob();
         }
 
-        private void RefreshSurfaceLeverage()
+        void TickGlide(float dt)
         {
-            if (playerRig == null)
+            if (!glideRail || !glideRail.isActiveAndEnabled) { Brake(); return; }
+            Vector3 to = glideTargetPos-playerRig.position;
+            float distance = to.magnitude;
+            if (distance < .018f)
             {
-                HasSurfaceLeverage = false;
-                CurrentLeverageLabel = "失重悬空";
+                var rail = glideRail;
+                Brake();
+                var head = GetHeadWorldPosition();
+                if (Vector3.Distance(head,RailPoint(rail,head)) <= leverageReachRadius) anchoredHandrail = rail;
                 return;
             }
+            float accel = CruiseLimit / Mathf.Max(.3f,handrailGlideDuration);
+            float speed = Mathf.Min(CruiseLimit, Mathf.Sqrt(2*accel*distance));
+            velocity = Vector3.MoveTowards(velocity,to.normalized*speed,accel*dt);
+            MoveRigSafely(Vector3.ClampMagnitude(velocity*dt,distance));
+            float progress = distance - Vector3.Distance(glideTargetPos,playerRig.position);
+            blockedTime = progress < dt*.022f ? blockedTime + dt : 0;
+            if (blockedTime > .3f) Brake();
+        }
 
-            Vector3 headPos = GetHeadWorldPosition();
-            Vector3 bodyPos = headPos - Vector3.up * bodyVerticalOffset;
+        // The XR rig also uses Ignore Raycast. Its CharacterController must never
+        // count as a wall, a foothold or a penetration against the player's body.
+        readonly RaycastHit[] sweeps = new RaycastHit[32];
+        bool IsWall(Collider c) => c && cabinBoundaryRoot && c.transform.IsChildOf(cabinBoundaryRoot.transform);
 
-            if (anchoredHandrail != null)
+        bool NearWall(Vector3 point)
+        {
+            int n = Physics.OverlapSphereNonAlloc(point,leverageReachRadius,overlapBuffer,BoundaryLayerMask,QueryTriggerInteraction.Ignore);
+            for (int i=0;i<n;i++) if (IsWall(overlapBuffer[i])) return true;
+            return false;
+        }
+
+        bool Sweep(Vector3 point,float radius,Vector3 direction,out RaycastHit first,float distance)
+        {
+            int n = Physics.SphereCastNonAlloc(point,radius,direction,sweeps,distance,BoundaryLayerMask,QueryTriggerInteraction.Ignore);
+            first = default;
+            for (int i=0;i<n;i++)
+                if (IsWall(sweeps[i].collider) && (!first.collider || sweeps[i].distance < first.distance)) first = sweeps[i];
+            return first.collider != null;
+        }
+
+        void RefreshSurfaceLeverage()
+        {
+            var head = GetHeadWorldPosition();
+            var body = head - Vector3.up*bodyVerticalOffset;
+            HasSurfaceLeverage = true;
+            if (anchoredHandrail && (activeGrabHand != null || Vector3.Distance(head,RailPoint(anchoredHandrail,head)) <= leverageReachRadius))
             {
-                if (Vector3.Distance(headPos, anchoredHandrailPos) <= 0.95f)
+                CurrentLeverageLabel = "扶手停靠 · 可推离";
+                return;
+            }
+            anchoredHandrail = null;
+            float reach = leverageReachRadius*leverageReachRadius;
+            foreach (var rail in handrails)
+            {
+                if (!rail || !rail.isActiveAndEnabled) continue;
+                if ((RailPoint(rail,head)-head).sqrMagnitude <= reach || (RailPoint(rail,body)-body).sqrMagnitude <= reach)
                 {
-                    HasSurfaceLeverage = true;
-                    CurrentLeverageLabel = "已抓稳 " + anchoredHandrail.DisplayLabel + "（WASD爬行 / Space蹬壁弹射）";
+                    CurrentLeverageLabel = "扶手可达 · 可借力";
                     return;
                 }
-                anchoredHandrail = null;
             }
-
-            // 检测是否贴近任意舱内蓝色扶手
-            float reachSq = leverageReachRadius * leverageReachRadius;
-            for (int i = 0; i < handrails.Count; i++)
+            if (NearWall(head) || NearWall(body) || Sweep(body,.08f,Vector3.down,out _,1.04f))
             {
-                var r = handrails[i];
-                if (r == null || !r.gameObject.activeInHierarchy) continue;
-                var col = r.GetComponentInChildren<Collider>();
-                Vector3 closest = col != null ? col.ClosestPoint(headPos) : r.transform.position;
-                if ((closest - headPos).sqrMagnitude <= reachSq || (closest - bodyPos).sqrMagnitude <= reachSq)
-                {
-                    HasSurfaceLeverage = true;
-                    CurrentLeverageLabel = "贴近 " + r.DisplayLabel + "（可借力推送 / Space弹射）";
-                    return;
-                }
-            }
-
-            // 检测是否贴近任意实心舱壁/地板/顶棚/机柜
-            int hitsHead = Physics.OverlapSphereNonAlloc(headPos, leverageReachRadius, overlapBuffer, BoundaryLayerMask, QueryTriggerInteraction.Ignore);
-            if (hitsHead > 0)
-            {
-                HasSurfaceLeverage = true;
-                CurrentLeverageLabel = "贴近舱壁/设备（WASD扶壁爬行 / Space蹬壁弹射）";
+                CurrentLeverageLabel = "舱壁可达 · 可推离";
                 return;
             }
-            int hitsBody = Physics.OverlapSphereNonAlloc(bodyPos, leverageReachRadius, overlapBuffer, BoundaryLayerMask, QueryTriggerInteraction.Ignore);
-            if (hitsBody > 0 || playerRig.position.y <= -1.32f)
-            {
-                HasSurfaceLeverage = true;
-                CurrentLeverageLabel = "贴近舱壁/地板（WASD借力移动 / Space蹬壁弹射）";
-                return;
-            }
-
             HasSurfaceLeverage = false;
-            CurrentLeverageLabel = "失重悬空（无支点 · 请点击蓝色扶手抓拉借力）";
+            CurrentLeverageLabel = isGlidingToHandrail ? "正在靠近扶手" : "惯性漂移 · 可点选扶手";
         }
 
         private Vector3 GetHeadWorldPosition()
@@ -490,14 +464,11 @@ namespace SpaceStationVR.Integration
                 float stepLen = stepDelta.magnitude;
 
                 Vector3 headStart = currentRig + headOffset;
-                if (Physics.SphereCast(
-                    headStart,
-                    headCollisionRadius * 0.92f,
-                    stepDir,
-                    out RaycastHit hit,
-                    stepLen + 0.01f,
-                    BoundaryLayerMask,
-                    QueryTriggerInteraction.Ignore))
+                bool headHit = Sweep(headStart,headCollisionRadius*.98f,stepDir,out var hit,stepLen+.01f);
+                bool bodyHit = Sweep(headStart - Vector3.up*bodyVerticalOffset,
+                    bodyCollisionRadius*.98f,stepDir,out var body,stepLen+.01f);
+                if (bodyHit && (!headHit || body.distance < hit.distance)) hit = body;
+                if (headHit || bodyHit)
                 {
                     float allowed = Mathf.Max(0f, hit.distance - 0.01f);
                     candidateRig += stepDir * allowed;
@@ -518,6 +489,9 @@ namespace SpaceStationVR.Integration
                 }
 
                 currentRig = ResolveSafeRigPosition(candidateRig, out Vector3 pushNormal);
+                var correction = currentRig - candidateRig;
+                if (correction.sqrMagnitude > .00000001f && Vector3.Dot(velocity,correction)<0)
+                    velocity = Vector3.ProjectOnPlane(velocity,correction.normalized);
                 if (pushNormal.sqrMagnitude > 1e-4f && Vector3.Dot(velocity, pushNormal) < 0f)
                 {
                     velocity = Vector3.ProjectOnPlane(velocity, pushNormal);
@@ -568,7 +542,7 @@ namespace SpaceStationVR.Integration
             for (int i = 0; i < count; i++)
             {
                 var col = overlapBuffer[i];
-                if (col == null) continue;
+                if (!IsWall(col)) continue;
 
                 Vector3 closest = col.ClosestPoint(center);
                 Vector3 diff = center - closest;
@@ -629,34 +603,6 @@ namespace SpaceStationVR.Integration
             return fallback.sqrMagnitude > 1e-5f ? fallback.normalized : Vector3.up;
         }
 
-        private void UpdateMicroBob()
-        {
-            if (!enableMicroBob || cameraOffset == null)
-            {
-                ClearAppliedBob();
-                return;
-            }
-
-            cameraOffset.localPosition -= appliedBobOffset;
-
-            float t = Time.time;
-            float vy = Mathf.Sin(t * bobFrequency) * bobVerticalAmplitude;
-            float vx = Mathf.Sin(t * bobFrequency * 0.63f + 1.2f) * bobLateralAmplitude;
-            float vz = Mathf.Cos(t * bobFrequency * 0.51f + 0.4f) * bobLateralAmplitude * 0.7f;
-            appliedBobOffset = new Vector3(vx, vy, vz);
-
-            cameraOffset.localPosition += appliedBobOffset;
-        }
-
-        private void ClearAppliedBob()
-        {
-            if (cameraOffset != null && appliedBobOffset.sqrMagnitude > 1e-9f)
-            {
-                cameraOffset.localPosition -= appliedBobOffset;
-            }
-            appliedBobOffset = Vector3.zero;
-        }
-
         /// <summary>
         /// 兼容旧接口的舱内分段八角形活动包络兜底：按眼部真实坐标约束，
         /// 严格避开核心舱斜顶吊柜、起居舱左右睡眠舱隔墙与穹顶端壁。
@@ -679,7 +625,7 @@ namespace SpaceStationVR.Integration
             {
                 // 穹顶观景舱
                 maxX = 1.48f;
-                maxEyeY = 1.38f;
+                maxEyeY = 1.0f;
             }
             else if (head.z <= 2.15f)
             {

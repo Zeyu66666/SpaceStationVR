@@ -160,7 +160,7 @@ namespace SpaceStationVR.Integration.EditorTools
             var audioMgr = audioGo.GetComponent<StationAudioManager>();
             EnsureAndBindStationAudioClips(audioMgr, systemsRoot.transform);
 
-            // 8b. 舱内全段八角形+隔墙防穿模物理碰撞体 + 失重零件守卫 + 全舱 30+ 蓝色扶手真实微重力系统 + 14 件周边失重物品群 + 环控微尘
+            // 8b. 舱内全段八角形+隔墙防穿模物理碰撞体 + 失重零件守卫 + 全舱 30+ 蓝色扶手真实微重力系统 + 12 件周边失重物品群 + 环控微尘
             var boundariesGo = BuildCabinBoundaryColliders(systemsRoot.transform);
             var containment = systemsRoot.AddComponent<StationPropContainment>();
             containment.Bind(rig.transform, boundariesGo.transform);
@@ -1568,7 +1568,7 @@ namespace SpaceStationVR.Integration.EditorTools
         }
 
         /// <summary>
-        /// 按老师建议生成 14 件"周边失重物品群"（天宫光学水球、航天签字笔、饮水软袋、扳手、相机、漂浮柑橘与飘带）：
+        /// 按老师建议生成 12 件"周边失重物品群"（天宫光学水球、航天签字笔、饮水软袋、扳手、相机、漂浮柑橘与飘带）：
         /// 仅挂载 StationAmbientZeroGProp + XRSimpleInteractable（绝不挂 ZeroGProp，零干扰主线 3 个任务零件）。
         /// </summary>
         private static GameObject BuildAmbientZeroGProps(Transform parent, XRInteractionManager xrManager)
@@ -1696,18 +1696,7 @@ namespace SpaceStationVR.Integration.EditorTools
             CreatePart(strapHab.transform, PrimitiveType.Cube, "StrapRibbon", new Vector3(0f, -0.15f, 0f), Vector3.zero, new Vector3(0.024f, 0.30f, 0.005f), matBlue);
             CreatePart(strapHab.transform, PrimitiveType.Cube, "StrapTip", new Vector3(0f, -0.31f, 0f), Vector3.zero, new Vector3(0.032f, 0.036f, 0.012f), matAmber);
 
-            // 4. 节点气闸舱（2 件：安全挂绳飘带 + 微重力标定魔方）
-            var strapNode = CreateAmbientHost("Ambient_Strap_NodeHub", "失重安全挂绳（节点气闸）", new Vector3(1.12f, 0.18f, 7.18f),
-                new Vector3(6f, 15f, -16f), StationAmbientZeroGProp.AmbientKind.TetheredStrap, 0.09f, 0.12f, 0f, 3.5f);
-            CreatePart(strapNode.transform, PrimitiveType.Cube, "StrapRibbon", new Vector3(0f, -0.16f, 0f), Vector3.zero, new Vector3(0.026f, 0.32f, 0.006f), matAmber);
-            CreatePart(strapNode.transform, PrimitiveType.Cube, "Hook", new Vector3(0f, -0.33f, 0f), Vector3.zero, new Vector3(0.028f, 0.036f, 0.014f), matChrome);
-
-            var cube = CreateAmbientHost("Ambient_CalibCube_NodeHub", "失重姿态标定块", new Vector3(0.45f, 0.18f, 8.22f),
-                new Vector3(32f, 45f, 18f), StationAmbientZeroGProp.AmbientKind.FreeFloatingProp, 0.075f, 0.35f, 18f, 4.1f);
-            CreatePart(cube.transform, PrimitiveType.Cube, "CoreCube", Vector3.zero, Vector3.zero, Vector3.one * 0.078f, matTi);
-            CreatePart(cube.transform, PrimitiveType.Cube, "RedBandX", Vector3.zero, Vector3.zero, new Vector3(0.082f, 0.022f, 0.082f), matRed);
-            CreatePart(cube.transform, PrimitiveType.Cube, "BlueBandY", Vector3.zero, Vector3.zero, new Vector3(0.022f, 0.082f, 0.082f), matBlue);
-
+            // 4. 节点气闸舱只保留静止装备，不再漂浮零碎道具，避免挡出舱视线与射线。
             return root;
         }
 
@@ -2040,3 +2029,4 @@ namespace SpaceStationVR.Integration.EditorTools
         }
     }
 }
+

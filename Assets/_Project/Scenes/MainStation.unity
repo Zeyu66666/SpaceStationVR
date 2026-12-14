@@ -5325,16 +5325,16 @@ MonoBehaviour:
   ambientZeroGPropsRoot: {fileID: 552343884}
   realisticZeroGMode: 1
   realisticWallAccel: 2.45
-  realisticMaxSpeed: 1.45
-  realisticLinearDrag: 0.24
+  realisticMaxSpeed: 1.05
+  realisticLinearDrag: 0.13
   midAirSwimAccel: 0.18
   midAirMaxSwimSpeed: 0.24
-  pushOffImpulseSpeed: 1.38
+  pushOffImpulseSpeed: 1
   leverageReachRadius: 0.62
   freeFlyAcceleration: 3
   freeFlyMaxSpeed: 1.75
   freeFlyLinearDrag: 1.45
-  handrailPullMultiplier: 1.25
+  handrailPullMultiplier: 1
   handrailGlideDuration: 0.52
   headCollisionRadius: 0.27
   bodyCollisionRadius: 0.24
@@ -30584,7 +30584,7 @@ MonoBehaviour:
   inspectController: {fileID: 1331035644}
   audioAtmosphere: {fileID: 1331035643}
   screenFader: {fileID: 1331035642}
-  requireMainMissionForFormalEVA: 0
+  requireMainMissionForFormalEVA: 1
   depressurizeDuration: 3.5
   repressurizeDuration: 2.8
   fadeHalfDuration: 0.3

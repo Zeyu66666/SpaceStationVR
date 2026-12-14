@@ -15,6 +15,8 @@ namespace SpaceStationVR.Integration
         [SerializeField] private string displayLabel = "舱内蓝色扶手";
 
         public XRSimpleInteractable Interactable => interactable;
+        private Collider cachedCollider;
+        public Collider ContactCollider => cachedCollider ? cachedCollider : (cachedCollider = GetComponentInChildren<Collider>());
         public string DisplayLabel => displayLabel;
 
         public event Action<StationInteriorHandrail, SelectEnterEventArgs> GrabStarted;
