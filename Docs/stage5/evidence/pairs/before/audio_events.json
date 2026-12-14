@@ -1,0 +1,11 @@
+{
+  "clips": [
+    {"id":"wake_00","clip_seconds":5.416,"subtitle_seconds":5.496,"delta_seconds":0.080,"current_id_ok":true}
+,
+    {"id":"window_01","clip_seconds":3.527,"subtitle_seconds":3.608,"delta_seconds":0.080,"current_id_ok":true}
+,
+    {"id":"return_00","clip_seconds":3.002,"subtitle_seconds":3.082,"delta_seconds":0.080,"current_id_ok":true}
+  ],
+  "scene": "MainStation",
+  "note": "Explicit three-line inspection; no extra auto voice lines were queued."
+}
