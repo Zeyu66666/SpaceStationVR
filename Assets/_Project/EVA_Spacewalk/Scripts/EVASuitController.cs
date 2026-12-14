@@ -51,6 +51,10 @@ namespace SpaceStationVR.EVA
         [SerializeField] private Vector3 goldVisorDownLocalEulerOffset = new Vector3(55f, 0f, 0f);
         [SerializeField] private float goldVisorSpeed = 180f;
         [SerializeField] private Vector3 chestLocalOffsetFromHead = new Vector3(0f, -0.46f, 0.16f);
+        private const float ChestDropMeters = 0.58f;
+        private const float ChestForwardMeters = 0.07f;
+        private const float ChestScale = 0.72f;
+        private const float ChestLookDownDot = 0.38f;
 
         private EVASuitState currentState = EVASuitState.Unworn;
         private bool goldVisorDown;
@@ -116,6 +120,10 @@ namespace SpaceStationVR.EVA
         private void Awake()
         {
             if (mainCamera == null && Camera.main != null) mainCamera = Camera.main.transform;
+            if (chestDcmFP != null)
+            {
+                chestDcmFP.localScale = Vector3.one * ChestScale;
+            }
 
             if (goldVisorPivot != null && !goldVisorRotCaptured)
             {
@@ -193,8 +201,11 @@ namespace SpaceStationVR.EVA
                 fwd.y = 0f;
                 if (fwd.sqrMagnitude < 1e-4f) fwd = Vector3.forward;
                 Quaternion yawRot = Quaternion.LookRotation(fwd.normalized, Vector3.up);
-                chestDcmFP.position = mainCamera.position + yawRot * chestLocalOffsetFromHead;
+                chestDcmFP.position = mainCamera.position + yawRot * new Vector3(0f, -ChestDropMeters, ChestForwardMeters);
                 chestDcmFP.rotation = yawRot;
+                // 只在真正低头查看时出现；平视/抬头时不进入视野，避免挡住前方。
+                bool showChest = Vector3.Dot(mainCamera.forward, Vector3.down) >= ChestLookDownDot;
+                if (chestDcmFP.gameObject.activeSelf != showChest) chestDcmFP.gameObject.SetActive(showChest);
             }
 
             // 3. 金色防眩滤光镜平滑翻转（0° ↔ 55°）
@@ -364,7 +375,11 @@ namespace SpaceStationVR.EVA
 
             if (gloveLeft != null) gloveLeft.SetActive(worn);
             if (gloveRight != null) gloveRight.SetActive(worn);
-            if (chestDcmFP != null) chestDcmFP.gameObject.SetActive(worn);
+            if (chestDcmFP != null)
+            {
+                bool lookDown = mainCamera != null && Vector3.Dot(mainCamera.forward, Vector3.down) >= ChestLookDownDot;
+                chestDcmFP.gameObject.SetActive(worn && lookDown);
+            }
             if (visorFrameFP != null) visorFrameFP.SetActive(helmet);
             if (goldVisorFP != null) goldVisorFP.SetActive(helmet && goldVisorBlend > 0.02f);
 
@@ -384,3 +399,4 @@ namespace SpaceStationVR.EVA
         }
     }
 }
+
