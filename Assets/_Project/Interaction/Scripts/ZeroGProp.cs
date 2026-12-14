@@ -54,6 +54,7 @@ namespace SpaceStationVR.Interaction
         private bool spawnCaptured;
 
         private bool isRecalling;
+        private bool everGrabbed;
         private bool restoreThrowOnDetach;
         private bool throwOnDetachBeforeRelease;
         private int releaseFrame;
@@ -108,6 +109,9 @@ namespace SpaceStationVR.Interaction
         /// <summary>出生点世界坐标，重置与调试时可读。</summary>
         public Vector3 SpawnPosition => spawnPosition;
 
+        /// <summary>出生点停靠态：首次抓取前不漂移、不自动入槽。</summary>
+        public bool IsDocked => !everGrabbed;
+
         /// <summary>当前是否处于召回状态。</summary>
         public bool IsRecalling => isRecalling;
 
@@ -120,6 +124,7 @@ namespace SpaceStationVR.Interaction
         {
             InteractionSceneResetter.Register(this);
             grab.selectFilters.Add(this);
+            grab.selectEntered.AddListener(OnGrabSelected);
         }
 
         private void OnDisable()
@@ -128,6 +133,7 @@ namespace SpaceStationVR.Interaction
             if (grab != null)
             {
                 grab.selectFilters.Remove(this);
+                grab.selectEntered.RemoveListener(OnGrabSelected);
             }
 
             RestoreThrowOnDetach();
@@ -136,7 +142,20 @@ namespace SpaceStationVR.Interaction
         private void Start()
         {
             CaptureSpawnPointIfNeeded();
-            ApplyFloatSpin();
+            // 首次抓取前停在出生点：不漂移、不自动入槽，玩家不需要先点召回。
+            if (body) body.isKinematic = true;
+        }
+
+        private void OnGrabSelected(SelectEnterEventArgs args)
+        {
+            if (everGrabbed) return;
+            everGrabbed = true;
+            if (body)
+            {
+                body.isKinematic = false;
+                body.velocity = Vector3.zero;
+                body.angularVelocity = Vector3.zero;
+            }
         }
 
         private void FixedUpdate()
@@ -152,6 +171,7 @@ namespace SpaceStationVR.Interaction
                 return;
             }
 
+            if (!everGrabbed) return;
             if (isRecalling)
             {
                 StepRecall();
@@ -330,8 +350,10 @@ namespace SpaceStationVR.Interaction
         public void ResetProp()
         {
             isRecalling = false;
+            everGrabbed = false;
             ReleaseSelection();
             CaptureSpawnPointIfNeeded();
+            if (body) body.isKinematic = true;
             RestoreSpawnPose();
         }
 
@@ -362,7 +384,20 @@ namespace SpaceStationVR.Interaction
 
         bool IXRSelectFilter.Process(IXRSelectInteractor interactor, IXRSelectInteractable interactable)
         {
-            return Time.fixedTimeAsDouble > selectionBlockedUntil;
+            if (Time.fixedTimeAsDouble <= selectionBlockedUntil) return false;
+            // VR 射线抓物理零件也受臂长限制：远距离只能点菜单/移动，不能隔舱抓件。
+            if (interactor is XRRayInteractor)
+            {
+                var col = GetComponent<Collider>();
+                if (col != null && !PhysicalReach.RayCanReach(interactor.transform, col)) return false;
+            }
+            // 反向防呆：零件与插槽安装朝向相反时拒绝吸附，交由站点侧给出换向提示。
+            if (interactor is XRSocketInteractor socket)
+            {
+                var attach = socket.attachTransform ? socket.attachTransform : socket.transform;
+                if (Quaternion.Angle(transform.rotation, attach.rotation) > 110f) return false;
+            }
+            return true;
         }
 
         private void RestoreSpawnPose()

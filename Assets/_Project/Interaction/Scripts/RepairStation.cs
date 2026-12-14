@@ -51,6 +51,12 @@ namespace SpaceStationVR.Interaction
         /// <summary>本轮是否已经修复成功（防止重复触发）。</summary>
         public bool HasRepairedThisRound { get; private set; }
 
+        /// <summary>完整模式：必须先完成合闸/锁环/自检，红钮才提交修复。</summary>
+        public bool RequireOperationBeforeRepair { get; set; }
+
+        /// <summary>合闸/锁环/自检是否已完成（由 StationOps 维护）。</summary>
+        public bool OperationReady { get; set; }
+
         /// <summary>工位标识，日志与外部查询用。</summary>
         public string StationId => stationId;
 
@@ -149,6 +155,12 @@ namespace SpaceStationVR.Interaction
             if (!IsCompatibleModule(module))
             {
                 Debug.Log($"[RepairStation:{stationId}] 插槽内没有正确的模块，修复失败。", this);
+                return;
+            }
+
+            if (RequireOperationBeforeRepair && !OperationReady)
+            {
+                Debug.Log($"[RepairStation:{stationId}] 还未完成合闸/锁环/自检，红钮只做提示。", this);
                 return;
             }
 
