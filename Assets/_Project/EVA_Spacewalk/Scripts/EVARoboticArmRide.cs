@@ -97,6 +97,22 @@ namespace SpaceStationVR.EVA
             Debug.Log("[EVARoboticArmRide] 机械臂外景巡游已启动（限速 <= 0.45 m/s）。");
         }
 
+        /// <summary>Abort mid-tour and put the player back on the dock start point.</summary>
+        public void AbortTourAndReturn()
+        {
+            if (!isRiding) return;
+            var rig = ridingPlayerRig;
+            Vector3 start = startAnchorWorldPos;
+            StopTour(resetArmPose: true);
+            if (rig != null)
+            {
+                rig.position = start;
+                rig.rotation = Quaternion.Euler(0f, rig.eulerAngles.y, 0f);
+            }
+            screenFader?.SetVignetteTarget(0f);
+            Debug.Log("[EVARoboticArmRide] 观景中止，已返回停靠起点。");
+        }
+
         public void TogglePause()
         {
             if (!isRiding) return;

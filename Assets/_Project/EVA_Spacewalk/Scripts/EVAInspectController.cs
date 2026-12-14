@@ -55,6 +55,10 @@ namespace SpaceStationVR.EVA
         public event Action<int> CheckpointCompleted;
         public event Action InspectionStateChanged;
 
+        public Checkpoint[] Checkpoints => checkpoints;
+        public Transform PlayerHead => playerHead;
+        public Func<int, bool> CompletionGate;
+
         public void Bind(Checkpoint[] list, Transform head, EVAAudioAtmosphere audio)
         {
             checkpoints = list;
@@ -76,24 +80,8 @@ namespace SpaceStationVR.EVA
         private void Awake()
         {
             if (playerHead == null && Camera.main != null) playerHead = Camera.main.transform;
-            if (checkpoints == null) return;
-
-            for (int i = 0; i < checkpoints.Length; i++)
-            {
-                var cp = checkpoints[i];
-                if (cp == null) continue;
-                if (cp.targetTransform != null && !cp.capturedRot)
-                {
-                    cp.closedLocalRot = cp.targetTransform.localRotation;
-                    cp.capturedRot = true;
-                }
-                int capturedIdx = i;
-                if (cp.interactable != null)
-                {
-                    cp.interactable.activated.AddListener(_ => CompleteCheckpoint(capturedIdx));
-                    cp.interactable.selectEntered.AddListener(_ => CompleteCheckpoint(capturedIdx));
-                }
-            }
+            // Stage 4: no proximity completion and no interactable auto-completion.
+            // Completion is owned by EVAStage4Controller after the manual operation.
         }
 
         public void SetInspectionActive(bool active)
@@ -102,42 +90,14 @@ namespace SpaceStationVR.EVA
             InspectionStateChanged?.Invoke();
         }
 
-        private void Update()
-        {
-            if (!inspectionActive || playerHead == null || checkpoints == null) return;
-
-            Vector3 headPos = playerHead.position;
-            for (int i = 0; i < checkpoints.Length; i++)
-            {
-                var cp = checkpoints[i];
-                if (cp == null || cp.completed || cp.targetTransform == null) continue;
-                if (!cp.targetTransform.gameObject.activeInHierarchy) continue;
-
-                // 第 3 项隔热盖板支持近距或射线触发；前 2 项靠近自动打卡
-                float radius = cp.flipHatchOnComplete ? Mathf.Min(cp.proximityRadius, 1.35f) : cp.proximityRadius;
-                if (Vector3.Distance(headPos, cp.targetTransform.position) <= radius)
-                {
-                    CompleteCheckpoint(i);
-                }
-            }
-        }
-
         public bool CompleteCheckpoint(int index)
         {
             if (checkpoints == null || index < 0 || index >= checkpoints.Length) return false;
+            if (CompletionGate == null || !CompletionGate(index)) return false;
             var cp = checkpoints[index];
             if (cp == null || cp.completed) return false;
 
             cp.completed = true;
-            if (cp.flipHatchOnComplete && cp.targetTransform != null)
-            {
-                if (!cp.capturedRot)
-                {
-                    cp.closedLocalRot = cp.targetTransform.localRotation;
-                    cp.capturedRot = true;
-                }
-                cp.targetTransform.localRotation = cp.closedLocalRot * Quaternion.Euler(cp.hatchOpenEulerOffset);
-            }
 
             audioAtmosphere?.PlayBoneConductionTap(null, 0.5f, 0.16f);
             Debug.Log($"[EVAInspect] 舱外打卡完成 ({CompletedCount}/{TotalCount})：{cp.title}");
@@ -154,11 +114,8 @@ namespace SpaceStationVR.EVA
                 var cp = checkpoints[i];
                 if (cp == null) continue;
                 cp.completed = false;
-                if (cp.flipHatchOnComplete && cp.targetTransform != null && cp.capturedRot)
-                {
-                    cp.targetTransform.localRotation = cp.closedLocalRot;
-                }
             }
+            FindObjectOfType<EVAStage4Controller>()?.ResetStage();
             InspectionStateChanged?.Invoke();
         }
     }

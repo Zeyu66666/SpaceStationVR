@@ -224,7 +224,7 @@ namespace SpaceStationVR.EVA
                 Vector3 targetPos = rail.AnchorTransform.position;
                 LeapToPosition(targetPos, () =>
                 {
-                    inspectController?.CompleteCheckpoint(0);
+                    // 旧扶手只负责跃迁；阶段四停靠锁止才是唯一计分入口。
                     audioAtmosphere?.PlayBoneConductionTap(args.interactorObject, 0.45f, 0.15f);
                 });
                 return;

@@ -198,10 +198,8 @@ namespace SpaceStationVR.EVA
             Color col = isWarning ? warningColor : normalColor;
             lineRenderer.startColor = col;
             lineRenderer.endColor = col;
-            if (lineRenderer.sharedMaterial != null && lineRenderer.sharedMaterial.HasProperty("_BaseColor"))
-            {
-                lineRenderer.sharedMaterial.SetColor("_BaseColor", col);
-            }
+            // LineRenderer's vertex colors already drive the warning state. Never write to
+            // sharedMaterial here: in the Editor that mutates and saves the project asset.
         }
     }
 }
