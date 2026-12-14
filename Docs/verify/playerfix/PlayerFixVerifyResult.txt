@@ -1,0 +1,43 @@
+PASS 运行场景引用就绪
+PASS 全息终端完整巡检按钮存在
+PASS 玩家点击完整巡检后任务启动
+SHOT v01_window_closed cam=(-0.10, 0.08, -6.70)
+PASS 开窗前遮光板保持关闭
+SHOT v01b_bio_box cam=(0.30, -0.19, -5.85)
+SHOT v01c_airlock_back cam=(0.00, -0.19, 9.35)
+SHOT v02_console_no_suit cam=(0.00, -0.19, 8.25)
+PASS 无服时显示缺少舱外服
+CLICK 泄压按钮(未穿服) ok=True blocked=False reason= dist=1.36
+PASS 未穿服泄压被挡住
+PASS 拒绝后仍是短前置
+PASS 整备架舱外服存在
+CLICK 舱外服 ok=True blocked=False reason= dist=1.32
+PASS 玩家射线点击后穿上舱外服
+CLICK 头盔 ok=True blocked=False reason= dist=1.43
+PASS 玩家射线点击后戴上头盔
+SHOT v03_console_missing_repair cam=(0.00, -0.19, 8.25)
+PASS 未维修时显示缺少维修
+SHOT v04_chest_down cam=(0.00, -0.19, 8.80)
+PASS 胸前电控台已缩小
+SHOT v05_chest_forward cam=(0.00, -0.19, 8.80)
+PASS 平视时电控台不挡视线
+PASS 穹顶驻留后舷窗开启
+SHOT v06_window_open cam=(-0.10, 0.08, -6.70)
+SHOT v07_console_ready cam=(0.00, -0.19, 8.25)
+PASS 开窗后显示可泄压
+PASS 泄压按钮可定位
+CLICK 泄压按钮 ok=True blocked=False reason= dist=1.36
+PASS 玩家射线启动泄压
+PASS 泄压到 0 kPa
+SHOT v08_console_vacuum cam=(0.00, -0.19, 8.25)
+PASS 真空后控制台指向出舱口
+SHOT v09_exit_cue cam=(0.00, -0.19, 8.55)
+PASS 出舱口可点击面存在
+CLICK 出舱口 ok=True blocked=False reason= dist=1.40
+PASS 玩家操作完成出舱（exitClick=True）
+SHOT v10_exterior cam=(0.00, 4.21, 8.60)
+PASS 舱外移动激活
+ConsoleStatus=舱外 · 返舱口 state=OutsideEVA
+
+RESULT pass=22 fail=0 exit=0
+SHOTS v01_window_closed,v01b_bio_box,v01c_airlock_back,v02_console_no_suit,v03_console_missing_repair,v04_chest_down,v05_chest_forward,v06_window_open,v07_console_ready,v08_console_vacuum,v09_exit_cue,v10_exterior

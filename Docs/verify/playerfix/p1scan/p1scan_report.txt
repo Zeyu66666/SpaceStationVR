@@ -1,0 +1,193 @@
+CAM Main Camera (0.00, -0.19, 2.20)
+--- dark flat panels ---
+PANEL Stage5_DetailKit/S5_Cupola_Sill c=(0.00,-0.01,-7.94) s=(2.64, 2.18, 0.14) mat=S5_DarkMetal
+PANEL SpaceStation_Exterior/Exterior_Spacecraft_Hull/Ext_DockPort_Aft/Ext_DockPort_Aft_Cap c=(0.00,0.08,11.03) s=(1.20, 1.20, 0.06) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Window_Shutter_Top c=(0.00,0.93,-8.02) s=(2.88, 1.36, 0.06) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Window_Shutter_Bottom c=(0.00,-0.43,-8.02) s=(2.88, 1.36, 0.06) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Window_Glass_Pane c=(0.00,0.25,-8.22) s=(2.72, 2.72, 0.02) mat=Mat_Window_Glass
+PANEL SpaceStation_Interior/Window_Cupola_OuterRing c=(0.00,0.25,-8.34) s=(2.76, 2.76, 0.10) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Station_Power/Power_Cabinet_LowerPlinth c=(1.79,-1.12,0.35) s=(0.66, 0.86, 1.64) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Station_LifeSupport/LifeSupport_Cabinet_LowerPlinth c=(-1.79,-1.12,-2.35) s=(0.66, 0.86, 1.64) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Station_BioLab/BioLab_Incubator_Glass c=(0.45,-0.34,-6.92) s=(0.50, 0.44, 0.02) mat=Mat_Glass_Tube
+PANEL SpaceStation_Interior/Section_NodeHub/Airlock_AftAxial/Airlock_AftAxial_PortholeRing c=(0.00,-0.29,10.27) s=(0.32, 0.32, 0.04) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Section_Habitation/Hab_LowerKick_R_3 c=(-1.30,-1.22,3.15) s=(0.53, 0.58, 1.15) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Section_Habitation/Hab_LowerKick_R_2 c=(-1.30,-1.22,4.45) s=(0.53, 0.58, 1.15) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Section_Habitation/Hab_LowerKick_R_1 c=(-1.30,-1.22,5.75) s=(0.53, 0.58, 1.15) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Section_Habitation/Hab_LowerKick_L_3 c=(1.30,-1.22,3.15) s=(0.53, 0.58, 1.15) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Section_Habitation/Hab_LowerKick_L_2 c=(1.30,-1.22,4.45) s=(0.53, 0.58, 1.15) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Section_Habitation/Hab_LowerKick_L_1 c=(1.30,-1.22,5.75) s=(0.53, 0.58, 1.15) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Section_CoreLabHall/Wall_LowerKick_R_4 c=(-1.76,-1.16,-4.32) s=(0.71, 0.77, 1.42) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Section_CoreLabHall/Wall_LowerKick_R_3 c=(-1.76,-1.16,-2.75) s=(0.71, 0.77, 1.42) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Section_CoreLabHall/Wall_LowerKick_R_2 c=(-1.76,-1.16,-1.08) s=(0.71, 0.77, 1.42) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Section_CoreLabHall/Wall_LowerKick_R_1 c=(-1.76,-1.16,0.52) s=(0.71, 0.77, 1.21) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Section_CoreLabHall/Wall_LowerKick_L_4 c=(1.76,-1.16,-4.32) s=(0.71, 0.77, 1.42) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Section_CoreLabHall/Wall_LowerKick_L_3 c=(1.76,-1.16,-2.75) s=(0.71, 0.77, 1.42) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Section_CoreLabHall/Wall_LowerKick_L_2 c=(1.76,-1.16,-1.08) s=(0.71, 0.77, 1.42) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Section_CoreLabHall/Wall_LowerKick_L_1 c=(1.76,-1.16,0.52) s=(0.71, 0.77, 1.21) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Prop_SpacePlantBox c=(0.46,0.22,-6.59) s=(0.31, 0.32, 0.22) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Prop_BatteryCell/BatteryCell_CenterBand c=(0.82,-0.52,-1.89) s=(0.30, 0.36, 0.26) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Node_Rib_1 c=(0.00,0.07,9.90) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Hab_Rib_4 c=(0.00,0.07,2.38) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Hab_Rib_3 c=(0.00,0.07,3.20) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Hab_Rib_2 c=(0.00,0.07,4.45) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Hab_Rib_1 c=(0.00,0.07,5.70) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Cabin_Rib_5 c=(0.00,0.33,-5.05) s=(4.76, 3.90, 0.22) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Cabin_Rib_4 c=(0.00,0.33,-3.55) s=(4.76, 3.90, 0.22) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Cabin_Rib_3 c=(0.00,0.33,-1.90) s=(4.76, 3.90, 0.22) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Cabin_Rib_2 c=(0.00,0.33,-0.25) s=(4.76, 3.90, 0.22) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Cabin_Rib_1 c=(0.00,0.33,1.42) s=(4.76, 3.90, 0.22) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Bulkhead_Portal_NodeHab c=(0.00,0.07,6.80) s=(3.87, 3.86, 0.26) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Bulkhead_Portal_LabCupola c=(0.00,0.12,-5.25) s=(5.26, 5.26, 0.30) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Bulkhead_Front c=(0.00,0.25,-8.23) s=(4.52, 4.52, 0.30) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/Bulkhead_Back c=(0.00,0.08,10.48) s=(3.88, 3.88, 0.22) mat=Mat_Dark_Metal
+PANEL SpaceStation_Interior/EVA_AirlockBay_Root/EVA_AirlockConsole c=(-1.22,-0.79,7.45) s=(0.77, 1.51, 0.76) mat=Mat_Dark_Metal
+--- cyan/white glow strips ---
+GLOW SpaceStation_Interior/Window_AmbientRing c=(0.00,0.25,-7.98) s=(2.79, 2.79, 0.02) mat=Mat_Glow_Cyan
+GLOW SpaceStation_Interior/Station_BioLab/BioLab_GrowLED_Bar c=(0.45,-0.13,-6.70) s=(0.38, 0.02, 0.22) mat=Mat_Glow_GrowLED
+GLOW SpaceStation_Interior/PortalGlow_LabCupola c=(0.00,0.12,-5.25) s=(2.99, 2.99, 0.03) mat=Mat_Glow_Cyan
+--- exterior/other roots intruding ---
+INTRUDE Stage5_DetailKit/S5_Airlock_Hazard c=(0.00,-1.49,7.69) s=(1.82, 0.01, 0.07)
+INTRUDE Stage5_DetailKit/S5_Airlock_Threshold c=(0.00,-1.46,8.12) s=(2.30, 0.15, 0.93)
+INTRUDE Stage5_DetailKit/S5_Cupola_GlassSmudges c=(-0.09,0.05,-8.12) s=(2.42, 0.34, 0.00)
+INTRUDE Stage5_DetailKit/S5_Cupola_Sill c=(0.00,-0.01,-7.94) s=(2.64, 2.18, 0.14)
+INTRUDE Stage5_DetailKit/S5_Power_Contacts c=(1.37,-0.57,0.33) s=(0.04, 0.03, 0.06)
+INTRUDE Stage5_DetailKit/S5_Power_WearDecals c=(1.41,-0.69,0.07) s=(0.00, 0.40, 0.78)
+INTRUDE Stage5_DetailKit/S5_Power_CableClamps c=(1.36,-0.96,1.04) s=(0.04, 0.37, 0.03)
+INTRUDE Stage5_DetailKit/S5_Power_ServiceCable c=(1.38,-0.98,1.00) s=(0.07, 0.85, 0.10)
+INTRUDE Stage5_DetailKit/S5_Sleep_LinerPiping c=(1.58,-0.10,5.70) s=(0.02, 0.02, 1.12)
+INTRUDE Stage5_DetailKit/S5_Sleep_LampLens c=(1.31,0.60,5.20) s=(0.04, 0.00, 0.04)
+INTRUDE Stage5_DetailKit/S5_Sleep_LampArm c=(1.53,0.64,5.20) s=(0.50, 0.08, 0.06)
+INTRUDE Stage5_DetailKit/S5_Sleep_FoldedBlanket c=(1.31,-0.76,5.63) s=(0.26, 0.20, 0.07)
+INTRUDE Stage5_DetailKit/S5_Sleep_Seams c=(1.35,-0.25,5.58) s=(0.01, 1.13, 0.40)
+INTRUDE Stage5_DetailKit/S5_Sleep_UtilityPocket c=(1.31,-0.53,5.68) s=(0.29, 0.22, 0.03)
+INTRUDE Stage5_DetailKit/S5_Sleep_Straps c=(1.34,-0.25,5.58) s=(0.05, 0.40, 0.44)
+INTRUDE Dawn_WindowOpenPlate c=(-1.15,0.17,-7.47) s=(0.16, 0.10, 0.08)
+INTRUDE Dawn_DomeBeacon c=(0.00,0.80,-8.02) s=(0.10, 0.09, 0.10)
+INTRUDE Dawn_Arrow c=(0.00,0.00,0.00) s=(0.10, 0.09, 0.10)
+INTRUDE Dawn_Beacon c=(0.00,0.00,0.00) s=(0.09, 0.08, 0.09)
+INTRUDE Dawn_StationOverlay/Dawn_Probe/ProbeLamp c=(0.45,-0.36,-6.41) s=(0.02, 0.02, 0.02)
+INTRUDE Dawn_StationOverlay/Dawn_Probe/Dawn_ProbeButton c=(0.45,-0.41,-6.40) s=(0.06, 0.02, 0.06)
+INTRUDE Dawn_StationOverlay/Recall_BioLab c=(-0.92,0.26,-6.08) s=(0.22, 0.06, 0.01)
+INTRUDE Dawn_StationOverlay/Dawn_FlowGauge/Float c=(-1.24,-0.51,-2.32) s=(0.01, 0.03, 0.05)
+INTRUDE Dawn_StationOverlay/Dawn_FlowGauge/Mark2 c=(-1.25,-0.34,-2.32) s=(0.00, 0.00, 0.05)
+INTRUDE Dawn_StationOverlay/Dawn_FlowGauge/Mark1 c=(-1.25,-0.42,-2.32) s=(0.00, 0.00, 0.05)
+INTRUDE Dawn_StationOverlay/Dawn_FlowGauge/Mark0 c=(-1.25,-0.50,-2.32) s=(0.00, 0.00, 0.05)
+INTRUDE Dawn_StationOverlay/Dawn_FlowGauge/Back c=(-1.24,-0.42,-2.32) s=(0.02, 0.26, 0.07)
+INTRUDE Dawn_StationOverlay/Dawn_LockRing_Lever/Dawn_LockRing_Handle/RingKnob c=(-1.35,-0.95,-1.80) s=(0.00, 0.00, 0.00)
+INTRUDE Dawn_StationOverlay/Dawn_LockRing_Lever/Dawn_LockRing_Handle c=(-1.35,-0.89,-1.80) s=(0.04, 0.10, 0.04)
+INTRUDE Dawn_StationOverlay/Dawn_LockRing_Lever/LeverPlate c=(-1.38,-0.86,-1.80) s=(0.02, 0.12, 0.09)
+INTRUDE Dawn_StationOverlay/Dawn_LockRing/Ring/Mark c=(-1.24,-0.25,-2.10) s=(0.01, 0.05, 0.02)
+INTRUDE Dawn_StationOverlay/Dawn_LockRing/Ring/Seg9 c=(-1.24,-0.49,-2.22) s=(0.02, 0.05, 0.06)
+INTRUDE Dawn_StationOverlay/Dawn_LockRing/Ring/Seg8 c=(-1.24,-0.54,-2.15) s=(0.02, 0.06, 0.03)
+INTRUDE Dawn_StationOverlay/Dawn_LockRing/Ring/Seg7 c=(-1.24,-0.54,-2.05) s=(0.02, 0.06, 0.03)
+INTRUDE Dawn_StationOverlay/Dawn_LockRing/Ring/Seg6 c=(-1.24,-0.49,-1.98) s=(0.02, 0.05, 0.06)
+INTRUDE Dawn_StationOverlay/Dawn_LockRing/Ring/Seg5 c=(-1.24,-0.40,-1.95) s=(0.02, 0.02, 0.06)
+INTRUDE Dawn_StationOverlay/Dawn_LockRing/Ring/Seg4 c=(-1.24,-0.31,-1.98) s=(0.02, 0.05, 0.06)
+INTRUDE Dawn_StationOverlay/Dawn_LockRing/Ring/Seg3 c=(-1.24,-0.26,-2.05) s=(0.02, 0.06, 0.03)
+INTRUDE Dawn_StationOverlay/Dawn_LockRing/Ring/Seg2 c=(-1.24,-0.26,-2.15) s=(0.02, 0.06, 0.03)
+INTRUDE Dawn_StationOverlay/Dawn_LockRing/Ring/Seg1 c=(-1.24,-0.31,-2.22) s=(0.02, 0.05, 0.06)
+INTRUDE Dawn_StationOverlay/Dawn_LockRing/Ring/Seg0 c=(-1.24,-0.40,-2.25) s=(0.02, 0.02, 0.06)
+INTRUDE Dawn_StationOverlay/Recall_LifeSupport c=(-1.16,0.30,-1.62) s=(0.01, 0.06, 0.22)
+INTRUDE Dawn_StationOverlay/Dawn_Breaker/Arm/Dawn_Breaker_Handle/Knob c=(1.47,-0.27,1.02) s=(0.01, 0.01, 0.00)
+INTRUDE Dawn_StationOverlay/Dawn_Breaker/Arm/Dawn_Breaker_Handle c=(1.42,-0.19,1.02) s=(0.15, 0.17, 0.04)
+INTRUDE Dawn_StationOverlay/Dawn_Breaker/Plate c=(1.39,-0.10,1.02) s=(0.03, 0.22, 0.17)
+INTRUDE Dawn_StationOverlay/Recall_Power c=(1.16,0.26,1.30) s=(0.01, 0.06, 0.22)
+INTRUDE EVA_SystemRoot/EVA_DeviceCues/EVA_Cue_ExitArrowB c=(0.00,1.69,7.82) s=(1.12, 1.36, 1.37)
+INTRUDE EVA_SystemRoot/EVA_DeviceCues/EVA_Cue_ExitArrowA c=(0.00,1.55,7.82) s=(1.12, 1.38, 1.39)
+INTRUDE EVA_SystemRoot/EVA_DeviceCues/EVA_Cue_SuitRing c=(1.20,0.02,7.42) s=(1.41, 1.56, 1.38)
+INTRUDE VR_Player_Rig/Orion_Wrist_R/Orion_EVA_Glove_R/PressureCuff c=(1.19,-0.01,9.47) s=(0.30, 0.17, 0.22)
+INTRUDE VR_Player_Rig/Orion_Wrist_R/Orion_EVA_Glove_R/EVA_Glove_R c=(1.40,0.02,9.54) s=(0.28, 0.14, 0.21)
+INTRUDE VR_Player_Rig/Orion_Wrist_R/Orion_Glove_Indoor_R/PressureCuff c=(1.19,-0.01,9.47) s=(0.30, 0.17, 0.22)
+INTRUDE VR_Player_Rig/Orion_Wrist_R/Orion_Glove_Indoor_R/Glove_Indoor_R c=(1.41,0.01,9.54) s=(0.27, 0.13, 0.21)
+INTRUDE VR_Player_Rig/Orion_Wrist_L/Orion_EVA_Glove_L/PressureCuff c=(1.19,-0.01,10.03) s=(0.30, 0.17, 0.22)
+INTRUDE VR_Player_Rig/Orion_Wrist_L/Orion_EVA_Glove_L/EVA_Glove_L c=(1.40,0.02,9.96) s=(0.28, 0.14, 0.21)
+INTRUDE VR_Player_Rig/Orion_Wrist_L/Orion_Glove_Indoor_L/PressureCuff c=(1.19,-0.01,10.03) s=(0.30, 0.17, 0.22)
+INTRUDE VR_Player_Rig/Orion_Wrist_L/Orion_Glove_Indoor_L/Glove_Indoor_L c=(1.41,0.01,9.96) s=(0.27, 0.13, 0.21)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/EVA_ExteriorGear_Root/EVA_Handrail_12/EVA_GripBand_12 c=(-1.90,0.94,4.55) s=(0.20, 0.36, 0.05)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/EVA_ExteriorGear_Root/EVA_Handrail_11/EVA_GripBand_11 c=(-1.28,1.72,4.55) s=(0.33, 0.27, 0.05)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/EVA_ExteriorGear_Root/EVA_Handrail_10/EVA_GripBand_10 c=(1.90,0.94,4.55) s=(0.20, 0.36, 0.05)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/EVA_ExteriorGear_Root/EVA_Handrail_09/EVA_GripBand_09 c=(1.28,1.72,4.55) s=(0.33, 0.27, 0.05)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/EVA_ExteriorGear_Root/EVA_Handrail_04/EVA_GripBand_04 c=(0.00,2.19,4.67) s=(0.05, 0.05, 0.37)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/EVA_ExteriorGear_Root/EVA_Handrail_03/EVA_GripBand_03 c=(0.00,2.20,5.45) s=(0.05, 0.05, 0.37)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/EVA_ExteriorGear_Root/EVA_Handrail_02/EVA_GripBand_02 c=(0.00,2.19,6.35) s=(0.05, 0.05, 0.37)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/EVA_ExteriorGear_Root/EVA_Handrail_01/EVA_GripBand_01 c=(0.00,2.19,7.25) s=(0.05, 0.05, 0.37)
+INTRUDE VR_Player_Rig/Camera Offset/Right Controller/Teleport Interactor c=(1.39,0.00,9.51) s=(0.00, 0.00, 0.00)
+INTRUDE VR_Player_Rig/Camera Offset/Right Controller/Ray Interactor c=(1.39,0.00,9.51) s=(0.00, 0.00, 0.00)
+INTRUDE VR_Player_Rig/Camera Offset/Left Controller/Teleport Interactor c=(1.39,0.00,9.99) s=(0.00, 0.00, 0.00)
+INTRUDE VR_Player_Rig/Camera Offset/Left Controller/Ray Interactor c=(1.39,0.00,9.99) s=(0.00, 0.00, 0.00)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/Ext_TransitionCollar c=(0.00,0.28,1.35) s=(5.88, 5.88, 0.24)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/Ext_SolarWing_Starboard/Solar_Gimbal_Starboard c=(-2.18,0.18,4.55) s=(0.56, 0.73, 0.73)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/Ext_SolarWing_Port/Solar_Gimbal_Port c=(2.18,0.18,4.55) s=(0.56, 0.73, 0.73)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/Ext_SmallMLI_Mid c=(0.00,0.08,4.55) s=(4.08, 4.08, 0.28)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/Ext_SmallMLI_B c=(0.00,0.08,2.60) s=(4.08, 4.08, 0.28)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/Ext_SmallMLI_A c=(0.00,0.08,6.35) s=(4.08, 4.08, 0.28)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/Ext_RoboticArm/Arm_ShoulderJoint c=(0.00,2.38,4.20) s=(0.32, 0.36, 0.32)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/Ext_RoboticArm/Arm_BaseFixture c=(0.00,2.08,4.20) s=(0.48, 0.22, 0.48)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/Ext_NodeBandB c=(0.00,0.08,6.85) s=(4.16, 4.16, 0.26)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/Ext_NodeBandA c=(0.00,0.08,10.35) s=(4.12, 4.12, 0.24)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/Ext_LargeStripe_Red c=(0.00,0.28,-2.26) s=(5.80, 5.80, 0.09)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/Ext_LargeStripe_Blue c=(0.00,0.28,-2.05) s=(5.80, 5.80, 0.18)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/Ext_LargeRing_R4 c=(0.00,0.28,-5.25) s=(5.90, 5.90, 0.26)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/Ext_LargeRing_R3 c=(0.00,0.28,-3.15) s=(5.90, 5.90, 0.26)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/Ext_LargeRing_R2 c=(0.00,0.28,-1.15) s=(5.90, 5.90, 0.26)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/Ext_LargeRing_R1 c=(0.00,0.28,0.82) s=(5.90, 5.90, 0.26)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/Ext_Fuselage_MainShell c=(0.00,0.28,1.14) s=(5.72, 5.72, 19.03)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/Ext_DockPort_Zenith/Ext_DockPort_Zenith_Tunnel c=(0.00,2.24,8.60) s=(1.75, 0.42, 1.75)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/Ext_DockPort_Zenith/Ext_DockPort_Zenith_BaseCollar c=(0.00,2.08,8.60) s=(2.04, 0.14, 2.04)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/Ext_DockPort_Starboard/Ext_DockPort_Starboard_Tunnel c=(-2.16,0.08,8.60) s=(0.42, 1.75, 1.75)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/Ext_DockPort_Starboard/Ext_DockPort_Starboard_BaseCollar c=(-2.00,0.08,8.60) s=(0.14, 2.04, 2.04)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/Ext_DockPort_Port/Ext_DockPort_Port_Tunnel c=(2.16,0.08,8.60) s=(0.42, 1.75, 1.75)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/Ext_DockPort_Port/Ext_DockPort_Port_BaseCollar c=(2.00,0.08,8.60) s=(0.14, 2.04, 2.04)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/Ext_DockPort_Nadir/Ext_DockPort_Nadir_Tunnel c=(0.00,-2.08,8.60) s=(1.75, 0.42, 1.75)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/Ext_DockPort_Nadir/Ext_DockPort_Nadir_BaseCollar c=(0.00,-1.92,8.60) s=(2.04, 0.14, 2.04)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/Ext_DockPort_Aft/Ext_DockPort_Aft_Tunnel c=(0.00,0.08,10.85) s=(1.75, 1.75, 0.42)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/Ext_DockPort_Aft/Ext_DockPort_Aft_BaseCollar c=(0.00,0.08,10.69) s=(2.04, 2.04, 0.14)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/Ext_CupolaMLI c=(0.00,0.28,-5.45) s=(5.88, 5.88, 0.22)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/Ext_CupolaFrontArmor c=(0.00,0.25,-8.32) s=(4.76, 4.76, 0.22)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/Ext_ChinaStripe_Red c=(0.00,0.08,3.38) s=(4.04, 4.04, 0.08)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/Ext_ChinaStripe_Blue c=(0.00,0.08,3.55) s=(4.04, 4.04, 0.14)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/EVA_ExteriorGear_Root/EVA_TetherPost_Airlock c=(-0.75,2.24,8.25) s=(0.17, 0.64, 0.17)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/EVA_ExteriorGear_Root/EVA_Handrail_12 c=(-1.86,0.93,4.55) s=(0.41, 0.71, 0.07)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/EVA_ExteriorGear_Root/EVA_Handrail_11 c=(-1.25,1.68,4.55) s=(0.68, 0.56, 0.07)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/EVA_ExteriorGear_Root/EVA_Handrail_10 c=(1.86,0.93,4.55) s=(0.41, 0.71, 0.07)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/EVA_ExteriorGear_Root/EVA_Handrail_09 c=(1.25,1.68,4.55) s=(0.68, 0.56, 0.07)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/EVA_ExteriorGear_Root/EVA_Handrail_04 c=(0.00,2.15,4.67) s=(0.06, 0.13, 0.57)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/EVA_ExteriorGear_Root/EVA_Handrail_03 c=(0.00,2.15,5.45) s=(0.06, 0.13, 0.72)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/EVA_ExteriorGear_Root/EVA_Handrail_02 c=(0.00,2.15,6.35) s=(0.06, 0.13, 0.72)
+INTRUDE SpaceStation_Exterior/Exterior_Spacecraft_Hull/EVA_ExteriorGear_Root/EVA_Handrail_01 c=(0.00,2.15,7.25) s=(0.06, 0.13, 0.72)
+INTRUDE Station_Systems/Station_AmbientZeroGProps/Ambient_WaterDrop_Galley/DropletMesh c=(-0.24,-0.03,5.63) s=(0.09, 0.10, 0.10)
+INTRUDE Station_Systems/Station_AmbientZeroGProps/Ambient_OrbitalCamera_Cupola/LensBarrel c=(0.64,0.32,-5.70) s=(0.11, 0.10, 0.09)
+INTRUDE Station_Systems/Station_AmbientZeroGProps/Ambient_Clipboard_Hab/Board c=(0.34,-0.04,4.82) s=(0.18, 0.24, 0.24)
+INTRUDE Station_Systems/Station_AmbientZeroGProps/Ambient_AerospacePen_Core/Grip c=(-0.93,0.05,0.54) s=(0.02, 0.07, 0.03)
+INTRUDE Station_Systems/Station_AmbientZeroGProps/Ambient_Wrench_Power/Shaft c=(0.72,-0.18,0.86) s=(0.11, 0.18, 0.03)
+INTRUDE VR_Player_Rig/Camera Offset/Main Camera/EVA_FP_HelmetMount/EVA_VisorFrame_FP c=(-1.41,0.25,9.75) s=(0.11, 0.46, 0.58)
+INTRUDE Station_Systems/Station_AmbientZeroGProps/Ambient_Clipboard_Hab/GlowHeader c=(0.32,-0.07,4.91) s=(0.09, 0.12, 0.04)
+INTRUDE Station_Systems/Station_AmbientZeroGProps/Ambient_Strap_Habitation/StrapTip c=(0.88,0.00,6.00) s=(0.04, 0.04, 0.03)
+INTRUDE Station_Systems/Station_AmbientZeroGProps/Ambient_WaterDrop_CoreSub/DropletMesh c=(-0.32,0.30,-0.69) s=(0.07, 0.07, 0.06)
+INTRUDE Station_Systems/Station_AmbientZeroGProps/Ambient_OrbitalCamera_Cupola/LensGlass c=(0.60,0.30,-5.72) s=(0.04, 0.06, 0.06)
+INTRUDE EVA_SystemRoot/EVA_FP_ChestDCM_Root/EVA_ChestDCM_FP c=(0.00,0.01,0.01) s=(0.22, 0.13, 0.11)
+INTRUDE Station_Systems/Station_AmbientZeroGProps/Ambient_WaterDrop_CoreMain/DropletMesh c=(-0.52,0.21,-0.68) s=(0.12, 0.13, 0.12)
+INTRUDE Station_Systems/Station_AmbientZeroGProps/Ambient_AerospacePen_Core/Clip c=(-0.92,-0.01,0.53) s=(0.01, 0.05, 0.01)
+INTRUDE Station_Systems/Station_AmbientZeroGProps/Ambient_DrinkPouch_Core/Straw c=(0.51,0.18,-1.74) s=(0.08, 0.06, 0.03)
+INTRUDE Station_MuseumLighting/Interior_Accents/Trans_ToLabLabel_CrispTMP c=(0.00,1.56,2.42) s=(1.25, 0.03, 0.00)
+INTRUDE Station_Systems/Station_AmbientZeroGProps/Ambient_FloatingCitrus_Hab/FruitBody c=(-0.62,-0.48,5.55) s=(0.11, 0.07, 0.11)
+INTRUDE Station_Systems/Station_AmbientZeroGProps/Ambient_Strap_Habitation/StrapRibbon c=(0.86,0.15,5.97) s=(0.06, 0.30, 0.06)
+INTRUDE Station_MuseumLighting/Interior_Accents/Exercise_Label_CrispTMP c=(-1.49,0.44,2.95) s=(0.00, 0.02, 0.32)
+INTRUDE Station_Systems/Station_AmbientZeroGProps/Ambient_Clipboard_Hab/Page c=(0.35,-0.03,4.81) s=(0.14, 0.19, 0.19)
+INTRUDE Station_Systems/Station_AmbientZeroGProps/Ambient_OrbitalCamera_Cupola/RedRing c=(0.62,0.31,-5.71) s=(0.05, 0.07, 0.07)
+INTRUDE Station_Systems/Station_AmbientZeroGProps/Ambient_AerospacePen_Core/Tip c=(-0.93,0.11,0.53) s=(0.01, 0.02, 0.02)
+INTRUDE Station_Systems/Station_AmbientZeroGProps/Ambient_FloatingCitrus_Hab/Stem c=(-0.62,-0.44,5.55) s=(0.01, 0.03, 0.02)
+INTRUDE Station_Systems/Station_AmbientZeroGProps/Ambient_WaterDrop_CupolaLarge/DropletMesh c=(-0.18,0.17,-6.20) s=(0.14, 0.14, 0.12)
+INTRUDE VR_Player_Rig/Camera Offset/Main Camera/EVA_FP_HelmetMount/EVA_GoldVisor_Pivot/EVA_GoldVisor_FP c=(-1.40,0.46,9.75) s=(0.17, 0.14, 0.36)
+INTRUDE Station_Systems/Station_AmbientZeroGProps/Ambient_AerospacePen_Core/Barrel c=(-0.93,0.03,0.54) s=(0.02, 0.17, 0.03)
+INTRUDE Station_MuseumLighting/Interior_Accents/FlightCtrl_Label_CrispTMP c=(-1.76,0.25,0.35) s=(0.00, 0.05, 0.95)
+INTRUDE Station_Systems/Station_AmbientZeroGProps/Ambient_DrinkPouch_Core/LabelBand c=(0.60,0.22,-1.78) s=(0.06, 0.12, 0.12)
+INTRUDE Station_Systems/Station_AmbientZeroGProps/Ambient_Wrench_Power/GripBand c=(0.71,-0.16,0.86) s=(0.05, 0.06, 0.03)
+INTRUDE Station_Systems/Station_AmbientZeroGProps/Ambient_WaterDrop_CupolaSmall/DropletMesh c=(-0.30,0.24,-6.16) s=(0.07, 0.07, 0.07)
+INTRUDE VR_Player_Rig/Camera Offset/Left Controller/EVA_FP_GloveMount_L/EVA_Glove_L/EVA_WristMirror_L c=(1.38,0.08,10.01) s=(0.07, 0.04, 0.07)
+INTRUDE VR_Player_Rig/Camera Offset/Left Controller/EVA_FP_GloveMount_L/EVA_Glove_L/EVA_WristChecklist_L c=(1.40,0.06,10.04) s=(0.10, 0.08, 0.06)
+INTRUDE Station_Systems/Station_AmbientZeroGProps/Ambient_OrbitalCamera_Cupola/CamBody c=(0.69,0.34,-5.68) s=(0.14, 0.17, 0.12)
+INTRUDE Station_Systems/Station_AmbientZeroGProps/Ambient_DrinkPouch_Core/FoilBody c=(0.60,0.22,-1.79) s=(0.16, 0.16, 0.16)
+INTRUDE Station_Systems/Station_AmbientZeroGProps/Ambient_Wrench_Power/HeadTop c=(0.77,-0.27,0.86) s=(0.06, 0.06, 0.05)
+DONE

@@ -1,0 +1,4 @@
+SHOT r2l_console_ready
+STATE DepressurizedIndoors
+SHOT r2l_console_vacuum
+DONE

@@ -1,0 +1,15 @@
+SIDE Cupola_SideGlass_R mat=Mat_Screen_Main
+FRAME Cupola_SideFrame_R mat=Mat_Titanium
+GLOW Cupola_SideGlow_R mat=Mat_Glow_Cyan
+RAIL Cupola_SideRail_R mat=Mat_Tianhe_Blue
+FRONTGLASS Window_Glass_Pane mat=Mat_Window_Glass
+SHOT p1_before_wide
+SHOT p1_before_close
+SHOT p1_before_no_sideglass
+SHOT p1_before_no_frame
+SHOT p1_before_no_glow
+SHOT p1_after_glass_wide
+SHOT p1_after_glass_close
+AFTER side mat=Mat_Window_Glass glass=Mat_Window_Glass
+SHOT p1_after_glass_eye
+DONE
