@@ -1,0 +1,3 @@
+BASE hot=205
+NEAR 234
+DONE

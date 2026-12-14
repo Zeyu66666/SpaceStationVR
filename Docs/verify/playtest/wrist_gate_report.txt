@@ -1,0 +1,8 @@
+desktopActive=True hud=True
+SHOT w01_before_V
+A canvas=off chips=0/2 blue_hot=330
+SHOT w02_V_raised
+B canvas=on chips=2/2 blue_hot=332
+SHOT w03_V_hidden
+C canvas=off chips=0/2 blue_hot=330 click=clickable=5/5
+DONE
