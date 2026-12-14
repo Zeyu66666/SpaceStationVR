@@ -1,0 +1,4 @@
+DISABLED_COVERS 2
+SHOT p1_cover_after
+SHOT p1_cover_after_wide
+DONE

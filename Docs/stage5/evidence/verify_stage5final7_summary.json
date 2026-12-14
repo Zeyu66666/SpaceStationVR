@@ -1,0 +1,44 @@
+[
+  {
+    "Step": "main-static",
+    "Exit": 0,
+    "Seconds": 12.2,
+    "Log": "D:\\jianmo\\大作业\\SpaceStationVR\\Logs\\verify_stage5final7_main_static.log"
+  },
+  {
+    "Step": "main-play",
+    "Exit": 0,
+    "Seconds": 24.4,
+    "Log": "D:\\jianmo\\大作业\\SpaceStationVR\\Logs\\verify_stage5final7_main_play.log"
+  },
+  {
+    "Step": "eva-static",
+    "Exit": 0,
+    "Seconds": 12.3,
+    "Log": "D:\\jianmo\\大作业\\SpaceStationVR\\Logs\\verify_stage5final7_eva_static.log"
+  },
+  {
+    "Step": "eva-play",
+    "Exit": 0,
+    "Seconds": 65.8,
+    "Log": "D:\\jianmo\\大作业\\SpaceStationVR\\Logs\\verify_stage5final7_eva_play.log"
+  },
+  {
+    "Step": "dawn",
+    "Exit": 0,
+    "Seconds": 50.2,
+    "Log": "D:\\jianmo\\大作业\\SpaceStationVR\\Logs\\verify_stage5final7_dawn.log"
+  },
+  {
+    "Step": "phase-static",
+    "Exit": 0,
+    "Seconds": 12.2,
+    "Log": "D:\\jianmo\\大作业\\SpaceStationVR\\Logs\\verify_stage5final7_phase_static.log"
+  },
+  {
+    "Step": "phase",
+    "Exit": 0,
+    "Seconds": 569.2,
+    "Log": "D:\\jianmo\\大作业\\SpaceStationVR\\Logs\\verify_stage5final7_phase.log"
+  }
+]

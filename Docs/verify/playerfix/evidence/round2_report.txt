@@ -1,0 +1,455 @@
+CAM (0.00,-0.19,2.20) rig=(0.00,-1.55,2.20)
+TERM pos=(0.00,0.00,-0.25) fwd=(0.00,0.00,-1.00) rot=(0.0, 180.0, 0.0) active=True
+TERM renderers=0
+SHOT r2_terminal_front cam=(0.00,0.00,-1.70) look=(0.00,0.00,-0.25)
+SHOT r2_terminal_back cam=(0.00,0.00,1.20) look=(0.00,0.00,-0.25)
+SHOT r2_terminal_back_off cam=(0.00,0.00,1.20) look=(0.00,0.00,-0.25)
+SHOT r2_spawn_fwd cam=(0.00,-0.05,1.20) look=(0.00,0.50,6.00)
+SHOT r2_sleep cam=(0.00,-0.05,5.40) look=(1.50,0.10,5.50)
+SHOT r2_medbay cam=(0.00,-0.05,3.00) look=(1.50,0.20,3.00)
+--- large dark panels near cyan ---
+cyan strips=2
+  CYAN SpaceStation_Interior/Window_AmbientRing c=(0.00,0.25,-7.98) s=(2.79, 2.79, 0.02)
+  CYAN SpaceStation_Interior/PortalGlow_LabCupola c=(0.00,0.12,-5.25) s=(2.99, 2.99, 0.03)
+  DARK Stage5_DetailKit/S5_Cupola_Sill c=(0.00,-0.01,-7.94) s=(2.64, 2.18, 0.14) mat=S5_DarkMetal
+  DARK SpaceStation_Interior/Window_Glass_Pane c=(0.00,0.25,-8.22) s=(2.72, 2.72, 0.02) mat=Mat_Window_Glass
+  DARK SpaceStation_Interior/Window_Cupola_OuterRing c=(0.00,0.25,-8.34) s=(2.76, 2.76, 0.10) mat=Mat_Dark_Metal
+  DARK SpaceStation_Interior/Cabin_Rib_5 c=(0.00,0.33,-5.05) s=(4.76, 3.90, 0.22) mat=Mat_Dark_Metal
+  DARK SpaceStation_Interior/Bulkhead_Portal_LabCupola c=(0.00,0.12,-5.25) s=(5.26, 5.26, 0.30) mat=Mat_Dark_Metal
+  DARK SpaceStation_Interior/Bulkhead_Front c=(0.00,0.25,-8.23) s=(4.52, 4.52, 0.30) mat=Mat_Dark_Metal
+SHOT r2_airlock_base cam=(0.00,-0.19,9.35) look=(0.00,-0.15,7.45)
+RAY AIR 0.10,0.93
+  1.31 Station_Systems/VFX_CabinAirMotes c=(0.00,0.15,0.63) s=(2.53, 2.58, 15.31) mat=Mat_CabinAirMotes
+  1.53 EVA_SystemRoot/EVA_DeviceCues/EVA_Cue_SuitRing c=(1.20,0.02,7.42) s=(1.41, 1.56, 1.38) mat=Sprites/Default
+  1.71 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  2.46 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  2.53 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+RAY AIR 0.20,0.93
+  1.24 Station_Systems/VFX_CabinAirMotes c=(0.00,0.15,0.63) s=(2.53, 2.58, 15.31) mat=Mat_CabinAirMotes
+  1.45 EVA_SystemRoot/EVA_DeviceCues/EVA_Cue_SuitRing c=(1.20,0.02,7.42) s=(1.41, 1.56, 1.38) mat=Sprites/Default
+  1.62 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  2.33 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  2.39 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+RAY AIR 0.30,0.93
+  1.19 Station_Systems/VFX_CabinAirMotes c=(0.00,0.15,0.63) s=(2.53, 2.58, 15.31) mat=Mat_CabinAirMotes
+  1.56 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  1.80 EVA_SystemRoot/EVA_DeviceCues/EVA_Cue_SuitRing c=(1.20,0.02,7.42) s=(1.41, 1.56, 1.38) mat=Sprites/Default
+  2.24 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  2.30 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+RAY AIR 0.42,0.93
+  1.16 Station_Systems/VFX_CabinAirMotes c=(0.00,0.15,0.63) s=(2.53, 2.58, 15.31) mat=Mat_CabinAirMotes
+  1.51 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  2.17 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  2.23 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  2.69 SpaceStation_Interior/Bulkhead_Portal_NodeHab c=(0.00,0.07,6.80) s=(3.87, 3.86, 0.26) mat=Mat_Dark_Metal
+RAY AIR 0.52,0.93
+  1.15 Station_Systems/VFX_CabinAirMotes c=(0.00,0.15,0.63) s=(2.53, 2.58, 15.31) mat=Mat_CabinAirMotes
+  1.50 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  2.16 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  2.21 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  2.68 SpaceStation_Interior/Bulkhead_Portal_NodeHab c=(0.00,0.07,6.80) s=(3.87, 3.86, 0.26) mat=Mat_Dark_Metal
+RAY AIR 0.62,0.93
+  1.16 Station_Systems/VFX_CabinAirMotes c=(0.00,0.15,0.63) s=(2.53, 2.58, 15.31) mat=Mat_CabinAirMotes
+  1.52 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  2.19 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  2.24 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  2.71 SpaceStation_Interior/Bulkhead_Portal_NodeHab c=(0.00,0.07,6.80) s=(3.87, 3.86, 0.26) mat=Mat_Dark_Metal
+RAY AIR 0.72,0.93
+  1.20 Station_Systems/VFX_CabinAirMotes c=(0.00,0.15,0.63) s=(2.53, 2.58, 15.31) mat=Mat_CabinAirMotes
+  1.57 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  2.25 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  2.31 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  2.80 SpaceStation_Interior/Bulkhead_Portal_NodeHab c=(0.00,0.07,6.80) s=(3.87, 3.86, 0.26) mat=Mat_Dark_Metal
+RAY AIR 0.82,0.93
+  1.26 Station_Systems/VFX_CabinAirMotes c=(0.00,0.15,0.63) s=(2.53, 2.58, 15.31) mat=Mat_CabinAirMotes
+  1.64 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  2.36 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  2.42 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  2.92 SpaceStation_Interior/Bulkhead_Portal_NodeHab c=(0.00,0.07,6.80) s=(3.87, 3.86, 0.26) mat=Mat_Dark_Metal
+RAY AIR 0.92,0.93
+  1.33 Station_Systems/VFX_CabinAirMotes c=(0.00,0.15,0.63) s=(2.53, 2.58, 15.31) mat=Mat_CabinAirMotes
+  2.49 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  2.56 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  3.09 SpaceStation_Interior/Bulkhead_Portal_NodeHab c=(0.00,0.07,6.80) s=(3.87, 3.86, 0.26) mat=Mat_Dark_Metal
+RAY AIR 0.10,0.87
+  1.28 Station_Systems/VFX_CabinAirMotes c=(0.00,0.15,0.63) s=(2.53, 2.58, 15.31) mat=Mat_CabinAirMotes
+  1.50 EVA_SystemRoot/EVA_DeviceCues/EVA_Cue_SuitRing c=(1.20,0.02,7.42) s=(1.41, 1.56, 1.38) mat=Sprites/Default
+  1.68 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  1.69 SpaceStation_Interior/EVA_AirlockBay_Root/EVA_SuitRack c=(1.16,-0.52,7.54) s=(0.84, 2.05, 0.84) mat=Mat_Hazard_Amber
+  2.41 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+RAY AIR 0.20,0.87
+  1.21 Station_Systems/VFX_CabinAirMotes c=(0.00,0.15,0.63) s=(2.53, 2.58, 15.31) mat=Mat_CabinAirMotes
+  1.42 EVA_SystemRoot/EVA_DeviceCues/EVA_Cue_SuitRing c=(1.20,0.02,7.42) s=(1.41, 1.56, 1.38) mat=Sprites/Default
+  1.59 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  2.28 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  2.34 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+RAY AIR 0.30,0.87
+  1.16 Station_Systems/VFX_CabinAirMotes c=(0.00,0.15,0.63) s=(2.53, 2.58, 15.31) mat=Mat_CabinAirMotes
+  1.52 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  1.76 EVA_SystemRoot/EVA_DeviceCues/EVA_Cue_SuitRing c=(1.20,0.02,7.42) s=(1.41, 1.56, 1.38) mat=Sprites/Default
+  2.18 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  2.24 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+RAY AIR 0.42,0.87
+  1.12 Station_Systems/VFX_CabinAirMotes c=(0.00,0.15,0.63) s=(2.53, 2.58, 15.31) mat=Mat_CabinAirMotes
+  1.47 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  2.11 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  2.17 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  2.56 SpaceStation_Interior/PortalRing_NodeHab_A c=(0.00,-0.18,6.94) s=(2.44, 2.44, 0.08) mat=Mat_Hull_White
+RAY AIR 0.52,0.87
+  1.12 Station_Systems/VFX_CabinAirMotes c=(0.00,0.15,0.63) s=(2.53, 2.58, 15.31) mat=Mat_CabinAirMotes
+  1.46 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  2.10 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  2.15 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  2.55 SpaceStation_Interior/PortalRing_NodeHab_A c=(0.00,-0.18,6.94) s=(2.44, 2.44, 0.08) mat=Mat_Hull_White
+RAY AIR 0.62,0.87
+  1.13 Station_Systems/VFX_CabinAirMotes c=(0.00,0.15,0.63) s=(2.53, 2.58, 15.31) mat=Mat_CabinAirMotes
+  1.48 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  2.13 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  2.18 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  2.58 SpaceStation_Interior/PortalRing_NodeHab_A c=(0.00,-0.18,6.94) s=(2.44, 2.44, 0.08) mat=Mat_Hull_White
+RAY AIR 0.72,0.87
+  1.17 Station_Systems/VFX_CabinAirMotes c=(0.00,0.15,0.63) s=(2.53, 2.58, 15.31) mat=Mat_CabinAirMotes
+  1.53 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  2.20 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  2.25 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  2.67 SpaceStation_Interior/PortalRing_NodeHab_A c=(0.00,-0.18,6.94) s=(2.44, 2.44, 0.08) mat=Mat_Hull_White
+RAY AIR 0.82,0.87
+  1.23 Station_Systems/VFX_CabinAirMotes c=(0.00,0.15,0.63) s=(2.53, 2.58, 15.31) mat=Mat_CabinAirMotes
+  1.60 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  2.30 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  2.36 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  2.80 SpaceStation_Interior/PortalRing_NodeHab_A c=(0.00,-0.18,6.94) s=(2.44, 2.44, 0.08) mat=Mat_Hull_White
+RAY AIR 0.92,0.87
+  1.30 Station_Systems/VFX_CabinAirMotes c=(0.00,0.15,0.63) s=(2.53, 2.58, 15.31) mat=Mat_CabinAirMotes
+  2.44 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  2.50 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  3.03 SpaceStation_Interior/Bulkhead_Portal_NodeHab c=(0.00,0.07,6.80) s=(3.87, 3.86, 0.26) mat=Mat_Dark_Metal
+RAY AIR 0.10,0.80
+  1.26 Station_Systems/VFX_CabinAirMotes c=(0.00,0.15,0.63) s=(2.53, 2.58, 15.31) mat=Mat_CabinAirMotes
+  1.47 EVA_SystemRoot/EVA_DeviceCues/EVA_Cue_SuitRing c=(1.20,0.02,7.42) s=(1.41, 1.56, 1.38) mat=Sprites/Default
+  1.64 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  1.65 SpaceStation_Interior/EVA_AirlockBay_Root/EVA_SuitRack c=(1.16,-0.52,7.54) s=(0.84, 2.05, 0.84) mat=Mat_Hazard_Amber
+  1.92 SpaceStation_Interior/EVA_AirlockBay_Root/EVA_Helmet_Prop/Orion_OrionHelmet c=(1.19,0.36,7.45) s=(0.57, 0.35, 0.57) mat=SuitSurface
+RAY AIR 0.20,0.80
+  1.18 Station_Systems/VFX_CabinAirMotes c=(0.00,0.15,0.63) s=(2.53, 2.58, 15.31) mat=Mat_CabinAirMotes
+  1.39 EVA_SystemRoot/EVA_DeviceCues/EVA_Cue_SuitRing c=(1.20,0.02,7.42) s=(1.41, 1.56, 1.38) mat=Sprites/Default
+  1.55 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  1.80 SpaceStation_Interior/EVA_AirlockBay_Root/EVA_SuitRack c=(1.16,-0.52,7.54) s=(0.84, 2.05, 0.84) mat=Mat_Hazard_Amber
+  2.19 SpaceStation_Interior/EVA_AirlockBay_Root/EVA_Helmet_Prop/Orion_OrionHelmet c=(1.19,0.36,7.45) s=(0.57, 0.35, 0.57) mat=SuitSurface
+RAY AIR 0.30,0.80
+  1.13 Station_Systems/VFX_CabinAirMotes c=(0.00,0.15,0.63) s=(2.53, 2.58, 15.31) mat=Mat_CabinAirMotes
+  1.48 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  1.71 EVA_SystemRoot/EVA_DeviceCues/EVA_Cue_SuitRing c=(1.20,0.02,7.42) s=(1.41, 1.56, 1.38) mat=Sprites/Default
+  2.12 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  2.18 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+RAY AIR 0.42,0.80
+  1.09 Station_Systems/VFX_CabinAirMotes c=(0.00,0.15,0.63) s=(2.53, 2.58, 15.31) mat=Mat_CabinAirMotes
+  1.43 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  2.05 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  2.10 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  2.49 SpaceStation_Interior/PortalRing_NodeHab_A c=(0.00,-0.18,6.94) s=(2.44, 2.44, 0.08) mat=Mat_Hull_White
+RAY AIR 0.52,0.80
+  1.09 Station_Systems/VFX_CabinAirMotes c=(0.00,0.15,0.63) s=(2.53, 2.58, 15.31) mat=Mat_CabinAirMotes
+  1.42 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  2.04 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  2.09 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  2.48 SpaceStation_Interior/PortalRing_NodeHab_A c=(0.00,-0.18,6.94) s=(2.44, 2.44, 0.08) mat=Mat_Hull_White
+RAY AIR 0.62,0.80
+  1.10 Station_Systems/VFX_CabinAirMotes c=(0.00,0.15,0.63) s=(2.53, 2.58, 15.31) mat=Mat_CabinAirMotes
+  1.44 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  2.07 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  2.12 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  2.51 SpaceStation_Interior/PortalRing_NodeHab_A c=(0.00,-0.18,6.94) s=(2.44, 2.44, 0.08) mat=Mat_Hull_White
+RAY AIR 0.72,0.80
+  1.14 Station_Systems/VFX_CabinAirMotes c=(0.00,0.15,0.63) s=(2.53, 2.58, 15.31) mat=Mat_CabinAirMotes
+  1.49 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  2.14 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  2.20 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  2.60 SpaceStation_Interior/PortalRing_NodeHab_A c=(0.00,-0.18,6.94) s=(2.44, 2.44, 0.08) mat=Mat_Hull_White
+RAY AIR 0.82,0.80
+  1.20 Station_Systems/VFX_CabinAirMotes c=(0.00,0.15,0.63) s=(2.53, 2.58, 15.31) mat=Mat_CabinAirMotes
+  1.56 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  2.25 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  2.31 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  2.73 SpaceStation_Interior/PortalRing_NodeHab_A c=(0.00,-0.18,6.94) s=(2.44, 2.44, 0.08) mat=Mat_Hull_White
+RAY AIR 0.92,0.80
+  1.27 Station_Systems/VFX_CabinAirMotes c=(0.00,0.15,0.63) s=(2.53, 2.58, 15.31) mat=Mat_CabinAirMotes
+  2.39 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  2.45 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  2.96 SpaceStation_Interior/Bulkhead_Portal_NodeHab c=(0.00,0.07,6.80) s=(3.87, 3.86, 0.26) mat=Mat_Dark_Metal
+RAY AIR 0.10,0.72
+  1.23 Station_Systems/VFX_CabinAirMotes c=(0.00,0.15,0.63) s=(2.53, 2.58, 15.31) mat=Mat_CabinAirMotes
+  1.44 EVA_SystemRoot/EVA_DeviceCues/EVA_Cue_SuitRing c=(1.20,0.02,7.42) s=(1.41, 1.56, 1.38) mat=Sprites/Default
+  1.61 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  1.62 SpaceStation_Interior/EVA_AirlockBay_Root/EVA_SuitRack c=(1.16,-0.52,7.54) s=(0.84, 2.05, 0.84) mat=Mat_Hazard_Amber
+  1.68 SpaceStation_Interior/EVA_AirlockBay_Root/EVA_Suit_Display/Orion_OrionSuit c=(1.24,-0.52,7.40) s=(1.02, 1.59, 1.01) mat=SuitSurface
+RAY AIR 0.20,0.72
+  1.16 Station_Systems/VFX_CabinAirMotes c=(0.00,0.15,0.63) s=(2.53, 2.58, 15.31) mat=Mat_CabinAirMotes
+  1.35 EVA_SystemRoot/EVA_DeviceCues/EVA_Cue_SuitRing c=(1.20,0.02,7.42) s=(1.41, 1.56, 1.38) mat=Sprites/Default
+  1.51 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  1.72 SpaceStation_Interior/EVA_AirlockBay_Root/EVA_Suit_Display/Orion_OrionSuit c=(1.24,-0.52,7.40) s=(1.02, 1.59, 1.01) mat=SuitSurface
+  1.76 SpaceStation_Interior/EVA_AirlockBay_Root/EVA_SuitRack c=(1.16,-0.52,7.54) s=(0.84, 2.05, 0.84) mat=Mat_Hazard_Amber
+RAY AIR 0.30,0.72
+  1.10 Station_Systems/VFX_CabinAirMotes c=(0.00,0.15,0.63) s=(2.53, 2.58, 15.31) mat=Mat_CabinAirMotes
+  1.44 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  1.67 EVA_SystemRoot/EVA_DeviceCues/EVA_Cue_SuitRing c=(1.20,0.02,7.42) s=(1.41, 1.56, 1.38) mat=Sprites/Default
+  2.07 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  2.12 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+RAY AIR 0.42,0.72
+  1.06 Station_Systems/VFX_CabinAirMotes c=(0.00,0.15,0.63) s=(2.53, 2.58, 15.31) mat=Mat_CabinAirMotes
+  1.39 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  2.00 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  2.05 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  2.42 SpaceStation_Interior/PortalRing_NodeHab_A c=(0.00,-0.18,6.94) s=(2.44, 2.44, 0.08) mat=Mat_Hull_White
+RAY AIR 0.52,0.72
+  1.06 Station_Systems/VFX_CabinAirMotes c=(0.00,0.15,0.63) s=(2.53, 2.58, 15.31) mat=Mat_CabinAirMotes
+  1.38 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  1.98 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  2.04 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  2.41 SpaceStation_Interior/PortalRing_NodeHab_A c=(0.00,-0.18,6.94) s=(2.44, 2.44, 0.08) mat=Mat_Hull_White
+RAY AIR 0.62,0.72
+  1.07 Station_Systems/VFX_CabinAirMotes c=(0.00,0.15,0.63) s=(2.53, 2.58, 15.31) mat=Mat_CabinAirMotes
+  1.40 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  2.01 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  2.07 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  2.45 SpaceStation_Interior/PortalRing_NodeHab_A c=(0.00,-0.18,6.94) s=(2.44, 2.44, 0.08) mat=Mat_Hull_White
+RAY AIR 0.72,0.72
+  1.11 Station_Systems/VFX_CabinAirMotes c=(0.00,0.15,0.63) s=(2.53, 2.58, 15.31) mat=Mat_CabinAirMotes
+  1.45 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  2.09 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  2.14 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  2.53 SpaceStation_Interior/PortalRing_NodeHab_A c=(0.00,-0.18,6.94) s=(2.44, 2.44, 0.08) mat=Mat_Hull_White
+RAY AIR 0.82,0.72
+  1.17 Station_Systems/VFX_CabinAirMotes c=(0.00,0.15,0.63) s=(2.53, 2.58, 15.31) mat=Mat_CabinAirMotes
+  1.53 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  2.20 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  2.25 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  2.67 SpaceStation_Interior/PortalRing_NodeHab_A c=(0.00,-0.18,6.94) s=(2.44, 2.44, 0.08) mat=Mat_Hull_White
+RAY AIR 0.92,0.72
+  1.25 Station_Systems/VFX_CabinAirMotes c=(0.00,0.15,0.63) s=(2.53, 2.58, 15.31) mat=Mat_CabinAirMotes
+  2.34 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  2.40 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  2.90 SpaceStation_Interior/Bulkhead_Portal_NodeHab c=(0.00,0.07,6.80) s=(3.87, 3.86, 0.26) mat=Mat_Dark_Metal
+SHOT r2_airlock_no_lines cam=(0.00,-0.19,9.35) look=(0.00,-0.15,7.45)
+TOGGLE lines count=12
+SHOT r2_airlock_no_particles cam=(0.00,-0.19,9.35) look=(0.00,-0.15,7.45)
+TOGGLE particles count=5
+SHOT r2_airlock_no_handrails cam=(0.00,-0.19,9.35) look=(0.00,-0.15,7.45)
+TOGGLE handrails count=50
+SHOT r2_airlock_no_stage5 cam=(0.00,-0.19,9.35) look=(0.00,-0.15,7.45)
+TOGGLE stage5 count=17
+SHOT r2_airlock_no_ambient cam=(0.00,-0.19,9.35) look=(0.00,-0.15,7.45)
+TOGGLE ambient count=26
+RED pixels=456
+RED centroid=0.52,0.44
+  redrend 2.60 SpaceStation_Interior/PortalRing_NodeHab_B mat=Mat_Hull_White
+  redrend 2.32 SpaceStation_Interior/PortalRing_NodeHab_A mat=Mat_Hull_White
+  redrend 2.49 SpaceStation_Interior/PortalGlow_NodeHab mat=Mat_Glow_Warm
+  redrend 1.96 SpaceStation_Interior/Node_Rib_2_Flange mat=Mat_Titanium
+  redrend 1.91 SpaceStation_Interior/Node_Rib_2 mat=Mat_Dark_Metal
+  redrend 6.89 SpaceStation_Interior/Hab_Rib_4_Flange mat=Mat_Titanium
+  redrend 6.84 SpaceStation_Interior/Hab_Rib_4 mat=Mat_Dark_Metal
+  redrend 6.07 SpaceStation_Interior/Hab_Rib_3_Flange mat=Mat_Titanium
+  redrend 6.02 SpaceStation_Interior/Hab_Rib_3 mat=Mat_Dark_Metal
+  redrend 4.82 SpaceStation_Interior/Hab_Rib_2_Flange mat=Mat_Titanium
+  redrend 4.77 SpaceStation_Interior/Hab_Rib_2 mat=Mat_Dark_Metal
+  redrend 3.56 SpaceStation_Interior/Hab_Rib_1_Flange mat=Mat_Titanium
+  redrend 3.51 SpaceStation_Interior/Hab_Rib_1 mat=Mat_Dark_Metal
+  redrend 11.17 SpaceStation_Interior/Cabin_Rib_3_Flange mat=Mat_Titanium
+  redrend 11.10 SpaceStation_Interior/Cabin_Rib_3 mat=Mat_Dark_Metal
+  redrend 9.51 SpaceStation_Interior/Cabin_Rib_2_Flange mat=Mat_Titanium
+  redrend 9.45 SpaceStation_Interior/Cabin_Rib_2 mat=Mat_Dark_Metal
+  redrend 7.84 SpaceStation_Interior/Cabin_Rib_1_Flange mat=Mat_Titanium
+  redrend 7.78 SpaceStation_Interior/Cabin_Rib_1 mat=Mat_Dark_Metal
+  redrend -1.20 SpaceStation_Interior/Cabin_Hull mat=Mat_Hull_White
+  redrend 2.37 SpaceStation_Interior/Bulkhead_Portal_NodeHab mat=Mat_Dark_Metal
+  redrend 1.03 Station_Systems/VFX_CabinAirMotes mat=Mat_CabinAirMotes
+SHOT r2_console_base cam=(0.00,-0.19,8.25) look=(-1.22,-0.45,7.55)
+RAY CONSOLE 0.10,0.93
+  0.59 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  0.96 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  1.02 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  1.45 SpaceStation_Interior/PortalRing_NodeHab_A c=(0.00,-0.18,6.94) s=(2.44, 2.44, 0.08) mat=Mat_Hull_White
+  1.51 SpaceStation_Interior/Bulkhead_Portal_NodeHab c=(0.00,0.07,6.80) s=(3.87, 3.86, 0.26) mat=Mat_Dark_Metal
+RAY CONSOLE 0.20,0.93
+  0.56 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  1.05 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  1.12 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  1.58 SpaceStation_Interior/PortalRing_NodeHab_A c=(0.00,-0.18,6.94) s=(2.44, 2.44, 0.08) mat=Mat_Hull_White
+  1.65 SpaceStation_Interior/Bulkhead_Portal_NodeHab c=(0.00,0.07,6.80) s=(3.87, 3.86, 0.26) mat=Mat_Dark_Metal
+RAY CONSOLE 0.30,0.93
+  0.54 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  1.18 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  1.26 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  1.69 SpaceStation_Interior/Section_NodeHub/Node_HandrailFwd_R c=(-1.18,-0.05,7.00) s=(0.03, 0.93, 0.08) mat=Mat_Tianhe_Blue
+  1.85 SpaceStation_Interior/Bulkhead_Portal_NodeHab c=(0.00,0.07,6.80) s=(3.87, 3.86, 0.26) mat=Mat_Dark_Metal
+RAY CONSOLE 0.42,0.93
+  0.52 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  1.45 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  1.54 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  2.26 SpaceStation_Interior/Bulkhead_Portal_NodeHab c=(0.00,0.07,6.80) s=(3.87, 3.86, 0.26) mat=Mat_Dark_Metal
+RAY CONSOLE 0.52,0.93
+  0.56 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  1.84 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+RAY CONSOLE 0.62,0.93
+  0.79 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+RAY CONSOLE 0.82,0.93
+  1.53 SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Bolts c=(-1.54,0.02,8.60) s=(0.02, 1.11, 1.11) mat=Mat_Chrome
+  1.53 SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Hazard c=(-1.54,0.02,8.60) s=(0.01, 1.06, 1.06) mat=Mat_Hazard_Amber
+  1.54 SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Collar c=(-1.59,0.02,8.60) s=(0.10, 1.16, 1.16) mat=Mat_Hull_White
+RAY CONSOLE 0.92,0.93
+  1.51 SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_LockLugs c=(-1.54,0.02,8.60) s=(0.02, 0.86, 0.76) mat=Mat_Titanium
+  1.51 SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Bolts c=(-1.54,0.02,8.60) s=(0.02, 1.11, 1.11) mat=Mat_Chrome
+  1.51 SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_InnerBezel c=(-1.54,0.02,8.60) s=(0.02, 0.79, 0.79) mat=Mat_Service_Panel
+  1.52 SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Seal c=(-1.55,0.02,8.60) s=(0.03, 0.97, 0.97) mat=Mat_Rubber
+  1.52 SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Hazard c=(-1.54,0.02,8.60) s=(0.01, 1.06, 1.06) mat=Mat_Hazard_Amber
+RAY CONSOLE 0.10,0.87
+  0.95 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  1.01 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  1.43 SpaceStation_Interior/PortalRing_NodeHab_A c=(0.00,-0.18,6.94) s=(2.44, 2.44, 0.08) mat=Mat_Hull_White
+  1.49 SpaceStation_Interior/Bulkhead_Portal_NodeHab c=(0.00,0.07,6.80) s=(3.87, 3.86, 0.26) mat=Mat_Dark_Metal
+  1.63 SpaceStation_Interior/PortalGlow_NodeHab c=(0.00,-0.18,6.80) s=(2.18, 2.18, 0.03) mat=Mat_Glow_Warm
+RAY CONSOLE 0.20,0.87
+  1.04 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  1.10 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  1.56 SpaceStation_Interior/PortalRing_NodeHab_A c=(0.00,-0.18,6.94) s=(2.44, 2.44, 0.08) mat=Mat_Hull_White
+  1.62 SpaceStation_Interior/Bulkhead_Portal_NodeHab c=(0.00,0.07,6.80) s=(3.87, 3.86, 0.26) mat=Mat_Dark_Metal
+  1.77 SpaceStation_Interior/PortalGlow_NodeHab c=(0.00,-0.18,6.80) s=(2.18, 2.18, 0.03) mat=Mat_Glow_Warm
+RAY CONSOLE 0.30,0.87
+  0.69 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  1.17 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  1.24 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  1.67 SpaceStation_Interior/Section_NodeHub/Node_HandrailFwd_R c=(-1.18,-0.05,7.00) s=(0.03, 0.93, 0.08) mat=Mat_Tianhe_Blue
+  1.82 SpaceStation_Interior/Bulkhead_Portal_NodeHab c=(0.00,0.07,6.80) s=(3.87, 3.86, 0.26) mat=Mat_Dark_Metal
+RAY CONSOLE 0.42,0.87
+  0.67 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  1.43 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  1.51 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  2.22 SpaceStation_Interior/Bulkhead_Portal_NodeHab c=(0.00,0.07,6.80) s=(3.87, 3.86, 0.26) mat=Mat_Dark_Metal
+RAY CONSOLE 0.52,0.87
+  0.66 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+  1.81 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+RAY CONSOLE 0.62,0.87
+  0.78 Stage5_DetailKit/S5_Airlock_Grip c=(-0.01,0.25,7.82) s=(1.77, 0.57, 0.30) mat=S5_Rubber
+RAY CONSOLE 0.82,0.87
+  1.51 SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Bolts c=(-1.54,0.02,8.60) s=(0.02, 1.11, 1.11) mat=Mat_Chrome
+  1.51 SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Seal c=(-1.55,0.02,8.60) s=(0.03, 0.97, 0.97) mat=Mat_Rubber
+  1.51 SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Hazard c=(-1.54,0.02,8.60) s=(0.01, 1.06, 1.06) mat=Mat_Hazard_Amber
+  1.52 SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Collar c=(-1.59,0.02,8.60) s=(0.10, 1.16, 1.16) mat=Mat_Hull_White
+RAY CONSOLE 0.92,0.87
+  1.49 SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_LockLugs c=(-1.54,0.02,8.60) s=(0.02, 0.86, 0.76) mat=Mat_Titanium
+  1.49 SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Bolts c=(-1.54,0.02,8.60) s=(0.02, 1.11, 1.11) mat=Mat_Chrome
+  1.49 SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_InnerBezel c=(-1.54,0.02,8.60) s=(0.02, 0.79, 0.79) mat=Mat_Service_Panel
+  1.50 SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Seal c=(-1.55,0.02,8.60) s=(0.03, 0.97, 0.97) mat=Mat_Rubber
+  1.50 SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Hazard c=(-1.54,0.02,8.60) s=(0.01, 1.06, 1.06) mat=Mat_Hazard_Amber
+RAY CONSOLE 0.10,0.80
+  0.94 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  1.00 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  1.41 SpaceStation_Interior/PortalRing_NodeHab_A c=(0.00,-0.18,6.94) s=(2.44, 2.44, 0.08) mat=Mat_Hull_White
+  1.47 SpaceStation_Interior/Bulkhead_Portal_NodeHab c=(0.00,0.07,6.80) s=(3.87, 3.86, 0.26) mat=Mat_Dark_Metal
+  1.60 SpaceStation_Interior/PortalGlow_NodeHab c=(0.00,-0.18,6.80) s=(2.18, 2.18, 0.03) mat=Mat_Glow_Warm
+RAY CONSOLE 0.20,0.80
+  1.02 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  1.08 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  1.53 SpaceStation_Interior/PortalRing_NodeHab_A c=(0.00,-0.18,6.94) s=(2.44, 2.44, 0.08) mat=Mat_Hull_White
+  1.60 SpaceStation_Interior/Bulkhead_Portal_NodeHab c=(0.00,0.07,6.80) s=(3.87, 3.86, 0.26) mat=Mat_Dark_Metal
+  1.74 SpaceStation_Interior/PortalGlow_NodeHab c=(0.00,-0.18,6.80) s=(2.18, 2.18, 0.03) mat=Mat_Glow_Warm
+RAY CONSOLE 0.30,0.80
+  1.15 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  1.22 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  1.65 SpaceStation_Interior/Section_NodeHub/Node_HandrailFwd_R c=(-1.18,-0.05,7.00) s=(0.03, 0.93, 0.08) mat=Mat_Tianhe_Blue
+  1.72 SpaceStation_Interior/PortalRing_NodeHab_A c=(0.00,-0.18,6.94) s=(2.44, 2.44, 0.08) mat=Mat_Hull_White
+  1.79 SpaceStation_Interior/Bulkhead_Portal_NodeHab c=(0.00,0.07,6.80) s=(3.87, 3.86, 0.26) mat=Mat_Dark_Metal
+RAY CONSOLE 0.42,0.80
+  1.41 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  1.49 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  2.19 SpaceStation_Interior/Bulkhead_Portal_NodeHab c=(0.00,0.07,6.80) s=(3.87, 3.86, 0.26) mat=Mat_Dark_Metal
+RAY CONSOLE 0.52,0.80
+  0.91 SpaceStation_Interior/EVA_AirlockBay_Root/EVA_AirlockConsole c=(-1.22,-0.79,7.45) s=(0.77, 1.51, 0.76) mat=Mat_Dark_Metal
+  1.79 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+RAY CONSOLE 0.82,0.80
+  1.49 SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Bolts c=(-1.54,0.02,8.60) s=(0.02, 1.11, 1.11) mat=Mat_Chrome
+  1.50 SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Seal c=(-1.55,0.02,8.60) s=(0.03, 0.97, 0.97) mat=Mat_Rubber
+  1.50 SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Hazard c=(-1.54,0.02,8.60) s=(0.01, 1.06, 1.06) mat=Mat_Hazard_Amber
+  1.51 SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Collar c=(-1.59,0.02,8.60) s=(0.10, 1.16, 1.16) mat=Mat_Hull_White
+RAY CONSOLE 0.92,0.80
+  1.48 SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_LockLugs c=(-1.54,0.02,8.60) s=(0.02, 0.86, 0.76) mat=Mat_Titanium
+  1.48 SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Bolts c=(-1.54,0.02,8.60) s=(0.02, 1.11, 1.11) mat=Mat_Chrome
+  1.48 SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_InnerBezel c=(-1.54,0.02,8.60) s=(0.02, 0.79, 0.79) mat=Mat_Service_Panel
+  1.49 SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Seal c=(-1.55,0.02,8.60) s=(0.03, 0.97, 0.97) mat=Mat_Rubber
+  1.49 SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Hazard c=(-1.54,0.02,8.60) s=(0.01, 1.06, 1.06) mat=Mat_Hazard_Amber
+RAY CONSOLE 0.10,0.72
+  0.93 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  0.99 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  1.40 SpaceStation_Interior/PortalRing_NodeHab_A c=(0.00,-0.18,6.94) s=(2.44, 2.44, 0.08) mat=Mat_Hull_White
+  1.46 SpaceStation_Interior/Bulkhead_Portal_NodeHab c=(0.00,0.07,6.80) s=(3.87, 3.86, 0.26) mat=Mat_Dark_Metal
+  1.59 SpaceStation_Interior/PortalGlow_NodeHab c=(0.00,-0.18,6.80) s=(2.18, 2.18, 0.03) mat=Mat_Glow_Warm
+RAY CONSOLE 0.20,0.72
+  1.01 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  1.07 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  1.37 SpaceStation_Interior/EVA_AirlockBay_Root/EVA_AirlockConsole c=(-1.22,-0.79,7.45) s=(0.77, 1.51, 0.76) mat=Mat_Dark_Metal
+  1.52 SpaceStation_Interior/PortalRing_NodeHab_A c=(0.00,-0.18,6.94) s=(2.44, 2.44, 0.08) mat=Mat_Hull_White
+  1.58 SpaceStation_Interior/Bulkhead_Portal_NodeHab c=(0.00,0.07,6.80) s=(3.87, 3.86, 0.26) mat=Mat_Dark_Metal
+RAY CONSOLE 0.30,0.72
+  1.13 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  1.16 SpaceStation_Interior/EVA_AirlockBay_Root/EVA_AirlockConsole c=(-1.22,-0.79,7.45) s=(0.77, 1.51, 0.76) mat=Mat_Dark_Metal
+  1.20 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  1.64 SpaceStation_Interior/Section_NodeHub/Node_HandrailFwd_R c=(-1.18,-0.05,7.00) s=(0.03, 0.93, 0.08) mat=Mat_Tianhe_Blue
+  1.70 SpaceStation_Interior/PortalRing_NodeHab_A c=(0.00,-0.18,6.94) s=(2.44, 2.44, 0.08) mat=Mat_Hull_White
+RAY CONSOLE 0.42,0.72
+  0.99 SpaceStation_Interior/EVA_AirlockBay_Root/EVA_AirlockConsole c=(-1.22,-0.79,7.45) s=(0.77, 1.51, 0.76) mat=Mat_Dark_Metal
+  1.39 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+  1.48 SpaceStation_Interior/Node_Rib_2_Flange c=(0.00,0.05,7.30) s=(3.26, 3.25, 0.08) mat=Mat_Titanium
+  2.16 SpaceStation_Interior/Bulkhead_Portal_NodeHab c=(0.00,0.07,6.80) s=(3.87, 3.86, 0.26) mat=Mat_Dark_Metal
+RAY CONSOLE 0.52,0.72
+  0.90 SpaceStation_Interior/EVA_AirlockBay_Root/EVA_AirlockConsole c=(-1.22,-0.79,7.45) s=(0.77, 1.51, 0.76) mat=Mat_Dark_Metal
+  1.22 SpaceStation_Interior/EVA_AirlockBay_Root/EVA_AirlockConsole/EVA_Btn_Repressurize c=(-1.11,-0.14,7.57) s=(0.16, 0.09, 0.16) mat=Mat_EVA_BtnGreen
+  1.25 SpaceStation_Interior/EVA_AirlockBay_Root/EVA_AirlockConsole/EVA_Btn_Depressurize c=(-1.22,-0.14,7.68) s=(0.16, 0.09, 0.16) mat=Mat_EVA_BtnAmber
+  1.78 SpaceStation_Interior/Node_Rib_2 c=(0.00,0.07,7.30) s=(3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+RAY CONSOLE 0.62,0.72
+  1.19 SpaceStation_Interior/EVA_AirlockBay_Root/EVA_AirlockConsole c=(-1.22,-0.79,7.45) s=(0.77, 1.51, 0.76) mat=Mat_Dark_Metal
+RAY CONSOLE 0.82,0.72
+  1.48 SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Bolts c=(-1.54,0.02,8.60) s=(0.02, 1.11, 1.11) mat=Mat_Chrome
+  1.48 SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Seal c=(-1.55,0.02,8.60) s=(0.03, 0.97, 0.97) mat=Mat_Rubber
+  1.49 SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Hazard c=(-1.54,0.02,8.60) s=(0.01, 1.06, 1.06) mat=Mat_Hazard_Amber
+  1.49 SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Collar c=(-1.59,0.02,8.60) s=(0.10, 1.16, 1.16) mat=Mat_Hull_White
+RAY CONSOLE 0.92,0.72
+  1.47 SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_LockLugs c=(-1.54,0.02,8.60) s=(0.02, 0.86, 0.76) mat=Mat_Titanium
+  1.47 SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Bolts c=(-1.54,0.02,8.60) s=(0.02, 1.11, 1.11) mat=Mat_Chrome
+  1.47 SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_InnerBezel c=(-1.54,0.02,8.60) s=(0.02, 0.79, 0.79) mat=Mat_Service_Panel
+  1.48 SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Seal c=(-1.55,0.02,8.60) s=(0.03, 0.97, 0.97) mat=Mat_Rubber
+  1.48 SpaceStation_Interior/Section_NodeHub/Airlock_StarboardMengtian/Airlock_StarboardMengtian_Hazard c=(-1.54,0.02,8.60) s=(0.01, 1.06, 1.06) mat=Mat_Hazard_Amber
+SHOT r2_console_no_lines cam=(0.00,-0.19,8.25) look=(-1.22,-0.45,7.55)
+TOGGLE console_lines count=12
+SHOT r2_console_no_particles cam=(0.00,-0.19,8.25) look=(-1.22,-0.45,7.55)
+TOGGLE console_particles count=5
+SHOT r2_console_no_handrails cam=(0.00,-0.19,8.25) look=(-1.22,-0.45,7.55)
+TOGGLE console_handrails count=50
+SHOT r2_console_no_stage5 cam=(0.00,-0.19,8.25) look=(-1.22,-0.45,7.55)
+TOGGLE console_stage5 count=17
+SHOT r2_bio_before_open cam=(0.30,-0.05,-5.80) look=(0.50,0.20,-6.55)
+WINDOW open=True
+BIO standby=True extra=True
+SHOT r2_bio_open_plant cam=(0.30,-0.05,-5.80) look=(0.50,0.20,-6.55)
+SHOT r2_bio_open_plant_close cam=(0.36,-0.02,-6.02) look=(0.50,0.22,-6.52)
+PLANT SpaceStation_Interior/Prop_SpacePlantBox c=(0.46,0.22,-6.59) s=(0.27, 0.25, 0.07) mat=Mat_Dark_Metal
+PLANT SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_BackPanel c=(0.46,0.33,-6.47) s=(0.24, 0.02, 0.16) mat=Mat_Service_Panel
+PLANT SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_BaseTrim c=(0.46,0.22,-6.56) s=(0.25, 0.23, 0.02) mat=Mat_Titanium
+PLANT SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_CarryHandle c=(0.46,0.22,-6.35) s=(0.12, 0.01, 0.04) mat=Mat_Tianhe_Blue
+PLANT SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_CornerPost_L_B c=(0.58,0.33,-6.47) s=(0.02, 0.02, 0.17) mat=Mat_Titanium
+PLANT SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_CornerPost_L_F c=(0.58,0.11,-6.47) s=(0.02, 0.02, 0.17) mat=Mat_Titanium
+PLANT SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_CornerPost_R_B c=(0.34,0.33,-6.47) s=(0.02, 0.02, 0.17) mat=Mat_Titanium
+PLANT SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_CornerPost_R_F c=(0.34,0.11,-6.47) s=(0.02, 0.02, 0.17) mat=Mat_Titanium
+PLANT SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_Cover c=(0.46,0.22,-6.38) s=(0.27, 0.25, 0.03) mat=Mat_Hull_White
+PLANT SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_GrowStrip c=(0.46,0.22,-6.40) s=(0.18, 0.06, 0.01) mat=Mat_Glow_GrowLED
+PLANT SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_Latch c=(0.46,0.09,-6.40) s=(0.08, 0.02, 0.04) mat=Mat_Glow_Green
+PLANT SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_Seedlings c=(0.47,0.19,-6.50) s=(0.18, 0.13, 0.09) mat=Mat_Seedling
+PLANT SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_SensorLED_1 c=(0.52,0.08,-6.59) s=(0.02, 0.01, 0.01) mat=Mat_Glow_Green
+PLANT SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_SensorLED_2 c=(0.46,0.08,-6.59) s=(0.02, 0.01, 0.01) mat=Mat_Glow_Cyan
+PLANT SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_SensorLED_3 c=(0.40,0.08,-6.59) s=(0.02, 0.01, 0.01) mat=Mat_Glow_Green
+PLANT SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_SideGlass_L c=(0.58,0.22,-6.47) s=(0.01, 0.21, 0.15) mat=Mat_Glass_Tube
+PLANT SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_SideGlass_R c=(0.34,0.22,-6.47) s=(0.01, 0.21, 0.15) mat=Mat_Glass_Tube
+PLANT SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_Substrate c=(0.46,0.22,-6.54) s=(0.21, 0.19, 0.03) mat=Mat_Substrate
+PLANT SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_ViewWindow c=(0.46,0.11,-6.47) s=(0.23, 0.01, 0.15) mat=Mat_Glass_Tube
+SEED localScale=(0.76, 0.74, 0.76) localPos=(0.00,-0.03,0.00)
+DONE

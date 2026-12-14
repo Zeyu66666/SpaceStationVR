@@ -1,0 +1,1240 @@
+SCENE MainStation roots=12
+Sun_DirectionalLight  local=(0.000, 10.000, 0.000) world=(0.000, 10.000, 0.000) active=True | Light(Directional int=1.55 col=FFF5E6 range=10.0 shadows=Soft) UniversalAdditionalLightData LensFlareComponentSRP
+SpaceStation_Interior  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True |
+  Bulkhead_Back  local=(0.000, -10.480, 0.080) world=(0.000, 0.080, 10.480) active=True | MeshFilter(v=144,t=140) MeshRenderer(mat=Mat_Dark_Metal)
+  Bulkhead_Front  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=384,t=384) MeshRenderer(mat=Mat_Dark_Metal)
+  Bulkhead_Portal_LabCupola  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=288,t=288) MeshRenderer(mat=Mat_Dark_Metal)
+  Bulkhead_Portal_NodeHab  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=288,t=288) MeshRenderer(mat=Mat_Dark_Metal)
+  Cabin_DeckEdge_L  local=(1.360, 2.350, -1.525) world=(1.360, -1.525, -2.350) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+  Cabin_DeckEdge_R  local=(-1.360, 2.350, -1.525) world=(-1.360, -1.525, -2.350) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+  Cabin_Floor  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=48,t=36) MeshRenderer(mat=Mat_Floor_Deck) MeshCollider TeleportationArea
+  Cabin_FloorGuideLED_L  local=(1.305, 2.350, -1.522) world=(1.305, -1.522, -2.350) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_Cyan)
+  Cabin_FloorGuideLED_R  local=(-1.305, 2.350, -1.522) world=(-1.305, -1.522, -2.350) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_Cyan)
+  Cabin_Hull  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=340,t=280) MeshRenderer(mat=Mat_Hull_White)
+  Cabin_Rib_1  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=112,t=80) MeshRenderer(mat=Mat_Dark_Metal)
+  Cabin_Rib_1_Flange  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=120,t=80) MeshRenderer(mat=Mat_Titanium)
+  Cabin_Rib_2  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=112,t=80) MeshRenderer(mat=Mat_Dark_Metal)
+  Cabin_Rib_2_Flange  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=120,t=80) MeshRenderer(mat=Mat_Titanium)
+  Cabin_Rib_3  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=112,t=80) MeshRenderer(mat=Mat_Dark_Metal)
+  Cabin_Rib_3_Flange  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=120,t=80) MeshRenderer(mat=Mat_Titanium)
+  Cabin_Rib_4  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=112,t=80) MeshRenderer(mat=Mat_Dark_Metal)
+  Cabin_Rib_4_Flange  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=120,t=80) MeshRenderer(mat=Mat_Titanium)
+  Cabin_Rib_5  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=112,t=80) MeshRenderer(mat=Mat_Dark_Metal)
+  Cabin_Rib_5_Flange  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=120,t=80) MeshRenderer(mat=Mat_Titanium)
+  Deck_CenterGrate  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=610,t=454) MeshRenderer(mat=Mat_Floor_Grate)
+  Deck_EdgeSmall_L  local=(0.980, -6.250, -1.525) world=(0.980, -1.525, 6.250) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+  Deck_EdgeSmall_R  local=(-0.980, -6.250, -1.525) world=(-0.980, -1.525, 6.250) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+  Deck_LEDSmall_L  local=(0.925, -6.250, -1.522) world=(0.925, -1.522, 6.250) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_Warm)
+  Deck_LEDSmall_R  local=(-0.925, -6.250, -1.522) world=(-0.925, -1.522, 6.250) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_Warm)
+  Deck_PortalHazard_L_LabCupola  local=(0.580, 5.250, -1.537) world=(0.580, -1.537, -5.250) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Hazard_Amber)
+  Deck_PortalHazard_L_NodeHab  local=(0.580, -6.800, -1.537) world=(0.580, -1.537, 6.800) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Hazard_Amber)
+  Deck_PortalHazard_R_LabCupola  local=(-0.580, 5.250, -1.537) world=(-0.580, -1.537, -5.250) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Hazard_Amber)
+  Deck_PortalHazard_R_NodeHab  local=(-0.580, -6.800, -1.537) world=(-0.580, -1.537, 6.800) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Hazard_Amber)
+  Deck_TileLarge_L_1  local=(0.840, -0.650, -1.545) world=(0.840, -1.545, 0.650) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+  Deck_TileLarge_L_2  local=(0.840, 0.900, -1.545) world=(0.840, -1.545, -0.900) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+  Deck_TileLarge_L_3  local=(0.840, 2.450, -1.545) world=(0.840, -1.545, -2.450) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+  Deck_TileLarge_L_4  local=(0.840, 4.050, -1.545) world=(0.840, -1.545, -4.050) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+  Deck_TileLarge_L_5  local=(0.840, 5.750, -1.545) world=(0.840, -1.545, -5.750) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+  Deck_TileLarge_L_6  local=(0.760, 7.150, -1.545) world=(0.760, -1.545, -7.150) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+  Deck_TileLarge_R_1  local=(-0.840, -0.650, -1.545) world=(-0.840, -1.545, 0.650) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+  Deck_TileLarge_R_2  local=(-0.840, 0.900, -1.545) world=(-0.840, -1.545, -0.900) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+  Deck_TileLarge_R_3  local=(-0.840, 2.450, -1.545) world=(-0.840, -1.545, -2.450) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+  Deck_TileLarge_R_4  local=(-0.840, 4.050, -1.545) world=(-0.840, -1.545, -4.050) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+  Deck_TileLarge_R_5  local=(-0.840, 5.750, -1.545) world=(-0.840, -1.545, -5.750) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+  Deck_TileLarge_R_6  local=(-0.760, 7.150, -1.545) world=(-0.760, -1.545, -7.150) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+  Deck_TileSmall_L_1  local=(0.640, -9.300, -1.545) world=(0.640, -1.545, 9.300) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+  Deck_TileSmall_L_2  local=(0.640, -7.800, -1.545) world=(0.640, -1.545, 7.800) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+  Deck_TileSmall_L_3  local=(0.640, -5.800, -1.545) world=(0.640, -1.545, 5.800) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+  Deck_TileSmall_L_4  local=(0.640, -4.400, -1.545) world=(0.640, -1.545, 4.400) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+  Deck_TileSmall_L_5  local=(0.640, -3.100, -1.545) world=(0.640, -1.545, 3.100) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+  Deck_TileSmall_R_1  local=(-0.640, -9.300, -1.545) world=(-0.640, -1.545, 9.300) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+  Deck_TileSmall_R_2  local=(-0.640, -7.800, -1.545) world=(-0.640, -1.545, 7.800) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+  Deck_TileSmall_R_3  local=(-0.640, -5.800, -1.545) world=(-0.640, -1.545, 5.800) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+  Deck_TileSmall_R_4  local=(-0.640, -4.400, -1.545) world=(-0.640, -1.545, 4.400) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+  Deck_TileSmall_R_5  local=(-0.640, -3.100, -1.545) world=(-0.640, -1.545, 3.100) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+  Deck_TrenchRail_L  local=(0.340, -1.100, -1.543) world=(0.340, -1.543, 1.100) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+  Deck_TrenchRail_R  local=(-0.340, -1.100, -1.543) world=(-0.340, -1.543, 1.100) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+  EVA_AirlockBay_Root  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True |
+    EVA_Airlock_Ladder  local=(0.000, -7.850, 0.150) world=(0.000, 0.150, 7.850) active=True | MeshFilter(v=856,t=580) MeshRenderer(mat=Mat_Titanium,Mat_Tianhe_Blue,Mat_Hazard_Amber) BoxCollider XRSimpleInteractable EVAHandrail
+    EVA_AirlockConsole  local=(-1.240, -7.430, -0.250) world=(-1.240, -0.250, 7.430) active=True | MeshFilter(v=336,t=308) MeshRenderer(mat=Mat_Dark_Metal,Mat_Hull_White,Mat_Titanium,Mat_Screen_Life,Mat_Hazard_Amber,Mat_Tianhe_Blue)
+      EVA_Btn_Depressurize  local=(0.160, 0.182, 0.088) world=(-1.231, -0.162, 7.672) active=True | MeshFilter(v=128,t=120) MeshRenderer(mat=Mat_EVA_BtnAmber,Mat_Dark_Metal) BoxCollider XRSimpleInteractable
+      EVA_Btn_QuickEVA  local=(-0.160, 0.182, 0.088) world=(-0.998, -0.162, 7.453) active=True | MeshFilter(v=128,t=120) MeshRenderer(mat=Mat_EVA_BtnBlue,Mat_Dark_Metal) BoxCollider XRSimpleInteractable
+      EVA_Btn_Repressurize  local=(0.000, 0.182, 0.088) world=(-1.115, -0.162, 7.563) active=True | MeshFilter(v=128,t=120) MeshRenderer(mat=Mat_EVA_BtnGreen,Mat_Dark_Metal) BoxCollider XRSimpleInteractable
+      EVA_Console_Anchor  local=(0.000, 0.000, -1.300) world=(-1.240, -1.550, 7.430) active=True |
+      EVA_ConsoleDisplay_Canvas  local=(0.000, 0.031, 0.391) world=(-1.219, 0.141, 7.453) active=True | Canvas(WorldSpace size=(520.00, 200.00) scale=(0.001, 0.001, 0.001))
+        Console_BG  local=(0.000, 0.000, 0.000) world=(-1.219, 0.141, 7.453) active=True | CanvasRenderer Image
+          Text_ConsoleTitle  local=(0.000, 62.000, 0.000) world=(-1.219, 0.216, 7.453) active=True | CanvasRenderer TextMeshProUGUI("节点气闸气压监控 · EVA" size=24)
+          Text_ConsolePressure  local=(0.000, 6.000, 0.000) world=(-1.219, 0.149, 7.453) active=True | CanvasRenderer TextMeshProUGUI("101.3 kPa · 常压" size=40)
+          Text_ConsoleHint  local=(0.000, -58.000, 0.000) world=(-1.219, 0.072, 7.453) active=True | CanvasRenderer TextMeshProUGUI("请穿戴飞天舱外服与头盔" size=21)
+    EVA_ExitHatch_Point  local=(0.000, -8.600, 1.250) world=(0.000, 1.250, 8.600) active=True |
+    EVA_Helmet_Prop  local=(1.200, -7.440, 0.350) world=(1.200, 0.350, 7.440) active=True | MeshFilter(v=850,t=1140) MeshRenderer(mat=Mat_EVA_SuitWhite,Mat_Titanium,Mat_ChinaRed,Mat_EVA_ClearVisor,Mat_Tianhe_Blue,Mat_Dark_Metal,Mat_Glow_White) BoxCollider Rigidbody XRGrabInteractable
+      EVA_Helmet_GoldVisor  local=(0.000, 0.000, 0.000) world=(1.200, 0.350, 7.440) active=True | MeshFilter(v=196,t=312) MeshRenderer(mat=Mat_EVA_GoldVisor)
+      EVA_Helmet_Grab_Attach  local=(0.000, 0.000, 0.000) world=(1.200, 0.350, 7.440) active=True |
+    EVA_Suit_Display  local=(1.200, -7.440, -0.450) world=(1.200, -0.450, 7.440) active=True | MeshFilter(v=3278,t=3472) MeshRenderer(mat=Mat_EVA_SuitWhite,Mat_Titanium,Mat_Tianhe_Blue,Mat_ChinaRed,Mat_Dark_Metal,Mat_Hazard_Amber,Mat_Glow_Cyan,Mat_EVA_JointGray,Mat_Rubber)
+      EVA_Suit_Equip_Trigger  local=(0.000, 0.240, 0.380) world=(1.035, -0.070, 7.615) active=True | BoxCollider XRSimpleInteractable
+    EVA_SuitRack  local=(1.260, -7.440, -0.350) world=(1.260, -0.350, 7.440) active=True | MeshFilter(v=912,t=676) MeshRenderer(mat=Mat_Hazard_Amber,Mat_Dark_Metal,Mat_Titanium,Mat_Tianhe_Blue,Mat_Hull_White)
+      EVA_Helmet_Mount  local=(0.000, 0.085, 0.700) world=(1.202, 0.350, 7.502) active=True |
+      EVA_SuitRack_Anchor  local=(0.000, 0.000, -1.200) world=(1.260, -1.550, 7.440) active=True |
+  Exterior_Earth  local=(0.000, 23.000, -4.350) world=(0.000, -4.350, -23.000) active=True | MeshFilter(v=1986,t=3968) MeshRenderer(mat=Mat_Earth_Integrated) EarthRotator
+    Exterior_Earth_Atmosphere  local=(0.000, 0.000, 0.000) world=(0.000, -4.350, -23.000) active=True | MeshFilter(v=1106,t=2208) MeshRenderer(mat=Mat_Earth_Atmosphere_Subtle)
+  FootRestraint_Bio  local=(0.000, 5.900, -1.535) world=(0.000, -1.535, -5.900) active=True |
+    FootRestraint_Bio_Loop_L  local=(0.000, 0.000, 0.000) world=(0.000, -1.535, -5.900) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue)
+    FootRestraint_Bio_Loop_L_MountA  local=(0.185, -0.020, 0.020) world=(0.185, -1.515, -5.880) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    FootRestraint_Bio_Loop_L_MountB  local=(0.055, -0.020, 0.020) world=(0.055, -1.515, -5.880) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    FootRestraint_Bio_Loop_R  local=(0.000, 0.000, 0.000) world=(0.000, -1.535, -5.900) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue)
+    FootRestraint_Bio_Loop_R_MountA  local=(-0.055, -0.020, 0.020) world=(-0.055, -1.515, -5.880) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    FootRestraint_Bio_Loop_R_MountB  local=(-0.185, -0.020, 0.020) world=(-0.185, -1.515, -5.880) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    FootRestraint_Bio_Plate  local=(0.000, 0.000, 0.006) world=(0.000, -1.529, -5.900) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+  FootRestraint_Ctrl  local=(-0.980, -0.350, -1.535) world=(-0.980, -1.535, 0.350) active=True |
+    FootRestraint_Ctrl_Loop_L  local=(0.000, 0.000, 0.000) world=(-0.980, -1.535, 0.350) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue)
+    FootRestraint_Ctrl_Loop_L_MountA  local=(0.185, -0.020, 0.020) world=(-0.960, -1.515, 0.165) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    FootRestraint_Ctrl_Loop_L_MountB  local=(0.055, -0.020, 0.020) world=(-0.960, -1.515, 0.295) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    FootRestraint_Ctrl_Loop_R  local=(0.000, 0.000, 0.000) world=(-0.980, -1.535, 0.350) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue)
+    FootRestraint_Ctrl_Loop_R_MountA  local=(-0.055, -0.020, 0.020) world=(-0.960, -1.515, 0.405) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    FootRestraint_Ctrl_Loop_R_MountB  local=(-0.185, -0.020, 0.020) world=(-0.960, -1.515, 0.535) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    FootRestraint_Ctrl_Plate  local=(0.000, 0.000, 0.006) world=(-0.980, -1.529, 0.350) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+  FootRestraint_Life  local=(-0.980, 2.350, -1.535) world=(-0.980, -1.535, -2.350) active=True |
+    FootRestraint_Life_Loop_L  local=(0.000, 0.000, 0.000) world=(-0.980, -1.535, -2.350) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue)
+    FootRestraint_Life_Loop_L_MountA  local=(0.185, -0.020, 0.020) world=(-0.960, -1.515, -2.535) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    FootRestraint_Life_Loop_L_MountB  local=(0.055, -0.020, 0.020) world=(-0.960, -1.515, -2.405) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    FootRestraint_Life_Loop_R  local=(0.000, 0.000, 0.000) world=(-0.980, -1.535, -2.350) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue)
+    FootRestraint_Life_Loop_R_MountA  local=(-0.055, -0.020, 0.020) world=(-0.960, -1.515, -2.295) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    FootRestraint_Life_Loop_R_MountB  local=(-0.185, -0.020, 0.020) world=(-0.960, -1.515, -2.165) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    FootRestraint_Life_Plate  local=(0.000, 0.000, 0.006) world=(-0.980, -1.529, -2.350) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+  FootRestraint_Power  local=(0.980, -0.350, -1.535) world=(0.980, -1.535, 0.350) active=True |
+    FootRestraint_Power_Loop_L  local=(0.000, 0.000, 0.000) world=(0.980, -1.535, 0.350) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue)
+    FootRestraint_Power_Loop_L_MountA  local=(0.185, -0.020, 0.020) world=(0.960, -1.515, 0.535) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    FootRestraint_Power_Loop_L_MountB  local=(0.055, -0.020, 0.020) world=(0.960, -1.515, 0.405) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    FootRestraint_Power_Loop_R  local=(0.000, 0.000, 0.000) world=(0.980, -1.535, 0.350) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue)
+    FootRestraint_Power_Loop_R_MountA  local=(-0.055, -0.020, 0.020) world=(0.960, -1.515, 0.295) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    FootRestraint_Power_Loop_R_MountB  local=(-0.185, -0.020, 0.020) world=(0.960, -1.515, 0.165) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    FootRestraint_Power_Plate  local=(0.000, 0.000, 0.006) world=(0.980, -1.529, 0.350) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+  FootRestraint_View  local=(0.000, 7.400, -1.535) world=(0.000, -1.535, -7.400) active=True |
+    FootRestraint_View_Loop_L  local=(0.000, 0.000, 0.000) world=(0.000, -1.535, -7.400) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue)
+    FootRestraint_View_Loop_L_MountA  local=(0.185, -0.020, 0.020) world=(0.185, -1.515, -7.380) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    FootRestraint_View_Loop_L_MountB  local=(0.055, -0.020, 0.020) world=(0.055, -1.515, -7.380) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    FootRestraint_View_Loop_R  local=(0.000, 0.000, 0.000) world=(0.000, -1.535, -7.400) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue)
+    FootRestraint_View_Loop_R_MountA  local=(-0.055, -0.020, 0.020) world=(-0.055, -1.515, -7.380) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    FootRestraint_View_Loop_R_MountB  local=(-0.185, -0.020, 0.020) world=(-0.185, -1.515, -7.380) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    FootRestraint_View_Plate  local=(0.000, 0.000, 0.006) world=(0.000, -1.529, -7.400) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+  Hab_Rib_1  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=112,t=80) MeshRenderer(mat=Mat_Dark_Metal)
+  Hab_Rib_1_Flange  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=120,t=80) MeshRenderer(mat=Mat_Titanium)
+  Hab_Rib_2  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=112,t=80) MeshRenderer(mat=Mat_Dark_Metal)
+  Hab_Rib_2_Flange  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=120,t=80) MeshRenderer(mat=Mat_Titanium)
+  Hab_Rib_3  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=112,t=80) MeshRenderer(mat=Mat_Dark_Metal)
+  Hab_Rib_3_Flange  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=120,t=80) MeshRenderer(mat=Mat_Titanium)
+  Hab_Rib_4  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=112,t=80) MeshRenderer(mat=Mat_Dark_Metal)
+  Hab_Rib_4_Flange  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=120,t=80) MeshRenderer(mat=Mat_Titanium)
+  Node_Rib_1  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=112,t=80) MeshRenderer(mat=Mat_Dark_Metal)
+  Node_Rib_1_Flange  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=120,t=80) MeshRenderer(mat=Mat_Titanium)
+  Node_Rib_2  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=112,t=80) MeshRenderer(mat=Mat_Dark_Metal)
+  Node_Rib_2_Flange  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=120,t=80) MeshRenderer(mat=Mat_Titanium)
+  PortalGlow_LabCupola  local=(0.000, 5.250, 0.120) world=(0.000, 0.120, -5.250) active=True | MeshFilter(v=471,t=854) MeshRenderer(mat=Mat_Glow_Cyan)
+  PortalGlow_NodeHab  local=(0.000, -6.800, -0.180) world=(0.000, -0.180, 6.800) active=True | MeshFilter(v=400,t=698) MeshRenderer(mat=Mat_Glow_Warm)
+  PortalRing_LabCupola_A  local=(0.000, 5.090, 0.120) world=(0.000, 0.120, -5.090) active=True | MeshFilter(v=481,t=854) MeshRenderer(mat=Mat_Hull_White)
+  PortalRing_LabCupola_B  local=(0.000, 5.410, 0.120) world=(0.000, 0.120, -5.410) active=True | MeshFilter(v=481,t=854) MeshRenderer(mat=Mat_Hull_White)
+  PortalRing_NodeHab_A  local=(0.000, -6.940, -0.180) world=(0.000, -0.180, 6.940) active=True | MeshFilter(v=365,t=698) MeshRenderer(mat=Mat_Hull_White)
+  PortalRing_NodeHab_B  local=(0.000, -6.660, -0.180) world=(0.000, -0.180, 6.660) active=True | MeshFilter(v=365,t=698) MeshRenderer(mat=Mat_Hull_White)
+  Prop_BatteryCell  local=(-0.450, 1.150, 0.720) world=(-0.450, 0.720, -1.150) active=True | MeshFilter(v=96,t=188) MeshRenderer(mat=Mat_Hull_White) BoxCollider Rigidbody XRGrabInteractable ZeroGProp
+    BatteryCell_AlignPin  local=(0.180, 0.000, -0.042) world=(-0.341, 0.697, -1.297) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Chrome)
+    BatteryCell_CenterBand  local=(0.000, 0.000, 0.000) world=(-0.450, 0.720, -1.150) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    BatteryCell_ChargeBezel  local=(-0.080, 0.000, 0.114) world=(-0.442, 0.707, -1.012) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    BatteryCell_Contact_A  local=(0.184, -0.065, 0.034) world=(-0.312, 0.616, -1.246) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Contact_Copper)
+    BatteryCell_Contact_B  local=(0.184, 0.065, 0.034) world=(-0.273, 0.740, -1.237) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Contact_Copper)
+    BatteryCell_Grab_Attach  local=(0.000, 0.000, 0.000) world=(-0.450, 0.720, -1.150) active=True |
+    BatteryCell_GripBar  local=(-0.238, 0.000, 0.000) world=(-0.627, 0.764, -0.998) active=True | MeshFilter(v=128,t=188) MeshRenderer(mat=Mat_Rubber)
+    BatteryCell_GripMount_A  local=(-0.182, -0.088, 0.000) world=(-0.612, 0.670, -1.040) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Chrome)
+    BatteryCell_GripMount_B  local=(-0.182, 0.088, 0.000) world=(-0.560, 0.838, -1.027) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Chrome)
+    BatteryCell_GripPlate  local=(-0.165, 0.000, 0.000) world=(-0.573, 0.751, -1.044) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    BatteryCell_HandleFrame  local=(0.000, 0.000, 0.000) world=(-0.450, 0.720, -1.150) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Titanium)
+    BatteryCell_HazardTrim  local=(0.000, 0.000, 0.118) world=(-0.380, 0.691, -1.060) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Hazard_Amber)
+    BatteryCell_HeatSinkFins  local=(0.000, 0.000, 0.000) world=(-0.450, 0.720, -1.150) active=True | MeshFilter(v=288,t=144) MeshRenderer(mat=Mat_Titanium)
+    BatteryCell_Status_1  local=(-0.080, -0.064, 0.121) world=(-0.456, 0.645, -1.011) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_Amber)
+    BatteryCell_Status_2  local=(-0.080, -0.032, 0.121) world=(-0.447, 0.675, -1.008) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_Amber)
+    BatteryCell_Status_3  local=(-0.080, 0.000, 0.121) world=(-0.437, 0.706, -1.006) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_Amber)
+    BatteryCell_Status_4  local=(-0.080, 0.032, 0.121) world=(-0.428, 0.736, -1.004) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_Amber)
+    BatteryCell_Status_5  local=(-0.080, 0.064, 0.121) world=(-0.418, 0.766, -1.002) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_Amber)
+    BatteryCell_TerminalHousing  local=(0.162, 0.000, 0.000) world=(-0.329, 0.690, -1.254) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Rubber)
+  Prop_O2Filter  local=(0.550, -1.050, 0.880) world=(0.550, 0.880, 1.050) active=True | MeshFilter(v=112,t=108) MeshRenderer(mat=Mat_Hull_White) BoxCollider Rigidbody XRGrabInteractable ZeroGProp
+    O2Filter_BayonetLug_1  local=(-0.165, 0.098, 0.000) world=(0.426, 0.939, 0.916) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Chrome)
+    O2Filter_BayonetLug_2  local=(-0.165, 0.000, 0.098) world=(0.361, 0.874, 1.019) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Chrome)
+    O2Filter_BayonetLug_3  local=(-0.165, -0.098, 0.000) world=(0.421, 0.755, 0.982) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Chrome)
+    O2Filter_BayonetLug_4  local=(-0.165, 0.000, -0.098) world=(0.487, 0.820, 0.879) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Chrome)
+    O2Filter_Cap_Front  local=(0.145, 0.000, 0.000) world=(0.661, 0.909, 1.139) active=True | MeshFilter(v=224,t=332) MeshRenderer(mat=Mat_Service_Panel)
+    O2Filter_Cap_Rear  local=(-0.145, 0.000, 0.000) world=(0.439, 0.851, 0.961) active=True | MeshFilter(v=224,t=332) MeshRenderer(mat=Mat_Dark_Metal)
+    O2Filter_Grab_Attach  local=(0.000, 0.000, 0.000) world=(0.550, 0.880, 1.050) active=True |
+    O2Filter_MidBand  local=(0.000, 0.000, 0.000) world=(0.550, 0.880, 1.050) active=True | MeshFilter(v=1344,t=2016) MeshRenderer(mat=Mat_Tianhe_Blue)
+    O2Filter_ORing  local=(-0.115, 0.000, 0.000) world=(0.462, 0.857, 0.980) active=True | MeshFilter(v=1344,t=2016) MeshRenderer(mat=Mat_Rubber)
+    O2Filter_ProtectiveCage  local=(0.000, 0.000, 0.000) world=(0.550, 0.880, 1.050) active=True | MeshFilter(v=288,t=144) MeshRenderer(mat=Mat_Titanium)
+    O2Filter_StatusBand  local=(0.112, 0.000, 0.000) world=(0.636, 0.902, 1.119) active=True | MeshFilter(v=1344,t=2016) MeshRenderer(mat=Mat_Glow_Cyan)
+    O2Filter_TwistHandle  local=(0.000, 0.000, 0.000) world=(0.550, 0.880, 1.050) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue)
+  Prop_SpacePlantBox  local=(-0.480, 5.850, 0.580) world=(-0.480, 0.580, -5.850) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal) BoxCollider Rigidbody XRGrabInteractable ZeroGProp
+    PlantBox_BackPanel  local=(0.000, 0.114, 0.115) world=(-0.452, 0.666, -5.716) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+    PlantBox_BaseTrim  local=(0.000, 0.000, 0.034) world=(-0.466, 0.574, -5.820) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+    PlantBox_CarryHandle  local=(0.000, 0.000, 0.000) world=(-0.480, 0.580, -5.850) active=True | MeshFilter(v=70,t=92) MeshRenderer(mat=Mat_Tianhe_Blue)
+    PlantBox_CornerPost_L_B  local=(0.122, 0.112, 0.115) world=(-0.342, 0.695, -5.759) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    PlantBox_CornerPost_L_F  local=(0.122, -0.112, 0.115) world=(-0.306, 0.483, -5.820) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    PlantBox_CornerPost_R_B  local=(-0.122, 0.112, 0.115) world=(-0.562, 0.633, -5.674) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    PlantBox_CornerPost_R_F  local=(-0.122, -0.112, 0.115) world=(-0.526, 0.421, -5.735) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    PlantBox_Cover  local=(0.000, 0.000, 0.205) world=(-0.398, 0.541, -5.666) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Hull_White)
+    PlantBox_GrowStrip  local=(0.000, 0.000, 0.188) world=(-0.405, 0.544, -5.681) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_GrowLED)
+    PlantBox_Latch  local=(0.000, -0.132, 0.185) world=(-0.385, 0.420, -5.720) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_Green)
+    PlantBox_Seedlings  local=(0.000, 0.000, 0.000) world=(-0.480, 0.580, -5.850) active=True | MeshFilter(v=330,t=344) MeshRenderer(mat=Mat_Seedling)
+    PlantBox_SensorLED_1  local=(0.060, -0.136, 0.000) world=(-0.404, 0.466, -5.908) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_Green)
+    PlantBox_SensorLED_2  local=(0.000, -0.136, 0.000) world=(-0.458, 0.451, -5.887) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_Cyan)
+    PlantBox_SensorLED_3  local=(-0.060, -0.136, 0.000) world=(-0.512, 0.436, -5.866) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_Green)
+    PlantBox_SideGlass_L  local=(0.122, 0.000, 0.115) world=(-0.324, 0.589, -5.789) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glass_Tube)
+    PlantBox_SideGlass_R  local=(-0.122, 0.000, 0.115) world=(-0.544, 0.527, -5.704) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glass_Tube)
+    PlantBox_Substrate  local=(0.000, 0.000, 0.052) world=(-0.459, 0.570, -5.803) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Substrate)
+    PlantBox_ViewWindow  local=(0.000, -0.114, 0.115) world=(-0.416, 0.450, -5.778) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glass_Tube)
+    SpacePlantBox_Grab_Attach  local=(0.000, 0.000, 0.000) world=(-0.480, 0.580, -5.850) active=True |
+  Section_CoreLabHall  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True |
+    Cabin_LightHousing_L  local=(0.760, 1.900, 2.140) world=(0.760, 2.140, -1.900) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+    Cabin_LightHousing_R  local=(-0.760, 1.900, 2.140) world=(-0.760, 2.140, -1.900) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+    Cabin_LightStrip_L  local=(0.750, 1.900, 2.095) world=(0.750, 2.095, -1.900) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_White)
+    Cabin_LightStrip_R  local=(-0.750, 1.900, 2.095) world=(-0.750, 2.095, -1.900) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_White)
+    Cabin_QuiltPad_L_Fwd  local=(2.160, 4.320, 0.360) world=(2.160, 0.360, -4.320) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Quilted_Pad)
+    Cabin_QuiltPad_R_Fwd  local=(-2.160, 4.320, 0.360) world=(-2.160, 0.360, -4.320) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Quilted_Pad)
+    Cabin_WallPanel_L_Fwd  local=(2.220, 4.320, 0.080) world=(2.220, 0.080, -4.320) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Liner_Cream)
+    Cabin_WallPanel_R_Fwd  local=(-2.220, 4.320, 0.080) world=(-2.220, 0.080, -4.320) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Liner_Cream)
+    Ceiling_ECLSS_Vents  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=469,t=288) MeshRenderer(mat=Mat_Titanium)
+    Ceiling_SensorLED_1  local=(0.000, 0.250, 2.085) world=(0.000, 2.085, -0.250) active=True | MeshFilter(v=48,t=44) MeshRenderer(mat=Mat_Glow_Green)
+    Ceiling_SensorLED_2  local=(0.000, 3.550, 2.085) world=(0.000, 2.085, -3.550) active=True | MeshFilter(v=48,t=44) MeshRenderer(mat=Mat_Glow_Green)
+    Ceiling_SensorPod_1  local=(0.000, 0.250, 2.110) world=(0.000, 2.110, -0.250) active=True | MeshFilter(v=140,t=236) MeshRenderer(mat=Mat_Hull_White)
+    Ceiling_SensorPod_2  local=(0.000, 3.550, 2.110) world=(0.000, 2.110, -3.550) active=True | MeshFilter(v=140,t=236) MeshRenderer(mat=Mat_Hull_White)
+    Ceiling_SpineFrame  local=(0.000, 1.900, 2.200) world=(0.000, 2.200, -1.900) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Conduit_Clamp_L_1  local=(1.960, -0.600, 1.290) world=(1.960, 1.290, 0.600) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Conduit_Clamp_L_2  local=(1.960, 1.080, 1.290) world=(1.960, 1.290, -1.080) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Conduit_Clamp_L_3  local=(1.960, 2.750, 1.290) world=(1.960, 1.290, -2.750) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Conduit_Clamp_L_4  local=(1.960, 4.320, 1.290) world=(1.960, 1.290, -4.320) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Conduit_Clamp_R_1  local=(-1.960, -0.600, 1.290) world=(-1.960, 1.290, 0.600) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Conduit_Clamp_R_2  local=(-1.960, 1.080, 1.290) world=(-1.960, 1.290, -1.080) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Conduit_Clamp_R_3  local=(-1.960, 2.750, 1.290) world=(-1.960, 1.290, -2.750) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Conduit_Clamp_R_4  local=(-1.960, 4.320, 1.290) world=(-1.960, 1.290, -4.320) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Conduit_MainAir_L  local=(1.880, 1.900, 1.380) world=(1.880, 1.380, -1.900) active=True | MeshFilter(v=48,t=44) MeshRenderer(mat=Mat_Titanium)
+    Conduit_MainAir_R  local=(-1.880, 1.900, 1.380) world=(-1.880, 1.380, -1.900) active=True | MeshFilter(v=48,t=44) MeshRenderer(mat=Mat_Titanium)
+    Conduit_PowerBus_L  local=(1.990, 1.900, 1.190) world=(1.990, 1.190, -1.900) active=True | MeshFilter(v=48,t=44) MeshRenderer(mat=Mat_Pipe_Orange)
+    Conduit_PowerBus_R  local=(-1.990, 1.900, 1.190) world=(-1.990, 1.190, -1.900) active=True | MeshFilter(v=48,t=44) MeshRenderer(mat=Mat_Pipe_Orange)
+    Conduit_Water_L  local=(1.940, 1.900, 1.280) world=(1.940, 1.280, -1.900) active=True | MeshFilter(v=48,t=44) MeshRenderer(mat=Mat_Pipe_Blue)
+    Conduit_Water_R  local=(-1.940, 1.900, 1.280) world=(-1.940, 1.280, -1.900) active=True | MeshFilter(v=48,t=44) MeshRenderer(mat=Mat_Pipe_Blue)
+    Handrail_FwdLower_L  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue) BoxCollider XRSimpleInteractable StationInteriorHandrail
+    Handrail_FwdLower_L_MountA  local=(2.112, 3.850, -0.580) world=(2.112, -0.580, -3.850) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_FwdLower_L_MountB  local=(2.112, 4.780, -0.580) world=(2.112, -0.580, -4.780) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_FwdLower_R  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue) BoxCollider XRSimpleInteractable StationInteriorHandrail
+    Handrail_FwdLower_R_MountA  local=(-2.112, 3.850, -0.580) world=(-2.112, -0.580, -3.850) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_FwdLower_R_MountB  local=(-2.112, 4.780, -0.580) world=(-2.112, -0.580, -4.780) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_FwdUpper_L  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue) BoxCollider XRSimpleInteractable StationInteriorHandrail
+    Handrail_FwdUpper_L_MountA  local=(2.132, 3.850, 0.840) world=(2.132, 0.840, -3.850) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_FwdUpper_L_MountB  local=(2.132, 4.780, 0.840) world=(2.132, 0.840, -4.780) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_FwdUpper_R  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue) BoxCollider XRSimpleInteractable StationInteriorHandrail
+    Handrail_FwdUpper_R_MountA  local=(-2.132, 3.850, 0.840) world=(-2.132, 0.840, -3.850) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_FwdUpper_R_MountB  local=(-2.132, 4.780, 0.840) world=(-2.132, 0.840, -4.780) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_LabCeil_L_1  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue) BoxCollider XRSimpleInteractable StationInteriorHandrail
+    Handrail_LabCeil_L_1_MountA  local=(0.560, -1.050, 2.122) world=(0.560, 2.122, 1.050) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_LabCeil_L_1_MountB  local=(0.560, -0.100, 2.122) world=(0.560, 2.122, 0.100) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_LabCeil_L_2  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue) BoxCollider XRSimpleInteractable StationInteriorHandrail
+    Handrail_LabCeil_L_2_MountA  local=(0.560, 0.600, 2.122) world=(0.560, 2.122, -0.600) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_LabCeil_L_2_MountB  local=(0.560, 1.550, 2.122) world=(0.560, 2.122, -1.550) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_LabCeil_L_3  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue) BoxCollider XRSimpleInteractable StationInteriorHandrail
+    Handrail_LabCeil_L_3_MountA  local=(0.560, 2.250, 2.122) world=(0.560, 2.122, -2.250) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_LabCeil_L_3_MountB  local=(0.560, 3.200, 2.122) world=(0.560, 2.122, -3.200) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_LabCeil_L_4  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue) BoxCollider XRSimpleInteractable StationInteriorHandrail
+    Handrail_LabCeil_L_4_MountA  local=(0.560, 3.850, 2.122) world=(0.560, 2.122, -3.850) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_LabCeil_L_4_MountB  local=(0.560, 4.750, 2.122) world=(0.560, 2.122, -4.750) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_LabCeil_R_1  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue) BoxCollider XRSimpleInteractable StationInteriorHandrail
+    Handrail_LabCeil_R_1_MountA  local=(-0.560, -1.050, 2.122) world=(-0.560, 2.122, 1.050) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_LabCeil_R_1_MountB  local=(-0.560, -0.100, 2.122) world=(-0.560, 2.122, 0.100) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_LabCeil_R_2  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue) BoxCollider XRSimpleInteractable StationInteriorHandrail
+    Handrail_LabCeil_R_2_MountA  local=(-0.560, 0.600, 2.122) world=(-0.560, 2.122, -0.600) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_LabCeil_R_2_MountB  local=(-0.560, 1.550, 2.122) world=(-0.560, 2.122, -1.550) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_LabCeil_R_3  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue) BoxCollider XRSimpleInteractable StationInteriorHandrail
+    Handrail_LabCeil_R_3_MountA  local=(-0.560, 2.250, 2.122) world=(-0.560, 2.122, -2.250) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_LabCeil_R_3_MountB  local=(-0.560, 3.200, 2.122) world=(-0.560, 2.122, -3.200) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_LabCeil_R_4  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue) BoxCollider XRSimpleInteractable StationInteriorHandrail
+    Handrail_LabCeil_R_4_MountA  local=(-0.560, 3.850, 2.122) world=(-0.560, 2.122, -3.850) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_LabCeil_R_4_MountB  local=(-0.560, 4.750, 2.122) world=(-0.560, 2.122, -4.750) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_LabRib_L_1  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue) BoxCollider XRSimpleInteractable StationInteriorHandrail
+    Handrail_LabRib_L_1_MountA  local=(2.052, -1.420, -0.350) world=(2.052, -0.350, 1.420) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_LabRib_L_1_MountB  local=(2.052, -1.420, 0.450) world=(2.052, 0.450, 1.420) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_LabRib_L_2  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue) BoxCollider XRSimpleInteractable StationInteriorHandrail
+    Handrail_LabRib_L_2_MountA  local=(2.052, 1.900, -0.350) world=(2.052, -0.350, -1.900) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_LabRib_L_2_MountB  local=(2.052, 1.900, 0.450) world=(2.052, 0.450, -1.900) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_LabRib_L_3  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue) BoxCollider XRSimpleInteractable StationInteriorHandrail
+    Handrail_LabRib_L_3_MountA  local=(2.052, 3.550, -0.350) world=(2.052, -0.350, -3.550) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_LabRib_L_3_MountB  local=(2.052, 3.550, 0.450) world=(2.052, 0.450, -3.550) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_LabRib_L_4  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue) BoxCollider XRSimpleInteractable StationInteriorHandrail
+    Handrail_LabRib_L_4_MountA  local=(2.052, 5.050, -0.350) world=(2.052, -0.350, -5.050) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_LabRib_L_4_MountB  local=(2.052, 5.050, 0.450) world=(2.052, 0.450, -5.050) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_LabRib_R_1  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue) BoxCollider XRSimpleInteractable StationInteriorHandrail
+    Handrail_LabRib_R_1_MountA  local=(-2.052, -1.420, -0.350) world=(-2.052, -0.350, 1.420) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_LabRib_R_1_MountB  local=(-2.052, -1.420, 0.450) world=(-2.052, 0.450, 1.420) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_LabRib_R_2  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue) BoxCollider XRSimpleInteractable StationInteriorHandrail
+    Handrail_LabRib_R_2_MountA  local=(-2.052, 1.900, -0.350) world=(-2.052, -0.350, -1.900) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_LabRib_R_2_MountB  local=(-2.052, 1.900, 0.450) world=(-2.052, 0.450, -1.900) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_LabRib_R_3  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue) BoxCollider XRSimpleInteractable StationInteriorHandrail
+    Handrail_LabRib_R_3_MountA  local=(-2.052, 3.550, -0.350) world=(-2.052, -0.350, -3.550) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_LabRib_R_3_MountB  local=(-2.052, 3.550, 0.450) world=(-2.052, 0.450, -3.550) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_LabRib_R_4  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue) BoxCollider XRSimpleInteractable StationInteriorHandrail
+    Handrail_LabRib_R_4_MountA  local=(-2.052, 5.050, -0.350) world=(-2.052, -0.350, -5.050) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Handrail_LabRib_R_4_MountB  local=(-2.052, 5.050, 0.450) world=(-2.052, 0.450, -5.050) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Overhead_Latch_L_1  local=(1.460, -0.600, 1.620) world=(1.460, 1.620, 0.600) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Overhead_Latch_L_2  local=(1.460, 1.080, 1.620) world=(1.460, 1.620, -1.080) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Overhead_Latch_L_3  local=(1.460, 2.750, 1.620) world=(1.460, 1.620, -2.750) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Overhead_Latch_L_4  local=(1.460, 4.320, 1.620) world=(1.460, 1.620, -4.320) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Overhead_Latch_R_1  local=(-1.460, -0.600, 1.620) world=(-1.460, 1.620, 0.600) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Overhead_Latch_R_2  local=(-1.460, 1.080, 1.620) world=(-1.460, 1.620, -1.080) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Overhead_Latch_R_3  local=(-1.460, 2.750, 1.620) world=(-1.460, 1.620, -2.750) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Overhead_Latch_R_4  local=(-1.460, 4.320, 1.620) world=(-1.460, 1.620, -4.320) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Overhead_Locker_L_1  local=(1.560, -0.600, 1.720) world=(1.560, 1.720, 0.600) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Liner_Cream)
+    Overhead_Locker_L_2  local=(1.560, 1.080, 1.720) world=(1.560, 1.720, -1.080) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Liner_Cream)
+    Overhead_Locker_L_3  local=(1.560, 2.750, 1.720) world=(1.560, 1.720, -2.750) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Liner_Cream)
+    Overhead_Locker_L_4  local=(1.560, 4.320, 1.720) world=(1.560, 1.720, -4.320) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Liner_Cream)
+    Overhead_Locker_R_1  local=(-1.560, -0.600, 1.720) world=(-1.560, 1.720, 0.600) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Liner_Cream)
+    Overhead_Locker_R_2  local=(-1.560, 1.080, 1.720) world=(-1.560, 1.720, -1.080) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Liner_Cream)
+    Overhead_Locker_R_3  local=(-1.560, 2.750, 1.720) world=(-1.560, 1.720, -2.750) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Liner_Cream)
+    Overhead_Locker_R_4  local=(-1.560, 4.320, 1.720) world=(-1.560, 1.720, -4.320) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Liner_Cream)
+    Overhead_Tag_L_1  local=(1.450, -1.050, 1.630) world=(1.450, 1.630, 1.050) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Tianhe_Blue)
+    Overhead_Tag_L_2  local=(1.450, 0.630, 1.630) world=(1.450, 1.630, -0.630) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Tianhe_Blue)
+    Overhead_Tag_L_3  local=(1.450, 2.300, 1.630) world=(1.450, 1.630, -2.300) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Tianhe_Blue)
+    Overhead_Tag_L_4  local=(1.450, 3.870, 1.630) world=(1.450, 1.630, -3.870) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Tianhe_Blue)
+    Overhead_Tag_R_1  local=(-1.450, -1.050, 1.630) world=(-1.450, 1.630, 1.050) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Tianhe_Blue)
+    Overhead_Tag_R_2  local=(-1.450, 0.630, 1.630) world=(-1.450, 1.630, -0.630) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Tianhe_Blue)
+    Overhead_Tag_R_3  local=(-1.450, 2.300, 1.630) world=(-1.450, 1.630, -2.300) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Tianhe_Blue)
+    Overhead_Tag_R_4  local=(-1.450, 3.870, 1.630) world=(-1.450, 1.630, -3.870) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Tianhe_Blue)
+    PortalLabel_ToCupola  local=(0.000, 5.080, 1.790) world=(0.000, 1.790, -5.080) active=True | MeshFilter(v=2102,t=1959) MeshRenderer(mat=Mat_Hull_White)
+    Station_MainFlightControl  local=(-1.780, -0.350, -1.550) world=(-1.780, -1.550, 0.350) active=True |
+      FlightCtrl_Cabinet  local=(-0.160, 0.000, 1.100) world=(-1.940, -0.450, 0.350) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Hull_White)
+      FlightCtrl_DeskShelf  local=(0.180, 0.000, 0.940) world=(-1.600, -0.610, 0.350) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+      FlightCtrl_GrabBar  local=(0.000, 0.000, 0.000) world=(-1.780, -1.550, 0.350) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue) BoxCollider XRSimpleInteractable StationInteriorHandrail
+      FlightCtrl_GrabBar_MountA  local=(0.428, -0.580, 0.940) world=(-1.352, -0.610, 0.930) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+      FlightCtrl_GrabBar_MountB  local=(0.428, 0.580, 0.940) world=(-1.352, -0.610, -0.230) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+      FlightCtrl_Label  local=(0.022, 0.000, 1.800) world=(-1.758, 0.250, 0.350) active=True | MeshFilter(v=526,t=396) MeshRenderer(mat=Mat_Dark_Metal)
+      FlightCtrl_MonBezel_1  local=(0.080, -0.460, 1.380) world=(-1.700, -0.170, 0.810) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+      FlightCtrl_MonBezel_2  local=(0.080, 0.000, 1.380) world=(-1.700, -0.170, 0.350) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+      FlightCtrl_MonBezel_3  local=(0.080, 0.460, 1.380) world=(-1.700, -0.170, -0.110) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+      FlightCtrl_MonGlass_1  local=(0.105, -0.460, 1.380) world=(-1.675, -0.170, 0.810) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Screen_Main)
+      FlightCtrl_MonGlass_2  local=(0.105, 0.000, 1.380) world=(-1.675, -0.170, 0.350) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Screen_Life)
+      FlightCtrl_MonGlass_3  local=(0.105, 0.460, 1.380) world=(-1.675, -0.170, -0.110) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Screen_Main)
+      FlightCtrl_StatusBar  local=(0.015, 0.000, 1.980) world=(-1.765, 0.430, 0.350) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_Cyan)
+      FlightCtrl_StickBase_RHC  local=(0.240, 0.320, 1.000) world=(-1.540, -0.550, 0.030) active=True | MeshFilter(v=47,t=90) MeshRenderer(mat=Mat_Titanium)
+      FlightCtrl_StickBase_THC  local=(0.240, -0.320, 1.000) world=(-1.540, -0.550, 0.670) active=True | MeshFilter(v=47,t=90) MeshRenderer(mat=Mat_Titanium)
+      FlightCtrl_StickGrip_RHC  local=(0.240, 0.320, 1.090) world=(-1.540, -0.460, 0.030) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Rubber)
+      FlightCtrl_StickGrip_THC  local=(0.240, -0.320, 1.090) world=(-1.540, -0.460, 0.670) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Rubber)
+    Station_PayloadStowage  local=(1.780, 2.350, -1.550) world=(1.780, -1.550, -2.350) active=True |
+      CTB_Bag_1_1  local=(-0.180, -0.460, 0.460) world=(1.600, -1.090, -1.890) active=True | MeshFilter(v=96,t=188) MeshRenderer(mat=Mat_Hull_White)
+      CTB_Bag_1_2  local=(-0.180, 0.000, 0.460) world=(1.600, -1.090, -2.350) active=True | MeshFilter(v=96,t=188) MeshRenderer(mat=Mat_Service_Panel)
+      CTB_Bag_1_3  local=(-0.180, 0.460, 0.460) world=(1.600, -1.090, -2.810) active=True | MeshFilter(v=96,t=188) MeshRenderer(mat=Mat_Hull_White)
+      CTB_Bag_2_1  local=(-0.180, -0.460, 1.050) world=(1.600, -0.500, -1.890) active=True | MeshFilter(v=96,t=188) MeshRenderer(mat=Mat_Service_Panel)
+      CTB_Bag_2_2  local=(-0.180, 0.000, 1.050) world=(1.600, -0.500, -2.350) active=True | MeshFilter(v=96,t=188) MeshRenderer(mat=Mat_Hull_White)
+      CTB_Bag_2_3  local=(-0.180, 0.460, 1.050) world=(1.600, -0.500, -2.810) active=True | MeshFilter(v=96,t=188) MeshRenderer(mat=Mat_Service_Panel)
+      CTB_Bag_3_1  local=(-0.180, -0.460, 1.560) world=(1.600, 0.010, -1.890) active=True | MeshFilter(v=96,t=188) MeshRenderer(mat=Mat_Hull_White)
+      CTB_Bag_3_2  local=(-0.180, 0.000, 1.560) world=(1.600, 0.010, -2.350) active=True | MeshFilter(v=96,t=188) MeshRenderer(mat=Mat_Service_Panel)
+      CTB_Bag_3_3  local=(-0.180, 0.460, 1.560) world=(1.600, 0.010, -2.810) active=True | MeshFilter(v=96,t=188) MeshRenderer(mat=Mat_Hull_White)
+      CTB_Strap_1_1  local=(-0.322, -0.460, 0.460) world=(1.458, -1.090, -1.890) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Velcro)
+      CTB_Strap_1_2  local=(-0.322, 0.000, 0.460) world=(1.458, -1.090, -2.350) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Velcro)
+      CTB_Strap_1_3  local=(-0.322, 0.460, 0.460) world=(1.458, -1.090, -2.810) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Velcro)
+      CTB_Strap_2_1  local=(-0.322, -0.460, 1.050) world=(1.458, -0.500, -1.890) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Velcro)
+      CTB_Strap_2_2  local=(-0.322, 0.000, 1.050) world=(1.458, -0.500, -2.350) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Velcro)
+      CTB_Strap_2_3  local=(-0.322, 0.460, 1.050) world=(1.458, -0.500, -2.810) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Velcro)
+      CTB_Strap_3_1  local=(-0.322, -0.460, 1.560) world=(1.458, 0.010, -1.890) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Velcro)
+      CTB_Strap_3_2  local=(-0.322, 0.000, 1.560) world=(1.458, 0.010, -2.350) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Velcro)
+      CTB_Strap_3_3  local=(-0.322, 0.460, 1.560) world=(1.458, 0.010, -2.810) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Velcro)
+      CTB_Tag_1_1  local=(-0.325, -0.360, 0.540) world=(1.455, -1.010, -1.990) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Tianhe_Blue)
+      CTB_Tag_1_2  local=(-0.325, 0.100, 0.540) world=(1.455, -1.010, -2.450) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Hazard_Amber)
+      CTB_Tag_1_3  local=(-0.325, 0.560, 0.540) world=(1.455, -1.010, -2.910) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Tianhe_Blue)
+      CTB_Tag_2_1  local=(-0.325, -0.360, 1.130) world=(1.455, -0.420, -1.990) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Tianhe_Blue)
+      CTB_Tag_2_2  local=(-0.325, 0.100, 1.130) world=(1.455, -0.420, -2.450) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Hazard_Amber)
+      CTB_Tag_2_3  local=(-0.325, 0.560, 1.130) world=(1.455, -0.420, -2.910) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Tianhe_Blue)
+      CTB_Tag_3_1  local=(-0.325, -0.360, 1.640) world=(1.455, 0.090, -1.990) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Tianhe_Blue)
+      CTB_Tag_3_2  local=(-0.325, 0.100, 1.640) world=(1.455, 0.090, -2.450) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Hazard_Amber)
+      CTB_Tag_3_3  local=(-0.325, 0.560, 1.640) world=(1.455, 0.090, -2.910) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Tianhe_Blue)
+      PayloadBay_Frame  local=(0.120, 0.000, 1.100) world=(1.900, -0.450, -2.350) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Liner_Cream)
+      PayloadBay_GrabRail  local=(0.000, 0.000, 0.000) world=(1.780, -1.550, -2.350) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue)
+      PayloadBay_GrabRail_MountA  local=(-0.348, -0.660, 1.940) world=(1.432, 0.390, -1.690) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+      PayloadBay_GrabRail_MountB  local=(-0.348, 0.660, 1.940) world=(1.432, 0.390, -3.010) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+      PayloadBay_Label  local=(-0.075, 0.000, 2.110) world=(1.705, 0.560, -2.350) active=True | MeshFilter(v=822,t=699) MeshRenderer(mat=Mat_Dark_Metal)
+      PayloadBay_Shelf_1  local=(-0.140, 0.000, 0.240) world=(1.640, -1.310, -2.350) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+      PayloadBay_Shelf_2  local=(-0.140, 0.000, 0.830) world=(1.640, -0.720, -2.350) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+      PayloadBay_Shelf_3  local=(-0.140, 0.000, 1.340) world=(1.640, -0.210, -2.350) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+    Wall_LowerKick_L_1  local=(1.760, -0.520, -1.160) world=(1.760, -1.160, 0.520) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Wall_LowerKick_L_2  local=(1.760, 1.080, -1.160) world=(1.760, -1.160, -1.080) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Wall_LowerKick_L_3  local=(1.760, 2.750, -1.160) world=(1.760, -1.160, -2.750) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Wall_LowerKick_L_4  local=(1.760, 4.320, -1.160) world=(1.760, -1.160, -4.320) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Wall_LowerKick_R_1  local=(-1.760, -0.520, -1.160) world=(-1.760, -1.160, 0.520) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Wall_LowerKick_R_2  local=(-1.760, 1.080, -1.160) world=(-1.760, -1.160, -1.080) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Wall_LowerKick_R_3  local=(-1.760, 2.750, -1.160) world=(-1.760, -1.160, -2.750) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Wall_LowerKick_R_4  local=(-1.760, 4.320, -1.160) world=(-1.760, -1.160, -4.320) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+  Section_CupolaObservatory  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True |
+    CrewTablet_Assembly  local=(-1.500, 7.350, 0.250) world=(-1.500, 0.250, -7.350) active=True |
+      CrewTablet_Body  local=(0.000, 0.000, 0.000) world=(-1.500, 0.250, -7.350) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+      CrewTablet_Screen  local=(0.000, -0.012, 0.000) world=(-1.490, 0.248, -7.344) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Screen_Life)
+    CrewTablet_MountArm  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=43,t=44) MeshRenderer(mat=Mat_Titanium)
+    Cupola_CoveLED_L  local=(1.150, 6.650, 1.720) world=(1.150, 1.720, -6.650) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_White)
+    Cupola_CoveLED_R  local=(-1.150, 6.650, 1.720) world=(-1.150, 1.720, -6.650) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_White)
+    Cupola_SideFrame_L  local=(2.040, 6.800, 0.320) world=(2.040, 0.320, -6.800) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+    Cupola_SideFrame_R  local=(-2.040, 6.800, 0.320) world=(-2.040, 0.320, -6.800) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+    Cupola_SideGlass_L  local=(2.020, 6.800, 0.320) world=(2.020, 0.320, -6.800) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Screen_Main)
+    Cupola_SideGlass_R  local=(-2.020, 6.800, 0.320) world=(-2.020, 0.320, -6.800) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Screen_Main)
+    Cupola_SideGlow_L  local=(1.980, 6.800, -0.150) world=(1.980, -0.150, -6.800) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_Cyan)
+    Cupola_SideGlow_R  local=(-1.980, 6.800, -0.150) world=(-1.980, -0.150, -6.800) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_Cyan)
+    Cupola_SideRail_L  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue)
+    Cupola_SideRail_L_MountA  local=(1.952, 6.320, -0.260) world=(1.952, -0.260, -6.320) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Cupola_SideRail_L_MountB  local=(1.952, 7.280, -0.260) world=(1.952, -0.260, -7.280) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Cupola_SideRail_R  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue)
+    Cupola_SideRail_R_MountA  local=(-1.952, 6.320, -0.260) world=(-1.952, -0.260, -6.320) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Cupola_SideRail_R_MountB  local=(-1.952, 7.280, -0.260) world=(-1.952, -0.260, -7.280) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+  Section_Habitation  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True |
+    Exercise_Bungee_A  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=43,t=44) MeshRenderer(mat=Mat_Tianhe_Blue)
+    Exercise_Bungee_B  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=43,t=44) MeshRenderer(mat=Mat_Tianhe_Blue)
+    Exercise_Console  local=(-1.520, -3.020, 0.180) world=(-1.520, 0.180, 3.020) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Exercise_GrabBar  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue) BoxCollider XRSimpleInteractable StationInteriorHandrail
+    Exercise_GrabBar_MountA  local=(-1.512, -3.400, -0.150) world=(-1.512, -0.150, 3.400) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Exercise_GrabBar_MountB  local=(-1.512, -2.640, -0.150) world=(-1.512, -0.150, 2.640) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Exercise_Label  local=(-1.540, -3.160, 0.520) world=(-1.540, 0.520, 3.160) active=True | MeshFilter(v=463,t=381) MeshRenderer(mat=Mat_Dark_Metal)
+    Exercise_Post_A  local=(-1.500, -3.450, -0.650) world=(-1.500, -0.650, 3.450) active=True | MeshFilter(v=48,t=44) MeshRenderer(mat=Mat_Titanium)
+    Exercise_Post_B  local=(-1.500, -2.600, -0.650) world=(-1.500, -0.650, 2.600) active=True | MeshFilter(v=48,t=44) MeshRenderer(mat=Mat_Titanium)
+    Exercise_Screen  local=(-1.485, -3.020, 0.180) world=(-1.485, 0.180, 3.020) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Screen_Bio)
+    Exercise_TreadmillBase  local=(-1.240, -3.020, -1.420) world=(-1.240, -1.420, 3.020) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Exercise_TreadmillBelt  local=(-1.220, -3.020, -1.365) world=(-1.220, -1.365, 3.020) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Rubber)
+    Galley_BackChassis  local=(-1.420, -5.700, -0.050) world=(-1.420, -0.050, 5.700) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Hab_Warm)
+    Galley_DiningTable  local=(-0.950, -5.700, -0.420) world=(-0.950, -0.420, 5.700) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Hull_White)
+    Galley_FoodPouch_A  local=(-0.940, -5.950, -0.365) world=(-0.940, -0.365, 5.950) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Hazard_Amber)
+    Galley_FoodPouch_B  local=(-0.940, -5.450, -0.365) world=(-0.940, -0.365, 5.450) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Tianhe_Blue)
+    Galley_FoodTray_A  local=(-0.940, -5.950, -0.385) world=(-0.940, -0.385, 5.950) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+    Galley_FoodTray_B  local=(-0.940, -5.450, -0.385) world=(-0.940, -0.385, 5.450) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+    Galley_Label  local=(-1.160, -5.700, 0.900) world=(-1.160, 0.900, 5.700) active=True | MeshFilter(v=541,t=425) MeshRenderer(mat=Mat_Dark_Metal)
+    Galley_MicrowaveBody  local=(-1.180, -5.960, 0.350) world=(-1.180, 0.350, 5.960) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+    Galley_MicrowaveLED  local=(-1.005, -5.760, 0.420) world=(-1.005, 0.420, 5.760) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_Amber)
+    Galley_MicrowaveWin  local=(-1.005, -6.000, 0.350) world=(-1.005, 0.350, 6.000) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Galley_NozzleCold  local=(-1.030, -5.420, 0.340) world=(-1.030, 0.340, 5.420) active=True | MeshFilter(v=48,t=44) MeshRenderer(mat=Mat_Tianhe_Blue)
+    Galley_NozzleHot  local=(-1.030, -5.300, 0.340) world=(-1.030, 0.340, 5.300) active=True | MeshFilter(v=48,t=44) MeshRenderer(mat=Mat_ChinaRed)
+    Galley_TableBraceA  local=(-1.120, -6.100, -0.680) world=(-1.120, -0.680, 6.100) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+    Galley_TableBraceB  local=(-1.120, -5.300, -0.680) world=(-1.120, -0.680, 5.300) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+    Galley_WaterRecess  local=(-1.020, -5.360, 0.280) world=(-1.020, 0.280, 5.360) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Galley_WaterUnit  local=(-1.180, -5.360, 0.350) world=(-1.180, 0.350, 5.360) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Hull_White)
+    Hab_CeilingSpine  local=(0.000, -4.550, 1.700) world=(0.000, 1.700, 4.550) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Hab_CeilingVents  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=504,t=252) MeshRenderer(mat=Mat_Titanium)
+    Hab_CeilRail_L_1  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue)
+    Hab_CeilRail_L_1_MountA  local=(0.380, -6.200, 1.632) world=(0.380, 1.632, 6.200) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Hab_CeilRail_L_1_MountB  local=(0.380, -5.000, 1.632) world=(0.380, 1.632, 5.000) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Hab_CeilRail_L_2  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue)
+    Hab_CeilRail_L_2_MountA  local=(0.380, -4.200, 1.632) world=(0.380, 1.632, 4.200) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Hab_CeilRail_L_2_MountB  local=(0.380, -3.000, 1.632) world=(0.380, 1.632, 3.000) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Hab_CeilRail_R_1  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue)
+    Hab_CeilRail_R_1_MountA  local=(-0.380, -6.200, 1.632) world=(-0.380, 1.632, 6.200) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Hab_CeilRail_R_1_MountB  local=(-0.380, -5.000, 1.632) world=(-0.380, 1.632, 5.000) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Hab_CeilRail_R_2  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue)
+    Hab_CeilRail_R_2_MountA  local=(-0.380, -4.200, 1.632) world=(-0.380, 1.632, 4.200) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Hab_CeilRail_R_2_MountB  local=(-0.380, -3.000, 1.632) world=(-0.380, 1.632, 3.000) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Hab_LightHousing_L  local=(0.560, -4.550, 1.640) world=(0.560, 1.640, 4.550) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+    Hab_LightHousing_R  local=(-0.560, -4.550, 1.640) world=(-0.560, 1.640, 4.550) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+    Hab_LightStrip_L  local=(0.550, -4.550, 1.605) world=(0.550, 1.605, 4.550) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_Warm)
+    Hab_LightStrip_R  local=(-0.550, -4.550, 1.605) world=(-0.550, 1.605, 4.550) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_Warm)
+    Hab_LowerKick_L_1  local=(1.300, -5.750, -1.220) world=(1.300, -1.220, 5.750) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Hab_LowerKick_L_2  local=(1.300, -4.450, -1.220) world=(1.300, -1.220, 4.450) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Hab_LowerKick_L_3  local=(1.300, -3.150, -1.220) world=(1.300, -1.220, 3.150) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Hab_LowerKick_R_1  local=(-1.300, -5.750, -1.220) world=(-1.300, -1.220, 5.750) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Hab_LowerKick_R_2  local=(-1.300, -4.450, -1.220) world=(-1.300, -1.220, 4.450) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Hab_LowerKick_R_3  local=(-1.300, -3.150, -1.220) world=(-1.300, -1.220, 3.150) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Hab_OverheadLatch_L_1  local=(1.090, -5.650, 1.220) world=(1.090, 1.220, 5.650) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Hab_OverheadLatch_L_2  local=(1.090, -4.400, 1.220) world=(1.090, 1.220, 4.400) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Hab_OverheadLatch_L_3  local=(1.090, -3.150, 1.220) world=(1.090, 1.220, 3.150) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Hab_OverheadLatch_R_1  local=(-1.090, -5.650, 1.220) world=(-1.090, 1.220, 5.650) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Hab_OverheadLatch_R_2  local=(-1.090, -4.400, 1.220) world=(-1.090, 1.220, 4.400) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Hab_OverheadLatch_R_3  local=(-1.090, -3.150, 1.220) world=(-1.090, 1.220, 3.150) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Hab_OverheadLocker_L_1  local=(1.160, -5.650, 1.300) world=(1.160, 1.300, 5.650) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Hab_Warm)
+    Hab_OverheadLocker_L_2  local=(1.160, -4.400, 1.300) world=(1.160, 1.300, 4.400) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Hab_Warm)
+    Hab_OverheadLocker_L_3  local=(1.160, -3.150, 1.300) world=(1.160, 1.300, 3.150) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Hab_Warm)
+    Hab_OverheadLocker_R_1  local=(-1.160, -5.650, 1.300) world=(-1.160, 1.300, 5.650) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Hab_Warm)
+    Hab_OverheadLocker_R_2  local=(-1.160, -4.400, 1.300) world=(-1.160, 1.300, 4.400) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Hab_Warm)
+    Hab_OverheadLocker_R_3  local=(-1.160, -3.150, 1.300) world=(-1.160, 1.300, 3.150) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Hab_Warm)
+    Hygiene_Door  local=(-1.000, -4.400, -0.160) world=(-1.000, -0.160, 4.400) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+    Hygiene_DoorHandle  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue) BoxCollider XRSimpleInteractable StationInteriorHandrail
+    Hygiene_DoorHandle_MountA  local=(-0.952, -3.960, -0.350) world=(-0.952, -0.350, 3.960) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Hygiene_DoorHandle_MountB  local=(-0.952, -3.960, 0.150) world=(-0.952, 0.150, 3.960) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Hygiene_Header  local=(-1.020, -4.400, 0.900) world=(-1.020, 0.900, 4.400) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+    Hygiene_Label  local=(-0.945, -4.400, 0.900) world=(-0.945, 0.900, 4.400) active=True | MeshFilter(v=261,t=191) MeshRenderer(mat=Mat_Dark_Metal)
+    Hygiene_StatusLED  local=(-0.945, -3.920, 0.900) world=(-0.945, 0.900, 3.920) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_Cyan)
+    Hygiene_WallAft  local=(-1.320, -5.050, -0.100) world=(-1.320, -0.100, 5.050) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Hab_Warm)
+    Hygiene_WallFwd  local=(-1.320, -3.750, -0.100) world=(-1.320, -0.100, 3.750) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Hab_Warm)
+    MedBay_Cabinet  local=(1.460, -3.020, 0.120) world=(1.460, 0.120, 3.020) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Hull_White)
+    MedBay_CrossH  local=(1.355, -3.020, 0.180) world=(1.355, 0.180, 3.020) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_ChinaRed)
+    MedBay_CrossV  local=(1.355, -3.020, 0.180) world=(1.355, 0.180, 3.020) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_ChinaRed)
+    MedBay_GrabBar  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue) BoxCollider XRSimpleInteractable StationInteriorHandrail
+    MedBay_GrabBar_MountA  local=(1.512, -3.450, -0.480) world=(1.512, -0.480, 3.450) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    MedBay_GrabBar_MountB  local=(1.512, -2.580, -0.480) world=(1.512, -0.480, 2.580) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    MedBay_Label  local=(1.520, -3.020, 0.620) world=(1.520, 0.620, 3.020) active=True | MeshFilter(v=455,t=331) MeshRenderer(mat=Mat_Dark_Metal)
+    MedBay_WallPanel  local=(1.580, -3.020, -0.050) world=(1.580, -0.050, 3.020) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Hab_Warm)
+    SleepCabin1_DoorHandle  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue) BoxCollider XRSimpleInteractable StationInteriorHandrail
+    SleepCabin1_DoorHandle_MountA  local=(0.962, -5.940, -0.350) world=(0.962, -0.350, 5.940) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    SleepCabin1_DoorHandle_MountB  local=(0.962, -5.940, 0.150) world=(0.962, 0.150, 5.940) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    SleepCabin1_DoorOpen  local=(1.000, -6.120, -0.160) world=(1.000, -0.160, 6.120) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Hab_Warm)
+    SleepCabin1_Header  local=(1.020, -5.700, 0.900) world=(1.020, 0.900, 5.700) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+    SleepCabin1_InnerLiner  local=(1.620, -5.700, -0.100) world=(1.620, -0.100, 5.700) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Quilted_Pad)
+    SleepCabin1_Label  local=(0.945, -5.700, 0.900) world=(0.945, 0.900, 5.700) active=True | MeshFilter(v=400,t=332) MeshRenderer(mat=Mat_Dark_Metal)
+    SleepCabin1_Pillow  local=(1.460, -5.580, 0.540) world=(1.460, 0.540, 5.580) active=True | MeshFilter(v=47,t=90) MeshRenderer(mat=Mat_Hull_White)
+    SleepCabin1_PortholeBezel  local=(1.590, -5.320, 0.180) world=(1.590, 0.180, 5.320) active=True | MeshFilter(v=186,t=372) MeshRenderer(mat=Mat_Titanium)
+    SleepCabin1_PortholeGlass  local=(1.600, -5.320, 0.180) world=(1.600, 0.180, 5.320) active=True | MeshFilter(v=96,t=92) MeshRenderer(mat=Mat_Window_Glass)
+    SleepCabin1_ReadLamp  local=(1.350, -5.200, 0.620) world=(1.350, 0.620, 5.200) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_Warm)
+    SleepCabin1_SleepBag  local=(1.480, -5.580, -0.250) world=(1.480, -0.250, 5.580) active=True | MeshFilter(v=47,t=90) MeshRenderer(mat=Mat_SleepBag)
+    SleepCabin1_StatusLED  local=(0.945, -5.220, 0.900) world=(0.945, 0.900, 5.220) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_Green)
+    SleepCabin1_Strap_3  local=(1.375, -5.580, -0.650) world=(1.375, -0.650, 5.580) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Velcro)
+    SleepCabin1_Strap_8  local=(1.375, -5.580, -0.150) world=(1.375, -0.150, 5.580) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Velcro)
+    SleepCabin1_Strap_12  local=(1.375, -5.580, 0.280) world=(1.375, 0.280, 5.580) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Velcro)
+    SleepCabin1_WallBack  local=(1.320, -6.360, -0.100) world=(1.320, -0.100, 6.360) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Hab_Warm)
+    SleepCabin1_WallMid  local=(1.320, -5.050, -0.100) world=(1.320, -0.100, 5.050) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Hab_Warm)
+    SleepCabin2_DoorClosed  local=(1.000, -4.400, -0.160) world=(1.000, -0.160, 4.400) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Hab_Warm)
+    SleepCabin2_DoorHandle  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue) BoxCollider XRSimpleInteractable StationInteriorHandrail
+    SleepCabin2_DoorHandle_MountA  local=(0.952, -3.960, -0.350) world=(0.952, -0.350, 3.960) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    SleepCabin2_DoorHandle_MountB  local=(0.952, -3.960, 0.150) world=(0.952, 0.150, 3.960) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    SleepCabin2_DoorInset  local=(0.965, -4.400, 0.100) world=(0.965, 0.100, 4.400) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Quilted_Pad)
+    SleepCabin2_Header  local=(1.020, -4.400, 0.900) world=(1.020, 0.900, 4.400) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+    SleepCabin2_Label  local=(0.945, -4.400, 0.900) world=(0.945, 0.900, 4.400) active=True | MeshFilter(v=447,t=379) MeshRenderer(mat=Mat_Dark_Metal)
+    SleepCabin2_StatusLED  local=(0.945, -3.920, 0.900) world=(0.945, 0.900, 3.920) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_Amber)
+    SleepCabin2_WallFwd  local=(1.320, -3.750, -0.100) world=(1.320, -0.100, 3.750) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Hab_Warm)
+    Trans_HeaderBeam  local=(0.000, -2.350, 1.560) world=(0.000, 1.560, 2.350) active=True | MeshFilter(v=96,t=60) MeshRenderer(mat=Mat_Service_Panel)
+    Trans_ToLabLabel  local=(0.000, -2.280, 1.560) world=(0.000, 1.560, 2.280) active=True | MeshFilter(v=2344,t=2158) MeshRenderer(mat=Mat_Dark_Metal)
+  Section_NodeHub  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True |
+    Airlock_AftAxial  local=(0.000, -10.380, -0.050) world=(0.000, -0.050, 10.380) active=True |
+      Airlock_AftAxial_Bolts  local=(0.000, 0.000, 0.000) world=(0.000, -0.050, 10.380) active=True | MeshFilter(v=143,t=144) MeshRenderer(mat=Mat_Chrome)
+      Airlock_AftAxial_Collar  local=(0.000, 0.000, 0.040) world=(0.000, -0.050, 10.340) active=True | MeshFilter(v=279,t=558) MeshRenderer(mat=Mat_Hull_White)
+      Airlock_AftAxial_Door  local=(0.000, 0.000, 0.055) world=(0.000, -0.050, 10.325) active=True | MeshFilter(v=104,t=204) MeshRenderer(mat=Mat_Hull_White)
+      Airlock_AftAxial_Hazard  local=(0.000, 0.000, 0.105) world=(0.000, -0.050, 10.275) active=True | MeshFilter(v=370,t=682) MeshRenderer(mat=Mat_Hazard_Amber)
+      Airlock_AftAxial_InnerBezel  local=(0.000, 0.000, 0.105) world=(0.000, -0.050, 10.275) active=True | MeshFilter(v=248,t=496) MeshRenderer(mat=Mat_Service_Panel)
+      Airlock_AftAxial_LockLugs  local=(0.000, 0.000, 0.000) world=(0.000, -0.050, 10.380) active=True | MeshFilter(v=144,t=72) MeshRenderer(mat=Mat_Titanium)
+      Airlock_AftAxial_PortholeGlass  local=(0.000, 0.245, 0.112) world=(0.000, -0.295, 10.268) active=True | MeshFilter(v=96,t=92) MeshRenderer(mat=Mat_Window_Glass)
+      Airlock_AftAxial_PortholeRing  local=(0.000, 0.245, 0.115) world=(0.000, -0.295, 10.265) active=True | MeshFilter(v=186,t=372) MeshRenderer(mat=Mat_Dark_Metal)
+      Airlock_AftAxial_Seal  local=(0.000, 0.000, 0.095) world=(0.000, -0.050, 10.285) active=True | MeshFilter(v=375,t=682) MeshRenderer(mat=Mat_Rubber)
+      Airlock_AftAxial_Spoke_1  local=(-0.076, -0.082, 0.182) world=(-0.076, 0.032, 10.198) active=True | MeshFilter(v=48,t=28) MeshRenderer(mat=Mat_Chrome)
+      Airlock_AftAxial_Spoke_2  local=(0.076, -0.082, 0.182) world=(0.076, 0.032, 10.198) active=True | MeshFilter(v=48,t=28) MeshRenderer(mat=Mat_Chrome)
+      Airlock_AftAxial_Spoke_3  local=(0.076, -0.235, 0.182) world=(0.076, 0.185, 10.198) active=True | MeshFilter(v=48,t=28) MeshRenderer(mat=Mat_Chrome)
+      Airlock_AftAxial_Spoke_4  local=(-0.076, -0.235, 0.182) world=(-0.076, 0.185, 10.198) active=True | MeshFilter(v=48,t=28) MeshRenderer(mat=Mat_Chrome)
+      Airlock_AftAxial_WheelHub  local=(0.000, -0.158, 0.155) world=(0.000, 0.108, 10.225) active=True | MeshFilter(v=47,t=90) MeshRenderer(mat=Mat_Dark_Metal)
+      Airlock_AftAxial_WheelRim  local=(0.000, 0.000, 0.000) world=(0.000, -0.050, 10.380) active=True | MeshFilter(v=108,t=172) MeshRenderer(mat=Mat_Tianhe_Blue)
+    Airlock_PortWentian  local=(1.625, -8.600, 0.020) world=(1.625, 0.020, 8.600) active=True |
+      Airlock_PortWentian_Bolts  local=(0.000, 0.000, 0.000) world=(1.625, 0.020, 8.600) active=True | MeshFilter(v=112,t=108) MeshRenderer(mat=Mat_Chrome)
+      Airlock_PortWentian_Collar  local=(0.000, 0.000, 0.040) world=(1.593, 0.020, 8.600) active=True | MeshFilter(v=279,t=558) MeshRenderer(mat=Mat_Hull_White)
+      Airlock_PortWentian_Door  local=(0.000, 0.000, 0.055) world=(1.581, 0.020, 8.600) active=True | MeshFilter(v=104,t=204) MeshRenderer(mat=Mat_Hull_White)
+      Airlock_PortWentian_Hazard  local=(0.000, 0.000, 0.105) world=(1.540, 0.020, 8.600) active=True | MeshFilter(v=367,t=682) MeshRenderer(mat=Mat_Hazard_Amber)
+      Airlock_PortWentian_InnerBezel  local=(0.000, 0.000, 0.105) world=(1.540, 0.020, 8.600) active=True | MeshFilter(v=248,t=496) MeshRenderer(mat=Mat_Service_Panel)
+      Airlock_PortWentian_LockLugs  local=(0.000, 0.000, 0.000) world=(1.625, 0.020, 8.600) active=True | MeshFilter(v=144,t=72) MeshRenderer(mat=Mat_Titanium)
+      Airlock_PortWentian_PortholeGlass  local=(0.000, 0.197, 0.112) world=(1.535, 0.179, 8.600) active=True | MeshFilter(v=96,t=92) MeshRenderer(mat=Mat_Window_Glass)
+      Airlock_PortWentian_PortholeRing  local=(0.000, 0.197, 0.115) world=(1.532, 0.179, 8.600) active=True | MeshFilter(v=194,t=372) MeshRenderer(mat=Mat_Dark_Metal)
+      Airlock_PortWentian_Seal  local=(0.000, 0.000, 0.095) world=(1.548, 0.020, 8.600) active=True | MeshFilter(v=357,t=682) MeshRenderer(mat=Mat_Rubber)
+      Airlock_PortWentian_Spoke_1  local=(-0.062, -0.066, 0.182) world=(1.478, -0.033, 8.550) active=True | MeshFilter(v=48,t=28) MeshRenderer(mat=Mat_Chrome)
+      Airlock_PortWentian_Spoke_2  local=(0.062, -0.066, 0.182) world=(1.478, -0.033, 8.650) active=True | MeshFilter(v=48,t=28) MeshRenderer(mat=Mat_Chrome)
+      Airlock_PortWentian_Spoke_3  local=(0.062, -0.189, 0.182) world=(1.478, -0.132, 8.650) active=True | MeshFilter(v=48,t=28) MeshRenderer(mat=Mat_Chrome)
+      Airlock_PortWentian_Spoke_4  local=(-0.062, -0.189, 0.182) world=(1.478, -0.132, 8.550) active=True | MeshFilter(v=48,t=28) MeshRenderer(mat=Mat_Chrome)
+      Airlock_PortWentian_WheelHub  local=(0.000, -0.128, 0.155) world=(1.500, -0.083, 8.600) active=True | MeshFilter(v=47,t=90) MeshRenderer(mat=Mat_Dark_Metal)
+      Airlock_PortWentian_WheelRim  local=(0.000, 0.000, 0.000) world=(1.625, 0.020, 8.600) active=True | MeshFilter(v=106,t=172) MeshRenderer(mat=Mat_Tianhe_Blue)
+    Airlock_StarboardMengtian  local=(-1.625, -8.600, 0.020) world=(-1.625, 0.020, 8.600) active=True |
+      Airlock_StarboardMengtian_Bolts  local=(0.000, 0.000, 0.000) world=(-1.625, 0.020, 8.600) active=True | MeshFilter(v=112,t=108) MeshRenderer(mat=Mat_Chrome)
+      Airlock_StarboardMengtian_Collar  local=(0.000, 0.000, 0.040) world=(-1.593, 0.020, 8.600) active=True | MeshFilter(v=279,t=558) MeshRenderer(mat=Mat_Hull_White)
+      Airlock_StarboardMengtian_Door  local=(0.000, 0.000, 0.055) world=(-1.581, 0.020, 8.600) active=True | MeshFilter(v=104,t=204) MeshRenderer(mat=Mat_Hull_White)
+      Airlock_StarboardMengtian_Hazard  local=(0.000, 0.000, 0.105) world=(-1.540, 0.020, 8.600) active=True | MeshFilter(v=367,t=682) MeshRenderer(mat=Mat_Hazard_Amber)
+      Airlock_StarboardMengtian_InnerBezel  local=(0.000, 0.000, 0.105) world=(-1.540, 0.020, 8.600) active=True | MeshFilter(v=248,t=496) MeshRenderer(mat=Mat_Service_Panel)
+      Airlock_StarboardMengtian_LockLugs  local=(0.000, 0.000, 0.000) world=(-1.625, 0.020, 8.600) active=True | MeshFilter(v=144,t=72) MeshRenderer(mat=Mat_Titanium)
+      Airlock_StarboardMengtian_PortholeGlass  local=(0.000, 0.197, 0.112) world=(-1.535, 0.179, 8.600) active=True | MeshFilter(v=96,t=92) MeshRenderer(mat=Mat_Window_Glass)
+      Airlock_StarboardMengtian_PortholeRing  local=(0.000, 0.197, 0.115) world=(-1.532, 0.179, 8.600) active=True | MeshFilter(v=194,t=372) MeshRenderer(mat=Mat_Dark_Metal)
+      Airlock_StarboardMengtian_Seal  local=(0.000, 0.000, 0.095) world=(-1.548, 0.020, 8.600) active=True | MeshFilter(v=357,t=682) MeshRenderer(mat=Mat_Rubber)
+      Airlock_StarboardMengtian_Spoke_1  local=(-0.062, -0.066, 0.182) world=(-1.478, -0.033, 8.650) active=True | MeshFilter(v=48,t=28) MeshRenderer(mat=Mat_Chrome)
+      Airlock_StarboardMengtian_Spoke_2  local=(0.062, -0.066, 0.182) world=(-1.478, -0.033, 8.550) active=True | MeshFilter(v=48,t=28) MeshRenderer(mat=Mat_Chrome)
+      Airlock_StarboardMengtian_Spoke_3  local=(0.062, -0.189, 0.182) world=(-1.478, -0.132, 8.550) active=True | MeshFilter(v=48,t=28) MeshRenderer(mat=Mat_Chrome)
+      Airlock_StarboardMengtian_Spoke_4  local=(-0.062, -0.189, 0.182) world=(-1.478, -0.132, 8.650) active=True | MeshFilter(v=48,t=28) MeshRenderer(mat=Mat_Chrome)
+      Airlock_StarboardMengtian_WheelHub  local=(0.000, -0.128, 0.155) world=(-1.500, -0.083, 8.600) active=True | MeshFilter(v=47,t=90) MeshRenderer(mat=Mat_Dark_Metal)
+      Airlock_StarboardMengtian_WheelRim  local=(0.000, 0.000, 0.000) world=(-1.625, 0.020, 8.600) active=True | MeshFilter(v=106,t=172) MeshRenderer(mat=Mat_Tianhe_Blue)
+    Airlock_ZenithEVA  local=(0.000, -8.600, 1.720) world=(0.000, 1.720, 8.600) active=True |
+      Airlock_ZenithEVA_Bolts  local=(0.000, 0.000, 0.000) world=(0.000, 1.720, 8.600) active=True | MeshFilter(v=108,t=108) MeshRenderer(mat=Mat_Chrome)
+      Airlock_ZenithEVA_Collar  local=(0.000, 0.000, 0.040) world=(0.000, 1.680, 8.600) active=True | MeshFilter(v=279,t=558) MeshRenderer(mat=Mat_Hull_White)
+      Airlock_ZenithEVA_Hazard  local=(0.000, 0.000, 0.105) world=(0.000, 1.615, 8.600) active=True | MeshFilter(v=353,t=682) MeshRenderer(mat=Mat_Hazard_Amber)
+      Airlock_ZenithEVA_Hinge  local=(0.480, 0.000, 0.050) world=(0.480, 1.670, 8.600) active=True |
+        Airlock_ZenithEVA_Door  local=(-0.480, 0.000, -0.005) world=(0.000, 1.665, 8.600) active=True | MeshFilter(v=104,t=204) MeshRenderer(mat=Mat_Hull_White)
+        Airlock_ZenithEVA_InnerBezel  local=(-0.480, 0.000, -0.055) world=(0.000, 1.615, 8.600) active=True | MeshFilter(v=248,t=496) MeshRenderer(mat=Mat_Service_Panel)
+        Airlock_ZenithEVA_LockLugs  local=(-0.480, 0.000, 0.050) world=(0.000, 1.720, 8.600) active=True | MeshFilter(v=144,t=72) MeshRenderer(mat=Mat_Titanium)
+        Airlock_ZenithEVA_Spoke_1  local=(-0.533, -0.053, -0.132) world=(-0.053, 1.538, 8.653) active=True | MeshFilter(v=48,t=28) MeshRenderer(mat=Mat_Chrome)
+        Airlock_ZenithEVA_Spoke_2  local=(-0.427, -0.053, -0.132) world=(0.053, 1.538, 8.653) active=True | MeshFilter(v=48,t=28) MeshRenderer(mat=Mat_Chrome)
+        Airlock_ZenithEVA_Spoke_3  local=(-0.427, 0.053, -0.132) world=(0.053, 1.538, 8.547) active=True | MeshFilter(v=48,t=28) MeshRenderer(mat=Mat_Chrome)
+        Airlock_ZenithEVA_Spoke_4  local=(-0.533, 0.053, -0.132) world=(-0.053, 1.538, 8.547) active=True | MeshFilter(v=48,t=28) MeshRenderer(mat=Mat_Chrome)
+        Airlock_ZenithEVA_WheelHub  local=(-0.480, 0.000, -0.105) world=(0.000, 1.565, 8.600) active=True | MeshFilter(v=47,t=90) MeshRenderer(mat=Mat_Dark_Metal)
+        Airlock_ZenithEVA_WheelRim  local=(-0.480, 0.000, 0.050) world=(0.000, 1.720, 8.600) active=True | MeshFilter(v=109,t=172) MeshRenderer(mat=Mat_Tianhe_Blue)
+      Airlock_ZenithEVA_Seal  local=(0.000, 0.000, 0.095) world=(0.000, 1.625, 8.600) active=True | MeshFilter(v=365,t=682) MeshRenderer(mat=Mat_Rubber)
+    BulkheadBack_Label  local=(0.000, -10.305, 1.160) world=(0.000, 1.160, 10.305) active=True | MeshFilter(v=1145,t=1040) MeshRenderer(mat=Mat_Dark_Metal)
+    Node_AftHeader  local=(0.000, -10.360, 1.150) world=(0.000, 1.150, 10.360) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+    Node_AftLED  local=(0.000, -10.305, 1.010) world=(0.000, 1.010, 10.305) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_Green)
+    Node_CeilingRail_L  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue) BoxCollider XRSimpleInteractable StationInteriorHandrail
+    Node_CeilingRail_L_MountA  local=(0.580, -9.600, 1.652) world=(0.580, 1.652, 9.600) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Node_CeilingRail_L_MountB  local=(0.580, -7.550, 1.652) world=(0.580, 1.652, 7.550) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Node_CeilingRail_R  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue) BoxCollider XRSimpleInteractable StationInteriorHandrail
+    Node_CeilingRail_R_MountA  local=(-0.580, -9.600, 1.652) world=(-0.580, 1.652, 9.600) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Node_CeilingRail_R_MountB  local=(-0.580, -7.550, 1.652) world=(-0.580, 1.652, 7.550) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Node_EVALabel  local=(0.000, -7.850, 1.660) world=(0.000, 1.660, 7.850) active=True | MeshFilter(v=295,t=224) MeshRenderer(mat=Mat_Hazard_Amber)
+    Node_HandrailAft_L  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue) BoxCollider XRSimpleInteractable StationInteriorHandrail
+    Node_HandrailAft_L_MountA  local=(1.020, -10.342, -0.450) world=(1.020, -0.450, 10.342) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Node_HandrailAft_L_MountB  local=(1.020, -10.342, 0.450) world=(1.020, 0.450, 10.342) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Node_HandrailAft_R  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue) BoxCollider XRSimpleInteractable StationInteriorHandrail
+    Node_HandrailAft_R_MountA  local=(-1.020, -10.342, -0.450) world=(-1.020, -0.450, 10.342) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Node_HandrailAft_R_MountB  local=(-1.020, -10.342, 0.450) world=(-1.020, 0.450, 10.342) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Node_HandrailFwd_L  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue) BoxCollider XRSimpleInteractable StationInteriorHandrail
+    Node_HandrailFwd_L_MountA  local=(1.180, -6.968, -0.500) world=(1.180, -0.500, 6.968) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Node_HandrailFwd_L_MountB  local=(1.180, -6.968, 0.400) world=(1.180, 0.400, 6.968) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Node_HandrailFwd_R  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue) BoxCollider XRSimpleInteractable StationInteriorHandrail
+    Node_HandrailFwd_R_MountA  local=(-1.180, -6.968, -0.500) world=(-1.180, -0.500, 6.968) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Node_HandrailFwd_R_MountB  local=(-1.180, -6.968, 0.400) world=(-1.180, 0.400, 6.968) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Node_LightStrip_L  local=(0.540, -9.750, 1.680) world=(0.540, 1.680, 9.750) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_White)
+    Node_LightStrip_R  local=(-0.540, -9.750, 1.680) world=(-0.540, 1.680, 9.750) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_White)
+    Node_LightStripF_L  local=(0.540, -7.450, 1.680) world=(0.540, 1.680, 7.450) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_White)
+    Node_LightStripF_R  local=(-0.540, -7.450, 1.680) world=(-0.540, 1.680, 7.450) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_White)
+    Node_MengtianLabel  local=(-1.580, -8.600, 0.780) world=(-1.580, 0.780, 8.600) active=True | MeshFilter(v=471,t=366) MeshRenderer(mat=Mat_Dark_Metal)
+    Node_MengtianLED  local=(-1.600, -8.600, 0.680) world=(-1.600, 0.680, 8.600) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_Cyan)
+    Node_O2Tank_L  local=(1.480, -9.850, -0.500) world=(1.480, -0.500, 9.850) active=True | MeshFilter(v=52,t=100) MeshRenderer(mat=Mat_Hazard_Amber)
+    Node_O2Tank_R  local=(-1.480, -9.850, -0.500) world=(-1.480, -0.500, 9.850) active=True | MeshFilter(v=52,t=100) MeshRenderer(mat=Mat_Tianhe_Blue)
+    Node_Screen_L  local=(1.570, -9.550, 0.220) world=(1.570, 0.220, 9.550) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Screen_Main)
+    Node_Screen_R  local=(-1.570, -9.550, 0.220) world=(-1.570, 0.220, 9.550) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Screen_Main)
+    Node_SidePanel_L  local=(1.620, -9.550, -0.050) world=(1.620, -0.050, 9.550) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+    Node_SidePanel_R  local=(-1.620, -9.550, -0.050) world=(-1.620, -0.050, 9.550) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+    Node_WentianLabel  local=(1.580, -8.600, 0.780) world=(1.580, 0.780, 8.600) active=True | MeshFilter(v=405,t=308) MeshRenderer(mat=Mat_Dark_Metal)
+    Node_WentianLED  local=(1.600, -8.600, 0.680) world=(1.600, 0.680, 8.600) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_Cyan)
+    PortalLabel_ToHab  local=(0.000, -6.950, 1.180) world=(0.000, 1.180, 6.950) active=True | MeshFilter(v=1569,t=1435) MeshRenderer(mat=Mat_Hull_White)
+  Station_BioLab  local=(0.000, 6.700, -1.550) world=(0.000, -1.550, -6.700) active=True | RepairStation
+    BioLab_ConsoleDesk  local=(0.000, 0.000, 0.890) world=(0.000, -0.660, -6.700) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Hull_White)
+    BioLab_DeskTopMat  local=(0.000, -0.020, 0.955) world=(0.000, -0.595, -6.680) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    BioLab_FrontGrabRail  local=(0.000, 0.000, 0.000) world=(0.000, -1.550, -6.700) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue) BoxCollider XRSimpleInteractable StationInteriorHandrail
+    BioLab_FrontGrabRail_MountA  local=(0.520, -0.358, 0.825) world=(0.520, -0.725, -6.342) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    BioLab_FrontGrabRail_MountB  local=(-0.520, -0.358, 0.825) world=(-0.520, -0.725, -6.342) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    BioLab_GrowHood  local=(0.450, 0.000, 1.460) world=(0.450, -0.090, -6.700) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    BioLab_GrowLED_Bar  local=(0.450, 0.000, 1.425) world=(0.450, -0.125, -6.700) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_GrowLED)
+    BioLab_Incubator_Glass  local=(0.450, 0.220, 1.210) world=(0.450, -0.340, -6.920) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glass_Tube)
+    BioLab_IncubatorGlassSide_L  local=(0.700, 0.000, 1.210) world=(0.700, -0.340, -6.700) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glass_Tube)
+    BioLab_IncubatorGlassSide_R  local=(0.200, 0.000, 1.210) world=(0.200, -0.340, -6.700) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glass_Tube)
+    BioLab_IncubatorPost_L_B  local=(0.700, 0.220, 1.210) world=(0.700, -0.340, -6.920) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    BioLab_IncubatorPost_L_F  local=(0.700, -0.220, 1.210) world=(0.700, -0.340, -6.480) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    BioLab_IncubatorPost_R_B  local=(0.200, 0.220, 1.210) world=(0.200, -0.340, -6.920) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    BioLab_IncubatorPost_R_F  local=(0.200, -0.220, 1.210) world=(0.200, -0.340, -6.480) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    BioLab_InstrumentPanel  local=(-0.360, 0.040, 1.040) world=(-0.360, -0.510, -6.740) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    BioLab_Keypad  local=(0.000, 0.000, 0.000) world=(0.000, -1.550, -6.700) active=True | MeshFilter(v=240,t=120) MeshRenderer(mat=Mat_Titanium)
+    BioLab_Label  local=(0.000, -0.355, 0.905) world=(0.000, -0.645, -6.345) active=True | MeshFilter(v=890,t=842) MeshRenderer(mat=Mat_Dark_Metal)
+    BioLab_Launch_Button  local=(-0.560, -0.033, 1.148) world=(-0.560, -0.402, -6.667) active=True | MeshFilter(v=192,t=284) MeshRenderer(mat=Mat_Btn_Red) BoxCollider XRSimpleInteractable
+    BioLab_Launch_Button_Collar  local=(-0.560, -0.024, 1.117) world=(-0.560, -0.433, -6.676) active=True | MeshFilter(v=65,t=126) MeshRenderer(mat=Mat_Dark_Metal)
+    BioLab_Launch_Button_HazardRing  local=(-0.560, -0.030, 1.140) world=(-0.560, -0.410, -6.670) active=True | MeshFilter(v=240,t=464) MeshRenderer(mat=Mat_Hazard_Amber)
+    BioLab_Pedestal_L  local=(0.760, 0.060, 0.440) world=(0.760, -1.110, -6.760) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    BioLab_Pedestal_R  local=(-0.760, 0.060, 0.440) world=(-0.760, -1.110, -6.760) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    BioLab_PedestalTrim_L  local=(0.760, -0.215, 0.460) world=(0.760, -1.090, -6.485) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+    BioLab_PedestalTrim_R  local=(-0.760, -0.215, 0.460) world=(-0.760, -1.090, -6.485) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+    BioLab_Socket_Attach  local=(0.450, 0.000, 1.070) world=(0.450, -0.480, -6.700) active=True |
+    BioLab_Socket_Frame  local=(0.450, 0.000, 0.960) world=(0.450, -0.590, -6.700) active=True |
+      BioLab_Socket_Base  local=(0.000, 0.000, 0.022) world=(0.450, -0.568, -6.700) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+      BioLab_Socket_Guide_A  local=(0.175, 0.000, 0.065) world=(0.625, -0.525, -6.700) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+      BioLab_Socket_Guide_B  local=(-0.175, 0.000, 0.065) world=(0.275, -0.525, -6.700) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+      BioLab_Socket_Status_A  local=(0.000, -0.155, 0.018) world=(0.450, -0.572, -6.545) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_Green)
+      BioLab_Socket_Status_B  local=(0.000, 0.155, 0.018) world=(0.450, -0.572, -6.855) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_Green)
+    BioLab_TelemetryScreen  local=(-0.180, 0.067, 1.129) world=(-0.180, -0.421, -6.767) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Screen_Bio)
+    BioLab_UnderChassis  local=(0.000, 0.160, 0.440) world=(0.000, -1.110, -6.860) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+    BioLab_UnderGlow  local=(0.000, -0.180, 0.820) world=(0.000, -0.730, -6.520) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_Green)
+    BioLab_Vial_1  local=(-0.810, 0.070, 1.055) world=(-0.810, -0.495, -6.770) active=True | MeshFilter(v=48,t=44) MeshRenderer(mat=Mat_Glass_Tube)
+    BioLab_Vial_2  local=(-0.810, 0.125, 1.055) world=(-0.810, -0.495, -6.825) active=True | MeshFilter(v=48,t=44) MeshRenderer(mat=Mat_Glass_Tube)
+    BioLab_Vial_3  local=(-0.810, 0.180, 1.055) world=(-0.810, -0.495, -6.880) active=True | MeshFilter(v=48,t=44) MeshRenderer(mat=Mat_Glass_Tube)
+    BioLab_Vial_4  local=(-0.810, 0.235, 1.055) world=(-0.810, -0.495, -6.935) active=True | MeshFilter(v=48,t=44) MeshRenderer(mat=Mat_Glass_Tube)
+    BioLab_VialCap_1  local=(-0.810, 0.070, 1.115) world=(-0.810, -0.435, -6.770) active=True | MeshFilter(v=48,t=44) MeshRenderer(mat=Mat_Glow_Green)
+    BioLab_VialCap_2  local=(-0.810, 0.125, 1.115) world=(-0.810, -0.435, -6.825) active=True | MeshFilter(v=48,t=44) MeshRenderer(mat=Mat_Tianhe_Blue)
+    BioLab_VialCap_3  local=(-0.810, 0.180, 1.115) world=(-0.810, -0.435, -6.880) active=True | MeshFilter(v=48,t=44) MeshRenderer(mat=Mat_Glow_Green)
+    BioLab_VialCap_4  local=(-0.810, 0.235, 1.115) world=(-0.810, -0.435, -6.935) active=True | MeshFilter(v=48,t=44) MeshRenderer(mat=Mat_Tianhe_Blue)
+    BioLab_VialRackBase  local=(-0.810, 0.160, 0.985) world=(-0.810, -0.565, -6.860) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+    Socket_BioLab  local=(0.450, 0.000, 1.070) world=(0.450, -0.480, -6.700) active=True | SphereCollider XRSocketInteractor
+  Station_LifeSupport  local=(-1.780, 2.350, -1.550) world=(-1.780, -1.550, -2.350) active=True | RepairStation
+    LifeSupport_Cabinet  local=(-0.200, 0.000, 1.500) world=(-1.980, -0.050, -2.350) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    LifeSupport_Cabinet_BayFloorTrim  local=(0.160, -0.250, 0.865) world=(-1.620, -0.685, -2.100) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+    LifeSupport_Cabinet_BayRoofTrim  local=(0.160, -0.250, 1.435) world=(-1.620, -0.115, -2.100) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+    LifeSupport_Cabinet_CoolingLouvers  local=(0.000, 0.000, 0.000) world=(-1.780, -1.550, -2.350) active=True | MeshFilter(v=336,t=168) MeshRenderer(mat=Mat_Dark_Metal)
+    LifeSupport_Cabinet_Drawer_A  local=(0.335, -0.380, 0.460) world=(-1.445, -1.090, -1.970) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+    LifeSupport_Cabinet_Drawer_B  local=(0.335, 0.380, 0.460) world=(-1.445, -1.090, -2.730) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+    LifeSupport_Cabinet_DrawerHandle_A  local=(0.000, 0.000, 0.000) world=(-1.780, -1.550, -2.350) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Titanium)
+    LifeSupport_Cabinet_DrawerHandle_A_MountA  local=(0.360, -0.540, 0.620) world=(-1.420, -0.930, -1.810) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Dark_Metal)
+    LifeSupport_Cabinet_DrawerHandle_A_MountB  local=(0.360, -0.220, 0.620) world=(-1.420, -0.930, -2.130) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Dark_Metal)
+    LifeSupport_Cabinet_DrawerHandle_B  local=(0.000, 0.000, 0.000) world=(-1.780, -1.550, -2.350) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Titanium)
+    LifeSupport_Cabinet_DrawerHandle_B_MountA  local=(0.360, 0.220, 0.620) world=(-1.420, -0.930, -2.570) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Dark_Metal)
+    LifeSupport_Cabinet_DrawerHandle_B_MountB  local=(0.360, 0.540, 0.620) world=(-1.420, -0.930, -2.890) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Dark_Metal)
+    LifeSupport_Cabinet_FrameRail_Back  local=(0.180, -0.820, 1.100) world=(-1.600, -0.450, -1.530) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+    LifeSupport_Cabinet_FrameRail_Front  local=(0.180, 0.820, 1.100) world=(-1.600, -0.450, -3.170) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+    LifeSupport_Cabinet_LowerPlinth  local=(0.000, 0.000, 0.000) world=(-1.780, -1.550, -2.350) active=True | MeshFilter(v=209,t=134) MeshRenderer(mat=Mat_Dark_Metal)
+    LifeSupport_Cabinet_PanelLower  local=(0.220, 0.000, 0.440) world=(-1.560, -1.110, -2.350) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Hull_White)
+    LifeSupport_Cabinet_PanelUpper  local=(0.140, 0.000, 1.800) world=(-1.640, 0.250, -2.350) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Hull_White)
+    LifeSupport_Cabinet_RecessLeft  local=(0.140, -0.660, 1.150) world=(-1.640, -0.400, -1.690) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+    LifeSupport_Cabinet_RecessRight  local=(0.140, 0.410, 1.150) world=(-1.640, -0.400, -2.760) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+    LifeSupport_Cabinet_ScreenBezel  local=(0.335, 0.160, 1.720) world=(-1.445, 0.170, -2.510) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    LifeSupport_Cabinet_ScreenGlass  local=(0.358, 0.160, 1.720) world=(-1.422, 0.170, -2.510) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Screen_Life)
+    LifeSupport_Cabinet_Status  local=(0.335, 0.000, 2.040) world=(-1.445, 0.490, -2.350) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_Cyan)
+    LifeSupport_Cabinet_Switches  local=(0.000, 0.000, 0.000) world=(-1.780, -1.550, -2.350) active=True | MeshFilter(v=144,t=72) MeshRenderer(mat=Mat_Chrome)
+    LifeSupport_Cabinet_SwitchPlate  local=(0.335, -0.460, 1.620) world=(-1.445, 0.070, -1.890) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    LifeSupport_Cabinet_TopHandrail  local=(0.000, 0.000, 0.000) world=(-1.780, -1.550, -2.350) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue)
+    LifeSupport_Cabinet_TopHandrail_MountA  local=(0.338, -0.680, 1.940) world=(-1.442, 0.390, -1.670) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    LifeSupport_Cabinet_TopHandrail_MountB  local=(0.338, -0.180, 1.940) world=(-1.442, 0.390, -2.170) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    LifeSupport_Cabinet_Umbilical_1  local=(0.000, 0.000, 0.000) world=(-1.780, -1.550, -2.350) active=True | MeshFilter(v=43,t=44) MeshRenderer(mat=Mat_Pipe_Blue)
+    LifeSupport_Cabinet_Umbilical_2  local=(0.000, 0.000, 0.000) world=(-1.780, -1.550, -2.350) active=True | MeshFilter(v=43,t=44) MeshRenderer(mat=Mat_Rubber)
+    LifeSupport_Cabinet_Umbilical_3  local=(0.000, 0.000, 0.000) world=(-1.780, -1.550, -2.350) active=True | MeshFilter(v=43,t=44) MeshRenderer(mat=Mat_Pipe_Blue)
+    LifeSupport_Label  local=(0.338, -0.500, 1.820) world=(-1.442, 0.270, -1.850) active=True | MeshFilter(v=1010,t=954) MeshRenderer(mat=Mat_Dark_Metal)
+    LifeSupport_O2_CoreRod  local=(0.400, 0.560, 1.150) world=(-1.380, -0.400, -2.910) active=True | MeshFilter(v=64,t=60) MeshRenderer(mat=Mat_Chrome)
+    LifeSupport_O2_Diffuser  local=(0.400, 0.560, 0.780) world=(-1.380, -0.770, -2.910) active=True | MeshFilter(v=381,t=570) MeshRenderer(mat=Mat_Glow_Cyan)
+    LifeSupport_O2_Tube  local=(0.400, 0.560, 1.150) world=(-1.380, -0.400, -2.910) active=True | MeshFilter(v=112,t=108) MeshRenderer(mat=Mat_Glass_Tube)
+    LifeSupport_PipeBot  local=(0.000, 0.000, 0.000) world=(-1.780, -1.550, -2.350) active=True | MeshFilter(v=43,t=44) MeshRenderer(mat=Mat_Pipe_Blue)
+    LifeSupport_PipeTop  local=(0.000, 0.000, 0.000) world=(-1.780, -1.550, -2.350) active=True | MeshFilter(v=43,t=44) MeshRenderer(mat=Mat_Pipe_Blue)
+    LifeSupport_PressureFace  local=(0.362, 0.160, 1.240) world=(-1.418, -0.310, -2.510) active=True | MeshFilter(v=80,t=76) MeshRenderer(mat=Mat_Screen_Life)
+    LifeSupport_PressureGauge  local=(0.345, 0.160, 1.240) world=(-1.435, -0.310, -2.510) active=True | MeshFilter(v=160,t=236) MeshRenderer(mat=Mat_Dark_Metal)
+    LifeSupport_Restart_Button  local=(0.365, 0.160, 0.980) world=(-1.415, -0.570, -2.510) active=True | MeshFilter(v=192,t=284) MeshRenderer(mat=Mat_Btn_Red) BoxCollider XRSimpleInteractable
+    LifeSupport_Restart_Button_Collar  local=(0.333, 0.160, 0.980) world=(-1.447, -0.570, -2.510) active=True | MeshFilter(v=65,t=126) MeshRenderer(mat=Mat_Dark_Metal)
+    LifeSupport_Restart_Button_HazardRing  local=(0.357, 0.160, 0.980) world=(-1.423, -0.570, -2.510) active=True | MeshFilter(v=240,t=464) MeshRenderer(mat=Mat_Hazard_Amber)
+    LifeSupport_Socket_Attach  local=(0.380, -0.250, 1.150) world=(-1.400, -0.400, -2.100) active=True |
+    LifeSupport_Socket_Cavity  local=(0.160, -0.250, 1.150) world=(-1.620, -0.400, -2.100) active=True | MeshFilter(v=96,t=92) MeshRenderer(mat=Mat_Dark_Metal)
+    LifeSupport_Socket_Frame  local=(0.340, -0.250, 1.150) world=(-1.440, -0.400, -2.100) active=True | MeshFilter(v=510,t=758) MeshRenderer(mat=Mat_Titanium)
+    LifeSupport_Socket_GlowRing  local=(0.372, -0.250, 1.150) world=(-1.408, -0.400, -2.100) active=True | MeshFilter(v=324,t=620) MeshRenderer(mat=Mat_Glow_Cyan)
+    LifeSupport_SocketLug_1  local=(0.365, -0.140, 1.260) world=(-1.415, -0.290, -2.210) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Chrome)
+    LifeSupport_SocketLug_2  local=(0.365, -0.360, 1.260) world=(-1.415, -0.290, -1.990) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Chrome)
+    LifeSupport_SocketLug_3  local=(0.365, -0.360, 1.040) world=(-1.415, -0.510, -1.990) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Chrome)
+    LifeSupport_SocketLug_4  local=(0.365, -0.140, 1.040) world=(-1.415, -0.510, -2.210) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Chrome)
+    LifeSupport_TieRod_1  local=(0.321, 0.639, 1.150) world=(-1.459, -0.400, -2.989) active=True | MeshFilter(v=48,t=28) MeshRenderer(mat=Mat_Chrome)
+    LifeSupport_TieRod_2  local=(0.479, 0.639, 1.150) world=(-1.301, -0.400, -2.989) active=True | MeshFilter(v=48,t=28) MeshRenderer(mat=Mat_Chrome)
+    LifeSupport_TieRod_3  local=(0.479, 0.481, 1.150) world=(-1.301, -0.400, -2.831) active=True | MeshFilter(v=48,t=28) MeshRenderer(mat=Mat_Chrome)
+    LifeSupport_TieRod_4  local=(0.321, 0.481, 1.150) world=(-1.459, -0.400, -2.831) active=True | MeshFilter(v=48,t=28) MeshRenderer(mat=Mat_Chrome)
+    LifeSupport_Tube_Base  local=(0.400, 0.560, 0.700) world=(-1.380, -0.850, -2.910) active=True | MeshFilter(v=224,t=332) MeshRenderer(mat=Mat_Titanium)
+    LifeSupport_Tube_Cap  local=(0.400, 0.560, 1.600) world=(-1.380, 0.050, -2.910) active=True | MeshFilter(v=224,t=332) MeshRenderer(mat=Mat_Titanium)
+    LifeSupport_TubeRing_Base  local=(0.400, 0.560, 0.700) world=(-1.380, -0.850, -2.910) active=True | MeshFilter(v=300,t=542) MeshRenderer(mat=Mat_Dark_Metal)
+    LifeSupport_TubeRing_Cap  local=(0.400, 0.560, 1.600) world=(-1.380, 0.050, -2.910) active=True | MeshFilter(v=300,t=542) MeshRenderer(mat=Mat_Dark_Metal)
+    Socket_LifeSupport  local=(0.380, -0.250, 1.150) world=(-1.400, -0.400, -2.100) active=True | SphereCollider XRSocketInteractor
+  Station_Power  local=(1.780, -0.350, -1.550) world=(1.780, -1.550, 0.350) active=True | RepairStation
+    Power_Cabinet  local=(0.200, 0.000, 1.500) world=(1.980, -0.050, 0.350) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Power_Cabinet_BayFloorTrim  local=(-0.160, -0.250, 0.865) world=(1.620, -0.685, 0.600) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+    Power_Cabinet_BayRoofTrim  local=(-0.160, -0.250, 1.435) world=(1.620, -0.115, 0.600) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+    Power_Cabinet_CoolingLouvers  local=(0.000, 0.000, 0.000) world=(1.780, -1.550, 0.350) active=True | MeshFilter(v=336,t=168) MeshRenderer(mat=Mat_Dark_Metal)
+    Power_Cabinet_Drawer_A  local=(-0.335, -0.380, 0.460) world=(1.445, -1.090, 0.730) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+    Power_Cabinet_Drawer_B  local=(-0.335, 0.380, 0.460) world=(1.445, -1.090, -0.030) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+    Power_Cabinet_DrawerHandle_A  local=(0.000, 0.000, 0.000) world=(1.780, -1.550, 0.350) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Titanium)
+    Power_Cabinet_DrawerHandle_A_MountA  local=(-0.360, -0.540, 0.620) world=(1.420, -0.930, 0.890) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Dark_Metal)
+    Power_Cabinet_DrawerHandle_A_MountB  local=(-0.360, -0.220, 0.620) world=(1.420, -0.930, 0.570) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Dark_Metal)
+    Power_Cabinet_DrawerHandle_B  local=(0.000, 0.000, 0.000) world=(1.780, -1.550, 0.350) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Titanium)
+    Power_Cabinet_DrawerHandle_B_MountA  local=(-0.360, 0.220, 0.620) world=(1.420, -0.930, 0.130) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Dark_Metal)
+    Power_Cabinet_DrawerHandle_B_MountB  local=(-0.360, 0.540, 0.620) world=(1.420, -0.930, -0.190) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Dark_Metal)
+    Power_Cabinet_FrameRail_Back  local=(-0.180, -0.820, 1.100) world=(1.600, -0.450, 1.170) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+    Power_Cabinet_FrameRail_Front  local=(-0.180, 0.820, 1.100) world=(1.600, -0.450, -0.470) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+    Power_Cabinet_LowerPlinth  local=(0.000, 0.000, 0.000) world=(1.780, -1.550, 0.350) active=True | MeshFilter(v=209,t=134) MeshRenderer(mat=Mat_Dark_Metal)
+    Power_Cabinet_PanelLower  local=(-0.220, 0.000, 0.440) world=(1.560, -1.110, 0.350) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Hull_White)
+    Power_Cabinet_PanelUpper  local=(-0.140, 0.000, 1.800) world=(1.640, 0.250, 0.350) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Hull_White)
+    Power_Cabinet_RecessLeft  local=(-0.140, -0.660, 1.150) world=(1.640, -0.400, 1.010) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+    Power_Cabinet_RecessRight  local=(-0.140, 0.410, 1.150) world=(1.640, -0.400, -0.060) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+    Power_Cabinet_ScreenBezel  local=(-0.335, 0.380, 1.720) world=(1.445, 0.170, -0.030) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Power_Cabinet_ScreenGlass  local=(-0.358, 0.380, 1.720) world=(1.422, 0.170, -0.030) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Screen_Power)
+    Power_Cabinet_Status  local=(-0.335, 0.000, 2.040) world=(1.445, 0.490, 0.350) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_Amber)
+    Power_Cabinet_Switches  local=(0.000, 0.000, 0.000) world=(1.780, -1.550, 0.350) active=True | MeshFilter(v=144,t=72) MeshRenderer(mat=Mat_Chrome)
+    Power_Cabinet_SwitchPlate  local=(-0.335, -0.460, 1.620) world=(1.445, 0.070, 0.810) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Power_Cabinet_TopHandrail  local=(0.000, 0.000, 0.000) world=(1.780, -1.550, 0.350) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue)
+    Power_Cabinet_TopHandrail_MountA  local=(-0.338, -0.680, 1.940) world=(1.442, 0.390, 1.030) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Power_Cabinet_TopHandrail_MountB  local=(-0.338, -0.180, 1.940) world=(1.442, 0.390, 0.530) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+    Power_Cabinet_Umbilical_1  local=(0.000, 0.000, 0.000) world=(1.780, -1.550, 0.350) active=True | MeshFilter(v=43,t=44) MeshRenderer(mat=Mat_Pipe_Orange)
+    Power_Cabinet_Umbilical_2  local=(0.000, 0.000, 0.000) world=(1.780, -1.550, 0.350) active=True | MeshFilter(v=43,t=44) MeshRenderer(mat=Mat_Rubber)
+    Power_Cabinet_Umbilical_3  local=(0.000, 0.000, 0.000) world=(1.780, -1.550, 0.350) active=True | MeshFilter(v=43,t=44) MeshRenderer(mat=Mat_Pipe_Orange)
+    Power_GaugeBezel_A  local=(-0.342, 0.500, 1.340) world=(1.438, -0.210, -0.150) active=True | MeshFilter(v=55,t=106) MeshRenderer(mat=Mat_Dark_Metal)
+    Power_GaugeBezel_V  local=(-0.342, 0.260, 1.340) world=(1.438, -0.210, 0.090) active=True | MeshFilter(v=55,t=106) MeshRenderer(mat=Mat_Dark_Metal)
+    Power_GaugeFace_A  local=(-0.358, 0.500, 1.340) world=(1.422, -0.210, -0.150) active=True | MeshFilter(v=80,t=76) MeshRenderer(mat=Mat_Screen_Power)
+    Power_GaugeFace_V  local=(-0.358, 0.260, 1.340) world=(1.422, -0.210, 0.090) active=True | MeshFilter(v=80,t=76) MeshRenderer(mat=Mat_Screen_Power)
+    Power_HV_Harness  local=(0.000, 0.000, 0.000) world=(1.780, -1.550, 0.350) active=True | MeshFilter(v=52,t=60) MeshRenderer(mat=Mat_Pipe_Orange)
+    Power_Label  local=(-0.338, -0.460, 1.820) world=(1.442, 0.270, 0.810) active=True | MeshFilter(v=995,t=935) MeshRenderer(mat=Mat_Dark_Metal)
+    Power_Restart_Button  local=(-0.365, 0.380, 1.120) world=(1.415, -0.430, -0.030) active=True | MeshFilter(v=192,t=284) MeshRenderer(mat=Mat_Btn_Red) BoxCollider XRSimpleInteractable
+    Power_Restart_Button_Collar  local=(-0.333, 0.380, 1.120) world=(1.447, -0.430, -0.030) active=True | MeshFilter(v=65,t=126) MeshRenderer(mat=Mat_Dark_Metal)
+    Power_Restart_Button_HazardRing  local=(-0.357, 0.380, 1.120) world=(1.423, -0.430, -0.030) active=True | MeshFilter(v=240,t=464) MeshRenderer(mat=Mat_Hazard_Amber)
+    Power_Socket_Attach  local=(-0.360, -0.250, 1.150) world=(1.420, -0.400, 0.600) active=True |
+    Power_Socket_Frame  local=(-0.340, -0.250, 1.150) world=(1.440, -0.400, 0.600) active=True |
+      Power_BusContact_Neg  local=(0.310, 0.065, 0.034) world=(1.750, -0.366, 0.535) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Contact_Copper)
+      Power_BusContact_Pos  local=(0.310, -0.065, 0.034) world=(1.750, -0.366, 0.665) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Contact_Copper)
+      Power_Socket_Backplane  local=(0.340, 0.000, 0.000) world=(1.780, -0.400, 0.600) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+      Power_Socket_Guide_A  local=(0.150, -0.195, 0.000) world=(1.590, -0.400, 0.795) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+      Power_Socket_Guide_B  local=(0.150, 0.195, 0.000) world=(1.590, -0.400, 0.405) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+      Power_Socket_Status_A  local=(-0.015, 0.000, -0.185) world=(1.425, -0.585, 0.600) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_Amber)
+      Power_Socket_Status_B  local=(-0.015, 0.000, 0.185) world=(1.425, -0.215, 0.600) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Glow_Amber)
+    Socket_Power  local=(-0.360, -0.250, 1.150) world=(1.420, -0.400, 0.600) active=True | SphereCollider XRSocketInteractor
+  Window_Actuator_L_Bottom  local=(1.540, 7.860, -1.360) world=(1.540, -1.360, -7.860) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+  Window_Actuator_L_Top  local=(1.540, 7.860, 1.860) world=(1.540, 1.860, -7.860) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+  Window_Actuator_R_Bottom  local=(-1.540, 7.860, -1.360) world=(-1.540, -1.360, -7.860) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+  Window_Actuator_R_Top  local=(-1.540, 7.860, 1.860) world=(-1.540, 1.860, -7.860) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+  Window_AmbientRing  local=(0.000, 7.980, 0.250) world=(0.000, 0.250, -7.980) active=True | MeshFilter(v=496,t=932) MeshRenderer(mat=Mat_Glow_Cyan)
+  Window_Cupola_Brackets  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=144,t=72) MeshRenderer(mat=Mat_Titanium)
+  Window_Cupola_OuterRing  local=(0.000, 8.340, 0.250) world=(0.000, 0.250, -8.340) active=True | MeshFilter(v=506,t=932) MeshRenderer(mat=Mat_Dark_Metal)
+  Window_Frame_Bolts  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=229,t=216) MeshRenderer(mat=Mat_Chrome)
+  Window_Frame_InnerTrim  local=(0.000, 8.140, 0.250) world=(0.000, 0.250, -8.140) active=True | MeshFilter(v=498,t=932) MeshRenderer(mat=Mat_Titanium)
+  Window_Frame_Ring  local=(0.000, 8.020, 0.250) world=(0.000, 0.250, -8.020) active=True | MeshFilter(v=544,t=932) MeshRenderer(mat=Mat_Hull_White)
+  Window_Glass_Pane  local=(0.000, 8.220, 0.250) world=(0.000, 0.250, -8.220) active=True | MeshFilter(v=192,t=188) MeshRenderer(mat=Mat_Window_Glass)
+  Window_Handrail_L  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue) BoxCollider XRSimpleInteractable StationInteriorHandrail
+  Window_Handrail_L_MountA  local=(1.720, 7.972, -0.350) world=(1.720, -0.350, -7.972) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+  Window_Handrail_L_MountB  local=(1.720, 7.972, 0.800) world=(1.720, 0.800, -7.972) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+  Window_Handrail_R  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=86,t=116) MeshRenderer(mat=Mat_Tianhe_Blue) BoxCollider XRSimpleInteractable StationInteriorHandrail
+  Window_Handrail_R_MountA  local=(-1.720, 7.972, -0.350) world=(-1.720, -0.350, -7.972) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+  Window_Handrail_R_MountB  local=(-1.720, 7.972, 0.800) world=(-1.720, 0.800, -7.972) active=True | MeshFilter(v=96,t=140) MeshRenderer(mat=Mat_Titanium)
+  Window_HeaderLabel  local=(0.000, 7.740, 1.780) world=(0.000, 1.780, -7.740) active=True | MeshFilter(v=1737,t=1578) MeshRenderer(mat=Mat_Dark_Metal)
+  Window_LeadScrew_L  local=(1.522, 7.890, 0.250) world=(1.522, 0.250, -7.890) active=True | MeshFilter(v=48,t=44) MeshRenderer(mat=Mat_Chrome)
+  Window_LeadScrew_R  local=(-1.522, 7.890, 0.250) world=(-1.522, 0.250, -7.890) active=True | MeshFilter(v=48,t=44) MeshRenderer(mat=Mat_Chrome)
+  Window_PocketTrim_Bottom  local=(0.000, 7.760, -1.280) world=(0.000, -1.280, -7.760) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Liner_Cream)
+  Window_PocketTrim_Top  local=(0.000, 7.760, 1.780) world=(0.000, 1.780, -7.760) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Liner_Cream)
+  Window_Rail_L  local=(1.540, 7.900, 0.250) world=(1.540, 0.250, -7.900) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+  Window_Rail_Pocket_Bottom  local=(0.000, 7.870, -1.280) world=(0.000, -1.280, -7.870) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+  Window_Rail_Pocket_Top  local=(0.000, 7.870, 1.780) world=(0.000, 1.780, -7.870) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+  Window_Rail_R  local=(-1.540, 7.900, 0.250) world=(-1.540, 0.250, -7.900) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+  Window_RailSlot_L  local=(1.510, 7.890, 0.250) world=(1.510, 0.250, -7.890) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+  Window_RailSlot_R  local=(-1.510, 7.890, 0.250) world=(-1.510, 0.250, -7.890) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+  Window_Seal  local=(0.000, 7.930, 0.250) world=(0.000, 0.250, -7.930) active=True | MeshFilter(v=506,t=932) MeshRenderer(mat=Mat_Rubber)
+  Window_Shutter_Bottom  local=(0.000, 8.020, -0.430) world=(0.000, -0.430, -8.020) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Window_Shutter_Bottom_Carriage_L  local=(1.450, -0.030, 0.000) world=(1.450, -0.430, -7.990) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+    Window_Shutter_Bottom_Carriage_R  local=(-1.450, -0.030, 0.000) world=(-1.450, -0.430, -7.990) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+    Window_Shutter_Bottom_CenterSpine  local=(0.000, -0.032, 0.000) world=(0.000, -0.430, -7.988) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+    Window_Shutter_Bottom_HazardStrip  local=(0.000, -0.046, 0.650) world=(0.000, 0.220, -7.974) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Hazard_Amber)
+    Window_Shutter_Bottom_Rib_1  local=(0.000, -0.028, -0.380) world=(0.000, -0.810, -7.992) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+    Window_Shutter_Bottom_Rib_2  local=(0.000, -0.028, 0.000) world=(0.000, -0.430, -7.992) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+    Window_Shutter_Bottom_Rib_3  local=(0.000, -0.028, 0.380) world=(0.000, -0.050, -7.992) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+    Window_Shutter_Bottom_SealLip  local=(0.000, -0.025, 0.650) world=(0.000, 0.220, -7.995) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+  Window_Shutter_Bottom_Closed  local=(0.000, 8.020, -0.430) world=(0.000, -0.430, -8.020) active=True |
+  Window_Shutter_Bottom_Open  local=(0.000, 8.020, -1.280) world=(0.000, -1.280, -8.020) active=True |
+  Window_Shutter_Top  local=(0.000, 8.020, 0.930) world=(0.000, 0.930, -8.020) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Window_Shutter_Top_Carriage_L  local=(1.450, -0.030, 0.000) world=(1.450, 0.930, -7.990) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+    Window_Shutter_Top_Carriage_R  local=(-1.450, -0.030, 0.000) world=(-1.450, 0.930, -7.990) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+    Window_Shutter_Top_CenterSpine  local=(0.000, -0.032, 0.000) world=(0.000, 0.930, -7.988) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+    Window_Shutter_Top_HazardStrip  local=(0.000, -0.046, -0.650) world=(0.000, 0.280, -7.974) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Hazard_Amber)
+    Window_Shutter_Top_Rib_1  local=(0.000, -0.028, -0.380) world=(0.000, 0.550, -7.992) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+    Window_Shutter_Top_Rib_2  local=(0.000, -0.028, 0.000) world=(0.000, 0.930, -7.992) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+    Window_Shutter_Top_Rib_3  local=(0.000, -0.028, 0.380) world=(0.000, 1.310, -7.992) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Service_Panel)
+    Window_Shutter_Top_SealLip  local=(0.000, -0.025, -0.650) world=(0.000, 0.280, -7.995) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+  Window_Shutter_Top_Closed  local=(0.000, 8.020, 0.930) world=(0.000, 0.930, -8.020) active=True |
+  Window_Shutter_Top_Open  local=(0.000, 8.020, 1.780) world=(0.000, 1.780, -8.020) active=True |
+SpaceStation_Exterior  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=False |
+  Exterior_Earth  local=(0.000, -4.350, -23.000) world=(0.000, -4.350, -23.000) active=True | MeshFilter(v=1986,t=3968) MeshRenderer(mat=Mat_Earth_Integrated) EarthRotator
+    Exterior_Earth_Atmosphere  local=(0.000, 0.000, 0.000) world=(0.000, -4.350, -23.000) active=True | MeshFilter(v=1106,t=2208) MeshRenderer(mat=Mat_Earth_Atmosphere_Subtle)
+  Exterior_Spacecraft_Hull  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True |
+    EVA_ExteriorGear_Root  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True |
+      EVA_ExteriorSpawn  local=(0.000, -8.600, 2.850) world=(0.000, 2.850, 8.600) active=True |
+      EVA_ExtInspect_Thermal  local=(-1.599, 1.200, 2.651) world=(-1.599, 2.651, -1.200) active=True | MeshFilter(v=384,t=300) MeshRenderer(mat=Mat_Ext_MLI_Gold,Mat_Tianhe_Blue,Mat_Glow_Green,Mat_Titanium,Mat_Dark_Metal,Mat_Glow_Amber) BoxCollider XRSimpleInteractable
+        EVA_Inspect_Anchor  local=(0.000, 0.000, 0.120) world=(-1.666, 2.751, -1.200) active=True |
+      EVA_Handrail_01  local=(0.000, -7.255, 2.100) world=(0.000, 2.100, 7.255) active=True | MeshFilter(v=312,t=220) MeshRenderer(mat=Mat_EVA_GoldRail,Mat_Titanium,Mat_Dark_Metal) BoxCollider XRSimpleInteractable EVAHandrail
+        EVA_RailGrab_01  local=(0.000, 0.000, 0.095) world=(0.000, 2.195, 7.255) active=True |
+      EVA_Handrail_02  local=(0.000, -6.355, 2.100) world=(0.000, 2.100, 6.355) active=True | MeshFilter(v=312,t=220) MeshRenderer(mat=Mat_EVA_GoldRail,Mat_Titanium,Mat_Dark_Metal) BoxCollider XRSimpleInteractable EVAHandrail
+        EVA_RailGrab_02  local=(0.000, 0.000, 0.095) world=(0.000, 2.195, 6.355) active=True |
+      EVA_Handrail_03  local=(0.000, -5.455, 2.100) world=(0.000, 2.100, 5.455) active=True | MeshFilter(v=312,t=220) MeshRenderer(mat=Mat_EVA_GoldRail,Mat_Titanium,Mat_Dark_Metal) BoxCollider XRSimpleInteractable EVAHandrail
+        EVA_RailGrab_03  local=(0.000, 0.000, 0.095) world=(0.000, 2.195, 5.455) active=True |
+      EVA_Handrail_04  local=(0.000, -4.670, 2.100) world=(0.000, 2.100, 4.670) active=True | MeshFilter(v=312,t=220) MeshRenderer(mat=Mat_EVA_GoldRail,Mat_Titanium,Mat_Dark_Metal) BoxCollider XRSimpleInteractable EVAHandrail
+        EVA_RailGrab_04  local=(0.000, 0.000, 0.095) world=(0.000, 2.195, 4.670) active=True |
+      EVA_Handrail_05  local=(-0.338, -1.860, 2.586) world=(-0.338, 2.586, 1.860) active=True | MeshFilter(v=312,t=220) MeshRenderer(mat=Mat_EVA_GoldRail,Mat_Titanium,Mat_Dark_Metal) BoxCollider XRSimpleInteractable EVAHandrail
+        EVA_RailGrab_05  local=(-0.010, -0.061, 0.072) world=(-0.349, 2.658, 1.921) active=True |
+      EVA_Handrail_06  local=(-0.595, 0.425, 3.078) world=(-0.595, 3.078, -0.425) active=True | MeshFilter(v=312,t=220) MeshRenderer(mat=Mat_EVA_GoldRail,Mat_Titanium,Mat_Dark_Metal) BoxCollider XRSimpleInteractable EVAHandrail
+        EVA_RailGrab_06  local=(-0.020, 0.000, 0.093) world=(-0.614, 3.170, -0.425) active=True |
+      EVA_Handrail_07  local=(-0.595, 3.175, 3.078) world=(-0.595, 3.078, -3.175) active=True | MeshFilter(v=312,t=220) MeshRenderer(mat=Mat_EVA_GoldRail,Mat_Titanium,Mat_Dark_Metal) BoxCollider XRSimpleInteractable EVAHandrail
+        EVA_RailGrab_07  local=(-0.020, 0.000, 0.093) world=(-0.614, 3.170, -3.175) active=True |
+      EVA_Handrail_08  local=(0.000, 6.475, 3.004) world=(0.000, 3.004, -6.475) active=True | MeshFilter(v=312,t=220) MeshRenderer(mat=Mat_EVA_GoldRail,Mat_Titanium,Mat_Dark_Metal) BoxCollider XRSimpleInteractable EVAHandrail
+        EVA_RailGrab_08  local=(0.000, 0.013, 0.094) world=(0.000, 3.098, -6.488) active=True |
+      EVA_Handrail_09  local=(1.225, -4.550, 1.648) world=(1.225, 1.648, 4.550) active=True | MeshFilter(v=312,t=220) MeshRenderer(mat=Mat_EVA_GoldRail,Mat_Titanium,Mat_Dark_Metal) BoxCollider XRSimpleInteractable EVAHandrail
+        EVA_RailGrab_09  local=(0.058, 0.000, 0.074) world=(1.282, 1.721, 4.550) active=True |
+      EVA_Handrail_10  local=(1.813, -4.550, 0.906) world=(1.813, 0.906, 4.550) active=True | MeshFilter(v=312,t=220) MeshRenderer(mat=Mat_EVA_GoldRail,Mat_Titanium,Mat_Dark_Metal) BoxCollider XRSimpleInteractable EVAHandrail
+        EVA_RailGrab_10  local=(0.085, 0.000, 0.039) world=(1.898, 0.945, 4.550) active=True |
+      EVA_Handrail_11  local=(-1.225, -4.550, 1.648) world=(-1.225, 1.648, 4.550) active=True | MeshFilter(v=312,t=220) MeshRenderer(mat=Mat_EVA_GoldRail,Mat_Titanium,Mat_Dark_Metal) BoxCollider XRSimpleInteractable EVAHandrail
+        EVA_RailGrab_11  local=(-0.058, 0.000, 0.074) world=(-1.282, 1.721, 4.550) active=True |
+      EVA_Handrail_12  local=(-1.813, -4.550, 0.906) world=(-1.813, 0.906, 4.550) active=True | MeshFilter(v=312,t=220) MeshRenderer(mat=Mat_EVA_GoldRail,Mat_Titanium,Mat_Dark_Metal) BoxCollider XRSimpleInteractable EVAHandrail
+        EVA_RailGrab_12  local=(-0.085, 0.000, 0.039) world=(-1.898, 0.945, 4.550) active=True |
+      EVA_TetherPost_Airlock  local=(-0.750, -8.250, 2.450) world=(-0.750, 2.450, 8.250) active=True | MeshFilter(v=336,t=228) MeshRenderer(mat=Mat_Dark_Metal,Mat_Chrome,Mat_Titanium,Mat_Pipe_Orange)
+        EVA_Tether_Origin  local=(0.000, 0.000, 0.060) world=(-0.750, 2.510, 8.250) active=True |
+    Ext_ChinaStripe_Blue  local=(0.000, -3.550, 0.080) world=(0.000, 0.080, 3.550) active=True | MeshFilter(v=2592,t=2592) MeshRenderer(mat=Mat_Tianhe_Blue)
+    Ext_ChinaStripe_Red  local=(0.000, -3.380, 0.080) world=(0.000, 0.080, 3.380) active=True | MeshFilter(v=2592,t=2592) MeshRenderer(mat=Mat_ChinaRed)
+    Ext_CupolaFrontArmor  local=(0.000, 8.320, 0.250) world=(0.000, 0.250, -8.320) active=True | MeshFilter(v=3456,t=3456) MeshRenderer(mat=Mat_Titanium)
+    Ext_CupolaMLI  local=(0.000, 5.450, 0.280) world=(0.000, 0.280, -5.450) active=True | MeshFilter(v=3456,t=3456) MeshRenderer(mat=Mat_Ext_MLI_Gold)
+    Ext_DockPort_Aft  local=(0.000, -10.650, 0.080) world=(0.000, 0.080, 10.650) active=True |
+      Ext_DockPort_Aft_BaseCollar  local=(0.000, 0.000, 0.040) world=(0.000, 0.080, 10.690) active=True | MeshFilter(v=2304,t=2304) MeshRenderer(mat=Mat_Ext_MLI_Gold)
+      Ext_DockPort_Aft_Cap  local=(0.000, 0.000, 0.380) world=(0.000, 0.080, 11.030) active=True | MeshFilter(v=96,t=92) MeshRenderer(mat=Mat_Dark_Metal)
+      Ext_DockPort_Aft_CaptureRing  local=(0.000, 0.000, 0.480) world=(0.000, 0.080, 11.130) active=True | MeshFilter(v=2304,t=2304) MeshRenderer(mat=Mat_Titanium)
+      Ext_DockPort_Aft_Petal_1  local=(-0.572, 0.330, 0.620) world=(-0.572, 0.410, 11.270) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Aft_Petal_2  local=(0.572, 0.330, 0.620) world=(0.572, 0.410, 11.270) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Aft_Petal_3  local=(0.000, -0.660, 0.620) world=(0.000, -0.580, 11.270) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Aft_Strut_1  local=(-0.720, 0.000, 0.360) world=(-0.720, 0.080, 11.010) active=True | MeshFilter(v=40,t=36) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Aft_Strut_2  local=(-0.360, 0.624, 0.360) world=(-0.360, 0.704, 11.010) active=True | MeshFilter(v=40,t=36) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Aft_Strut_3  local=(0.360, 0.624, 0.360) world=(0.360, 0.704, 11.010) active=True | MeshFilter(v=40,t=36) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Aft_Strut_4  local=(0.720, 0.000, 0.360) world=(0.720, 0.080, 11.010) active=True | MeshFilter(v=40,t=36) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Aft_Strut_5  local=(0.360, -0.624, 0.360) world=(0.360, -0.544, 11.010) active=True | MeshFilter(v=40,t=36) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Aft_Strut_6  local=(-0.360, -0.624, 0.360) world=(-0.360, -0.544, 11.010) active=True | MeshFilter(v=40,t=36) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Aft_Tunnel  local=(0.000, 0.000, 0.200) world=(0.000, 0.080, 10.850) active=True | MeshFilter(v=224,t=380) MeshRenderer(mat=Mat_Ext_ThermalWhite)
+    Ext_DockPort_Nadir  local=(0.000, -8.600, -1.880) world=(0.000, -1.880, 8.600) active=True |
+      Ext_DockPort_Nadir_BaseCollar  local=(0.000, 0.000, 0.040) world=(0.000, -1.920, 8.600) active=True | MeshFilter(v=2304,t=2304) MeshRenderer(mat=Mat_Ext_MLI_Gold)
+      Ext_DockPort_Nadir_Cap  local=(0.000, 0.000, 0.380) world=(0.000, -2.260, 8.600) active=True | MeshFilter(v=96,t=92) MeshRenderer(mat=Mat_Dark_Metal)
+      Ext_DockPort_Nadir_CaptureRing  local=(0.000, 0.000, 0.480) world=(0.000, -2.360, 8.600) active=True | MeshFilter(v=2304,t=2304) MeshRenderer(mat=Mat_Titanium)
+      Ext_DockPort_Nadir_Petal_1  local=(-0.572, 0.330, 0.620) world=(-0.572, -2.500, 8.930) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Nadir_Petal_2  local=(0.572, 0.330, 0.620) world=(0.572, -2.500, 8.930) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Nadir_Petal_3  local=(0.000, -0.660, 0.620) world=(0.000, -2.500, 7.940) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Nadir_Strut_1  local=(-0.720, 0.000, 0.360) world=(-0.720, -2.240, 8.600) active=True | MeshFilter(v=40,t=36) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Nadir_Strut_2  local=(-0.360, 0.624, 0.360) world=(-0.360, -2.240, 9.224) active=True | MeshFilter(v=40,t=36) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Nadir_Strut_3  local=(0.360, 0.624, 0.360) world=(0.360, -2.240, 9.224) active=True | MeshFilter(v=40,t=36) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Nadir_Strut_4  local=(0.720, 0.000, 0.360) world=(0.720, -2.240, 8.600) active=True | MeshFilter(v=40,t=36) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Nadir_Strut_5  local=(0.360, -0.624, 0.360) world=(0.360, -2.240, 7.976) active=True | MeshFilter(v=40,t=36) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Nadir_Strut_6  local=(-0.360, -0.624, 0.360) world=(-0.360, -2.240, 7.976) active=True | MeshFilter(v=40,t=36) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Nadir_Tunnel  local=(0.000, 0.000, 0.200) world=(0.000, -2.080, 8.600) active=True | MeshFilter(v=224,t=380) MeshRenderer(mat=Mat_Ext_ThermalWhite)
+    Ext_DockPort_Port  local=(1.960, -8.600, 0.080) world=(1.960, 0.080, 8.600) active=True |
+      Ext_DockPort_Port_BaseCollar  local=(0.000, 0.000, 0.040) world=(2.000, 0.080, 8.600) active=True | MeshFilter(v=2304,t=2304) MeshRenderer(mat=Mat_Ext_MLI_Gold)
+      Ext_DockPort_Port_Cap  local=(0.000, 0.000, 0.380) world=(2.340, 0.080, 8.600) active=True | MeshFilter(v=96,t=92) MeshRenderer(mat=Mat_Dark_Metal)
+      Ext_DockPort_Port_CaptureRing  local=(0.000, 0.000, 0.480) world=(2.440, 0.080, 8.600) active=True | MeshFilter(v=2304,t=2304) MeshRenderer(mat=Mat_Titanium)
+      Ext_DockPort_Port_Petal_1  local=(-0.572, 0.330, 0.620) world=(2.580, 0.652, 8.270) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Port_Petal_2  local=(0.572, 0.330, 0.620) world=(2.580, -0.492, 8.270) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Port_Petal_3  local=(0.000, -0.660, 0.620) world=(2.580, 0.080, 9.260) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Port_Strut_1  local=(-0.720, 0.000, 0.360) world=(2.320, 0.800, 8.600) active=True | MeshFilter(v=40,t=36) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Port_Strut_2  local=(-0.360, 0.624, 0.360) world=(2.320, 0.440, 7.976) active=True | MeshFilter(v=40,t=36) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Port_Strut_3  local=(0.360, 0.624, 0.360) world=(2.320, -0.280, 7.976) active=True | MeshFilter(v=40,t=36) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Port_Strut_4  local=(0.720, 0.000, 0.360) world=(2.320, -0.640, 8.600) active=True | MeshFilter(v=40,t=36) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Port_Strut_5  local=(0.360, -0.624, 0.360) world=(2.320, -0.280, 9.224) active=True | MeshFilter(v=40,t=36) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Port_Strut_6  local=(-0.360, -0.624, 0.360) world=(2.320, 0.440, 9.224) active=True | MeshFilter(v=40,t=36) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Port_Tunnel  local=(0.000, 0.000, 0.200) world=(2.160, 0.080, 8.600) active=True | MeshFilter(v=224,t=380) MeshRenderer(mat=Mat_Ext_ThermalWhite)
+    Ext_DockPort_Starboard  local=(-1.960, -8.600, 0.080) world=(-1.960, 0.080, 8.600) active=True |
+      Ext_DockPort_Starboard_BaseCollar  local=(0.000, 0.000, 0.040) world=(-2.000, 0.080, 8.600) active=True | MeshFilter(v=2304,t=2304) MeshRenderer(mat=Mat_Ext_MLI_Gold)
+      Ext_DockPort_Starboard_Cap  local=(0.000, 0.000, 0.380) world=(-2.340, 0.080, 8.600) active=True | MeshFilter(v=96,t=92) MeshRenderer(mat=Mat_Dark_Metal)
+      Ext_DockPort_Starboard_CaptureRing  local=(0.000, 0.000, 0.480) world=(-2.440, 0.080, 8.600) active=True | MeshFilter(v=2304,t=2304) MeshRenderer(mat=Mat_Titanium)
+      Ext_DockPort_Starboard_Petal_1  local=(-0.572, 0.330, 0.620) world=(-2.580, -0.492, 8.270) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Starboard_Petal_2  local=(0.572, 0.330, 0.620) world=(-2.580, 0.652, 8.270) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Starboard_Petal_3  local=(0.000, -0.660, 0.620) world=(-2.580, 0.080, 9.260) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Starboard_Strut_1  local=(-0.720, 0.000, 0.360) world=(-2.320, -0.640, 8.600) active=True | MeshFilter(v=40,t=36) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Starboard_Strut_2  local=(-0.360, 0.624, 0.360) world=(-2.320, -0.280, 7.976) active=True | MeshFilter(v=40,t=36) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Starboard_Strut_3  local=(0.360, 0.624, 0.360) world=(-2.320, 0.440, 7.976) active=True | MeshFilter(v=40,t=36) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Starboard_Strut_4  local=(0.720, 0.000, 0.360) world=(-2.320, 0.800, 8.600) active=True | MeshFilter(v=40,t=36) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Starboard_Strut_5  local=(0.360, -0.624, 0.360) world=(-2.320, 0.440, 9.224) active=True | MeshFilter(v=40,t=36) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Starboard_Strut_6  local=(-0.360, -0.624, 0.360) world=(-2.320, -0.280, 9.224) active=True | MeshFilter(v=40,t=36) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Starboard_Tunnel  local=(0.000, 0.000, 0.200) world=(-2.160, 0.080, 8.600) active=True | MeshFilter(v=224,t=380) MeshRenderer(mat=Mat_Ext_ThermalWhite)
+    Ext_DockPort_Zenith  local=(0.000, -8.600, 2.040) world=(0.000, 2.040, 8.600) active=True |
+      Ext_DockPort_Zenith_BaseCollar  local=(0.000, 0.000, 0.040) world=(0.000, 2.080, 8.600) active=True | MeshFilter(v=2304,t=2304) MeshRenderer(mat=Mat_Ext_MLI_Gold)
+      Ext_DockPort_Zenith_CaptureRing  local=(0.000, 0.000, 0.480) world=(0.000, 2.520, 8.600) active=True | MeshFilter(v=2304,t=2304) MeshRenderer(mat=Mat_Titanium) BoxCollider XRSimpleInteractable EVAHandrail
+      Ext_DockPort_Zenith_Petal_1  local=(-0.572, 0.330, 0.620) world=(-0.572, 2.660, 8.270) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Zenith_Petal_2  local=(0.572, 0.330, 0.620) world=(0.572, 2.660, 8.270) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Zenith_Petal_3  local=(0.000, -0.660, 0.620) world=(0.000, 2.660, 9.260) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Zenith_Strut_1  local=(-0.720, 0.000, 0.360) world=(-0.720, 2.400, 8.600) active=True | MeshFilter(v=40,t=36) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Zenith_Strut_2  local=(-0.360, 0.624, 0.360) world=(-0.360, 2.400, 7.976) active=True | MeshFilter(v=40,t=36) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Zenith_Strut_3  local=(0.360, 0.624, 0.360) world=(0.360, 2.400, 7.976) active=True | MeshFilter(v=40,t=36) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Zenith_Strut_4  local=(0.720, 0.000, 0.360) world=(0.720, 2.400, 8.600) active=True | MeshFilter(v=40,t=36) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Zenith_Strut_5  local=(0.360, -0.624, 0.360) world=(0.360, 2.400, 9.224) active=True | MeshFilter(v=40,t=36) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Zenith_Strut_6  local=(-0.360, -0.624, 0.360) world=(-0.360, 2.400, 9.224) active=True | MeshFilter(v=40,t=36) MeshRenderer(mat=Mat_Chrome)
+      Ext_DockPort_Zenith_Tunnel  local=(0.000, 0.000, 0.200) world=(0.000, 2.240, 8.600) active=True | MeshFilter(v=224,t=380) MeshRenderer(mat=Mat_Ext_ThermalWhite)
+      Ext_ZenithCap_Hinge  local=(0.600, 0.000, 0.380) world=(0.600, 2.420, 8.600) active=True |
+        Ext_DockPort_Zenith_Cap  local=(-0.600, 0.000, 0.000) world=(0.000, 2.420, 8.600) active=True | MeshFilter(v=96,t=92) MeshRenderer(mat=Mat_Dark_Metal)
+    Ext_Fuselage_MainShell  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=673,t=816) MeshRenderer(mat=Mat_Ext_ThermalWhite)
+    Ext_HallGlow_L_Bot_A  local=(2.640, -1.700, -0.950) world=(2.640, -0.950, 1.700) active=True | MeshFilter(v=1152,t=1152) MeshRenderer(mat=Mat_Glow_Cyan)
+    Ext_HallGlow_L_Bot_B  local=(2.800, -1.700, -0.950) world=(2.800, -0.950, 1.700) active=True | MeshFilter(v=1152,t=1152) MeshRenderer(mat=Mat_Glow_Cyan)
+    Ext_HallGlow_L_Top_A  local=(2.640, -1.700, 1.450) world=(2.640, 1.450, 1.700) active=True | MeshFilter(v=1152,t=1152) MeshRenderer(mat=Mat_Glow_Cyan)
+    Ext_HallGlow_L_Top_B  local=(2.800, -1.700, 1.450) world=(2.800, 1.450, 1.700) active=True | MeshFilter(v=1152,t=1152) MeshRenderer(mat=Mat_Glow_Cyan)
+    Ext_HallGlow_R_Bot_A  local=(-2.640, -1.700, -0.950) world=(-2.640, -0.950, 1.700) active=True | MeshFilter(v=1152,t=1152) MeshRenderer(mat=Mat_Glow_Cyan)
+    Ext_HallGlow_R_Bot_B  local=(-2.800, -1.700, -0.950) world=(-2.800, -0.950, 1.700) active=True | MeshFilter(v=1152,t=1152) MeshRenderer(mat=Mat_Glow_Cyan)
+    Ext_HallGlow_R_Top_A  local=(-2.640, -1.700, 1.450) world=(-2.640, 1.450, 1.700) active=True | MeshFilter(v=1152,t=1152) MeshRenderer(mat=Mat_Glow_Cyan)
+    Ext_HallGlow_R_Top_B  local=(-2.800, -1.700, 1.450) world=(-2.800, 1.450, 1.700) active=True | MeshFilter(v=1152,t=1152) MeshRenderer(mat=Mat_Glow_Cyan)
+    Ext_HallNozzle_L_Bot_A  local=(2.640, -1.620, -0.950) world=(2.640, -0.950, 1.620) active=True | MeshFilter(v=64,t=60) MeshRenderer(mat=Mat_Titanium)
+    Ext_HallNozzle_L_Bot_B  local=(2.800, -1.620, -0.950) world=(2.800, -0.950, 1.620) active=True | MeshFilter(v=64,t=60) MeshRenderer(mat=Mat_Titanium)
+    Ext_HallNozzle_L_Top_A  local=(2.640, -1.620, 1.450) world=(2.640, 1.450, 1.620) active=True | MeshFilter(v=64,t=60) MeshRenderer(mat=Mat_Titanium)
+    Ext_HallNozzle_L_Top_B  local=(2.800, -1.620, 1.450) world=(2.800, 1.450, 1.620) active=True | MeshFilter(v=64,t=60) MeshRenderer(mat=Mat_Titanium)
+    Ext_HallNozzle_R_Bot_A  local=(-2.640, -1.620, -0.950) world=(-2.640, -0.950, 1.620) active=True | MeshFilter(v=64,t=60) MeshRenderer(mat=Mat_Titanium)
+    Ext_HallNozzle_R_Bot_B  local=(-2.800, -1.620, -0.950) world=(-2.800, -0.950, 1.620) active=True | MeshFilter(v=64,t=60) MeshRenderer(mat=Mat_Titanium)
+    Ext_HallNozzle_R_Top_A  local=(-2.640, -1.620, 1.450) world=(-2.640, 1.450, 1.620) active=True | MeshFilter(v=64,t=60) MeshRenderer(mat=Mat_Titanium)
+    Ext_HallNozzle_R_Top_B  local=(-2.800, -1.620, 1.450) world=(-2.800, 1.450, 1.620) active=True | MeshFilter(v=64,t=60) MeshRenderer(mat=Mat_Titanium)
+    Ext_LargeRing_R1  local=(0.000, -0.820, 0.280) world=(0.000, 0.280, 0.820) active=True | MeshFilter(v=3456,t=3456) MeshRenderer(mat=Mat_Ext_MLI_Gold)
+    Ext_LargeRing_R2  local=(0.000, 1.150, 0.280) world=(0.000, 0.280, -1.150) active=True | MeshFilter(v=3456,t=3456) MeshRenderer(mat=Mat_Titanium)
+    Ext_LargeRing_R3  local=(0.000, 3.150, 0.280) world=(0.000, 0.280, -3.150) active=True | MeshFilter(v=3456,t=3456) MeshRenderer(mat=Mat_Ext_MLI_Gold)
+    Ext_LargeRing_R4  local=(0.000, 5.250, 0.280) world=(0.000, 0.280, -5.250) active=True | MeshFilter(v=3456,t=3456) MeshRenderer(mat=Mat_Titanium)
+    Ext_LargeStripe_Blue  local=(0.000, 2.050, 0.280) world=(0.000, 0.280, -2.050) active=True | MeshFilter(v=3456,t=3456) MeshRenderer(mat=Mat_Tianhe_Blue)
+    Ext_LargeStripe_Red  local=(0.000, 2.260, 0.280) world=(0.000, 0.280, -2.260) active=True | MeshFilter(v=3456,t=3456) MeshRenderer(mat=Mat_ChinaRed)
+    Ext_NodeBandA  local=(0.000, -10.350, 0.080) world=(0.000, 0.080, 10.350) active=True | MeshFilter(v=2592,t=2592) MeshRenderer(mat=Mat_Ext_MLI_Gold)
+    Ext_NodeBandB  local=(0.000, -6.850, 0.080) world=(0.000, 0.080, 6.850) active=True | MeshFilter(v=2592,t=2592) MeshRenderer(mat=Mat_Titanium)
+    Ext_Radiator_L_Lower  local=(2.478, 2.000, -1.297) world=(2.478, -1.297, -2.000) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Ext_Radiator)
+    Ext_Radiator_L_Upper  local=(2.478, 2.000, 1.857) world=(2.478, 1.857, -2.000) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Ext_Radiator)
+    Ext_Radiator_R_Lower  local=(-2.478, 2.000, -1.297) world=(-2.478, -1.297, -2.000) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Ext_Radiator)
+    Ext_Radiator_R_Upper  local=(-2.478, 2.000, 1.857) world=(-2.478, 1.857, -2.000) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Ext_Radiator)
+    Ext_RadiatorRibs_L_Lower  local=(0.140, 0.000, 0.000) world=(0.140, 0.000, 0.000) active=True | MeshFilter(v=192,t=96) MeshRenderer(mat=Mat_Titanium)
+    Ext_RadiatorRibs_L_Upper  local=(0.140, 0.000, 0.000) world=(0.140, 0.000, 0.000) active=True | MeshFilter(v=192,t=96) MeshRenderer(mat=Mat_Titanium)
+    Ext_RadiatorRibs_R_Lower  local=(-0.140, 0.000, 0.000) world=(-0.140, 0.000, 0.000) active=True | MeshFilter(v=192,t=96) MeshRenderer(mat=Mat_Titanium)
+    Ext_RadiatorRibs_R_Upper  local=(-0.140, 0.000, 0.000) world=(-0.140, 0.000, 0.000) active=True | MeshFilter(v=192,t=96) MeshRenderer(mat=Mat_Titanium)
+    Ext_RelayAntenna  local=(0.850, 3.850, 3.120) world=(0.850, 3.120, -3.850) active=True |
+      Ant_Gimbal  local=(0.000, 0.000, 0.950) world=(0.850, 4.070, -3.850) active=True | MeshFilter(v=128,t=188) MeshRenderer(mat=Mat_Ext_MLI_Gold)
+      Ant_Mast  local=(0.000, 0.000, 0.450) world=(0.850, 3.570, -3.850) active=True | MeshFilter(v=48,t=44) MeshRenderer(mat=Mat_Chrome)
+      Ant_ParabolicDish  local=(0.000, 0.000, 1.060) world=(0.850, 4.180, -3.850) active=True | MeshFilter(v=384,t=640) MeshRenderer(mat=Mat_Ext_ThermalWhite)
+    Ext_RoboticArm  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True |
+      Arm_BaseFixture  local=(0.000, -4.200, 2.080) world=(0.000, 2.080, 4.200) active=True | MeshFilter(v=160,t=236) MeshRenderer(mat=Mat_Titanium)
+      Arm_CameraPod  local=(0.070, 3.650, 3.550) world=(0.070, 3.550, -3.650) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+      Arm_ElbowJoint  local=(-0.650, -0.350, 4.150) world=(-0.650, 4.150, 0.350) active=True | MeshFilter(v=160,t=236) MeshRenderer(mat=Mat_Titanium)
+      Arm_ElbowMotorCap  local=(-0.650, -0.350, 4.150) world=(-0.650, 4.150, 0.350) active=True | MeshFilter(v=160,t=236) MeshRenderer(mat=Mat_Ext_MLI_Gold)
+      Arm_EndEffector  local=(0.250, 3.800, 3.270) world=(0.250, 3.270, -3.800) active=True | MeshFilter(v=168,t=284) MeshRenderer(mat=Mat_Dark_Metal)
+        EVA_ArmFootRestraint  local=(0.000, 0.221, 0.172) world=(0.250, 3.550, -3.800) active=True | MeshFilter(v=848,t=628) MeshRenderer(mat=Mat_Titanium,Mat_Dark_Metal,Mat_Hazard_Amber,Mat_Tianhe_Blue,Mat_EVA_GoldRail) BoxCollider XRSimpleInteractable EVAHandrail
+          EVA_ArmRide_Anchor  local=(0.000, 0.000, 0.030) world=(0.250, 3.580, -3.800) active=True |
+      Arm_ForeBoom  local=(-0.200, 1.600, 3.800) world=(-0.200, 3.800, -1.600) active=True | MeshFilter(v=160,t=236) MeshRenderer(mat=Mat_Ext_ThermalWhite)
+      Arm_ForeBoom_Band  local=(-0.200, 1.600, 3.800) world=(-0.200, 3.800, -1.600) active=True | MeshFilter(v=160,t=236) MeshRenderer(mat=Mat_Ext_MLI_Gold)
+      Arm_ShoulderJoint  local=(0.000, -4.200, 2.380) world=(0.000, 2.380, 4.200) active=True | MeshFilter(v=160,t=236) MeshRenderer(mat=Mat_Ext_MLI_Gold)
+      Arm_UpperBoom  local=(-0.325, -2.275, 3.335) world=(-0.325, 3.335, 2.275) active=True | MeshFilter(v=160,t=236) MeshRenderer(mat=Mat_Ext_ThermalWhite)
+      Arm_UpperBoom_Band  local=(-0.325, -2.275, 3.335) world=(-0.325, 3.335, 2.275) active=True | MeshFilter(v=160,t=236) MeshRenderer(mat=Mat_Ext_MLI_Gold)
+      Arm_WristJoint  local=(0.250, 3.550, 3.450) world=(0.250, 3.450, -3.550) active=True | MeshFilter(v=160,t=236) MeshRenderer(mat=Mat_Ext_MLI_Gold)
+    Ext_SmallMLI_A  local=(0.000, -6.350, 0.080) world=(0.000, 0.080, 6.350) active=True | MeshFilter(v=2592,t=2592) MeshRenderer(mat=Mat_Ext_MLI_Gold)
+    Ext_SmallMLI_B  local=(0.000, -2.600, 0.080) world=(0.000, 0.080, 2.600) active=True | MeshFilter(v=2592,t=2592) MeshRenderer(mat=Mat_Ext_MLI_Gold)
+    Ext_SmallMLI_Mid  local=(0.000, -4.550, 0.080) world=(0.000, 0.080, 4.550) active=True | MeshFilter(v=2592,t=2592) MeshRenderer(mat=Mat_Ext_MLI_Gold)
+    Ext_SolarWing_Port  local=(1.960, -4.550, 0.180) world=(1.960, 0.180, 4.550) active=True |
+      Solar_Blanket_Port_Aft  local=(7.050, -0.960, 0.000) world=(9.010, -0.180, 5.440) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Solar_PV)
+      Solar_Blanket_Port_Fwd  local=(7.050, 0.960, 0.000) world=(9.010, 0.540, 3.660) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Solar_PV)
+      Solar_CenterMast_Port  local=(7.050, 0.000, 0.000) world=(9.010, 0.180, 4.550) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Chrome)
+      Solar_CrossBattens_Port  local=(0.000, 0.000, 0.000) world=(1.960, 0.180, 4.550) active=True | MeshFilter(v=432,t=216) MeshRenderer(mat=Mat_Titanium)
+      Solar_EdgeRail_Port_Aft  local=(7.050, -1.770, 0.000) world=(9.010, -0.483, 6.191) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Chrome)
+      Solar_EdgeRail_Port_Fwd  local=(7.050, 1.770, 0.000) world=(9.010, 0.843, 2.909) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Chrome)
+      Solar_Gimbal_Port  local=(0.220, 0.000, 0.000) world=(2.180, 0.180, 4.550) active=True | MeshFilter(v=192,t=284) MeshRenderer(mat=Mat_Titanium) BoxCollider XRSimpleInteractable
+      Solar_RootSpreader_Port  local=(1.320, 0.000, 0.000) world=(3.280, 0.180, 4.550) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+      Solar_TipSpreader_Port  local=(12.760, 0.000, 0.000) world=(14.720, 0.180, 4.550) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Ext_MLI_Gold)
+      Solar_YokeArm_Port  local=(0.850, 0.000, 0.000) world=(2.810, 0.180, 4.550) active=True | MeshFilter(v=64,t=60) MeshRenderer(mat=Mat_Chrome)
+    Ext_SolarWing_Starboard  local=(-1.960, -4.550, 0.180) world=(-1.960, 0.180, 4.550) active=True |
+      Solar_Blanket_Starboard_Aft  local=(-7.050, -0.960, 0.000) world=(-9.010, -0.180, 5.440) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Solar_PV)
+      Solar_Blanket_Starboard_Fwd  local=(-7.050, 0.960, 0.000) world=(-9.010, 0.540, 3.660) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Solar_PV)
+      Solar_CenterMast_Starboard  local=(-7.050, 0.000, 0.000) world=(-9.010, 0.180, 4.550) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Chrome)
+      Solar_CrossBattens_Starboard  local=(0.000, 0.000, 0.000) world=(-1.960, 0.180, 4.550) active=True | MeshFilter(v=432,t=216) MeshRenderer(mat=Mat_Titanium)
+      Solar_EdgeRail_Starboard_Aft  local=(-7.050, -1.770, 0.000) world=(-9.010, -0.483, 6.191) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Chrome)
+      Solar_EdgeRail_Starboard_Fwd  local=(-7.050, 1.770, 0.000) world=(-9.010, 0.843, 2.909) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Chrome)
+      Solar_Gimbal_Starboard  local=(-0.220, 0.000, 0.000) world=(-2.180, 0.180, 4.550) active=True | MeshFilter(v=192,t=284) MeshRenderer(mat=Mat_Titanium)
+      Solar_RootSpreader_Starboard  local=(-1.320, 0.000, 0.000) world=(-3.280, 0.180, 4.550) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Titanium)
+      Solar_TipSpreader_Starboard  local=(-12.760, 0.000, 0.000) world=(-14.720, 0.180, 4.550) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Ext_MLI_Gold)
+      Solar_YokeArm_Starboard  local=(-0.850, 0.000, 0.000) world=(-2.810, 0.180, 4.550) active=True | MeshFilter(v=64,t=60) MeshRenderer(mat=Mat_Chrome)
+    Ext_ThrusterPod_L_Bot  local=(2.720, -1.150, -0.950) world=(2.720, -0.950, 1.150) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Ext_ThrusterPod_L_Top  local=(2.720, -1.150, 1.450) world=(2.720, 1.450, 1.150) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Ext_ThrusterPod_R_Bot  local=(-2.720, -1.150, -0.950) world=(-2.720, -0.950, 1.150) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Ext_ThrusterPod_R_Top  local=(-2.720, -1.150, 1.450) world=(-2.720, 1.450, 1.150) active=True | MeshFilter(v=96,t=108) MeshRenderer(mat=Mat_Dark_Metal)
+    Ext_TransitionCollar  local=(0.000, -1.350, 0.280) world=(0.000, 0.280, 1.350) active=True | MeshFilter(v=3456,t=3456) MeshRenderer(mat=Mat_Titanium)
+Cabin_Lights  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True |
+  Light_NodeHub  local=(0.000, 1.250, 8.600) world=(0.000, 1.250, 8.600) active=True | Light(Point int=1.85 col=E6F5FF range=6.2 shadows=Soft) UniversalAdditionalLightData
+  Light_Habitation  local=(0.000, 1.250, 4.600) world=(0.000, 1.250, 4.600) active=True | Light(Point int=1.85 col=FFE8C7 range=6.8 shadows=Soft) UniversalAdditionalLightData
+  Light_CoreLabHall  local=(0.000, 1.650, -1.300) world=(0.000, 1.650, -1.300) active=True | Light(Point int=2.25 col=DBF0FF range=8.6 shadows=Soft) UniversalAdditionalLightData
+  Light_CupolaObservatory  local=(0.000, 1.350, -6.650) world=(0.000, 1.350, -6.650) active=True | Light(Point int=1.65 col=D6F0FF range=6.0 shadows=Soft) UniversalAdditionalLightData
+Global Volume  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | Volume
+XR Interaction Manager  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | XRInteractionManager
+EventSystem  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | EventSystem XRUIInputModule
+VR_Player_Rig  local=(0.000, -1.550, 2.200) world=(0.000, -1.550, 2.200) active=True | XROrigin CharacterController CharacterControllerDriver XRInputModalityManager XRGazeAssistance
+  Camera Offset  local=(0.000, 1.361, 0.000) world=(0.000, -0.189, 2.200) active=True |
+    Main Camera  local=(0.000, 0.000, 0.000) world=(0.000, -0.189, 2.200) active=True | Camera AudioListener TrackedPoseDriver UniversalAdditionalCameraData
+      EVA_FP_HelmetMount  local=(0.000, 0.000, 0.060) world=(0.000, -0.189, 2.140) active=True |
+        EVA_VisorFrame_FP  local=(0.000, 0.189, 2.200) world=(0.000, 0.000, 4.340) active=False | MeshFilter(v=168,t=320) MeshRenderer(mat=Mat_EVA_SuitWhite,Mat_Dark_Metal,Mat_Titanium,Mat_Glow_Cyan,Mat_Glow_Green)
+        EVA_GoldVisor_Pivot  local=(0.000, 0.269, 2.220) world=(0.000, 0.080, 4.360) active=True |
+          EVA_GoldVisor_FP  local=(0.000, 0.000, 0.000) world=(0.000, 0.080, 4.360) active=False | MeshFilter(v=45,t=64) MeshRenderer(mat=Mat_EVA_GoldVisor_FP)
+      EVA_HelmetHUD_Canvas  local=(0.000, 0.000, 0.280) world=(0.000, -0.189, 1.920) active=False | Canvas(WorldSpace size=(960.00, 540.00) scale=(0.000, 0.000, 0.000)) CanvasScaler
+        HUD_LeftBox  local=(-340.000, 195.000, 0.000) world=(0.109, -0.126, 1.920) active=True | CanvasRenderer Image
+          Text_LeftStats  local=(0.000, 0.000, 0.000) world=(0.109, -0.126, 1.920) active=True | CanvasRenderer TextMeshProUGUI("氧气 100%\n服内压 40.0 kPa\n心率 78 bpm" size=22)
+        HUD_RightBox  local=(322.000, 195.000, 0.000) world=(-0.103, -0.126, 1.920) active=True | CanvasRenderer Image
+          Text_RightStats  local=(0.000, 0.000, 0.000) world=(-0.103, -0.126, 1.920) active=True | CanvasRenderer TextMeshProUGUI("外温 -120°C / +110°C\n气闸 101.3 kPa\n镀金滤光: 关" size=22)
+        HUD_AlertBar  local=(0.000, -225.000, 0.000) world=(0.000, -0.261, 1.920) active=True | CanvasRenderer Image
+          Text_Alert  local=(0.000, 0.000, 0.000) world=(0.000, -0.261, 1.920) active=True | CanvasRenderer TextMeshProUGUI("舱外生命维持系统正常" size=22)
+    Gaze Interactor  local=(0.000, 0.000, 0.000) world=(0.000, -0.189, 2.200) active=False | XRGazeInteractor ActionBasedController GazeInputManager
+    Gaze Stabilized  local=(0.000, 0.000, 0.000) world=(0.000, -0.189, 2.200) active=False | XRTransformStabilizer
+      Gaze Stabilized Attach  local=(0.000, 0.000, 0.000) world=(0.000, -0.189, 2.200) active=True |
+    Left Controller  local=(0.000, 0.000, 0.000) world=(0.000, -0.189, 2.200) active=True | ActionBasedControllerManager ActionBasedController XRInteractionGroup
+      Poke Interactor  local=(0.000, 0.000, 0.000) world=(0.000, -0.189, 2.200) active=True | XRPokeInteractor
+        Poke Point  local=(-0.005, -0.010, 0.025) world=(0.005, -0.199, 2.175) active=True | MeshFilter(v=515,t=768) MeshRenderer(mat=No Name)
+          Cylinder  local=(0.000, -0.100, -4.000) world=(0.012, -0.196, 2.214) active=True | MeshFilter(v=88,t=80) MeshRenderer(mat=lambert1)
+      Direct Interactor  local=(0.000, 0.000, 0.000) world=(0.000, -0.189, 2.200) active=True | XRDirectInteractor SphereCollider
+      Ray Interactor  local=(0.000, -0.020, -0.035) world=(0.000, -0.209, 2.235) active=True | XRRayInteractor LineRenderer(mat=Default-Line) XRInteractorLineVisual SortingGroup
+      Teleport Interactor  local=(0.000, -0.020, -0.035) world=(0.000, -0.209, 2.235) active=True | XRRayInteractor LineRenderer(mat=Default-Line) XRInteractorLineVisual SortingGroup ActionBasedController
+      EVA_FP_GloveMount_L  local=(0.000, 0.000, 0.000) world=(0.000, -0.189, 2.200) active=False |
+        EVA_Glove_L  local=(0.000, 0.000, 0.000) world=(0.000, -0.189, 2.200) active=True | MeshFilter(v=832,t=720) MeshRenderer(mat=Mat_EVA_SuitWhite,Mat_Titanium,Mat_ChinaRed,Mat_EVA_JointGray,Mat_Tianhe_Blue,Mat_Dark_Metal)
+          EVA_WristChecklist_L  local=(-0.048, -0.062, 0.028) world=(-0.048, -0.161, 2.262) active=True | MeshFilter(v=72,t=56) MeshRenderer(mat=Mat_Screen_Bio,Mat_Dark_Metal)
+          EVA_WristMirror_L  local=(-0.018, -0.048, 0.060) world=(-0.018, -0.129, 2.248) active=True | MeshFilter(v=72,t=56) MeshRenderer(mat=Mat_EVA_Mirror,Mat_Dark_Metal)
+          EVA_WristUI_Anchor  local=(-0.058, -0.062, 0.034) world=(-0.058, -0.155, 2.262) active=True |
+            EVA_WristHUD_Canvas  local=(0.000, 0.140, -0.020) world=(-0.053, -0.157, 2.121) active=False | Canvas(WorldSpace size=(460.00, 340.00) scale=(0.000, 0.000, 0.000)) TrackedDeviceGraphicRaycaster GraphicRaycaster
+              Wrist_BG  local=(0.000, 0.000, 0.000) world=(-0.053, -0.157, 2.121) active=True | CanvasRenderer Image
+                Text_WristChecklist  local=(0.000, 70.000, 0.000) world=(-0.045, -0.161, 2.099) active=True | CanvasRenderer TextMeshProUGUI("舱外巡检清单 (0/3)\n[待检] 1.天和机械臂状态\n[待检] 2.太阳翼供电根部\n[待检] 3.穹顶隔热盖板\n喷气:关 | 机械臂:待命" size=22)
+                Btn_EVA_Visor  local=(-145.000, -55.000, 0.000) world=(-0.036, -0.110, 2.138) active=True | CanvasRenderer Image Button
+                  Label  local=(0.000, 0.000, 0.000) world=(-0.036, -0.110, 2.138) active=True | CanvasRenderer TextMeshProUGUI("滤光镜" size=21)
+                Btn_EVA_Jetpack  local=(0.000, -55.000, 0.000) world=(-0.060, -0.154, 2.138) active=True | CanvasRenderer Image Button
+                  Label  local=(0.000, 0.000, 0.000) world=(-0.060, -0.154, 2.138) active=True | CanvasRenderer TextMeshProUGUI("喷气开关" size=21)
+                Btn_EVA_ArmTour  local=(145.000, -55.000, 0.000) world=(-0.083, -0.197, 2.138) active=True | CanvasRenderer Image Button
+                  Label  local=(0.000, 0.000, 0.000) world=(-0.083, -0.197, 2.138) active=True | CanvasRenderer TextMeshProUGUI("机械臂巡游" size=21)
+                Btn_EVA_Reel  local=(-105.000, -122.000, 0.000) world=(-0.050, -0.118, 2.159) active=True | CanvasRenderer Image Button
+                  Label  local=(0.000, 0.000, 0.000) world=(-0.050, -0.118, 2.159) active=True | CanvasRenderer TextMeshProUGUI("收绳返航" size=21)
+                Btn_EVA_Return  local=(105.000, -122.000, 0.000) world=(-0.084, -0.181, 2.159) active=True | CanvasRenderer Image Button
+                  Label  local=(0.000, 0.000, 0.000) world=(-0.084, -0.181, 2.159) active=True | CanvasRenderer TextMeshProUGUI("一键返舱" size=21)
+    Left Controller Stabilized  local=(0.000, 0.000, 0.000) world=(0.000, -0.189, 2.200) active=True | XRTransformStabilizer
+      Left Controller Stabilized Attach  local=(0.000, 0.000, 0.000) world=(0.000, -0.189, 2.200) active=True |
+    Right Controller  local=(0.000, 0.000, 0.000) world=(0.000, -0.189, 2.200) active=True | ActionBasedControllerManager ActionBasedController XRInteractionGroup
+      Poke Interactor  local=(0.000, 0.000, 0.000) world=(0.000, -0.189, 2.200) active=True | XRPokeInteractor
+        Poke Point  local=(0.005, -0.010, 0.025) world=(-0.005, -0.199, 2.175) active=True | MeshFilter(v=515,t=768) MeshRenderer(mat=No Name)
+          Cylinder  local=(0.000, -0.100, -4.000) world=(-0.012, -0.196, 2.214) active=True | MeshFilter(v=88,t=80) MeshRenderer(mat=lambert1)
+      Direct Interactor  local=(0.000, 0.000, 0.000) world=(0.000, -0.189, 2.200) active=True | XRDirectInteractor SphereCollider
+      Ray Interactor  local=(0.000, -0.020, -0.035) world=(0.000, -0.209, 2.235) active=True | XRRayInteractor LineRenderer(mat=Default-Line) XRInteractorLineVisual SortingGroup
+      Teleport Interactor  local=(0.000, -0.020, -0.035) world=(0.000, -0.209, 2.235) active=True | XRRayInteractor LineRenderer(mat=Default-Line) XRInteractorLineVisual SortingGroup ActionBasedController
+      EVA_FP_GloveMount_R  local=(0.000, 0.000, 0.000) world=(0.000, -0.189, 2.200) active=False |
+        EVA_Glove_R  local=(0.000, 0.000, 0.000) world=(0.000, -0.189, 2.200) active=True | MeshFilter(v=832,t=720) MeshRenderer(mat=Mat_EVA_SuitWhite,Mat_Titanium,Mat_ChinaRed,Mat_EVA_JointGray,Mat_Tianhe_Blue,Mat_Dark_Metal)
+    Right Controller Stabilized  local=(0.000, 0.000, 0.000) world=(0.000, -0.189, 2.200) active=True | XRTransformStabilizer
+      Right Controller Stabilized Attach  local=(0.000, 0.000, 0.000) world=(0.000, -0.189, 2.200) active=True |
+  Locomotion System  local=(0.000, 0.000, 0.000) world=(0.000, -1.550, 2.200) active=True | LocomotionSystem
+    Turn  local=(0.000, 0.000, 0.000) world=(0.000, -1.550, 2.200) active=True | ActionBasedSnapTurnProvider ActionBasedContinuousTurnProvider
+    Move  local=(0.000, 0.000, 0.000) world=(0.000, -1.550, 2.200) active=True | DynamicMoveProvider
+    Grab Move  local=(0.000, 0.000, 0.000) world=(0.000, -1.550, 2.200) active=False | GrabMoveProvider GrabMoveProvider TwoHandedGrabMoveProvider
+    Teleportation  local=(0.000, 0.000, 0.000) world=(0.000, -1.550, 2.200) active=True | TeleportationProvider
+    Climb  local=(0.000, 0.000, 0.000) world=(0.000, -1.550, 2.200) active=True | ClimbProvider
+      Climb Teleport  local=(0.000, 0.000, 0.000) world=(0.000, -1.550, 2.200) active=True | ClimbTeleportInteractor ClimbTeleportDestinationIndicator
+Station_HoloTerminal  local=(0.000, 0.000, -0.250) world=(0.000, 0.000, -0.250) active=True | StationMissionManager Canvas(WorldSpace size=(720.00, 480.00) scale=(0.002, 0.002, 0.002)) CanvasScaler TrackedDeviceGraphicRaycaster GraphicRaycaster HoloUIManager StationHoloTerminalPolish
+  Panel_Welcome  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, -0.250) active=True | CanvasRenderer Image
+    Border  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, -0.250) active=True | CanvasRenderer Image
+    Text_Title  local=(0.000, 150.000, 0.000) world=(0.000, 0.248, -0.250) active=True | CanvasRenderer TextMeshProUGUI("星穹巡检官" size=72)
+    Text_Intro  local=(0.000, 20.000, 0.000) world=(0.000, 0.033, -0.250) active=True | CanvasRenderer TextMeshProUGUI("空间站三处系统告警：能源、环控生保与微重力实验舱均已离线。\n请带上手柄，沿舱室完成巡检与修复。" size=26)
+    Btn_Start  local=(0.000, -130.000, 0.000) world=(0.000, -0.215, -0.250) active=True | CanvasRenderer Image Button
+      Text (TMP)  local=(0.000, 0.000, 0.000) world=(0.000, -0.215, -0.250) active=True | CanvasRenderer TextMeshProUGUI("开始巡检" size=34)
+    Text_Hint  local=(0.000, -195.000, 0.000) world=(0.000, -0.322, -0.250) active=True | CanvasRenderer TextMeshProUGUI("左手摇杆瞬移 · 右手扳机射线点击" size=22)
+  Panel_HUD  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, -0.250) active=False | CanvasRenderer Image
+    Border  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, -0.250) active=True | CanvasRenderer Image
+    Text_HUDTitle  local=(0.000, 190.000, 0.000) world=(0.000, 0.314, -0.250) active=True | CanvasRenderer TextMeshProUGUI("巡检主界面" size=42)
+    Text_PowerState  local=(-220.000, 70.000, 0.000) world=(0.363, 0.116, -0.250) active=True | CanvasRenderer TextMeshProUGUI("能源系统" size=30)
+    Text_LifeState  local=(0.000, 70.000, 0.000) world=(0.000, 0.116, -0.250) active=True | CanvasRenderer TextMeshProUGUI("环控生保系统" size=30)
+    Text_BioState  local=(220.000, 70.000, 0.000) world=(-0.363, 0.116, -0.250) active=True | CanvasRenderer TextMeshProUGUI("微重力实验舱" size=30)
+    Text_Timer  local=(0.000, -60.000, 0.000) world=(0.000, -0.099, -0.250) active=True | CanvasRenderer TextMeshProUGUI("计时 --:--" size=32)
+    Text_Progress  local=(0.000, -115.000, 0.000) world=(0.000, -0.190, -0.250) active=True | CanvasRenderer TextMeshProUGUI("巡检进度 0/3" size=26)
+    Btn_Assay  local=(0.000, -180.000, 0.000) world=(0.000, -0.297, -0.250) active=True | CanvasRenderer Image Button
+      Text (TMP)  local=(0.000, 0.000, 0.000) world=(0.000, -0.297, -0.250) active=True | CanvasRenderer TextMeshProUGUI("重新开始" size=34)
+  Panel_Science_0  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, -0.250) active=False | CanvasRenderer Image
+    Border  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, -0.250) active=True | CanvasRenderer Image
+    Text_ScienceTitle  local=(0.000, 150.000, 0.000) world=(0.000, 0.248, -0.250) active=True | CanvasRenderer TextMeshProUGUI("能源系统 · 科普" size=42)
+    Text_ScienceBody  local=(0.000, 20.000, 0.000) world=(0.000, 0.033, -0.250) active=True | CanvasRenderer TextMeshProUGUI("空间站依靠巨型柔性太阳翼把光能转化为电能，并由锂离子电池在地球阴影区持续供电。" size=26)
+    Btn_CloseScience_0  local=(0.000, -165.000, 0.000) world=(0.000, -0.272, -0.250) active=True | CanvasRenderer Image Button
+      Text (TMP)  local=(0.000, 0.000, 0.000) world=(0.000, -0.272, -0.250) active=True | CanvasRenderer TextMeshProUGUI("我懂了" size=34)
+  Panel_Science_1  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, -0.250) active=False | CanvasRenderer Image
+    Border  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, -0.250) active=True | CanvasRenderer Image
+    Text_ScienceTitle  local=(0.000, 150.000, 0.000) world=(0.000, 0.248, -0.250) active=True | CanvasRenderer TextMeshProUGUI("环控生保系统 · 科普" size=42)
+    Text_ScienceBody  local=(0.000, 20.000, 0.000) world=(0.000, 0.033, -0.250) active=True | CanvasRenderer TextMeshProUGUI("通过电解水制氧、分子筛去除二氧化碳，并实现冷凝水与尿液的再生循环，让航天员长期驻留太空。" size=26)
+    Btn_CloseScience_1  local=(0.000, -165.000, 0.000) world=(0.000, -0.272, -0.250) active=True | CanvasRenderer Image Button
+      Text (TMP)  local=(0.000, 0.000, 0.000) world=(0.000, -0.272, -0.250) active=True | CanvasRenderer TextMeshProUGUI("我懂了" size=34)
+  Panel_Science_2  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, -0.250) active=False | CanvasRenderer Image
+    Border  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, -0.250) active=True | CanvasRenderer Image
+    Text_ScienceTitle  local=(0.000, 150.000, 0.000) world=(0.000, 0.248, -0.250) active=True | CanvasRenderer TextMeshProUGUI("微重力实验舱 · 科普" size=42)
+    Text_ScienceBody  local=(0.000, 20.000, 0.000) world=(0.000, 0.033, -0.250) active=True | CanvasRenderer TextMeshProUGUI("太空微重力消除了对流与沉淀，可以开展太空水稻育种、新材料晶体生长等地面无法完成的科学实验。" size=26)
+    Btn_CloseScience_2  local=(0.000, -165.000, 0.000) world=(0.000, -0.272, -0.250) active=True | CanvasRenderer Image Button
+      Text (TMP)  local=(0.000, 0.000, 0.000) world=(0.000, -0.272, -0.250) active=True | CanvasRenderer TextMeshProUGUI("我懂了" size=34)
+  Panel_Result  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, -0.250) active=False | CanvasRenderer Image
+    Border  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, -0.250) active=True | CanvasRenderer Image
+    Text_ResultTitle  local=(0.000, 120.000, 0.000) world=(0.000, 0.198, -0.250) active=True | CanvasRenderer TextMeshProUGUI("巡检进行中" size=48)
+    Text_ResultDetail  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, -0.250) active=True | CanvasRenderer TextMeshProUGUI("" size=26)
+    Btn_Assay  local=(0.000, -165.000, 0.000) world=(0.000, -0.272, -0.250) active=True | CanvasRenderer Image Button
+      Text (TMP)  local=(0.000, 0.000, 0.000) world=(0.000, -0.272, -0.250) active=True | CanvasRenderer TextMeshProUGUI("再次巡检" size=34)
+  Text_Footer  local=(0.000, -228.000, 0.000) world=(0.000, -0.376, -0.250) active=True | CanvasRenderer TextMeshProUGUI("星穹巡检官 · MainStation 主场景" size=15)
+Station_Systems  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | StationPropContainment StationMicroGravityPlayer StationPerformanceSettings StationQualityProfile StationTelemetryScreenDriver StationAudioBridge
+  VFX_PowerSparks  local=(1.440, -0.360, 0.580) world=(1.440, -0.360, 0.580) active=True | ParticleSystem ParticleSystemRenderer(mat=VFX_Mat_PowerSparks) VfxStateController
+  VFX_OxygenBubbles  local=(-1.380, -0.780, -2.910) world=(-1.380, -0.780, -2.910) active=True | ParticleSystem ParticleSystemRenderer(mat=VFX_Mat_OxygenBubbles) VfxStateController
+  VFX_BioGrowLight  local=(0.450, -0.220, -6.700) world=(0.450, -0.220, -6.700) active=True | ParticleSystem ParticleSystemRenderer(mat=VFX_Mat_BioGrowLight) VfxStateController
+    Point Light_Grow  local=(0.000, 0.150, 0.000) world=(0.450, -0.070, -6.700) active=True | Light(Point int=1.10 col=73FF8C range=1.2 shadows=None)
+  StationAudioManager  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | StationAudioManager
+    AudioSource_BGM  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | AudioSource(clip=null vol=1 loop=True)
+    AudioSource_Alert  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | AudioSource(clip=null vol=1 loop=True)
+    AudioSource_UI  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | AudioSource(clip=null vol=1 loop=False)
+  AudioSource_CabinECLSSHum  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | AudioSource(clip=Station_ECLSS_Hum vol=0.22 loop=True)
+  Cabin_BoundaryColliders  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True |
+    Wall_Port  local=(-1.740, 0.150, 1.200) world=(-1.740, 0.150, 1.200) active=True | BoxCollider
+    Wall_Starboard  local=(1.740, 0.150, 1.200) world=(1.740, 0.150, 1.200) active=True | BoxCollider
+    Wall_Floor  local=(0.000, -1.660, 1.200) world=(0.000, -1.660, 1.200) active=True | BoxCollider
+    Wall_Ceiling_Core  local=(0.000, 1.880, -1.400) world=(0.000, 1.880, -1.400) active=True | BoxCollider
+    Wall_Ceiling_Hab  local=(0.000, 1.560, 4.600) world=(0.000, 1.560, 4.600) active=True | BoxCollider
+    Wall_Ceiling_Node  local=(0.000, 1.720, 8.600) world=(0.000, 1.720, 8.600) active=True | BoxCollider
+    Wall_Aft  local=(0.000, 0.150, 10.220) world=(0.000, 0.150, 10.220) active=True | BoxCollider
+    Wall_ForwardCupola  local=(0.000, 0.150, -7.820) world=(0.000, 0.150, -7.820) active=True | BoxCollider
+    Core_UpperBevel_L  local=(1.480, 1.560, -1.400) world=(1.480, 1.560, -1.400) active=True | BoxCollider
+    Core_UpperBevel_R  local=(-1.480, 1.560, -1.400) world=(-1.480, 1.560, -1.400) active=True | BoxCollider
+    Core_LowerKick_L  local=(1.560, -1.240, -1.400) world=(1.560, -1.240, -1.400) active=True | BoxCollider
+    Core_LowerKick_R  local=(-1.560, -1.240, -1.400) world=(-1.560, -1.240, -1.400) active=True | BoxCollider
+    Cabinet_Power  local=(1.580, -0.350, 0.350) world=(1.580, -0.350, 0.350) active=True | BoxCollider
+    Cabinet_LifeSupport  local=(-1.580, -0.350, -2.350) world=(-1.580, -0.350, -2.350) active=True | BoxCollider
+    Cabinet_PayloadStowage  local=(1.580, -0.420, -2.350) world=(1.580, -0.420, -2.350) active=True | BoxCollider
+    Cabinet_FlightControl  local=(-1.800, -0.450, 0.350) world=(-1.800, -0.450, 0.350) active=True | BoxCollider
+    Cabinet_FlightDesk  local=(-1.580, -0.620, 0.350) world=(-1.580, -0.620, 0.350) active=True | BoxCollider
+    Hab_SleepCabin2_Block  local=(1.340, -0.050, 4.400) world=(1.340, -0.050, 4.400) active=True | BoxCollider
+    Hab_SleepCabin1_WallMid  local=(1.320, -0.050, 5.050) world=(1.320, -0.050, 5.050) active=True | BoxCollider
+    Hab_SleepCabin1_WallBack  local=(1.320, -0.050, 6.360) world=(1.320, -0.050, 6.360) active=True | BoxCollider
+    Hab_SleepCabin1_DoorOpen  local=(1.000, -0.100, 6.120) world=(1.000, -0.100, 6.120) active=True | BoxCollider
+    Hab_SleepCabin1_Inner  local=(1.560, -0.050, 5.700) world=(1.560, -0.050, 5.700) active=True | BoxCollider
+    Hab_SleepCabin1_Header  local=(1.020, 1.050, 5.700) world=(1.020, 1.050, 5.700) active=True | BoxCollider
+    Hab_Hygiene_Block  local=(-1.340, -0.050, 4.400) world=(-1.340, -0.050, 4.400) active=True | BoxCollider
+    Hab_Galley_Table  local=(-0.980, -0.420, 5.700) world=(-0.980, -0.420, 5.700) active=True | BoxCollider
+    Hab_Galley_Unit  local=(-1.380, 0.150, 5.700) world=(-1.380, 0.150, 5.700) active=True | BoxCollider
+    Hab_MedBay_Side  local=(1.540, -0.050, 3.020) world=(1.540, -0.050, 3.020) active=True | BoxCollider
+    Hab_Exercise_Side  local=(-1.540, -0.050, 3.020) world=(-1.540, -0.050, 3.020) active=True | BoxCollider
+    Hab_UpperBevel_L  local=(1.300, 1.350, 4.600) world=(1.300, 1.350, 4.600) active=True | BoxCollider
+    Hab_UpperBevel_R  local=(-1.300, 1.350, 4.600) world=(-1.300, 1.350, 4.600) active=True | BoxCollider
+    Arch_CoreToCupola_Left  local=(1.610, 0.100, -5.080) world=(1.610, 0.100, -5.080) active=True | BoxCollider
+    Arch_CoreToCupola_Right  local=(-1.610, 0.100, -5.080) world=(-1.610, 0.100, -5.080) active=True | BoxCollider
+    Arch_CoreToCupola_Top  local=(0.000, 1.750, -5.080) world=(0.000, 1.750, -5.080) active=True | BoxCollider
+    Arch_CoreToCupola_Bot  local=(0.000, -1.750, -5.080) world=(0.000, -1.750, -5.080) active=True | BoxCollider
+    Arch_HabToCore_Left  local=(1.510, 0.100, 2.280) world=(1.510, 0.100, 2.280) active=True | BoxCollider
+    Arch_HabToCore_Right  local=(-1.510, 0.100, 2.280) world=(-1.510, 0.100, 2.280) active=True | BoxCollider
+    Arch_HabToCore_Top  local=(0.000, 1.700, 2.280) world=(0.000, 1.700, 2.280) active=True | BoxCollider
+    Arch_HabToCore_Bot  local=(0.000, -1.750, 2.280) world=(0.000, -1.750, 2.280) active=True | BoxCollider
+    Arch_HabToNode_Left  local=(1.510, 0.100, 6.950) world=(1.510, 0.100, 6.950) active=True | BoxCollider
+    Arch_HabToNode_Right  local=(-1.510, 0.100, 6.950) world=(-1.510, 0.100, 6.950) active=True | BoxCollider
+    Arch_HabToNode_Top  local=(0.000, 1.600, 6.950) world=(0.000, 1.600, 6.950) active=True | BoxCollider
+    Arch_HabToNode_Bot  local=(0.000, -1.650, 6.950) world=(0.000, -1.650, 6.950) active=True | BoxCollider
+    Cupola_BioDesk  local=(0.000, -0.820, -6.700) world=(0.000, -0.820, -6.700) active=True | BoxCollider
+    Cupola_GrowHood  local=(0.450, -0.320, -6.700) world=(0.450, -0.320, -6.700) active=True | BoxCollider
+    Node_AirlockConsole  local=(-1.220, -0.780, 7.450) world=(-1.220, -0.780, 7.450) active=True | BoxCollider
+    Node_UpperBevel_L  local=(1.420, 1.440, 8.600) world=(1.420, 1.440, 8.600) active=True | BoxCollider
+    Node_UpperBevel_R  local=(-1.420, 1.440, 8.600) world=(-1.420, 1.440, 8.600) active=True | BoxCollider
+  Station_AmbientZeroGProps  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True |
+    Ambient_WaterDrop_CoreMain  local=(-0.420, 0.140, -0.750) world=(-0.420, 0.140, -0.750) active=True | SphereCollider XRSimpleInteractable StationAmbientZeroGProp
+      DropletMesh  local=(0.000, 0.000, 0.000) world=(-0.420, 0.140, -0.750) active=True | MeshFilter(v=515,t=768) MeshRenderer(mat=Mat_ZeroG_WaterDroplet)
+    Ambient_WaterDrop_CoreSub  local=(-0.240, 0.280, -0.580) world=(-0.240, 0.280, -0.580) active=True | SphereCollider XRSimpleInteractable StationAmbientZeroGProp
+      DropletMesh  local=(0.000, 0.000, 0.000) world=(-0.240, 0.280, -0.580) active=True | MeshFilter(v=515,t=768) MeshRenderer(mat=Mat_ZeroG_WaterDroplet)
+    Ambient_AerospacePen_Core  local=(-0.820, -0.040, 0.620) world=(-0.820, -0.040, 0.620) active=True | SphereCollider XRSimpleInteractable StationAmbientZeroGProp
+      Barrel  local=(0.000, 0.000, 0.000) world=(-0.820, -0.040, 0.620) active=True | MeshFilter(v=88,t=80) MeshRenderer(mat=Mat_Chrome)
+      Grip  local=(0.000, -0.025, 0.000) world=(-0.839, -0.055, 0.625) active=True | MeshFilter(v=88,t=80) MeshRenderer(mat=Mat_Tianhe_Blue)
+      Clip  local=(0.012, 0.035, 0.000) world=(-0.789, -0.027, 0.605) active=True | MeshFilter(v=24,t=12) MeshRenderer(mat=Mat_Dark_Metal)
+      Tip  local=(0.000, -0.082, 0.000) world=(-0.883, -0.090, 0.637) active=True | MeshFilter(v=515,t=768) MeshRenderer(mat=Mat_Titanium)
+    Ambient_DrinkPouch_Core  local=(0.720, 0.160, -1.680) world=(0.720, 0.160, -1.680) active=True | SphereCollider XRSimpleInteractable StationAmbientZeroGProp
+      FoilBody  local=(0.000, 0.000, 0.000) world=(0.720, 0.160, -1.680) active=True | MeshFilter(v=24,t=12) MeshRenderer(mat=Mat_Chrome)
+      LabelBand  local=(0.000, 0.010, 0.000) world=(0.716, 0.169, -1.679) active=True | MeshFilter(v=24,t=12) MeshRenderer(mat=Mat_Tianhe_Blue)
+      Straw  local=(0.000, 0.115, 0.000) world=(0.668, 0.262, -1.673) active=True | MeshFilter(v=88,t=80) MeshRenderer(mat=Mat_Hull_White)
+    Ambient_Wrench_Power  local=(0.720, -0.140, 0.720) world=(0.720, -0.140, 0.720) active=True | SphereCollider XRSimpleInteractable StationAmbientZeroGProp
+      Shaft  local=(0.000, 0.000, 0.000) world=(0.720, -0.140, 0.720) active=True | MeshFilter(v=24,t=12) MeshRenderer(mat=Mat_Titanium)
+      HeadTop  local=(0.000, 0.105, 0.000) world=(0.626, -0.093, 0.725) active=True | MeshFilter(v=24,t=12) MeshRenderer(mat=Mat_Chrome)
+      GripBand  local=(0.000, -0.020, 0.000) world=(0.738, -0.149, 0.719) active=True | MeshFilter(v=24,t=12) MeshRenderer(mat=Mat_Hazard_Amber)
+    Ambient_WaterDrop_CupolaLarge  local=(-0.140, 0.160, -6.160) world=(-0.140, 0.160, -6.160) active=True | SphereCollider XRSimpleInteractable StationAmbientZeroGProp
+      DropletMesh  local=(0.000, 0.000, 0.000) world=(-0.140, 0.160, -6.160) active=True | MeshFilter(v=515,t=768) MeshRenderer(mat=Mat_ZeroG_WaterDroplet)
+    Ambient_WaterDrop_CupolaSmall  local=(-0.260, 0.240, -6.120) world=(-0.260, 0.240, -6.120) active=True | SphereCollider XRSimpleInteractable StationAmbientZeroGProp
+      DropletMesh  local=(0.000, 0.000, 0.000) world=(-0.260, 0.240, -6.120) active=True | MeshFilter(v=515,t=768) MeshRenderer(mat=Mat_ZeroG_WaterDroplet)
+    Ambient_OrbitalCamera_Cupola  local=(0.560, 0.240, -5.820) world=(0.560, 0.240, -5.820) active=True | SphereCollider XRSimpleInteractable StationAmbientZeroGProp
+      CamBody  local=(0.000, 0.000, 0.000) world=(0.560, 0.240, -5.820) active=True | MeshFilter(v=24,t=12) MeshRenderer(mat=Mat_Dark_Metal)
+      LensBarrel  local=(0.000, 0.000, 0.055) world=(0.529, 0.229, -5.864) active=True | MeshFilter(v=88,t=80) MeshRenderer(mat=Mat_Titanium)
+      LensGlass  local=(0.000, 0.000, 0.096) world=(0.506, 0.220, -5.897) active=True | MeshFilter(v=88,t=80) MeshRenderer(mat=Mat_ZeroG_WaterDroplet)
+      RedRing  local=(0.000, 0.000, 0.072) world=(0.520, 0.225, -5.878) active=True | MeshFilter(v=24,t=12) MeshRenderer(mat=Mat_ChinaRed)
+    Ambient_WaterDrop_Galley  local=(-0.340, -0.060, 5.520) world=(-0.340, -0.060, 5.520) active=True | SphereCollider XRSimpleInteractable StationAmbientZeroGProp
+      DropletMesh  local=(0.000, 0.000, 0.000) world=(-0.340, -0.060, 5.520) active=True | MeshFilter(v=515,t=768) MeshRenderer(mat=Mat_ZeroG_WaterDroplet)
+    Ambient_FloatingCitrus_Hab  local=(-0.460, -0.150, 5.840) world=(-0.460, -0.150, 5.840) active=True | SphereCollider XRSimpleInteractable StationAmbientZeroGProp
+      FruitBody  local=(0.000, 0.000, 0.000) world=(-0.460, -0.150, 5.840) active=True | MeshFilter(v=515,t=768) MeshRenderer(mat=Mat_Pipe_Orange)
+      Stem  local=(0.000, 0.040, 0.000) world=(-0.462, -0.112, 5.852) active=True | MeshFilter(v=88,t=80) MeshRenderer(mat=Mat_Seedling)
+    Ambient_Clipboard_Hab  local=(0.320, 0.020, 4.780) world=(0.320, 0.020, 4.780) active=True | SphereCollider XRSimpleInteractable StationAmbientZeroGProp
+      Board  local=(0.000, 0.000, 0.000) world=(0.320, 0.020, 4.780) active=True | MeshFilter(v=24,t=12) MeshRenderer(mat=Mat_Dark_Metal)
+      Page  local=(0.000, -0.010, 0.008) world=(0.327, 0.013, 4.788) active=True | MeshFilter(v=24,t=12) MeshRenderer(mat=Mat_Hull_White)
+      GlowHeader  local=(0.000, 0.095, 0.009) world=(0.290, 0.110, 4.773) active=True | MeshFilter(v=24,t=12) MeshRenderer(mat=Mat_Glow_Cyan)
+    Ambient_Strap_Habitation  local=(0.840, 0.300, 5.950) world=(0.840, 0.300, 5.950) active=True | SphereCollider XRSimpleInteractable StationAmbientZeroGProp
+      StrapRibbon  local=(0.000, -0.150, 0.000) world=(0.884, 0.157, 5.966) active=True | MeshFilter(v=24,t=12) MeshRenderer(mat=Mat_Tianhe_Blue)
+      StrapTip  local=(0.000, -0.310, 0.000) world=(0.930, 0.005, 5.983) active=True | MeshFilter(v=24,t=12) MeshRenderer(mat=Mat_Hazard_Amber)
+    Ambient_Strap_NodeHub  local=(1.120, 0.180, 7.180) world=(1.120, 0.180, 7.180) active=True | SphereCollider XRSimpleInteractable StationAmbientZeroGProp
+      StrapRibbon  local=(0.000, -0.160, 0.000) world=(1.073, 0.027, 7.176) active=True | MeshFilter(v=24,t=12) MeshRenderer(mat=Mat_Hazard_Amber)
+      Hook  local=(0.000, -0.330, 0.000) world=(1.024, -0.135, 7.172) active=True | MeshFilter(v=24,t=12) MeshRenderer(mat=Mat_Chrome)
+    Ambient_CalibCube_NodeHub  local=(0.450, 0.180, 8.220) world=(0.450, 0.180, 8.220) active=True | SphereCollider XRSimpleInteractable StationAmbientZeroGProp
+      CoreCube  local=(0.000, 0.000, 0.000) world=(0.450, 0.180, 8.220) active=True | MeshFilter(v=24,t=12) MeshRenderer(mat=Mat_Titanium)
+      RedBandX  local=(0.000, 0.000, 0.000) world=(0.450, 0.180, 8.220) active=True | MeshFilter(v=24,t=12) MeshRenderer(mat=Mat_ChinaRed)
+      BlueBandY  local=(0.000, 0.000, 0.000) world=(0.450, 0.180, 8.220) active=True | MeshFilter(v=24,t=12) MeshRenderer(mat=Mat_Tianhe_Blue)
+  VFX_CabinAirMotes  local=(0.000, 0.150, 0.600) world=(0.000, 0.150, 0.600) active=True | ParticleSystem ParticleSystemRenderer(mat=Mat_CabinAirMotes)
+EVA_SystemRoot  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | EVASuitController EVAAirlockSequence EVASpaceLocomotion EVASafetyTether EVARoboticArmRide EVAInspectController EVAAudioAtmosphere EVAScreenFader EVAWristAndHelmetHUD EVADesktopPreviewController LineRenderer(mat=Mat_EVA_Tether)
+  EVA_FP_ChestDCM_Root  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=False |
+    EVA_ChestDCM_FP  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | MeshFilter(v=648,t=568) MeshRenderer(mat=Mat_Titanium,Mat_EVA_BtnAmber,Mat_Screen_Life,Mat_Dark_Metal,Mat_EVA_BtnBlue,Mat_ChinaRed,Mat_Hazard_Amber)
+      EVA_JetpackSwitch_Mount  local=(-0.072, 0.075, 0.026) world=(0.072, 0.026, 0.075) active=True | BoxCollider XRSimpleInteractable
+      Tether_PlayerAttach  local=(0.000, 0.030, -0.090) world=(0.000, -0.090, 0.030) active=True |
+    EVA_JetpackThrusterVFX  local=(0.000, 0.000, -0.250) world=(0.000, 0.000, -0.250) active=True | ParticleSystem ParticleSystemRenderer(mat=Universal Render Pipeline/Particles/Unlit)
+  EVA_InteriorReturnPoint  local=(0.000, -1.550, 8.750) world=(0.000, -1.550, 8.750) active=True |
+Station_MuseumLighting  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | StationLightingAtmosphere
+  Interior_Accents  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True |
+    FlightCtrl_Label_CrispTMP  local=(-1.763, 0.250, 0.350) world=(-1.763, 0.250, 0.350) active=True | MeshRenderer(mat=LiberationSans SDF Material) TextMeshPro("TIANHE FLIGHT CONTROL" size=0.62) MeshFilter(v=0,t=0)
+    Trans_ToLabLabel_CrispTMP  local=(0.000, 1.560, 2.417) world=(0.000, 1.560, 2.417) active=True | MeshRenderer(mat=LiberationSans SDF Material) TextMeshPro("CORE LAB HALL  ·  POWER  ·  ECLSS  ·  CUPOLA" size=0.44) MeshFilter(v=0,t=0)
+    Exercise_Label_CrispTMP  local=(-1.486, 0.440, 2.950) world=(-1.486, 0.440, 2.950) active=True | MeshRenderer(mat=LiberationSans SDF Material) TextMeshPro("ZERO-G FITNESS" size=0.33) MeshFilter(v=0,t=0)
+    Accent_Habitation_WarmFill  local=(0.000, 0.550, 4.550) world=(0.000, 0.550, 4.550) active=True | Light(Point int=1.05 col=FFD6A3 range=5.4 shadows=None) UniversalAdditionalLightData
+    Accent_Airlock_SuitShowcase  local=(0.350, 1.480, 8.950) world=(0.350, 1.480, 8.950) active=True | Light(Spot int=3.60 col=F2F7FF range=6.5 shadows=Soft) UniversalAdditionalLightData
+    Accent_Airlock_VisorRim  local=(-0.350, 0.420, 8.350) world=(-0.350, 0.420, 8.350) active=True | Light(Point int=1.15 col=FFEBC7 range=3.5 shadows=None) UniversalAdditionalLightData
+    Accent_PowerStation_Key  local=(0.250, 1.450, 0.550) world=(0.250, 1.450, 0.550) active=True | Light(Spot int=2.00 col=F0F5FF range=5.0 shadows=Soft) UniversalAdditionalLightData
+    Accent_LifeStation_Key  local=(-0.200, 1.450, -2.850) world=(-0.200, 1.450, -2.850) active=True | Light(Spot int=2.10 col=CCF2FF range=5.0 shadows=Soft) UniversalAdditionalLightData
+    Accent_Cupola_EarthBounce  local=(0.000, -0.050, -7.150) world=(0.000, -0.050, -7.150) active=True | Light(Point int=1.35 col=479EFF range=5.8 shadows=None) UniversalAdditionalLightData
+    Accent_CoreFloor_Bounce  local=(0.000, -0.950, -0.800) world=(0.000, -0.950, -0.800) active=True | Light(Point int=0.65 col=B8D6FA range=6.5 shadows=None) UniversalAdditionalLightData
+  Exterior_Accents  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=False |
+    Accent_Exterior_EarthshineDir  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | Light(Directional int=0.72 col=4CA3FF range=10.0 shadows=None) UniversalAdditionalLightData
+  Cabin_LightProbes  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True | LightProbeGroup
+  ReflectionProbes  local=(0.000, 0.000, 0.000) world=(0.000, 0.000, 0.000) active=True |
+    RP_NodeAirlock  local=(0.000, 0.100, 8.350) world=(0.000, 0.100, 8.350) active=True | ReflectionProbe
+    RP_Habitation  local=(0.000, 0.150, 4.400) world=(0.000, 0.150, 4.400) active=True | ReflectionProbe
+    RP_CoreLabHall  local=(0.000, 0.150, -1.250) world=(0.000, 0.150, -1.250) active=True | ReflectionProbe
+    RP_CupolaObservatory  local=(0.000, 0.100, -6.300) world=(0.000, 0.100, -6.300) active=True | ReflectionProbe
+    RP_ExteriorOrbital  local=(0.000, 4.200, 4.500) world=(0.000, 4.200, 4.500) active=True | ReflectionProbe
+
+TOTAL renderers=968 lights=14 canvases=4

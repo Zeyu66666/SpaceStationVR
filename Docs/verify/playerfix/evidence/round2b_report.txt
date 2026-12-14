@@ -1,0 +1,39 @@
+SHOT r2_p1_base cam=(0.35,-0.05,-6.55) look=(0.00,0.45,-5.25)
+BULK Bulkhead_Portal_LabCupola c=(0.00,0.12,-5.25) s=(5.26, 5.26, 0.30) mat=Mat_Dark_Metal
+GLOW PortalGlow_LabCupola c=(0.00,0.12,-5.25) s=(2.99, 2.99, 0.03) mat=Mat_Glow_Cyan
+SHOT r2_p1_no_bulkhead cam=(0.35,-0.05,-6.55) look=(0.00,0.45,-5.25)
+SHOT r2_p1_no_glow cam=(0.35,-0.05,-6.55) look=(0.00,0.45,-5.25)
+SHOT r2_p1_center cam=(0.00,-0.05,-6.55) look=(0.00,0.45,-5.25)
+SHOT r2b_airlock_base cam=(0.00,-0.19,9.35) look=(0.00,-0.15,7.45)
+GRIP (0.00,0.00,0.00)
+RIB (0.00,0.07,7.30) (3.44, 3.38, 0.18) mat=Mat_Dark_Metal
+CITRUS (-0.45,-0.17,5.89)
+SHOT r2b_airlock_no_grip cam=(0.00,-0.19,9.35) look=(0.00,-0.15,7.45)
+SHOT r2b_airlock_no_rib2 cam=(0.00,-0.19,9.35) look=(0.00,-0.15,7.45)
+SHOT r2b_airlock_no_citrus cam=(0.00,-0.19,9.35) look=(0.00,-0.15,7.45)
+SHOT r2b_console_base cam=(0.00,-0.19,8.25) look=(-1.22,-0.45,7.55)
+SHOT r2b_console_no_grip cam=(0.00,-0.19,8.25) look=(-1.22,-0.45,7.55)
+SHOT r2b_console_no_rib2 cam=(0.00,-0.19,8.25) look=(-1.22,-0.45,7.55)
+BOX SpaceStation_Interior/Prop_SpacePlantBox pos=(0.46,0.22,-6.59) rot=(11.0, 24.0, 15.0)
+SHOT r2b_bio_open_plant cam=(0.30,-0.05,-5.80) look=(0.46,0.22,-6.59)
+SHOT r2b_bio_open_plant_close cam=(0.36,-0.02,-6.02) look=(0.46,0.22,-6.52)
+BOX-R SpaceStation_Interior/Prop_SpacePlantBox mat=Mat_Dark_Metal
+BOX-R SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_BackPanel mat=Mat_Service_Panel
+BOX-R SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_BaseTrim mat=Mat_Titanium
+BOX-R SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_CarryHandle mat=Mat_Tianhe_Blue
+BOX-R SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_CornerPost_L_B mat=Mat_Titanium
+BOX-R SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_CornerPost_L_F mat=Mat_Titanium
+BOX-R SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_CornerPost_R_B mat=Mat_Titanium
+BOX-R SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_CornerPost_R_F mat=Mat_Titanium
+BOX-R SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_Cover mat=Mat_Hull_White
+BOX-R SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_GrowStrip mat=Mat_Glow_GrowLED
+BOX-R SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_Latch mat=Mat_Glow_Green
+BOX-R SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_Seedlings mat=Mat_Seedling
+BOX-R SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_SensorLED_1 mat=Mat_Glow_Green
+BOX-R SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_SensorLED_2 mat=Mat_Glow_Cyan
+BOX-R SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_SensorLED_3 mat=Mat_Glow_Green
+BOX-R SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_SideGlass_L mat=Mat_Glass_Tube
+BOX-R SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_SideGlass_R mat=Mat_Glass_Tube
+BOX-R SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_Substrate mat=Mat_Substrate
+BOX-R SpaceStation_Interior/Prop_SpacePlantBox/PlantBox_ViewWindow mat=Mat_Glass_Tube
+DONE

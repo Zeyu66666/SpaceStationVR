@@ -308,9 +308,12 @@ namespace SpaceStationVR.Integration.EditorTools
 
         private static void TriggerPendingBatchExit()
         {
-            SessionState.SetBool(PendingExitKey, false);
             int code = SessionState.GetInt(ExitCodeKey, 0);
-            EditorApplication.delayCall += () => EditorApplication.Exit(code);
+            EditorApplication.delayCall += () =>
+            {
+                SessionState.SetBool(PendingExitKey, false);
+                EditorApplication.Exit(code);
+            };
         }
 
         private static void StartSmokeCoroutine()

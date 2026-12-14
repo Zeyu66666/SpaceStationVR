@@ -1,0 +1,21 @@
+SHOT m01_first_person_open cam=(0.00,-0.19,2.20)
+OPEN cam=(0.00,-0.19,2.20) hud_active=True
+CLICK short screen=(386, 178) top=Btn_ShortPatrol
+CLICK short did=ui_event
+SHOT m02_short_start cam=(0.00,-0.19,2.20)
+SHORT running=True
+SHOT m03_handover_no_subtitle cam=(0.00,-0.19,2.20)
+RESULT_active=False
+SHOT m04_handover_with_subtitle cam=(0.00,-0.19,2.20)
+OVERLAP visible=True button=[x 264..376 y 142..166] subtitle=[x 146..494 y 351..404] intersect=[x 264..376 y 351..351] area=0 covers_button=NO
+SHOT m05_handover_short_subtitle cam=(0.00,-0.19,2.20)
+OVERLAP visible=True button=[x 264..376 y 142..166] subtitle=[x 146..494 y 351..404] intersect=[x 264..376 y 351..351] area=0 covers_button=NO
+ASSAY Btn_Assay active=True
+CLICK assay screen=(320, 154) top=Btn_Assay
+CLICK assay did=ui_event
+SHOT m06_after_assay cam=(0.00,-0.19,2.20)
+AFTER_ASSAY running=True result=False
+SHOT m07_chest_look_down cam=(0.00,-0.19,2.20)
+SHOT m08_chest_forward cam=(0.00,-0.19,2.20)
+SUIT worn=True helmet=True
+DONE

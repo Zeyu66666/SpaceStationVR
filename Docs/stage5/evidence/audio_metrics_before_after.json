@@ -1,0 +1,45 @@
+{
+  "before": {
+    "wake_00.wav": {
+      "seconds": 6.059,
+      "rms_dbfs": -20.91,
+      "peak_dbfs": -3.21,
+      "rate": 22050
+    },
+    "window_01.wav": {
+      "seconds": 4.181,
+      "rms_dbfs": -16.81,
+      "peak_dbfs": -1.96,
+      "rate": 22050
+    },
+    "return_00.wav": {
+      "seconds": 3.002,
+      "rms_dbfs": -19.27,
+      "peak_dbfs": -2.01,
+      "rate": 22050
+    }
+  },
+  "after": {
+    "wake_00.wav": {
+      "seconds": 5.416,
+      "rms_dbfs": -20.0,
+      "peak_dbfs": -1.43,
+      "rate": 22050
+    },
+    "window_01.wav": {
+      "seconds": 3.527,
+      "rms_dbfs": -20.0,
+      "peak_dbfs": -4.55,
+      "rate": 22050
+    },
+    "return_00.wav": {
+      "seconds": 3.002,
+      "rms_dbfs": -20.0,
+      "peak_dbfs": -1.58,
+      "rate": 22050
+    }
+  },
+  "processing": "HPF72Hz + presence 3.2kHz + gentle compression + RMS -20 dBFS + peak -1.5 dBFS",
+  "rms_spread_db_before": 4.1,
+  "rms_spread_db_after": 0.0
+}

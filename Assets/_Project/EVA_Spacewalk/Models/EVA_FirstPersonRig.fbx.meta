@@ -3,7 +3,82 @@ guid: a48cc7daf824cb44e944a752d576a8c8
 ModelImporter:
   serializedVersion: 22200
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_ChinaRed
+    second: {fileID: 2100000, guid: aa0437e7653c5cb4d967cc4167567142, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Dark_Metal
+    second: {fileID: 2100000, guid: 8a691cf73c1888047ace113d15198cf5, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_EVA_BtnAmber
+    second: {fileID: 2100000, guid: 366dde7f4ac55604c882a49825f96737, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_EVA_BtnBlue
+    second: {fileID: 2100000, guid: 580aa61d93d632646baad2ad93711501, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_EVA_GoldVisor
+    second: {fileID: 2100000, guid: f7ff4e91c0996d246a71e3a9c4ca31c7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_EVA_JointGray
+    second: {fileID: 2100000, guid: fd00c5139bd209d429d217a52d57bb1d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_EVA_Mirror
+    second: {fileID: 2100000, guid: 770fecd77421a44468b22281e8139095, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_EVA_SuitWhite
+    second: {fileID: 2100000, guid: 226ccfc5fbcb9394398c1ce40e26f652, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Glow_Cyan
+    second: {fileID: 2100000, guid: bba736f99e476a94bbd8acbc210da7ae, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Glow_Green
+    second: {fileID: 2100000, guid: c0540e5776b0f50448c126f2144126a0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Hazard_Amber
+    second: {fileID: 2100000, guid: acc67b24cac9d964aa071969c88d43c9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Screen_Bio
+    second: {fileID: 2100000, guid: 49fb239ce950e9a4fb5227dbebf18cc3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Screen_Life
+    second: {fileID: 2100000, guid: d128389be5b919644a4ac06248b112d7, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Tianhe_Blue
+    second: {fileID: 2100000, guid: d173ad1c576da9144b4d2604367c394f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Mat_Titanium
+    second: {fileID: 2100000, guid: f5fafd232683dc645b38140b4befc04e, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

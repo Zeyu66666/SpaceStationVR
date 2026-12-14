@@ -1,0 +1,231 @@
+===== Stage4 Quick 真实路线 =====
+PASS 189 / FAIL 0
+耗时 90.7 s
+截图 q01_hatch,q02_arm_before,q03_arm_after,q04_solar_before,q05_solar_after,q06_thermal_before,q07_thermal_open,q08_thermal_closed,q09_wrist,q10_report,q11_early_prompt,q12_early_report
+
+PASS  快测组件就绪
+PASS  HoloUI 开始入口启动完整巡检
+PASS  三站修复（状态准备）
+PASS  开窗解锁正式 EVA
+PASS  穿服戴盔（状态准备）
+PASS  泄压启动
+PASS  泄压完成
+PASS  出舱
+PASS  已出舱、移动与系绳激活
+PASS  复位/新一局巡检点归零
+PASS  旧脚限位扶手 相机未被回正（偏 0.0°）
+PASS  旧脚限位扶手 目标在屏幕内且不贴边
+PASS  旧脚限位扶手 视线首个命中 EVA_ArmFootRestraint（实际 EVA_ArmFootRestraint）
+PASS  旧脚限位扶手 屏幕射线点击
+PASS  旧脚限位扶手 实际命中 EVA_ArmFootRestraint（EVA_ArmFootRestraint）
+PASS  旧脚限位扶手触发不刷分
+PASS  arm 真实点扶手 舱外扶手 08 相机未被回正（偏 0.0°）
+PASS  arm 真实点扶手 舱外扶手 08 目标在屏幕内且不贴边
+PASS  arm 真实点扶手 舱外扶手 08 视线首个命中 EVA_Handrail_08（实际 EVA_Handrail_08）
+PASS  arm 真实点扶手 舱外扶手 08 屏幕射线点击
+PASS  arm 真实点扶手 舱外扶手 08 实际命中 EVA_Handrail_08（EVA_Handrail_08）
+PASS  arm 可达（真实移动后距离 0.67）
+PASS  旧脚限位扶手/靠近不刷分
+PASS  停靠面板 相机未被回正（偏 0.0°）
+PASS  停靠面板 目标在屏幕内且不贴边
+PASS  q02 停靠标题 文字世界up与镜头up同向（1.00）
+PASS  q02 停靠标题 文字非掠射（0.95）
+PASS  q02 停靠标题 竖直俯视 文字世界up与镜头up同向（0.98）
+PASS  q02 停靠标题 竖直俯视 文字非掠射（0.95）
+PASS  屏幕点停靠 相机未被回正（偏 0.0°）
+PASS  屏幕点停靠 目标在屏幕内且不贴边
+PASS  屏幕点停靠 视线首个命中 Stage4_ArmDockButton（实际 Stage4_ArmDockButton）
+PASS  屏幕点停靠 屏幕射线点击
+PASS  屏幕点停靠 实际命中 Stage4_ArmDockButton（Stage4_ArmDockButton）
+PASS  标线对齐确认灯亮后锁止记功
+PASS  停靠锁止 相机未被回正（偏 0.0°）
+PASS  停靠锁止 目标在屏幕内且不贴边
+PASS  q03 停靠状态 文字世界up与镜头up同向（1.00）
+PASS  q03 停靠状态 文字非掠射（0.95）
+PASS  q03 停靠状态 竖直俯视 文字世界up与镜头up同向（0.98）
+PASS  q03 停靠状态 竖直俯视 文字非掠射（0.95）
+PASS  观景开始
+PASS  巡游期间不延迟入账
+PASS  观景中止回起点
+PASS  巡游不刷其它点
+PASS  solar 真实点扶手 舱外扶手 10 相机未被回正（偏 0.0°）
+PASS  solar 真实点扶手 舱外扶手 10 目标在屏幕内且不贴边
+PASS  solar 真实点扶手 舱外扶手 10 视线首个命中 EVA_Handrail_10（实际 EVA_Handrail_10）
+PASS  solar 真实点扶手 舱外扶手 10 屏幕射线点击
+PASS  solar 真实点扶手 舱外扶手 10 实际命中 EVA_Handrail_10（EVA_Handrail_10）
+PASS  solar 可达（真实移动后距离 0.30）
+PASS  太阳翼 A/B 相机未被回正（偏 0.0°）
+PASS  太阳翼 A/B 目标在屏幕内且不贴边
+PASS  屏幕点 B 路 相机未被回正（偏 0.0°）
+PASS  屏幕点 B 路 目标在屏幕内且不贴边
+PASS  屏幕点 B 路 设备正面朝向玩家
+PASS  屏幕点 B 路 视线首个命中 Stage4_Solar_B（实际 Stage4_Solar_B）
+PASS  屏幕点 B 路 屏幕射线点击
+PASS  屏幕点 B 路 实际命中 Stage4_Solar_B（Stage4_Solar_B）
+PASS  错选 B 不记功可重试
+PASS  屏幕点 A 路 相机未被回正（偏 0.0°）
+PASS  屏幕点 A 路 目标在屏幕内且不贴边
+PASS  屏幕点 A 路 设备正面朝向玩家
+PASS  屏幕点 A 路 视线首个命中 Stage4_Solar_A（实际 Stage4_Solar_A）
+PASS  屏幕点 A 路 屏幕射线点击
+PASS  屏幕点 A 路 实际命中 Stage4_Solar_A（Stage4_Solar_A）
+PASS  A 路读回稳定后记录
+PASS  太阳翼 A/B 相机未被回正（偏 0.0°）
+PASS  太阳翼 A/B 目标在屏幕内且不贴边
+PASS  thermal 真实点扶手 舱外扶手 06 相机未被回正（偏 0.0°）
+PASS  thermal 真实点扶手 舱外扶手 06 目标在屏幕内且不贴边
+PASS  thermal 真实点扶手 舱外扶手 06 视线首个命中 EVA_Handrail_06（实际 EVA_Handrail_06）
+PASS  thermal 真实点扶手 舱外扶手 06 屏幕射线点击
+PASS  thermal 真实点扶手 舱外扶手 06 实际命中 EVA_Handrail_06（EVA_Handrail_06）
+PASS  thermal 可达（真实移动后距离 0.80）
+PASS  隔热盖 相机未被回正（偏 0.0°）
+PASS  隔热盖 目标在屏幕内且不贴边
+PASS  屏幕点打开隔热盖 相机未被回正（偏 0.0°）
+PASS  屏幕点打开隔热盖 目标在屏幕内且不贴边
+PASS  屏幕点打开隔热盖 设备正面朝向玩家
+PASS  屏幕点打开隔热盖 视线首个命中 EVA_ExtInspect_Thermal（实际 EVA_ExtInspect_Thermal）
+PASS  屏幕点打开隔热盖 屏幕射线点击
+PASS  屏幕点打开隔热盖 实际命中 EVA_ExtInspect_Thermal（EVA_ExtInspect_Thermal）
+PASS  只打开露出标记不记功
+PASS  检查标记已露出
+PASS  隔热盖检查标记 相机未被回正（偏 0.0°）
+PASS  隔热盖检查标记 目标在屏幕内且不贴边
+PASS  屏幕点合回锁扣 相机未被回正（偏 0.0°）
+PASS  屏幕点合回锁扣 目标在屏幕内且不贴边
+PASS  屏幕点合回锁扣 设备正面朝向玩家
+PASS  屏幕点合回锁扣 视线首个命中 EVA_ExtInspect_Thermal（实际 EVA_ExtInspect_Thermal）
+PASS  屏幕点合回锁扣 屏幕射线点击
+PASS  屏幕点合回锁扣 实际命中 EVA_ExtInspect_Thermal（EVA_ExtInspect_Thermal）
+PASS  合回锁扣后记录
+PASS  隔热盖 相机未被回正（偏 0.0°）
+PASS  隔热盖 目标在屏幕内且不贴边
+PASS  腕表 HUD 可见
+PASS  腕表清单可见
+PASS  返舱扶手就绪
+PASS  系绳收回完成
+PASS  屏幕点返舱扶手 相机未被回正（偏 0.0°）
+PASS  屏幕点返舱扶手 目标在屏幕内且不贴边
+PASS  屏幕点返舱扶手 视线首个命中 Ext_DockPort_Zenith_CaptureRing（实际 Ext_DockPort_Zenith_CaptureRing）
+PASS  屏幕点返舱扶手 屏幕射线点击
+PASS  屏幕点返舱扶手 实际命中 Ext_DockPort_Zenith_CaptureRing（Ext_DockPort_Zenith_CaptureRing）
+PASS  3/3 直接返航复压完成
+PASS  3/3 不弹提前返航确认
+PASS  舱内微重力可自由移动
+PASS  交班报告 相机未被回正（偏 0.0°）
+PASS  交班报告 目标在屏幕内且不贴边
+PASS  交班报告正面正常靠近（1.44m）
+PASS  HoloUI 开始入口启动完整巡检
+PASS  三站修复（状态准备）
+PASS  开窗解锁正式 EVA
+PASS  穿服戴盔（状态准备）
+PASS  泄压启动
+PASS  泄压完成
+PASS  出舱
+PASS  已出舱、移动与系绳激活
+PASS  复位/新一局巡检点归零
+PASS  arm2 真实点扶手 舱外扶手 07 相机未被回正（偏 0.0°）
+PASS  arm2 真实点扶手 舱外扶手 07 目标在屏幕内且不贴边
+PASS  arm2 真实点扶手 舱外扶手 07 视线首个命中 EVA_Handrail_07（实际 EVA_Handrail_07）
+PASS  arm2 真实点扶手 舱外扶手 07 屏幕射线点击
+PASS  arm2 真实点扶手 舱外扶手 07 实际命中 EVA_Handrail_07（EVA_Handrail_07）
+PASS  arm2 可达（真实移动后距离 0.73）
+PASS  屏幕点停靠（1/3） 相机未被回正（偏 0.0°）
+PASS  屏幕点停靠（1/3） 目标在屏幕内且不贴边
+PASS  屏幕点停靠（1/3） 视线首个命中 Stage4_ArmDockButton（实际 Stage4_ArmDockButton）
+PASS  屏幕点停靠（1/3） 屏幕射线点击
+PASS  屏幕点停靠（1/3） 实际命中 Stage4_ArmDockButton（Stage4_ArmDockButton）
+PASS  1/3 前置
+PASS  1/3 系绳收回完成
+PASS  屏幕点返舱扶手（1/3） 相机未被回正（偏 0.0°）
+PASS  屏幕点返舱扶手（1/3） 目标在屏幕内且不贴边
+PASS  屏幕点返舱扶手（1/3） 视线首个命中 Ext_DockPort_Zenith_CaptureRing（实际 Ext_DockPort_Zenith_CaptureRing）
+PASS  屏幕点返舱扶手（1/3） 屏幕射线点击
+PASS  屏幕点返舱扶手（1/3） 实际命中 Ext_DockPort_Zenith_CaptureRing（Ext_DockPort_Zenith_CaptureRing）
+PASS  未满 3 项弹继续检查/现在返舱
+PASS  提前返航写明剩余 2 项
+PASS  提前返航确认 相机未被回正（偏 0.0°）
+PASS  提前返航确认 目标在屏幕内且不贴边
+PASS  q11 返航标题 文字世界up与镜头up同向（0.99）
+PASS  q11 返航标题 文字非掠射（1.00）
+PASS  q11 返航正文 文字世界up与镜头up同向（1.00）
+PASS  q11 返航正文 文字非掠射（1.00）
+PASS  q11 返航标题 竖直俯视 文字世界up与镜头up同向（0.99）
+PASS  q11 返航标题 竖直俯视 文字非掠射（1.00）
+PASS  q11 返航正文 竖直俯视 文字世界up与镜头up同向（1.00）
+PASS  q11 返航正文 竖直俯视 文字非掠射（1.00）
+PASS  提前返航隐藏空底条
+PASS  提前返航确认期间不延迟入账
+PASS  屏幕点继续检查 相机未被回正（偏 0.0°）
+PASS  屏幕点继续检查 目标在屏幕内且不贴边
+PASS  屏幕点继续检查 设备正面朝向玩家
+PASS  屏幕点继续检查 视线首个命中 Stage4_ContinueButton（实际 Stage4_ContinueButton）
+PASS  屏幕点继续检查 屏幕射线点击
+PASS  屏幕点继续检查 实际命中 Stage4_ContinueButton（Stage4_ContinueButton）
+PASS  继续检查关闭确认
+PASS  再次请求返舱 相机未被回正（偏 0.0°）
+PASS  再次请求返舱 目标在屏幕内且不贴边
+PASS  再次请求返舱 视线首个命中 Ext_DockPort_Zenith_CaptureRing（实际 Ext_DockPort_Zenith_CaptureRing）
+PASS  再次请求返舱 屏幕射线点击
+PASS  再次请求返舱 实际命中 Ext_DockPort_Zenith_CaptureRing（Ext_DockPort_Zenith_CaptureRing）
+PASS  再次请求仍先确认
+PASS  屏幕点现在返舱 相机未被回正（偏 0.0°）
+PASS  屏幕点现在返舱 目标在屏幕内且不贴边
+PASS  屏幕点现在返舱 设备正面朝向玩家
+PASS  屏幕点现在返舱 视线首个命中 Stage4_ReturnNowButton（实际 Stage4_ReturnNowButton）
+PASS  屏幕点现在返舱 屏幕射线点击
+PASS  屏幕点现在返舱 实际命中 Stage4_ReturnNowButton（Stage4_ReturnNowButton）
+PASS  提前返航复压交班
+PASS  舱内微重力可自由移动
+PASS  交班报告 相机未被回正（偏 0.0°）
+PASS  交班报告 目标在屏幕内且不贴边
+PASS  交班报告正面正常靠近（1.44m）
+PASS  工作人员演示未刷分（出舱时）
+PASS  armStaff 真实点扶手 舱外扶手 07 相机未被回正（偏 0.0°）
+PASS  armStaff 真实点扶手 舱外扶手 07 目标在屏幕内且不贴边
+PASS  armStaff 真实点扶手 舱外扶手 07 视线首个命中 EVA_Handrail_07（实际 EVA_Handrail_07）
+PASS  armStaff 真实点扶手 舱外扶手 07 屏幕射线点击
+PASS  armStaff 真实点扶手 舱外扶手 07 实际命中 EVA_Handrail_07（EVA_Handrail_07）
+PASS  armStaff 可达（真实移动后距离 0.74）
+PASS  工作人员演示停靠 相机未被回正（偏 0.0°）
+PASS  工作人员演示停靠 目标在屏幕内且不贴边
+PASS  工作人员演示停靠 视线首个命中 Stage4_ArmDockButton（实际 Stage4_ArmDockButton）
+PASS  工作人员演示停靠 屏幕射线点击
+PASS  工作人员演示停靠 实际命中 Stage4_ArmDockButton（Stage4_ArmDockButton）
+PASS  工作人员演示停靠也不刷分
+
+[  5.51s] 截图 q01_hatch pos=(0.00, 4.21, 8.60)
+[  5.51s] 出舱，舱口 pos=(0.00, 4.21, 8.60)
+[  6.70s] arm 点扶手 舱外扶手 08 d=2.86 pos=(0.25, 3.99, -3.80)
+[ 18.51s] arm 落点 d=0.67 t=10.00 pos=(0.25, 3.82, -4.58)
+[ 18.51s] arm 系绳 12.80m pos=(0.25, 3.82, -4.58)
+[ 18.51s] 到达停靠面板正面 pos=(0.25, 3.82, -4.58)
+[ 18.52s] 截图 q02_arm_before pos=(0.25, 3.82, -4.58)
+[ 20.19s] 截图 q03_arm_after pos=(0.25, 3.82, -4.58)
+[ 21.94s] solar 点扶手 舱外扶手 10 d=9.40 pos=(0.25, 4.94, -3.80)
+[ 23.60s] solar 落点 d=0.30 t=0.00 pos=(1.90, 1.36, 4.55)
+[ 23.60s] solar 系绳 4.83m pos=(1.90, 1.36, 4.55)
+[ 23.60s] 到达太阳翼扶手落点 pos=(1.90, 1.36, 4.55)
+[ 23.61s] 截图 q04_solar_before pos=(1.90, 1.36, 4.55)
+[ 25.81s] 截图 q05_solar_after pos=(1.90, 1.36, 4.55)
+[ 25.86s] thermal 点扶手 舱外扶手 06 d=5.82 pos=(1.90, 1.36, 4.55)
+[ 32.57s] thermal 落点 d=0.80 t=4.95 pos=(-1.08, 3.42, -0.69)
+[ 32.57s] thermal 系绳 9.00m pos=(-1.08, 3.42, -0.69)
+[ 32.57s] 到达隔热盖扶手落点 pos=(-1.08, 3.42, -0.69)
+[ 32.57s] 截图 q06_thermal_before pos=(-1.08, 3.42, -0.69)
+[ 33.09s] 截图 q07_thermal_open pos=(-1.08, 3.42, -0.69)
+[ 34.05s] 截图 q08_thermal_closed pos=(-1.08, 3.42, -0.69)
+[ 34.70s] 截图 q09_wrist pos=(-1.08, 3.42, -0.69)
+[ 34.70s] 三处完成，腕表 pos=(-1.08, 3.42, -0.69)
+[ 39.93s] 系绳收回完成 d=1.29m pos=(0.00, 4.21, 8.60)
+[ 44.52s] 截图 q10_report pos=(0.00, -0.19, 8.75)
+[ 44.66s] 3/3 交班 pos=(0.00, -0.19, 8.75)
+[ 49.70s] arm2 点扶手 舱外扶手 07 d=11.84 pos=(0.00, 4.21, 8.60)
+[ 61.54s] arm2 落点 d=0.73 t=10.00 pos=(0.03, 3.91, -4.06)
+[ 61.54s] arm2 系绳 12.44m pos=(0.03, 3.91, -4.06)
+[ 70.65s] 截图 q11_early_prompt pos=(0.00, 4.21, 8.60)
+[ 76.27s] 截图 q12_early_report pos=(0.00, -0.19, 8.75)
+[ 76.34s] 1/3 提前返航交班 pos=(0.00, -0.19, 8.75)
+[ 77.05s] armStaff 点扶手 舱外扶手 07 d=11.84 pos=(0.00, 4.21, 8.60)
+[ 89.03s] armStaff 落点 d=0.74 t=10.00 pos=(0.02, 3.91, -4.05)
+[ 89.03s] armStaff 系绳 12.43m pos=(0.02, 3.91, -4.05)
+[ 90.66s] 结束 pos=(0.02, 3.91, -4.05)

@@ -21,18 +21,17 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: Mat_Screen_Main
-  m_Shader: {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
+  m_Shader: {fileID: 4800000, guid: 46fab17b4cfd8584d8655b43be228f2c, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords:
+  m_ValidKeywords: []
+  m_InvalidKeywords:
   - _EMISSION
-  m_InvalidKeywords: []
   m_LightmapFlags: 1
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
-  stringTagMap:
-    RenderType: Opaque
+  stringTagMap: {}
   disabledShaderPasses: []
   m_LockedProperties: 
   m_SavedProperties:
@@ -109,16 +108,21 @@ Material:
     - _DetailNormalMapScale: 1
     - _DstBlend: 0
     - _DstBlendAlpha: 0
+    - _EmissionGain: 1.85
     - _EnvironmentReflections: 1
     - _GlossMapScale: 1
     - _Glossiness: 0.91999996
     - _GlossyReflections: 1
+    - _HealthState: 0.35
+    - _IsCircularDial: 0
     - _Metallic: 0
     - _Mode: 0
     - _OcclusionStrength: 1
     - _Parallax: 0.02
+    - _PlanarScale: 1.15
     - _QueueOffset: 0
     - _ReceiveShadows: 1
+    - _ScreenMode: 0
     - _Smoothness: 0.91999996
     - _SmoothnessTextureChannel: 0
     - _SpecularHighlights: 1
@@ -126,11 +130,25 @@ Material:
     - _SrcBlendAlpha: 1
     - _Surface: 0
     - _UVSec: 0
+    - _UseBoundsUV: 0
+    - _UseObjectPlanar: 1
+    - _UseScreenBasis: 0
+    - _UseWorldBounds: 0
     - _WorkflowMode: 1
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 0.02, g: 0.06, b: 0.1, a: 1}
+    - _AccentColor: {r: 0.14, g: 0.74, b: 1, a: 1}
+    - _AlertColor: {r: 1, g: 0.28, b: 0.1, a: 1}
+    - _BaseColor: {r: 0.015, g: 0.04, b: 0.08, a: 1}
+    - _BoundsMin: {r: -0.5, g: -0.35, b: -0.5, a: 0}
+    - _BoundsSize: {r: 1, g: 0.7, b: 1, a: 0}
     - _Color: {r: 0.02, g: 0.06, b: 0.1, a: 1}
     - _EmissionColor: {r: 0.09199999, g: 0.48299998, b: 0.782, a: 1.15}
+    - _NominalColor: {r: 0.16, g: 0.92, b: 0.68, a: 1}
+    - _ScreenAxisU: {r: 1, g: 0, b: 0, a: 0.5}
+    - _ScreenAxisV: {r: 0, g: 1, b: 0, a: 0.5}
+    - _ScreenCenterWS: {r: 0, g: 0, b: 0, a: 0}
+    - _ScreenSizeWS: {r: 0.5, g: 0.35, b: 0.5, a: 0}
     - _SpecColor: {r: 0.2, g: 0.2, b: 0.2, a: 1}
+    - _SubStates: {r: 0, g: 0, b: 0, a: 0}
   m_BuildTextureStacks: []

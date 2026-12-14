@@ -1,0 +1,52 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: S5_Earth_4K
+  m_Shader: {fileID: 4800000, guid: 0899be1201185424fbbe6c191f3a2f0c, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: 63c6ffeca5b080146bcefb82c76f484a, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _CloudMap:
+        m_Texture: {fileID: 2800000, guid: a9905071873a82a489d349d5c6abb25e, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NightMap:
+        m_Texture: {fileID: 2800000, guid: 83887273bf7778e4394f59ae96ba3dfc, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _CityLightStrength: 2.15
+    - _CloudCoverage: 0.48
+    - _CloudMapStrength: 1.05
+    - _CloudSpeed: 0.014
+    - _LonOffset: 0.45
+    - _NightStrength: 1.35
+    - _OceanSpecStrength: 0.5
+    - _RimStrength: 0.48
+    m_Colors:
+    - _BaseColor: {r: 1, g: 1, b: 1, a: 1}
+    - _PoleAxis: {r: 0, g: 0, b: 1, a: 0}
+    - _RimColor: {r: 0.23999995, g: 0.62, b: 1, a: 1}
+  m_BuildTextureStacks: []

@@ -1,0 +1,6 @@
+SHOT r2j_console_ready cam=(0.00,-0.19,8.25) look=(-1.22,-0.45,7.55)
+SHOT r2j_console_vacuum cam=(0.00,-0.19,8.25) look=(-1.22,-0.45,7.55)
+SHOT r2j_exit_cue cam=(0.00,-0.19,8.55) look=(0.00,1.25,7.66)
+SHOT r2j_chest_down cam=(0.00,-0.19,8.80) look=(0.00,-1.10,8.20)
+SHOT r2j_p2_original cam=(0.30,-0.05,-5.85) look=(0.45,-0.30,-6.72)
+DONE

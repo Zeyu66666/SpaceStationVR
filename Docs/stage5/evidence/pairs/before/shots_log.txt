@@ -1,0 +1,12 @@
+SHOT v1_sleep eye=(0.15, 0.08, 4.86) look=(1.48, 0.02, 5.56)
+SHOT v2_power eye=(0.08, -0.17, 0.37) look=(1.42, -0.22, 0.37)
+SHOT v3_cupola eye=(0.00, 0.20, -6.70) look=(0.00, -0.05, -9.00)
+SHOT v4_airlock eye=(0.00, -0.05, 7.02) look=(0.00, -0.30, 8.52)
+SHOT v5_solar eye=(3.34, 1.27, 5.77) look=(2.78, 1.18, 4.88)
+SHOT ui_welcome eye=(0.00, -0.17, 2.16) look=(0.00, -0.02, -0.25)
+SHOT ui_hud eye=(0.00, -0.17, 2.16) look=(0.00, -0.02, -0.25)
+SHOT ui_wrist eye=(0.00, 0.75, 9.40) look=(0.05, 0.35, 7.90)
+AUDIO wake_00 clip=5.416 subtitle=5.496 seen=True
+AUDIO window_01 clip=3.527 subtitle=3.608 seen=True
+AUDIO return_00 clip=3.002 subtitle=3.082 seen=True
+STATS renderers=894 tris=168017 lights=16 canvases=29 texMB=178.6

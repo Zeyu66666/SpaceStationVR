@@ -1,0 +1,14 @@
+{
+  "capture_mode": "after",
+  "viewport": "1280x720 offscreen desktop proxy; not a headset measurement",
+  "renderers": 931,
+  "unique_meshes": 220,
+  "unique_triangles": 170009,
+  "lights": 20,
+  "canvases": 29,
+  "texture_memory_bytes": 191105704,
+  "graphics_driver_memory_bytes": 748009203,
+  "total_allocated_bytes": 847509742,
+  "graphics_device": "NVIDIA GeForce RTX 4060 Ti",
+  "graphics_memory_mb": 7949
+}
