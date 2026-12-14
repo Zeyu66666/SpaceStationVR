@@ -34,6 +34,7 @@ namespace SpaceStationVR.EVA
         private AudioSource oneShotSource;
         private AudioSource breathLoopSource;
         private AudioSource boneSource;
+        private Coroutine breathFade;
 
         private readonly Dictionary<AudioSource, float> cachedExternalVolumes = new Dictionary<AudioSource, float>();
         private float currentPressureFactor = 1f;
@@ -133,14 +134,45 @@ namespace SpaceStationVR.EVA
                 if (helmetBreathLoopClip != null)
                 {
                     breathLoopSource.clip = helmetBreathLoopClip;
-                    breathLoopSource.volume = helmetBreathVolume;
-                    if (!breathLoopSource.isPlaying) breathLoopSource.Play();
+                    if (!breathLoopSource.isPlaying)
+                    {
+                        breathLoopSource.volume = 0f;
+                        breathLoopSource.Play();
+                    }
+                    FadeBreath(helmetBreathVolume, .55f, false);
                 }
             }
             else
             {
-                if (breathLoopSource.isPlaying) breathLoopSource.Stop();
+                FadeBreath(0f, .35f, true);
             }
+        }
+
+        void FadeBreath(float target, float seconds, bool stopWhenDone)
+        {
+            if (!isActiveAndEnabled)
+            {
+                breathLoopSource.volume = target;
+                if (stopWhenDone) breathLoopSource.Stop();
+                return;
+            }
+            if (breathFade != null) StopCoroutine(breathFade);
+            breathFade = StartCoroutine(FadeBreathRoutine(target, seconds, stopWhenDone));
+        }
+
+        System.Collections.IEnumerator FadeBreathRoutine(float target, float seconds, bool stopWhenDone)
+        {
+            float start = breathLoopSource.volume;
+            float t = 0f;
+            while (t < seconds)
+            {
+                t += Time.unscaledDeltaTime;
+                breathLoopSource.volume = Mathf.Lerp(start, target, Mathf.Clamp01(t / seconds));
+                yield return null;
+            }
+            breathLoopSource.volume = target;
+            if (stopWhenDone) breathLoopSource.Stop();
+            breathFade = null;
         }
 
         public void PlaySuitLatch() => Play2D(suitLatchClip, sfxVolume);
