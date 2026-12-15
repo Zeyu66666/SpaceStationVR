@@ -41,9 +41,10 @@ namespace SpaceStationVR.Stage5
 
         void OnDisable() => SetWelcomeVisible(true);
 
-        IEnumerator Start()
+        // Execution order 1002 runs after HoloUIManager creates the patrol buttons,
+        // while still preceding the first camera render.
+        void Start()
         {
-            yield return new WaitForSeconds(.55f);
             panelSprite = MakeSprite("UI_Panel_Industrial", new Vector4(24, 24, 24, 24));
             buttonSprite = MakeSprite("UI_Button_Industrial", new Vector4(20, 20, 20, 20));
             gridSprite = MakeSprite("UI_Grid_Fine", Vector4.zero);

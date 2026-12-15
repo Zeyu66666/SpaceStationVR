@@ -41,6 +41,7 @@ namespace SpaceStationVR.Dawn
         public bool Opening { get; private set; }
         public float Release { get; private set; }
         public Transform BerthView => positioned ? head : null;
+        public bool HandsVisible => !WaitingForStart && (!Opening || positioned && Release > .12f);
 
         void Awake()
         {

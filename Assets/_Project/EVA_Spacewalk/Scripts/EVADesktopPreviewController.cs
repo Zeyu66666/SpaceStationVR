@@ -96,7 +96,6 @@ namespace SpaceStationVR.EVA
         [SerializeField] private float mouseSensitivity = 0.18f;
         [SerializeField] private float arrowTurnSpeed = 85f;
         [SerializeField] private float indoorMoveSpeed = 2.0f;
-        [SerializeField] private float exteriorDriftSpeed = 1.4f;
         [SerializeField] private float sprintMultiplier = 1.6f;
         [SerializeField] private float interactMaxDistance = 26f;
         [SerializeField] private float propGrabMaxDistance = 1.45f;
@@ -636,18 +635,7 @@ namespace SpaceStationVR.EVA
                             playerRig.position + fallbackIndoorVel * dt);
                     }
                 }
-                return;
             }
-
-            // 舱外无喷气背包时的温和微重力辅助漂移
-            if (!hasInput) return;
-
-            Transform extBasis = mainCamera.transform;
-            Vector3 extDir = extBasis.forward * forward + extBasis.right * strafe + Vector3.up * vertical;
-            if (extDir.sqrMagnitude > 1f) extDir.Normalize();
-            if (extDir.sqrMagnitude>.001f && OrbitTraverse.Current && OrbitTraverse.Current.Latched)
-                OrbitTraverse.Current.Release(false);
-            if (spaceLocomotion) spaceLocomotion.MoveClear(extDir * (exteriorDriftSpeed * boost * Time.deltaTime));
         }
 
         private bool CanReachAirlock(Transform anchor, string what)
@@ -761,7 +749,14 @@ namespace SpaceStationVR.EVA
             else if (kb.digit2Key.wasPressedThisFrame) TryEquipHelmetHotkey();
             else if (kb.digit3Key.wasPressedThisFrame) TryDepressurizeHotkey();
             else if (kb.digit4Key.wasPressedThisFrame) TryExitHotkey();
-            else if (kb.fKey.wasPressedThisFrame) TryQuickEvaHotkey();
+            else if (kb.fKey.wasPressedThisFrame)
+            {
+                if (airlockSequence && airlockSequence.IsOutside)
+                {
+                    if(OrbitTraverse.Current) OrbitTraverse.Current.ApproachDock();
+                }
+                else TryQuickEvaHotkey();
+            }
             else if (kb.rKey.wasPressedThisFrame && roboticArmRide != null)
             {
                 if (airlockSequence != null && airlockSequence.IsOutside)

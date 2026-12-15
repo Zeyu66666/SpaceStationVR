@@ -471,7 +471,16 @@ namespace SpaceStationVR.EVA
                         (!DesktopMode || safetyTether.MaxTetherLength - safetyTether.CurrentDistance <= .9f))
                     {
                         helmetAlertText.color = OrbitView.Coral;
-                        helmetAlertText.text = $"绳长告警   {safetyTether.CurrentDistance:F1} m     " + (DesktopMode ? "按 B 收绳" : "抬腕收绳");
+                        // The last rail is close to the line limit. Keep the distance
+                        // visible without directing the player back before docking.
+                        var traverse=OrbitTraverse.Current;
+                        string action=DesktopMode ? "按 B 收绳" : "抬腕收绳";
+                        if(DesktopMode && traverse && !safetyTether.IsReeling && !safetyTether.IsClamped)
+                        {
+                            if(traverse.NearDockRail) action="F 借力停靠";
+                            else if(traverse.AtDockPanel) action="点击锁止，保持 1 秒";
+                        }
+                        helmetAlertText.text = $"绳长告警   {safetyTether.CurrentDistance:F1} m     "+action;
                     }
                     else
                     {
