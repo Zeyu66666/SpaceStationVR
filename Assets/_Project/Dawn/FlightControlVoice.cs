@@ -26,7 +26,8 @@ namespace SpaceStationVR.Dawn
         readonly Queue<Line> queue = new Queue<Line>(4);
         readonly List<string> history = new List<string>();
         AudioSource source;
-        TMP_Text subtitle;
+        TMP_Text subtitle,speaker;
+        CanvasGroup comms;
         Canvas canvas;
         ImageRef background;
         Coroutine playing;
@@ -105,27 +106,25 @@ namespace SpaceStationVR.Dawn
         void BuildSubtitle()
         {
             var camera = Camera.main ? Camera.main.transform : transform;
-            canvas = DawnFonts.WorldCanvas(camera, camera.position + camera.forward * .62f, camera.rotation, 520f, 78f);
-            canvas.name = "Dawn_Subtitle";
-            canvas.transform.localPosition = SubtitleLocal;
-            canvas.transform.localRotation = Quaternion.identity;
-            canvas.sortingOrder = 40;
-            var bg = new GameObject("Bg", typeof(RectTransform)).AddComponent<UnityEngine.UI.Image>();
-            bg.transform.SetParent(canvas.transform, false);
-            var rect = (RectTransform)bg.transform;
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
-            bg.color = new Color(.01f, .03f, .05f, .34f);
-            bg.raycastTarget = false;
-            background = new ImageRef { image = bg };
-            subtitle = DawnFonts.Label(canvas.transform, "Text", 500f, 64f, 25f);
-            subtitle.alignment = TextAlignmentOptions.Bottom;
-            subtitle.lineSpacing = 6f;
+            canvas=DawnFonts.WorldCanvas(camera,camera.position+camera.forward*.72f,camera.rotation,628,72);
+            canvas.name="Dawn_Subtitle";
+            canvas.transform.localPosition=SubtitleLocal;
+            canvas.transform.localRotation=Quaternion.identity;
+            canvas.sortingOrder=40;
+            comms=canvas.gameObject.AddComponent<CanvasGroup>();
+            comms.blocksRaycasts=false;
+            comms.interactable=false;
+            var bg=FlightPanel.Panel(canvas.transform,"Receiver",0,0,628,72,FlightPanel.Glass,2.2f);
+            background=new ImageRef{image=bg};
+            FlightPanel.Icon(canvas.transform,FlightPanel.Symbol.Comms,-281,0,32,OrbitView.Ice);
+            speaker=OrbitView.Text(canvas.transform,"Radio","北京飞控",-209,0,104,50,21,OrbitView.Ice,TextAlignmentOptions.Center);
+            OrbitView.Box(canvas.transform,"Separator",-149,0,2,32,OrbitView.Muted);
+            subtitle=OrbitView.Text(canvas.transform,"Text","",76,0,424,61,24,OrbitView.Paper,TextAlignmentOptions.Center);
+            subtitle.enableWordWrapping=true;
+            subtitle.lineSpacing=2;
         }
 
-        static readonly Vector3 SubtitleLocal = new Vector3(0f, .205f, .62f);
+        static readonly Vector3 SubtitleLocal = new Vector3(0f, .316f, .72f);
         Button[] cachedButtons;
         float nextButtonScan;
 
@@ -140,6 +139,13 @@ namespace SpaceStationVR.Dawn
                 canvas.transform.localPosition = SubtitleLocal;
                 canvas.transform.localRotation = Quaternion.identity;
             }
+            var mission=StarPatrol.UI.StationMissionManager.Instance;
+            var local=SubtitleLocal;
+            float half=.72f*Mathf.Tan(camera.fieldOfView*Mathf.Deg2Rad*.5f);
+            local.y=Mathf.Min(.329f,half-.055f);
+            if(mission && mission.IsMissionComplete) local.y=half-.043f;
+            if(UnityEngine.XR.XRSettings.isDeviceActive) local.y=.277f;
+            if(canvas.transform.localPosition!=local) canvas.transform.localPosition=local;
             if (!SubtitlesEnabled) { HideSubtitle(); return; }
             if (subtitle && Busy && !Muted && Time.time > hideAt) HideSubtitle();
         }
@@ -168,6 +174,11 @@ namespace SpaceStationVR.Dawn
             });
             if (voice.playing == null) voice.playing = voice.StartCoroutine(voice.PlayLoop());
             return true;
+        }
+
+        public void SetRadioAudible(bool enabled)
+        {
+            if (source) source.mute = !enabled;
         }
 
         public void SetSubtitlesVisible(bool visible)
@@ -261,7 +272,10 @@ namespace SpaceStationVR.Dawn
             LastSubtitle = body;
             if (!subtitlesEnabled()) return;
             if (!subtitle) return;
-            subtitle.text = body;
+            var split=body.IndexOf(" · ",System.StringComparison.Ordinal);
+            speaker.text=split>0?body.Substring(0,split):"飞控";
+            subtitle.text=split>0?body.Substring(split+3):body;
+            if(comms) comms.alpha=1;
             subtitle.gameObject.SetActive(true);
             if (background.image) background.image.enabled = true;
             hideAt = seconds <= 0f ? float.MaxValue : Time.time + seconds;
@@ -276,6 +290,7 @@ namespace SpaceStationVR.Dawn
 
         void HideSubtitle()
         {
+            if(comms) comms.alpha=0;
             if (subtitle) subtitle.gameObject.SetActive(false);
             if (background.image) background.image.enabled = false;
         }

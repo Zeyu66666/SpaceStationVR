@@ -6,13 +6,14 @@ using UnityEngine.InputSystem;
 using UnityEngine.XR;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Samples.StarterAssets;
+using SpaceStationVR.Dawn;
 
 namespace SpaceStationVR.EVA
 {
     /// <summary>
     /// 舱外防晕动太空移动系统（仅在 IsOutside 时启用，舱内自动停用以保留成员 B 瞬移与交互）：
     /// 1. 默认模式：双手抓 12 根金色扶手攀爬（Grip 拉动反推 + 松手低速惯性 Drag=2.0 + 骨传导闷响震动）；
-    /// 2. 默认模式：射线点击任意金色扶手/平台安全定向跃迁（0.55s 平滑缓动 + 边缘晕影）；
+    /// 2. 射线选择临近扶手，按到达、抓紧、拉近和松手的顺序移动；
     /// 3. 可选进阶：MMU 氮气冷气喷射背包（限速 <= 1.2 m/s、锁死 Roll/Pitch 翻滚、叠加 Tunneling Vignette）。
     /// </summary>
     [DisallowMultipleComponent]
@@ -46,8 +47,14 @@ namespace SpaceStationVR.EVA
         private Coroutine leapRoutine;
 
         private IXRInteractor activeGrabHand;
+        private IXRInteractor supportHand;
+        private EVASafetyTether tether;
+        private EVAAirlockSequence airlock;
+        private bool Reeling=>tether && tether.IsReeling;
+        private bool ReturnControls => airlock && (airlock.ChoosingReturn || airlock.ReturningToPort);
         private Vector3 lastHandLocalPos;
         private Vector3 lastPullVelocity;
+        bool xrPushDown, resumeGrip;
 
         public bool IsExteriorActive => isExteriorActive;
         public bool IsJetpackEnabled => jetpackEnabled;
@@ -116,9 +123,14 @@ namespace SpaceStationVR.EVA
         /// <summary>切换舱内/舱外移动接管状态。</summary>
         public void SetExteriorActive(bool active)
         {
+            xrPushDown=false;
+            airlock=GetComponent<EVAAirlockSequence>();
+            tether=GetComponent<EVASafetyTether>();
+            if (!tether) tether=FindObjectOfType<EVASafetyTether>();
             isExteriorActive = active;
-            velocity = Vector3.zero;
-            activeGrabHand = null;
+            velocity = lastPullVelocity = Vector3.zero;
+            activeGrabHand = supportHand = null;
+            resumeGrip = false;
             if (leapRoutine != null)
             {
                 StopCoroutine(leapRoutine);
@@ -150,6 +162,7 @@ namespace SpaceStationVR.EVA
 
         public void SetJetpackEnabled(bool enabled)
         {
+            if(enabled && (ReturnControls || Reeling || IsClimbing || OrbitMenu.Blocked || OrbitTraverse.HasControl || (roboticArmRide && roboticArmRide.IsRiding))) return;
             jetpackEnabled = enabled && isExteriorActive;
             if (!jetpackEnabled && jetpackThrusterVfx != null && jetpackThrusterVfx.isPlaying)
             {
@@ -165,6 +178,7 @@ namespace SpaceStationVR.EVA
 
         private void OnHandrailGrabStarted(EVAHandrail rail, SelectEnterEventArgs args)
         {
+            if (OrbitMenu.Blocked || ReturnControls || Reeling || OrbitTraverse.HasControl) return;
             if (rail.Role == EVAHandrailRole.AirlockLadder && !isExteriorActive)
             {
                 AirlockLadderExitRequested?.Invoke();
@@ -173,17 +187,19 @@ namespace SpaceStationVR.EVA
 
             if (!isExteriorActive) return;
 
-            // 抓扶手时自动脱离机械臂巡游，保障玩家随时可控
-            if (roboticArmRide != null && roboticArmRide.IsRiding)
-            {
-                roboticArmRide.StopTour(resetArmPose: false);
-            }
+            // A ray is a remote selection, never a controller with which to drag
+            // the world. Only direct hand contact enters the tracked pull solver.
+            if (args.interactorObject is XRRayInteractor || rail.Role!=EVAHandrailRole.ExteriorHandrail) return;
+            if (jetpackEnabled) SetJetpackEnabled(false);
+            if (roboticArmRide && roboticArmRide.IsRiding) return;
             if (leapRoutine != null)
             {
                 StopCoroutine(leapRoutine);
                 leapRoutine = null;
             }
 
+            if(SpaceStationVR.Dawn.OrbitTraverse.Current) SpaceStationVR.Dawn.OrbitTraverse.Current.Cancel();
+            if(activeGrabHand!=args.interactorObject) supportHand=activeGrabHand;
             activeGrabHand = args.interactorObject;
             if (activeGrabHand != null && playerRig != null)
             {
@@ -196,15 +212,21 @@ namespace SpaceStationVR.EVA
 
         private void OnHandrailGrabEnded(EVAHandrail rail, SelectExitEventArgs args)
         {
-            if (activeGrabHand == args.interactorObject)
+            if(supportHand == args.interactorObject) supportHand=null;
+            if(activeGrabHand != args.interactorObject) return;
+            activeGrabHand=supportHand;
+            supportHand=null;
+            if(activeGrabHand!=null && playerRig)
             {
-                activeGrabHand = null;
-                velocity = Vector3.ClampMagnitude(lastPullVelocity, 0.9f);
+                lastHandLocalPos=playerRig.InverseTransformPoint(activeGrabHand.transform.position);
+                velocity=lastPullVelocity=Vector3.zero;
             }
+            else velocity=OrbitMenu.Blocked || ReturnControls || Reeling || args.isCanceled ? Vector3.zero : Vector3.ClampMagnitude(lastPullVelocity,.9f);
         }
 
         private void OnHandrailAnchorActivated(EVAHandrail rail, ActivateEventArgs args)
         {
+            if (OrbitMenu.Blocked || ReturnControls || Reeling || OrbitTraverse.HasControl) return;
             if (rail.Role == EVAHandrailRole.AirlockLadder && !isExteriorActive)
             {
                 AirlockLadderExitRequested?.Invoke();
@@ -221,6 +243,11 @@ namespace SpaceStationVR.EVA
 
             if (rail.Role == EVAHandrailRole.RoboticArmMount)
             {
+                if (OrbitTraverse.Current)
+                {
+                    OrbitTraverse.Current.Notify("请先在脚限位器面板对中锁止");
+                    return;
+                }
                 Vector3 targetPos = rail.AnchorTransform.position;
                 LeapToPosition(targetPos, () =>
                 {
@@ -230,9 +257,72 @@ namespace SpaceStationVR.EVA
                 return;
             }
 
-            // 舱外普通金色扶手：安全平滑跃迁到扶手旁
+            if(OrbitTraverse.Current)
+            {
+                if(!IsClimbing) OrbitTraverse.Current.Pull(rail);
+                return;
+            }
+            // 旧测试场景缺少主站移动组件时沿用锚点过渡。
             Vector3 grabPos = rail.AnchorTransform.position - Vector3.up * 0.95f;
             LeapToPosition(grabPos, () => audioAtmosphere?.PlayBoneConductionTap(args.interactorObject, 0.35f, 0.10f));
+        }
+
+        public void ReleaseWith(Vector3 impulse)
+        {
+            if(!isExteriorActive || Reeling || IsClimbing) return;
+            velocity=Vector3.ClampMagnitude(impulse,.82f);
+        }
+
+        // A swept eye clearance for the two axial barrels and the flared joint.
+        // Evaluate over short steps so an oblique crossing also slides along a seam.
+        public static float HullEnvelope(float z)
+        {
+            float barrel=Mathf.Lerp(3.01f,2.067f,Mathf.InverseLerp(1.46f,2.36f,z));
+            if(z>7.62f) barrel=Mathf.Lerp(barrel,2.532f,Mathf.InverseLerp(7.62f,7.98f,z));
+            if(z< -5.48f) barrel=Mathf.Lerp(barrel,2.72f,Mathf.InverseLerp(-5.48f,-6.85f,z));
+            return barrel;
+        }
+
+        public void MoveClear(Vector3 movement)
+        {
+            if (!isExteriorActive || !playerRig || movement.sqrMagnitude<1e-11f) return;
+            if (!mainCamera || !OrbitTraverse.Current) { playerRig.position+=movement; return; }
+            Vector3 p=mainCamera.position;
+            int parts=Mathf.Clamp(Mathf.CeilToInt(movement.magnitude/.055f),1,24);
+            for(int i=0;i<parts;i++)
+            {
+                Vector3 test=p+movement/parts;
+                Vector3 radius=new Vector3(test.x,test.y,0);
+                float size=radius.magnitude;
+                float limit=HullEnvelope(test.z)+.254f;
+                if(size<limit && test.z>=-8.15f && test.z<10.3f)
+                {
+                    Vector3 outwards=size>.005f?radius/size:Vector3.up;
+                    test+=outwards*Mathf.Min(limit-size,movement.magnitude/parts*1.42f);
+                    float inward=Vector3.Dot(velocity,outwards);
+                    if(inward<0) velocity-=outwards*inward;
+                }
+                p=test;
+            }
+            playerRig.position+=p-mainCamera.position;
+        }
+
+        public void LimitOutwardVelocity(Vector3 normal)
+        {
+            velocity-=normal*Mathf.Max(0,Vector3.Dot(velocity,normal));
+            lastPullVelocity-=normal*Mathf.Max(0,Vector3.Dot(lastPullVelocity,normal));
+        }
+
+        public void ReleaseForReel()
+        {
+            supportHand=activeGrabHand=null;
+            SettleAtRail();
+        }
+
+        public void SettleAtRail()
+        {
+            velocity=lastPullVelocity=Vector3.zero;
+            if(leapRoutine!=null){StopCoroutine(leapRoutine);leapRoutine=null;}
         }
 
         public void LeapToPosition(Vector3 targetRigPos, Action onArrived = null)
@@ -295,13 +385,40 @@ namespace SpaceStationVR.EVA
                 if (jetpackThrusterVfx != null && !jetpackThrusterVfx.isPlaying) jetpackThrusterVfx.Play(true);
             }
 
-            playerRig.position += velocity * dt;
+            MoveClear(velocity * dt);
             LockPlayerHorizon();
         }
 
         private void Update()
         {
             if (!isExteriorActive || playerRig == null) return;
+            // Track edges even while an overlay owns input. A button held across a
+            // menu or a controller moved during pause must not launch the astronaut.
+            var left=InputDevices.GetDeviceAtXRNode(XRNode.LeftHand);
+            bool gripPush=left.TryGetFeatureValue(UnityEngine.XR.CommonUsages.primaryButton,out var primary) && primary;
+            bool newPush=gripPush && !xrPushDown;
+            xrPushDown=gripPush;
+            if (OrbitMenu.Blocked || ReturnControls || OrbitTraverse.HasControl || Reeling)
+            {
+                resumeGrip=IsClimbing;
+                return;
+            }
+            if(resumeGrip && IsClimbing)
+            {
+                lastHandLocalPos=playerRig.InverseTransformPoint(activeGrabHand.transform.position);
+                lastPullVelocity=Vector3.zero;
+            }
+            resumeGrip=false;
+            if(roboticArmRide && roboticArmRide.IsRiding) return;
+            bool brake=left.TryGetFeatureValue(UnityEngine.XR.CommonUsages.secondaryButton,out var second) && second;
+            if (brake || (Keyboard.current!=null && Keyboard.current.cKey.isPressed))
+            {
+                if(IsClimbing) lastHandLocalPos=playerRig.InverseTransformPoint(activeGrabHand.transform.position);
+                SettleAtRail();
+                screenFader?.SetVignetteTarget(0);
+                return;
+            }
+            if(newPush && !IsClimbing && OrbitTraverse.Current && OrbitTraverse.Current.PushOff()) return;
 
             // 桌面调试快捷键 J 切换冷气背包
             if (Keyboard.current != null && Keyboard.current.jKey.wasPressedThisFrame)
@@ -318,11 +435,15 @@ namespace SpaceStationVR.EVA
                 Vector3 localDelta = currentLocal - lastHandLocalPos;
                 lastHandLocalPos = currentLocal;
 
-                Vector3 worldMove = -playerRig.TransformVector(localDelta) * climbPullMultiplier;
-                playerRig.position += worldMove;
+                // A physical hand on a stationary rail should stay planted.
+                Vector3 worldMove = -playerRig.TransformVector(localDelta) * (OrbitTraverse.Current?1f:climbPullMultiplier);
+                if(Time.deltaTime<=0 || localDelta.sqrMagnitude>.18f*.18f) { lastPullVelocity=Vector3.zero;return; }
+                worldMove=Vector3.ClampMagnitude(worldMove,1.04f*Time.deltaTime);
+                Vector3 prior=playerRig.position;
+                MoveClear(worldMove);
                 if (Time.deltaTime > 1e-5f)
                 {
-                    lastPullVelocity = Vector3.Lerp(lastPullVelocity, worldMove / Time.deltaTime, 0.45f);
+                    lastPullVelocity = Vector3.Lerp(lastPullVelocity, (playerRig.position-prior) / Time.deltaTime, 1f-Mathf.Exp(-24f*Time.deltaTime));
                 }
                 LockPlayerHorizon();
                 return;
@@ -338,8 +459,8 @@ namespace SpaceStationVR.EVA
                 }
                 else
                 {
-                    velocity = Vector3.MoveTowards(velocity, Vector3.zero, jetpackDamping * Time.deltaTime);
-                    playerRig.position += velocity * Time.deltaTime;
+                    if(!OrbitMenu.InertialEVA) velocity = Vector3.MoveTowards(velocity, Vector3.zero, jetpackDamping * Time.deltaTime);
+                    MoveClear(velocity * Time.deltaTime);
                     if (jetpackThrusterVfx != null && jetpackThrusterVfx.isPlaying)
                     {
                         jetpackThrusterVfx.Stop(true, ParticleSystemStopBehavior.StopEmitting);
@@ -355,8 +476,10 @@ namespace SpaceStationVR.EVA
             // 3. 松手低速惯性滑行（Drag = 2.0 防乱飘）
             if (velocity.sqrMagnitude > 1e-5f)
             {
-                playerRig.position += velocity * Time.deltaTime;
-                velocity = Vector3.Lerp(velocity, Vector3.zero, Mathf.Clamp01(climbInertiaDrag * Time.deltaTime));
+                MoveClear(velocity * Time.deltaTime);
+                // This is the comfort assist. Vacuum itself supplies no air drag.
+                if(!OrbitMenu.InertialEVA) velocity *= Mathf.Exp(-climbInertiaDrag * Time.deltaTime);
+                if(velocity.sqrMagnitude<1e-5f) velocity=Vector3.zero;
                 LockPlayerHorizon();
             }
         }

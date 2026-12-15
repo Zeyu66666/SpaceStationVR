@@ -16,7 +16,7 @@ namespace SpaceStationVR.Dawn
         EVAInspectController inspection;
         StationMicroGravityPlayer movement;
         Transform eye;
-        readonly TMP_Text[] screens = new TMP_Text[3];
+
         readonly string[] codes = { "P-01   电池欠压", "L-02   滤芯堵塞", "B-03   培养盒离线" };
         readonly string[] inserted = { "P-01   已接入 · 待合闸", "L-02   已接入 · 待锁环", "B-03   已装入 · 待自检" };
         readonly string[] ready = { "P-01   合闸就绪 · 按重启", "L-02   锁环到位 · 待重启", "B-03   探头在线 · 待启动" };
@@ -43,7 +43,7 @@ namespace SpaceStationVR.Dawn
             Place(nodes["Prop_O2Filter"],new Vector3(-.86f,-.36f,-2.92f));
             Place(nodes["Prop_SpacePlantBox"],new Vector3(.46f,.22f,-6.59f));
 
-            var template = GetComponent<HoloUIManager>().progressText;
+
             foreach (var font in Resources.FindObjectsOfTypeAll<TMP_FontAsset>())
             {
                 if (font.name != "EVA_SimHei_Dynamic_SDF") continue;
@@ -52,27 +52,8 @@ namespace SpaceStationVR.Dawn
                 foreach(var label in GetComponentsInChildren<TMP_Text>(true)) label.font = patrolFont;
                 break;
             }
-            var positions = new[]{new Vector3(1.395f,.362f,-.03f),new Vector3(-1.395f,.362f,-2.51f),new Vector3(-.18f,-.17f,-6.73f)};
-            for(int i=0;i<3;i++)
-            {
-                var canvas = new GameObject("Station_Fault_"+i,typeof(Canvas)).GetComponent<Canvas>();
-                canvas.renderMode=RenderMode.WorldSpace;
-                canvas.transform.SetParent(nodes["SpaceStation_Interior"],true);
-                canvas.transform.SetPositionAndRotation(positions[i],Quaternion.Euler(0,i==0?90:i==1?-90:180,0));
-                canvas.transform.localScale = Vector3.one * .001f;
-                ((RectTransform)canvas.transform).sizeDelta = new Vector2(560,78);
-                var backing=canvas.gameObject.AddComponent<UnityEngine.UI.Image>();
-                backing.color=new Color(.015f,.045f,.072f,.96f);
-                backing.raycastTarget=false;
-                var text=Instantiate(template,canvas.transform,false);
-                text.rectTransform.anchoredPosition3D=Vector3.zero;
-                text.rectTransform.sizeDelta=new Vector2(545,74);
-                text.raycastTarget=false;
-                text.fontSize=34;
-                text.enableWordWrapping=false;
-                text.gameObject.SetActive(true);
-                screens[i]=text;
-            }
+            // StationOps installs the only physical readout. This route keeps the compact status
+            // for telemetry clients without laying a second panel over the same equipment.
         }
 
         static void Place(Transform item, Vector3 point)
@@ -127,32 +108,13 @@ namespace SpaceStationVR.Dawn
             if (!mission) return;
             for(int i=0;i<3;i++)
             {
-                var t=screens[i];
-                if (!t) continue;
-                bool show=mission.FullPatrol && mission.IsMissionRunning && !mission.IsMissionComplete;
-                var panel=t.transform.parent.gameObject;
-                if(panel.activeSelf!=show) panel.SetActive(show);
-                if (!show || !panel.activeInHierarchy) continue;
+                if (!mission.IsMissionRunning) { messages[i]=""; continue; }
                 bool repaired=i==0?mission.IsPowerFixed:i==1?mission.IsLifeFixed:mission.IsBioFixed;
                 var stage=mission.GetStage(i);
                 string message = repaired || stage==StarPatrol.UI.StationMissionManager.StationStage.Online ? "正常    ONLINE"
                     : stage==StarPatrol.UI.StationMissionManager.StationStage.Ready ? ready[i]
                     : stage==StarPatrol.UI.StationMissionManager.StationStage.Inserted ? inserted[i] : codes[i];
                 messages[i] = message;
-                if (t.text!=message)
-                {
-                    t.text=message;
-                    t.color = repaired || stage==StarPatrol.UI.StationMissionManager.StationStage.Online ? new Color(.34f,1,.72f)
-                        : stage==StarPatrol.UI.StationMissionManager.StationStage.Ready ? new Color(.5f,1,.8f)
-                        : stage==StarPatrol.UI.StationMissionManager.StationStage.Inserted ? new Color(.4f,.92f,1f)
-                        : new Color(1,.64f,.28f);
-                }
-                // 修复后再看屏幕不算“观察故障”；只有故障态读到线索才记一条。
-                if (repaired || stage!=StarPatrol.UI.StationMissionManager.StationStage.Fault) continue;
-                if(mission.IsDiagnosed(i)) continue;
-                var to=t.transform.position-eye.position;
-                if (to.sqrMagnitude<2.56f && Vector3.Dot(eye.forward,to.normalized)>.78f)
-                    mission.Diagnose(i);
             }
         }
 

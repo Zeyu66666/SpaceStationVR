@@ -41,6 +41,7 @@ namespace StarPatrol.UI
 
         static readonly string[] SystemNames = { "能源系统", "环控生保系统" , "微重力实验舱" };
 
+        public bool orbitDisplay { get; internal set; }
         bool subscribed;
         int lastOpened = -1;
         readonly System.Collections.Generic.Queue<int> pending = new System.Collections.Generic.Queue<int>();
@@ -51,6 +52,7 @@ namespace StarPatrol.UI
         TMP_Text scienceHintText;
         readonly bool[] scienceUnlocked = new bool[3];
         readonly bool[] scienceRead = new bool[3];
+        int timerTick = -1;
         int hintIndex = -1;
 
         void Start()
@@ -239,6 +241,7 @@ namespace StarPatrol.UI
 
         void SetHudTitle(string text)
         {
+            if (orbitDisplay) return;
             if (!hudPanel) return;
             var title = hudPanel.transform.Find("Text_HUDTitle");
             if (title) title.GetComponent<TMP_Text>().text = text;
@@ -305,8 +308,9 @@ namespace StarPatrol.UI
                 int progress = mission.Diagnosed * 4 + mission.CheckpointsCompleted;
                 if (progress != lastProgress) { lastProgress = progress; RefreshAll(); }
             }
-            if (timerText != null)
+            if (timerText != null && (!orbitDisplay || (hudPanel && hudPanel.activeSelf && (int)mission.ElapsedSeconds != timerTick)))
             {
+                timerTick=(int)mission.ElapsedSeconds;
                 if (!mission.IsMissionRunning) timerText.text = "计时 --:--";
                 else
                 {
@@ -314,7 +318,7 @@ namespace StarPatrol.UI
                     timerText.text = string.Format("已用时 {0:00}:{1:00}", Mathf.FloorToInt(t / 60f), Mathf.FloorToInt(t % 60f));
                 }
             }
-            if (resultPanel != null && resultPanel.activeSelf) ShowResult();
+            if (resultPanel != null && resultPanel.activeSelf && !orbitDisplay) ShowResult();
         }
 
         /// <summary>World Space Canvas 增删子物体后，让射线投射组件重建内部缓存（否则点不到新出现的按钮）</summary>
@@ -334,8 +338,9 @@ namespace StarPatrol.UI
                 if (hudPanel)
                 {
                     var title = hudPanel.transform.Find("Text_HUDTitle");
-                    if (title) title.GetComponent<TMP_Text>().text = "巡检主界面";
+                    if (title) title.GetComponent<TMP_Text>().text = orbitDisplay?"飞控日志":"巡检主界面";
                 }
+                timerTick=-1;
                 pending.Clear();
                 lastOpened = lastProgress = -1;
                 hintIndex = -1;
@@ -374,6 +379,8 @@ namespace StarPatrol.UI
 
         void ShowResult()
         {
+            // The expedition console signs the report once, after the window or airlock has settled.
+            if (orbitDisplay) return;
             if (mission == null || resultTitleText == null) return;
             if (!mission.IsMissionComplete)
             {

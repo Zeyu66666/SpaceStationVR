@@ -55,6 +55,7 @@ namespace SpaceStationVR.Interaction
 
         private bool isRecalling;
         private bool everGrabbed;
+        private bool awaitingPickup;
         private bool restoreThrowOnDetach;
         private bool throwOnDetachBeforeRelease;
         private int releaseFrame;
@@ -125,6 +126,7 @@ namespace SpaceStationVR.Interaction
             InteractionSceneResetter.Register(this);
             grab.selectFilters.Add(this);
             grab.selectEntered.AddListener(OnGrabSelected);
+            grab.selectExited.AddListener(OnGrabReleased);
         }
 
         private void OnDisable()
@@ -134,6 +136,7 @@ namespace SpaceStationVR.Interaction
             {
                 grab.selectFilters.Remove(this);
                 grab.selectEntered.RemoveListener(OnGrabSelected);
+                grab.selectExited.RemoveListener(OnGrabReleased);
             }
 
             RestoreThrowOnDetach();
@@ -148,6 +151,7 @@ namespace SpaceStationVR.Interaction
 
         private void OnGrabSelected(SelectEnterEventArgs args)
         {
+            if (!(args.interactorObject is XRSocketInteractor)) awaitingPickup = false;
             if (everGrabbed) return;
             everGrabbed = true;
             if (body)
@@ -156,6 +160,14 @@ namespace SpaceStationVR.Interaction
                 body.velocity = Vector3.zero;
                 body.angularVelocity = Vector3.zero;
             }
+        }
+
+        private void OnGrabReleased(SelectExitEventArgs args)
+        {
+            // XRI saves the spawn cradle's kinematic state before the first grab callback.
+            // Restore free drift after drop, before XRI applies the hand velocity in LateUpdate.
+            if (everGrabbed && !awaitingPickup && body && !grab.isSelected && body.isKinematic)
+                body.isKinematic = false;
         }
 
         private void FixedUpdate()
@@ -280,7 +292,7 @@ namespace SpaceStationVR.Interaction
             }
 
             isRecalling = true;
-            if (body != null)
+            if (body != null && !body.isKinematic)
             {
                 // 召回不切换运动学状态，避免 XRI 在抓取时把临时状态保存为松手后的状态。
                 body.velocity = Vector3.zero;
@@ -349,12 +361,26 @@ namespace SpaceStationVR.Interaction
         /// </summary>
         public void ResetProp()
         {
+            awaitingPickup = false;
             isRecalling = false;
             everGrabbed = false;
             ReleaseSelection();
             CaptureSpawnPointIfNeeded();
             if (body) body.isKinematic = true;
             RestoreSpawnPose();
+        }
+
+        // A recalled part may overlap a socket when the operator leans over the rack.
+        // Wait for a real hand selection before accepting any socket, even after physics ticks.
+        public void PresentForPickup(Vector3 position)
+        {
+            if (IsGrabbed || IsInserted) return;
+            ReleaseSelection();
+            isRecalling = false;
+            awaitingPickup = true;
+            everGrabbed = false;
+            body.isKinematic = true;
+            body.position = transform.position = position;
         }
 
         /// <summary>给任务状态机调用的道具复位入口。</summary>
@@ -366,8 +392,10 @@ namespace SpaceStationVR.Interaction
             // 出生点已复位时，插槽仍可能保留上一帧的碰撞候选。等物理更新后再允许选中。
             selectionBlockedUntil = Time.fixedTimeAsDouble + Time.fixedDeltaTime;
             var manager = grab != null ? grab.interactionManager : null;
-            if (manager != null && grab != null && grab.isSelected)
+            if (grab != null)
             {
+                // Reset may follow socket deselection in the same frame, before XRI's delayed Detach.
+
                 if (!restoreThrowOnDetach)
                 {
                     throwOnDetachBeforeRelease = grab.throwOnDetach;
@@ -376,7 +404,8 @@ namespace SpaceStationVR.Interaction
 
                 releaseFrame = Time.frameCount;
                 grab.throwOnDetach = false;
-                manager.CancelInteractableSelection((IXRSelectInteractable)grab);
+                if (manager != null && grab.isSelected)
+                    manager.CancelInteractableSelection((IXRSelectInteractable)grab);
             }
         }
 
@@ -394,6 +423,7 @@ namespace SpaceStationVR.Interaction
             // 反向防呆：零件与插槽安装朝向相反时拒绝吸附，交由站点侧给出换向提示。
             if (interactor is XRSocketInteractor socket)
             {
+                if (awaitingPickup) return false;
                 var attach = socket.attachTransform ? socket.attachTransform : socket.transform;
                 if (Quaternion.Angle(transform.rotation, attach.rotation) > 110f) return false;
             }

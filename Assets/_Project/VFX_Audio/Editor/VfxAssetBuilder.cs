@@ -376,7 +376,10 @@ namespace SpaceStationVR.MemberD.EditorTools
             var velocity = ps.velocityOverLifetime;
             velocity.enabled = true;
             velocity.space = ParticleSystemSimulationSpace.Local;
+            // Unity requires identical curve modes for the three linear velocity axes.
+            velocity.x = new ParticleSystem.MinMaxCurve(0f, 0f);
             velocity.y = new ParticleSystem.MinMaxCurve(-0.06f, -0.02f);
+            velocity.z = new ParticleSystem.MinMaxCurve(0f, 0f);
 
             var col = ps.colorOverLifetime;
             col.enabled = true;

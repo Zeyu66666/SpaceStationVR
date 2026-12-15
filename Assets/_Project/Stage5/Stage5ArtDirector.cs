@@ -26,7 +26,7 @@ namespace SpaceStationVR.Stage5
             built = true;
             kit = new GameObject("Stage5_DetailKit").transform;
             BuildSleepCabin();
-            BuildPowerCabinet();
+            if (!FindObjectOfType<OrbitHardware>()) BuildPowerCabinet();
             BuildCupola();
             BuildAirlock();
             BuildExteriorConsoles();
@@ -177,6 +177,8 @@ namespace SpaceStationVR.Stage5
 
         void BuildCupola()
         {
+            // The round port includes its own frame and attached fasteners.
+            if (GameObject.Find("Orbit_PortRing")) return;
             var frame = Find("Window_Cupola_OuterRing");
             if (frame == null) return;
 
@@ -241,14 +243,14 @@ namespace SpaceStationVR.Stage5
             };
             foreach (var group in groups)
             {
-                if (!group) continue;
+                if (!group || group.GetComponent<SpaceStationVR.Dawn.OrbitArray>() || group.GetComponent<SpaceStationVR.Dawn.OrbitField>() || group.Find("Orbit_FootBoard")) continue;
                 var bracket = group.GetComponentsInChildren<Transform>(true)
                     .FirstOrDefault(t => t.name.Contains("Bracket") || t.name.Contains("Panel") || t.name.Contains("Mast"));
                 if (!bracket) continue;
                 var r = bracket.GetComponentInChildren<Renderer>(true);
                 if (!r) continue;
                 r.sharedMaterial = Stage5Surface.PaintCool;
-                Bounds b = r.bounds;
+                Bounds b = new Bounds(r.transform.position, r.transform.localScale);
                 Quaternion face = group.rotation;
                 var back = new Stage5Mesh();
                 Vector3 center = b.center - group.forward * .035f;
@@ -274,10 +276,10 @@ namespace SpaceStationVR.Stage5
                     strutGo.transform.SetParent(group, false);
                     var fromA = new GameObject("A").transform;
                     fromA.SetParent(group, false);
-                    fromA.position = front - group.right * b.extents.x * .72f - group.up * b.extents.y * .55f;
+                    fromA.position = center - group.right * b.extents.x * .72f - group.up * b.extents.y * .55f;
                     var fromB = new GameObject("B").transform;
                     fromB.SetParent(group, false);
-                    fromB.position = front + group.right * b.extents.x * .72f - group.up * b.extents.y * .55f;
+                    fromB.position = center + group.right * b.extents.x * .72f - group.up * b.extents.y * .55f;
                     var to = new GameObject("Root").transform;
                     to.SetParent(kit, true);
                     to.position = root.position;
@@ -296,7 +298,7 @@ namespace SpaceStationVR.Stage5
                         var br = btn.GetComponentInChildren<Renderer>(true);
                         if (!br) continue;
                         var frame = new Stage5Mesh();
-                        Bounds bb = br.bounds;
+                        Bounds bb = new Bounds(btn.position, btn.localScale);
                         frame.Box(bb.center - group.forward * .028f, group.rotation,
                             new Vector3(bb.size.x * 1.16f, bb.size.y * 1.20f, .018f), new Rect(0, 0, 1, 1));
                         for (int sx = -1; sx <= 1; sx += 2)

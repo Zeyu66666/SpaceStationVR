@@ -40,6 +40,7 @@ namespace SpaceStationVR.Dawn
         float elapsedOutside;
         public bool Opening { get; private set; }
         public float Release { get; private set; }
+        public Transform BerthView => positioned ? head : null;
 
         void Awake()
         {
@@ -48,6 +49,12 @@ namespace SpaceStationVR.Dawn
                 .GroupBy(t => t.name).ToDictionary(g => g.Key, g => g.First());
             if (!nodes.TryGetValue("SpaceStation_Interior", out var inside)) return;
             nodes.TryGetValue("SpaceStation_Exterior", out var outside);
+            // Place the antenna on a separate hull sector, away from the docking approach.
+            if(nodes.TryGetValue("Ext_RelayAntenna",out var aerial))
+            {
+                aerial.RotateAround(new Vector3(0,.28f,0),Vector3.forward,-39f);
+                aerial.position+=Vector3.forward*1.31f;
+            }
             var model = Resources.Load<GameObject>("Dawn/DawnSet");
             var surface = Resources.Load<Material>("Dawn/DawnSurface");
             if (!model || !surface) return;
@@ -91,8 +98,10 @@ namespace SpaceStationVR.Dawn
             fade = eva.GetComponent<EVAScreenFader>();
             if (!fade) return;
             head = camera.transform;
-            Opening = true;
-            fade.SetFadeImmediate(1);
+            WaitingForStart = true;
+            // The home screen owns the first rendered frame. Only the berth
+            // transition should black out the view.
+            fade.SetFadeImmediate(0);
         }
 
         static bool ReplacedStorage(string name)
@@ -109,9 +118,41 @@ namespace SpaceStationVR.Dawn
             b.enabled = false;
         }
 
+        public bool WaitingForStart { get; private set; }
+        public bool CanSkip => positioned && Opening;
+
         IEnumerator Start()
         {
-            if (!Opening) yield break;
+            // A scene with the presentation disabled must still leave the black fade.
+            yield return null;
+            if (WaitingForStart && !FindObjectOfType<Stage5.Stage5UIPolish>()) PlayOpening();
+        }
+
+        public void PlayOpening()
+        {
+            if (!WaitingForStart || !fade) return;
+            fade.SetFadeImmediate(1);
+            WaitingForStart=false;
+            Opening=true;
+            Release=0f;
+            StartCoroutine(OpenBerth());
+        }
+
+        public void SkipOpening()
+        {
+            if (!WaitingForStart && !Opening) return;
+            WaitingForStart=false;
+            StopAllCoroutines();
+            Restore();
+            foreach (var wing in wings) if (wing) wing.SetBlendShapeWeight(0,100);
+            Release=1f;
+            if(fade) fade.SetFadeImmediate(0);
+            Opening=false;
+            FlightControlVoice.CancelCurrentIf("wake_00");
+        }
+
+        IEnumerator OpenBerth()
+        {
             // Let the XR origin or desktop driver set its eye height before placement.
             yield return null;
             savedPosition = transform.position;
@@ -165,11 +206,7 @@ namespace SpaceStationVR.Dawn
 
         void OnDisable()
         {
-            if (!Opening) return;
-            StopAllCoroutines();
-            Restore();
-            if (fade) fade.SetFadeImmediate(0);
-            Opening = false;
+            if (Opening || WaitingForStart) SkipOpening();
         }
 
         void Update()

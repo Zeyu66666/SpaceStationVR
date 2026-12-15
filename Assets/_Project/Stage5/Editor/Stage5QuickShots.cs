@@ -121,7 +121,40 @@ namespace SpaceStationVR.Stage5.EditorTools
                 Finish(false, "missing refs");
                 yield break;
             }
+            var gate = holo.welcomePanel.GetComponent<CanvasGroup>();
+            Check(gate && gate.alpha == 0 && !gate.blocksRaycasts && !gate.interactable, "开场欢迎板不可见且不拦截射线");
+            string captureDir = Path.GetFullPath(Path.Combine(Application.dataPath, "../Docs/verify/opening"));
+            Directory.CreateDirectory(captureDir);
+            var dawn = UnityEngine.Object.FindObjectOfType<DawnSequence>();
+            bool sampledHands = false;
+            bool sampledVoice = false, overlap = false;
+            float deadline = Time.time + 15f;
+            while (gate && Time.time < deadline)
+            {
+                bool waking = FlightControlVoice.Instance && FlightControlVoice.Instance.CurrentId == "wake_00";
+                if (waking && !sampledVoice)
+                {
+                    sampledVoice = true;
+                    CaptureFrame(captureDir, cam, "wake", 1280, 720);
+                }
+                if (dawn && dawn.BerthView && dawn.Release >= .95f && !sampledHands)
+                {
+                    sampledHands = true;
+                    CaptureFrame(captureDir, cam, "gloves", 1280, 720);
+                }
+                if (gate.alpha > 0f || gate.blocksRaycasts)
+                {
+                    overlap = waking;
+                    break;
+                }
+                yield return null;
+            }
+            Check(sampledVoice && !overlap, "晨班播报与欢迎板分开显示");
             yield return WaitWelcome(holo, true);
+            Check(gate && gate.alpha == 1 && gate.interactable && gate.blocksRaycasts, "定位后显示并开放交互");
+            yield return .1f;
+            CaptureFrame(captureDir, cam, "welcome_720", 1280, 720);
+            CaptureFrame(captureDir, cam, "welcome_1080", 1920, 1080);
             var board = holo.transform;
             float dist = Vector3.Distance(cam.transform.position, board.position);
             Check(dist > 1.3f && dist < 1.5f, "开局欢迎板距离在 1.3–1.5 m（实测 " + dist.ToString("F2") + "）");
@@ -206,7 +239,8 @@ namespace SpaceStationVR.Stage5.EditorTools
                 if (h && h.welcomePanel && h.welcomePanel.activeSelf && cam)
                 {
                     float d = Vector3.Distance(cam.transform.position, h.transform.position);
-                    if (!waitForPlacement || (d > 1.25f && d < 1.55f)) yield break;
+                    var gate = h.welcomePanel.GetComponent<CanvasGroup>();
+                    if (!waitForPlacement || (d > 1.25f && d < 1.55f && gate && gate.interactable)) yield break;
                 }
                 yield return new WaitForSeconds(.1f);
             }
@@ -458,25 +492,30 @@ namespace SpaceStationVR.Stage5.EditorTools
             Physics.SyncTransforms();
             yield return null;
             yield return null;
-            int w = 1280, h = 720;
+            CaptureFrame(dir, cam, name, 1280, 720);
+        }
+
+        static void CaptureFrame(string dir, Camera cam, string name, int w, int h)
+        {
+            var previousActive = RenderTexture.active;
             var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
             var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
             var prev = cam.targetTexture;
             try
             {
-                cam.aspect = 16f / 9f;
+
                 cam.targetTexture = rt;
                 cam.Render();
                 RenderTexture.active = rt;
                 tex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
                 tex.Apply();
                 File.WriteAllBytes(Path.Combine(dir, name + ".png"), tex.EncodeToPNG());
-                log.AppendLine("SHOT " + name + " eye=" + eye.ToString("F2") + " look=" + look.ToString("F2"));
+                log.AppendLine("SHOT " + name + " eye=" + cam.transform.position.ToString("F2") + " forward=" + cam.transform.forward.ToString("F2"));
             }
             finally
             {
                 cam.targetTexture = prev;
-                RenderTexture.active = null;
+                RenderTexture.active = previousActive;
                 UnityEngine.Object.Destroy(rt);
                 UnityEngine.Object.Destroy(tex);
             }

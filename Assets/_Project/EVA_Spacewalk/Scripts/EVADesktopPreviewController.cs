@@ -53,6 +53,27 @@ namespace SpaceStationVR.EVA
     [DisallowMultipleComponent]
     public class EVADesktopPreviewController : MonoBehaviour
     {
+        readonly RaycastHit[] cabinWalls=new RaycastHit[48];
+
+        bool OccludingWall(Ray ray,out RaycastHit first)
+        {
+            first=default;
+            float nearest=interactMaxDistance+.001f;
+            int count=Physics.RaycastNonAlloc(ray,cabinWalls,interactMaxDistance,1<<2,QueryTriggerInteraction.Ignore);
+            for(int i=0;i<count;i++)
+            {
+                var hit=cabinWalls[i];
+                if(!hit.collider || hit.distance>=nearest) continue;
+                // The stand-off boxes describe helmet clearance around the projecting
+                // rack. They do not block a gloved reach into the adjacent socket.
+                var id=hit.collider.name;
+                if(id=="Guard Power face" || id=="Guard Power hinge" || id=="Guard Air face") continue;
+                nearest=hit.distance;
+                first=hit;
+            }
+            return first.collider!=null;
+        }
+
         private const int RaycastLayerMask = ~(1 << 2); // 忽略 Layer 2 (Ignore Raycast)，防止隐形防穿墙边界拦截点击
 
         [Header("玩家与相机引用")]
@@ -97,6 +118,17 @@ namespace SpaceStationVR.EVA
         private EVADesktopHoldInteractor desktopHoldInteractor;
 
         private Collider hoveredCollider;
+        FlightKey focusedKey;
+        Collider focusedPart;
+
+        void Highlight(Collider part)
+        {
+            if(part==focusedPart) return;
+            if(focusedKey) focusedKey.Focus(false);
+            focusedPart=part;
+            focusedKey=part?part.GetComponentInParent<FlightKey>():null;
+            if(focusedKey) focusedKey.Focus(true);
+        }
 
         public bool LastActionBlockedByReach { get; private set; }
         public string LastBlockReason { get; private set; } = "";
@@ -104,16 +136,30 @@ namespace SpaceStationVR.EVA
         public bool LastInsertFailed { get; private set; }
         public float ReachMeters => PhysicalReach.DesktopReach;
 
-        private Font guiFont;
-        private GUIStyle boxStyle;
-        private GUIStyle titleStyle;
-        private GUIStyle bodyStyle;
-        private GUIStyle crosshairStyle;
-        private Texture2D darkBgTex;
-        private Texture2D accentBgTex;
+        private FlightManual manual;
+        public void SetManual(bool visible)
+        {
+            showHelpOverlay=visible;
+            DrawManual();
+        }
+
+        private void DrawManual()
+        {
+            if(!mainCamera || !isDesktopActive) return;
+            if(manual==null)
+            {
+                if(!showHelpOverlay && !cursorLocked) return;
+                manual=new FlightManual(mainCamera);
+            }
+            bool outside=airlockSequence && airlockSequence.IsOutside;
+            manual.Draw(showHelpOverlay,cursorLocked,hoveredCollider!=null,outside,
+                suitController && suitController.IsHelmetOn,
+                !outside && microGravityPlayer && microGravityPlayer.RealisticZeroGMode,HeldProp!=null);
+        }
 
         public bool IsDesktopPreviewActive => isDesktopActive;
         public bool IsCursorLocked => cursorLocked;
+        public bool WristUp => raisingWristHud;
         public XRGrabInteractable HeldProp => desktopHoldInteractor != null ? desktopHoldInteractor.HeldInteractable : null;
 
         public void Bind(
@@ -161,6 +207,17 @@ namespace SpaceStationVR.EVA
             }
 
             isDesktopActive = true;
+            // Use the same Mouse device for the XRUI world canvas and the physical equipment.
+            // Legacy bindings can read a different position and let one click reach both layers.
+            var uiInput=FindObjectOfType<UnityEngine.XR.Interaction.Toolkit.UI.XRUIInputModule>();
+            if(uiInput)
+            {
+                uiInput.activeInputMode=UnityEngine.XR.Interaction.Toolkit.UI.XRUIInputModule.ActiveInputMode.InputSystemActions;
+                uiInput.enableMouseInput=true;
+                uiInput.enableBuiltinActionsAsFallback=true;
+            }
+            if (StationMissionManager.Instance)
+                StationMissionManager.Instance.OnMissionResetEvent.AddListener(HideHelp);
 
             if (mainCamera != null)
             {
@@ -198,8 +255,12 @@ namespace SpaceStationVR.EVA
             }
         }
 
+        void HideHelp() { showHelpOverlay = false; manual?.Hide(); }
+
         private void OnDestroy()
         {
+            if (StationMissionManager.Instance)
+                StationMissionManager.Instance.OnMissionResetEvent.RemoveListener(HideHelp);
             if (airlockSequence != null)
             {
                 airlockSequence.AirlockStateChanged -= OnAirlockStateChanged;
@@ -210,17 +271,19 @@ namespace SpaceStationVR.EVA
                 ReleaseHeldProp(silent: true);
                 Destroy(desktopHoldInteractor.gameObject);
             }
-            if (darkBgTex != null) Destroy(darkBgTex);
-            if (accentBgTex != null) Destroy(accentBgTex);
+            manual?.Dispose();
         }
 
         private void OnDisable()
         {
+            Highlight(null);
+            HideHelp();
             SetCursorLocked(false);
         }
 
         private void OnAirlockStateChanged(EVAAirlockState state)
         {
+            HideHelp();
             if (state == EVAAirlockState.OutsideEVA || state == EVAAirlockState.PressurizedIndoors)
             {
                 ReleaseHeldProp(silent: true);
@@ -273,7 +336,7 @@ namespace SpaceStationVR.EVA
             var holdGo = new GameObject("EVA_DesktopGrabHand");
             holdGo.hideFlags = HideFlags.DontSave;
             holdGo.transform.SetParent(mainCamera.transform, false);
-            holdGo.transform.localPosition = new Vector3(0.46f, -0.34f, 0.96f);
+            holdGo.transform.localPosition = new Vector3(0.34f, -0.245f, 0.705f);
             holdGo.transform.localRotation = Quaternion.Euler(8f, -18f, 0f);
 
             desktopHoldInteractor = holdGo.AddComponent<EVADesktopHoldInteractor>();
@@ -321,7 +384,11 @@ namespace SpaceStationVR.EVA
                 return;
             }
 
+#if UNITY_STANDALONE_WIN
+            if (Application.isBatchMode && !OrbitPilot.Enabled) return;
+#else
             if (Application.isBatchMode) return;
+#endif
 
             // 若整局重置释放了托持物体，同步清理期望引用
             if (desktopHoldInteractor != null && desktopHoldInteractor.isSelectActive && desktopHoldInteractor.HeldInteractable == null)
@@ -329,17 +396,28 @@ namespace SpaceStationVR.EVA
                 desktopHoldInteractor.SetDesiredTarget(null);
             }
 
+            if(OrbitMenu.Blocked) return;
+            if (airlockSequence && airlockSequence.ChoosingReturn)
+            {
+                if (cursorLocked) ReleaseMenuCursor();
+                UpdateHoverAndClick();
+                Highlight(hoveredCollider);
+                return;
+            }
             HandleCursorLockKeys();
             HandleLookInput();
+            if(OrbitTraverse.HasControl || airlockSequence && airlockSequence.CurrentState==EVAAirlockState.Transitioning) return;
             HandleMoveInput();
             HandleHotkeys();
             UpdateHoverAndClick();
+            Highlight(hoveredCollider);
         }
 
         private void LateUpdate()
         {
             if (!isDesktopActive || mainCamera == null) return;
             UpdateDesktopControllerPoses();
+            DrawManual();
         }
 
         private void HandleCursorLockKeys()
@@ -370,17 +448,59 @@ namespace SpaceStationVR.EVA
 
         public void SetWristRaised(bool raised)
         {
-            raisingWristHud = raised && suitController != null && suitController.IsHelmetOn;
+            raisingWristHud = raised && suitController && suitController.IsHelmetOn &&
+                (!airlockSequence || (!airlockSequence.ReturningToPort &&
+                 airlockSequence.CurrentState != EVAAirlockState.Transitioning));
+            if (raisingWristHud && cursorLocked) ReleaseMenuCursor();
             var wristHud = FindObjectOfType<EVAWristAndHelmetHUD>();
             if (wristHud != null) wristHud.SetWristRaised(raisingWristHud);
             Debug.Log(raisingWristHud ? "已抬起左手腕清单面板（可直接左键点击按钮）" : "已放下左手腕清单面板");
         }
+
+        public void SetMenuMode(bool entering, bool restoreLook=false)
+        {
+            if(!isDesktopActive) return;
+            if(entering)
+            {
+                HideHelp();
+                Highlight(null);
+                hoveredCollider=null;
+                fallbackIndoorVel=Vector3.zero;
+            }
+            SetCursorLocked(!entering && restoreLook);
+        }
+        public void ResetViewForShift()
+        {
+            if(!isDesktopActive) return;
+            SyncYawFromRig();
+            pitch=0;
+            ApplyCameraPitch();
+            fallbackIndoorVel=Vector3.zero;
+        }
+
+        public void ReleaseMenuCursor() => SetCursorLocked(false);
 
         private void SetCursorLocked(bool locked)
         {
             cursorLocked = locked;
             Cursor.lockState = locked ? CursorLockMode.Locked : CursorLockMode.None;
             Cursor.visible = !locked;
+        }
+
+        bool followGlove;
+        public void BeginGloveView() { followGlove=isDesktopActive; }
+        public void FrameGlove(Vector3 direction,float dt)
+        {
+            if (!followGlove || !isDesktopActive || OrbitMenu.Blocked || dt<=0f || direction.sqrMagnitude<.001f) return;
+            // The camera eases along the arm on desktop. A manual look immediately
+            // takes precedence for the remainder of this stroke. Never used for XR.
+            float targetYaw=Mathf.Atan2(direction.x,direction.z)*Mathf.Rad2Deg;
+            float targetPitch=-Mathf.Asin(Mathf.Clamp(direction.normalized.y,-1,1))*Mathf.Rad2Deg;
+            float follow=1-Mathf.Exp(-6.2f*dt);
+            yaw+=Mathf.Clamp(Mathf.DeltaAngle(yaw,targetYaw)*follow,-118f*dt,118f*dt);
+            pitch+=Mathf.Clamp((Mathf.Clamp(targetPitch,-78f,76f)-pitch)*follow,-87f*dt,87f*dt);
+            playerRig.rotation=Quaternion.Euler(0,yaw,0);
+            ApplyCameraPitch();
         }
 
         private void HandleLookInput()
@@ -392,8 +512,8 @@ namespace SpaceStationVR.EVA
             if (mouse != null && (cursorLocked || mouse.rightButton.isPressed))
             {
                 Vector2 delta = mouse.delta.ReadValue();
-                deltaYaw += delta.x * mouseSensitivity;
-                deltaPitch -= delta.y * mouseSensitivity;
+                deltaYaw += delta.x * mouseSensitivity * OrbitMenu.Sensitivity;
+                deltaPitch -= delta.y * mouseSensitivity * OrbitMenu.Sensitivity;
             }
 
             var kb = Keyboard.current;
@@ -408,8 +528,9 @@ namespace SpaceStationVR.EVA
 
             if (Mathf.Abs(deltaYaw) > 1e-4f || Mathf.Abs(deltaPitch) > 1e-4f)
             {
+                followGlove=false;
                 yaw = (yaw + deltaYaw) % 360f;
-                pitch = Mathf.Clamp(pitch + deltaPitch, -80f, 80f);
+                pitch = Mathf.Clamp(pitch + deltaPitch, -85f, 87f);
                 playerRig.rotation = Quaternion.Euler(0f, yaw, 0f);
                 ApplyCameraPitch();
             }
@@ -432,6 +553,12 @@ namespace SpaceStationVR.EVA
             if (isOutside && roboticArmRide != null && roboticArmRide.IsRiding) return;
             if (isOutside && spaceLocomotion != null && spaceLocomotion.IsJetpackEnabled) return;
 
+            if (isOutside && safetyTether && safetyTether.IsReeling) return;
+            if (isOutside && spaceLocomotion)
+            {
+                if (kb.cKey.wasPressedThisFrame) { spaceLocomotion.SettleAtRail(); return; }
+                if (kb.spaceKey.wasPressedThisFrame && OrbitTraverse.Current && OrbitTraverse.Current.PushOff()) return;
+            }
             // C 键：舱内抓稳制动（瞬间消掉失重滑行惯性）
             if (!isOutside && kb.cKey.wasPressedThisFrame)
             {
@@ -463,7 +590,7 @@ namespace SpaceStationVR.EVA
             if (kb.sKey.isPressed) forward -= 1f;
             if (kb.dKey.isPressed) strafe += 1f;
             if (kb.aKey.isPressed) strafe -= 1f;
-            if (kb.eKey.isPressed || (!realisticMode && kb.spaceKey.isPressed)) vertical += 1f;
+            if (kb.eKey.isPressed || (!realisticMode && !isOutside && kb.spaceKey.isPressed)) vertical += 1f;
             if (kb.qKey.isPressed || kb.leftCtrlKey.isPressed) vertical -= 1f;
 
             bool hasInput = Mathf.Abs(forward) > 1e-3f || Mathf.Abs(strafe) > 1e-3f || Mathf.Abs(vertical) > 1e-3f;
@@ -518,7 +645,9 @@ namespace SpaceStationVR.EVA
             Transform extBasis = mainCamera.transform;
             Vector3 extDir = extBasis.forward * forward + extBasis.right * strafe + Vector3.up * vertical;
             if (extDir.sqrMagnitude > 1f) extDir.Normalize();
-            playerRig.position += extDir * (exteriorDriftSpeed * boost * Time.deltaTime);
+            if (extDir.sqrMagnitude>.001f && OrbitTraverse.Current && OrbitTraverse.Current.Latched)
+                OrbitTraverse.Current.Release(false);
+            if (spaceLocomotion) spaceLocomotion.MoveClear(extDir * (exteriorDriftSpeed * boost * Time.deltaTime));
         }
 
         private bool CanReachAirlock(Transform anchor, string what)
@@ -567,7 +696,7 @@ namespace SpaceStationVR.EVA
         public bool TryExitHotkey()
         {
             if (airlockSequence == null || !CanReachAirlock(airlockSequence.InteriorReturnPoint, "气闸爬梯")) return false;
-            if (airlockSequence.TryExitToExterior())
+            if (airlockSequence.RequestLadder())
             {
                 Debug.Log("正在穿越天顶气闸进入太空舱外...");
                 return true;
@@ -646,7 +775,7 @@ namespace SpaceStationVR.EVA
                 if (airlockSequence != null && airlockSequence.IsOutside)
                 {
                     safetyTether.ReelBackToAirlock();
-                    Debug.Log("安全系绳收绳中，正在平缓返回天顶气闸口...");
+                    if (safetyTether.IsReeling) Debug.Log("安全系绳收绳中，正在平缓返回天顶气闸口...");
                 }
                 else
                 {
@@ -657,13 +786,13 @@ namespace SpaceStationVR.EVA
             {
                 if (airlockSequence.IsOutside)
                 {
-                    airlockSequence.TryReturnAndRepressurize();
-                    Debug.Log("正在返舱并重新充压至 101.3 kPa...");
+                    airlockSequence.RequestNormalReturn();
                 }
-                else if (suitController != null && suitController.IsSuitWorn)
+                else if (airlockSequence.CurrentState == EVAAirlockState.PressurizedIndoors &&
+                    suitController != null && suitController.IsSuitWorn)
                 {
+                    SetWristRaised(false);
                     suitController.UnequipAll();
-                    raisingWristHud = false;
                     Debug.Log("已脱下宇航服，恢复舱内常服状态");
                 }
             }
@@ -704,6 +833,10 @@ namespace SpaceStationVR.EVA
                 }
             }
 
+            if (StationOps.Instance)
+                foreach(var st in StationOps.Instance.Stations)
+                    if(st.prop==grab.transform)
+                        desktopHoldInteractor.transform.localRotation=Quaternion.Euler(8, 26,-9)*OrbitObservatory.PresentRotation(st);
             desktopHoldInteractor.SetDesiredTarget(grab);
             xrManager.SelectEnter((IXRSelectInteractor)desktopHoldInteractor, (IXRSelectInteractable)grab);
 
@@ -873,7 +1006,7 @@ namespace SpaceStationVR.EVA
             // 舱内隔墙遮挡校验：允许点到贴墙安装的扶手/按钮（+0.09m 容差），但严禁隔墙点穿到隔壁舱室
             float wallOccludeDist = interactMaxDistance;
             bool isOutsideNow = airlockSequence != null && airlockSequence.IsOutside;
-            if (!isOutsideNow && Physics.Raycast(ray, out RaycastHit wallHit, interactMaxDistance, 1 << 2, QueryTriggerInteraction.Ignore))
+            if (!isOutsideNow && OccludingWall(ray,out RaycastHit wallHit))
             {
                 wallOccludeDist = wallHit.distance + 0.09f;
                 // 气闸控制台自身的台体不算“隔墙”：按钮嵌在面板后面，必须允许点到。
@@ -890,6 +1023,9 @@ namespace SpaceStationVR.EVA
                 }
             }
 
+            Collider switchCol = null;
+            RaycastHit switchHit = default;
+            bool modal = airlockSequence && airlockSequence.ChoosingReturn;
             Collider ambientCol = null;
             RaycastHit ambientHit = default;
             Collider insertedCol = null;
@@ -900,6 +1036,17 @@ namespace SpaceStationVR.EVA
                 if (hits[i].distance > wallOccludeDist) break;
                 var col = hits[i].collider;
                 if (col == null) continue;
+                if (modal && !airlockSequence.IsReturnChoice(col.transform)) continue;
+                // The suit moves in LateUpdate. Its switch collider may still be
+                // at the previous pose during a turn. Prefer a reachable work
+                // control behind it, keeping the actual chest switch clickable.
+                if (suitController && suitController.IsJetpackSwitch(col))
+                {
+                    if (isOutsideNow && !switchCol) { switchCol = col; switchHit = hits[i]; }
+                    continue;
+                }
+                if (switchCol && hits[i].distance > PhysicalReach.DesktopReach &&
+                    !col.GetComponentInParent<EVAHandrail>()) continue;
                 // 跳过手里正拿着的零件自身，避免挡住前方插槽
                 if (held != null && col.transform.IsChildOf(held.transform)) continue;
 
@@ -923,6 +1070,12 @@ namespace SpaceStationVR.EVA
                 hoveredCollider = col;
                 chosenHit = hits[i];
                 chosenCollider = col;
+                return true;
+            }
+            if (switchCol)
+            {
+                hoveredCollider = chosenCollider = switchCol;
+                chosenHit = switchHit;
                 return true;
             }
             if (insertedCol != null)
@@ -1002,7 +1155,7 @@ namespace SpaceStationVR.EVA
                     case EVAHandrailRole.AirlockLadder:
                         return isOutside ? null : "左键点击：攀爬天顶爬梯出舱";
                     case EVAHandrailRole.ExteriorHandrail:
-                        return isOutside ? ("左键点击：平滑跃迁至 " + handrail.DisplayLabel) : null;
+                        return isOutside ? ("左键抓住，交替借力  " + handrail.DisplayLabel) : null;
                     case EVAHandrailRole.RoboticArmMount:
                         return isOutside ? "左键点击：登上天和机械臂外景巡游" : null;
                     case EVAHandrailRole.AirlockReturn:
@@ -1095,6 +1248,11 @@ namespace SpaceStationVR.EVA
                 {
                     LastActionBlockedByReach = true;
                     LastBlockReason = "reach";
+                    if(mainCamera && !Application.isBatchMode)
+                    {
+                        if(manual==null) manual=new FlightManual(mainCamera);
+                        manual.TooFar();
+                    }
                     return;
                 }
             }
@@ -1120,12 +1278,13 @@ namespace SpaceStationVR.EVA
                 switch (handrail.Role)
                 {
                     case EVAHandrailRole.AirlockLadder:
-                        if (!isOutside && airlockSequence != null && !airlockSequence.TryExitToExterior())
+                        if (!isOutside && airlockSequence != null && !airlockSequence.RequestLadder())
                             Debug.Log(airlockSequence.StatusBanner);
                         return;
                     case EVAHandrailRole.ExteriorHandrail:
                         if (isOutside && spaceLocomotion != null)
                         {
+                            if(OrbitTraverse.Current) { OrbitTraverse.Current.Pull(handrail); return; }
                             Vector3 grabPos = handrail.AnchorTransform.position - Vector3.up * 0.95f;
                             spaceLocomotion.LeapToPosition(grabPos, () => audioAtmosphere?.PlayBoneConductionTap(null, 0.35f, 0.10f));
                             Debug.Log("已跃迁至 " + handrail.DisplayLabel);
@@ -1134,6 +1293,11 @@ namespace SpaceStationVR.EVA
                     case EVAHandrailRole.RoboticArmMount:
                         if (isOutside && spaceLocomotion != null)
                         {
+                            if (OrbitTraverse.Current)
+                            {
+                                OrbitTraverse.Current.Notify("请先在脚限位器面板对中锁止");
+                                return;
+                            }
                             Vector3 grabPos = handrail.AnchorTransform.position - Vector3.up * 0.95f;
                             spaceLocomotion.LeapToPosition(grabPos, () => audioAtmosphere?.PlayBoneConductionTap(null, 0.35f, 0.10f));
                             Debug.Log("已停靠机械臂脚限位器，需手动锁止");
@@ -1154,6 +1318,7 @@ namespace SpaceStationVR.EVA
             if (interiorRail != null && (airlockSequence == null || !airlockSequence.IsOutside))
             {
                 microGravityPlayer?.GlideToHandrail(interiorRail);
+                if(OrbitTraverse.Current) OrbitTraverse.Current.CabinGrip(interiorRail);
                 Debug.Log("已抓稳 " + interiorRail.DisplayLabel + "（WASD 爬行 / Space 蹬壁弹射）");
                 return;
             }
@@ -1334,13 +1499,18 @@ namespace SpaceStationVR.EVA
         private void UpdateDesktopControllerPoses()
         {
             Transform camTf = mainCamera.transform;
+            // Keep the lower edges of the exterior console labels clear of resting fingers.
+            float restHeight = airlockSequence != null && airlockSequence.IsOutside ? -.282f : -.288f;
+            // Keep the hands on the lower periphery. A slight breathing movement stays on the
+            // glove meshes in preview. The tracked XR controller pose is never modified here.
+            restHeight += .0036f * Mathf.Sin(Time.time * 1.23f);
             bool suitWorn = suitController != null && suitController.IsSuitWorn;
             if (leftControllerTransform != null)
             {
                 bool inspectWrist = raisingWristHud && suitController != null && suitController.IsHelmetOn;
                 Vector3 localPos = inspectWrist
                     ? new Vector3(-0.14f, -0.13f, 0.36f)
-                    : (suitWorn ? new Vector3(-.245f,-.215f,.445f) : new Vector3(-.245f,-.215f,.435f));
+                    : (suitWorn ? new Vector3(-.245f,restHeight,.445f) : new Vector3(-.326f,restHeight,.427f));
                 Quaternion localRot = inspectWrist
                     ? Quaternion.Euler(28f, 180f, 0f)
                     : Quaternion.Euler(14f, 188f, 0f);
@@ -1351,98 +1521,10 @@ namespace SpaceStationVR.EVA
 
             if (rightControllerTransform != null)
             {
-                Vector3 rightLocal = suitWorn ? new Vector3(.245f,-.215f,.445f) : new Vector3(.245f,-.215f,.435f);
+                Vector3 rightLocal = suitWorn ? new Vector3(.245f,restHeight,.445f) : HeldProp ? new Vector3(.308f,-.245f,.472f) : new Vector3(.326f,restHeight-.006f,.427f);
                 rightControllerTransform.position = camTf.TransformPoint(rightLocal);
                 rightControllerTransform.rotation = camTf.rotation * Quaternion.Euler(14f, 172f, 0f);
             }
-        }
-
-        private void EnsureGuiStyles()
-        {
-            if (boxStyle != null) return;
-
-            guiFont = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft YaHei", "SimHei", "Arial" }, 14);
-            darkBgTex = MakeSolidTex(new Color(0.02f, 0.07f, 0.14f, 0.78f));
-
-            boxStyle = new GUIStyle(GUI.skin.box)
-            {
-                normal = { background = darkBgTex },
-                padding = new RectOffset(12, 12, 8, 8)
-            };
-
-            titleStyle = new GUIStyle(GUI.skin.label)
-            {
-                font = guiFont,
-                fontSize = 14,
-                fontStyle = FontStyle.Bold,
-                normal = { textColor = new Color(0.45f, 0.92f, 1f, 1f) }
-            };
-
-            bodyStyle = new GUIStyle(GUI.skin.label)
-            {
-                font = guiFont,
-                fontSize = 13,
-                wordWrap = true,
-                normal = { textColor = new Color(0.92f, 0.96f, 1f, 1f) }
-            };
-
-            crosshairStyle = new GUIStyle(GUI.skin.label)
-            {
-                fontSize = 18,
-                fontStyle = FontStyle.Bold,
-                alignment = TextAnchor.MiddleCenter,
-                normal = { textColor = new Color(0.55f, 0.95f, 1f, 0.85f) }
-            };
-        }
-
-        private static Texture2D MakeSolidTex(Color c)
-        {
-            var tex = new Texture2D(1, 1, TextureFormat.RGBA32, false);
-            tex.SetPixel(0, 0, c);
-            tex.Apply();
-            return tex;
-        }
-
-        private void OnGUI()
-        {
-            if (!isDesktopActive) return;
-            EnsureGuiStyles();
-
-            if (cursorLocked)
-            {
-                GUI.Label(new Rect(Screen.width * 0.5f - 12f, Screen.height * 0.5f - 12f, 24f, 24f), "+", crosshairStyle);
-            }
-
-            if (!showHelpOverlay) return;
-
-            bool isOutside = airlockSequence != null && airlockSequence.IsOutside;
-            bool realisticMode = !isOutside && microGravityPlayer != null && microGravityPlayer.RealisticZeroGMode;
-            string phaseText = isOutside
-                ? (spaceLocomotion != null && spaceLocomotion.IsJetpackEnabled ? "舱外 · 喷气背包模式" : "舱外 · 扶手漫步模式")
-                : (HeldProp != null
-                    ? ("舱内失重 · 手持 " + GetPropDisplayName(HeldProp.name))
-                    : (realisticMode ? "舱内 · 真实微重力（扶手/蹬壁借力）" : "舱内 · 自由漫游演示模式"));
-
-            string leverageHint = (!isOutside && realisticMode && microGravityPlayer != null)
-                ? ("状态：" + microGravityPlayer.CurrentLeverageLabel + $"  {microGravityPlayer.CurrentVelocity.magnitude:0.00} m/s\n")
-                : "";
-
-            float panelW = 500f;
-            float panelH = realisticMode ? 174f : 154f;
-            GUILayout.BeginArea(new Rect(14f, 14f, panelW, panelH), boxStyle);
-            GUILayout.Label("PC 空间站试玩  |  " + phaseText, titleStyle);
-            GUILayout.Label(
-                leverageHint +
-                "视角：按住右键拖动转头（Tab 自由鼠标视角，Esc 解锁）\n" +
-                (realisticMode
-                    ? "微重力移动：左键点蓝扶手抓拉 · 扶壁/扶手时 WASD 爬行 · Space 蹬壁弹射 · C 制动 · V 切自由模式\n"
-                    : "自由漫游：WASD 3D飘行 · E/Space上浮 · Q/Ctrl下潜 · C键制动 · V 切真实微重力\n") +
-                "抓放/失重：左键抓维修零件→插槽→重启钮(X放) · 左键轻拨水球/漂浮物体验失重\n" +
-                "舱内辅助：M 启动主线巡检 · H 隐藏提示\n" +
-                "EVA出舱：1穿服 2戴盔 3泄压 4出舱 · F一键出舱 · G滤光 J喷气 R机械臂 T返舱\n" +
-                "手腕清单：V 抬腕/收腕（戴盔出舱后）",
-                bodyStyle);
-            GUILayout.EndArea();
         }
 
         private static string FindNamedAncestor(Transform t, params string[] names)

@@ -97,14 +97,12 @@ namespace SpaceStationVR.Integration
                 var mats = r.sharedMaterials;
                 if (mats == null) continue;
 
-                bool hasScreenMat = false;
                 for (int m = 0; m < mats.Length; m++)
                 {
                     var mat = mats[m];
                     if (mat == null) continue;
                     if (!TryParseRole(mat.name, out ScreenRole role)) continue;
 
-                    hasScreenMat = true;
                     Bounds wb = ComputeSubMeshWorldBounds(r, m);
                     float maxDim = Mathf.Max(wb.size.x, Mathf.Max(wb.size.y, wb.size.z));
                     bool isDial = (maxDim > 0.005f && maxDim < 0.22f && mats.Length == 1) ||
@@ -129,7 +127,6 @@ namespace SpaceStationVR.Integration
 #if UNITY_EDITOR
                 // 关键：为使用 MaterialPropertyBlock 的遥测屏移除 BatchingStatic，防止进入 PlayMode 后被合批进
                 // Combined Mesh (root: scene) 导致多材质子网格包围盒失效或每屏 MPB 被干扰（仅影响 ~18 块屏，不影响 700+ 舱体静批）。
-                if (hasScreenMat && !Application.isPlaying)
                 {
                     var flags = UnityEditor.GameObjectUtility.GetStaticEditorFlags(r.gameObject);
                     if ((flags & UnityEditor.StaticEditorFlags.BatchingStatic) != 0)

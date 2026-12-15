@@ -74,6 +74,18 @@ namespace SpaceStationVR.EVA
         public bool IsGoldVisorDown => goldVisorDown;
         public float GoldVisorBlend => goldVisorBlend;
         public Transform TetherPlayerAttach => tetherPlayerAttach;
+        public Transform ConsoleMount => chestDcmFP;
+        public bool UsesSuitHarness { get; private set; }
+
+        // The full-body outfit supplies a permanent socket. Keep the same XRI switch,
+        // telemetry display and tether transform as the original equipment.
+        public void SetHarnessBound(bool bound)
+        {
+            UsesSuitHarness = bound;
+            if (chestDcmFP != null)
+                chestDcmFP.gameObject.SetActive(IsSuitWorn && (bound || mainCamera != null &&
+                    Vector3.Dot(mainCamera.forward, Vector3.down) >= ChestLookDownDot));
+        }
 
         public event Action<EVASuitState> SuitStateChanged;
         public event Action<bool> GoldVisorToggled;
@@ -195,7 +207,7 @@ namespace SpaceStationVR.EVA
             }
 
             // 2. 胸前电控台跟随头显水平朝向（低头即可自然查看胸前开关与系绳扣）
-            if (IsSuitWorn && chestDcmFP != null && mainCamera != null)
+            if (!UsesSuitHarness && IsSuitWorn && chestDcmFP != null && mainCamera != null)
             {
                 Vector3 fwd = mainCamera.forward;
                 fwd.y = 0f;
@@ -221,7 +233,7 @@ namespace SpaceStationVR.EVA
             }
 
             // 4. 桌面调试快捷键（G 键切换镀金滤光镜）
-            if (IsHelmetOn && Keyboard.current != null && Keyboard.current.gKey.wasPressedThisFrame)
+            if (!SpaceStationVR.Dawn.OrbitMenu.Blocked && IsHelmetOn && Keyboard.current != null && Keyboard.current.gKey.wasPressedThisFrame)
             {
                 ToggleGoldVisor();
             }
@@ -239,8 +251,19 @@ namespace SpaceStationVR.EVA
         private void OnSuitEquipInteract(ActivateEventArgs _) => EquipSuit();
         private void OnSuitEquipSelect(SelectEnterEventArgs _) => EquipSuit();
         private void OnHelmetActivated(ActivateEventArgs _) => EquipHelmet();
-        private void OnJetpackSwitchPressed(ActivateEventArgs _) => JetpackSwitchActivated?.Invoke();
-        private void OnJetpackSwitchSelected(SelectEnterEventArgs _) => JetpackSwitchActivated?.Invoke();
+        float lastJetpackPress = -1f;
+        internal bool IsJetpackSwitch(Collider col) => jetpackSwitchInteractable && col &&
+            col.transform.IsChildOf(jetpackSwitchInteractable.transform);
+
+        void PressJetpack()
+        {
+            // XRI can send both select and activate during one squeeze.
+            if (SpaceStationVR.Dawn.OrbitMenu.Blocked || Time.unscaledTime - lastJetpackPress < .30f) return;
+            lastJetpackPress = Time.unscaledTime;
+            JetpackSwitchActivated?.Invoke();
+        }
+        private void OnJetpackSwitchPressed(ActivateEventArgs _) => PressJetpack();
+        private void OnJetpackSwitchSelected(SelectEnterEventArgs _) => PressJetpack();
 
         /// <summary>穿戴飞天舱外服躯干（带 0.35s 过渡压暗与锁扣音效）。</summary>
         public void EquipSuit()
@@ -378,7 +401,7 @@ namespace SpaceStationVR.EVA
             if (chestDcmFP != null)
             {
                 bool lookDown = mainCamera != null && Vector3.Dot(mainCamera.forward, Vector3.down) >= ChestLookDownDot;
-                chestDcmFP.gameObject.SetActive(worn && lookDown);
+                chestDcmFP.gameObject.SetActive(worn && (UsesSuitHarness || lookDown));
             }
             if (visorFrameFP != null) visorFrameFP.SetActive(helmet);
             if (goldVisorFP != null) goldVisorFP.SetActive(helmet && goldVisorBlend > 0.02f);

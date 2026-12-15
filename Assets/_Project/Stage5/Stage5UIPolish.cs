@@ -5,6 +5,7 @@ using StarPatrol.UI;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using Symbol=SpaceStationVR.Dawn.FlightPanel.Symbol;
 
 namespace SpaceStationVR.Stage5
 {
@@ -13,14 +14,32 @@ namespace SpaceStationVR.Stage5
     {
         HoloUIManager holo;
         Transform terminal;
-        Vector3 homePos;
-        Quaternion homeRot;
-        Vector3 homeScale;
         int lastState = -1;
         Coroutine welcomePlacement;
+        OrbitMenu flightMenu;
         Sprite panelSprite;
         Sprite buttonSprite;
         Sprite gridSprite;
+
+        CanvasGroup welcomeGate;
+
+        void Awake()
+        {
+            holo = FindObjectOfType<HoloUIManager>();
+            if (!holo || !holo.welcomePanel) return;
+            welcomeGate = holo.welcomePanel.AddComponent<CanvasGroup>();
+            SetWelcomeVisible(false);
+        }
+
+        void SetWelcomeVisible(bool visible)
+        {
+            if (!welcomeGate) return;
+            welcomeGate.alpha = visible ? 1f : 0f;
+            welcomeGate.interactable = visible;
+            welcomeGate.blocksRaycasts = visible;
+        }
+
+        void OnDisable() => SetWelcomeVisible(true);
 
         IEnumerator Start()
         {
@@ -37,7 +56,7 @@ namespace SpaceStationVR.Stage5
 
         void LateUpdate()
         {
-            if (!holo || !terminal) return;
+            if (!holo || !terminal || flightMenu) return;
 
 
             bool welcome = holo.welcomePanel && holo.welcomePanel.activeSelf;
@@ -50,6 +69,7 @@ namespace SpaceStationVR.Stage5
             {
                 // Position once, after the berth opening has settled. From then on the board is
                 // world-fixed so the player can turn their head and aim at it instead of chasing it.
+                SetWelcomeVisible(false);
                 if (welcomePlacement != null) StopCoroutine(welcomePlacement);
                 welcomePlacement = StartCoroutine(PlaceWelcomeOnce());
                 return;
@@ -61,28 +81,35 @@ namespace SpaceStationVR.Stage5
                 if (!cam) return;
                 terminal.position = cam.transform.position + cam.transform.forward * 1.44f;
                 terminal.rotation = Quaternion.LookRotation(terminal.position - cam.transform.position, cam.transform.up);
-                terminal.localScale = Vector3.one * .00150f;
+                terminal.localScale = Vector3.one * .0015f;
+                var user=FindObjectOfType<EVADesktopPreviewController>();
+                if(user) user.ReleaseMenuCursor();
                 return;
             }
 
-            terminal.position = homePos;
-            terminal.rotation = homeRot;
-            terminal.localScale = homeScale;
+            // The live log is a workstation on the flight desk across from P-01.
+            // Keep the central transit aisle clear, including during free flight.
+            terminal.SetPositionAndRotation(new Vector3(-1.597f, -.026f, .35f),
+                Quaternion.LookRotation(Vector3.left, Vector3.up));
+            terminal.localScale = Vector3.one * .00150f;
         }
 
         IEnumerator PlaceWelcomeOnce()
         {
             var dawn = FindObjectOfType<DawnSequence>();
             float deadline = Time.time + 12f;
-            while (dawn && dawn.Opening && Time.time < deadline) yield return null;
+            while (Time.time < deadline && ((dawn && dawn.Opening) ||
+                (FlightControlVoice.Instance && FlightControlVoice.Instance.CurrentId == "wake_00")))
+                yield return null;
             yield return new WaitForSeconds(.25f);
             if (!holo || !holo.welcomePanel || !holo.welcomePanel.activeSelf || lastState != 0) yield break;
 
             var cam = Camera.main;
-            if (!cam) yield break;
+            if (!cam) { SetWelcomeVisible(true); yield break; }
             terminal.position = cam.transform.position + cam.transform.forward * 1.38f - cam.transform.up * .03f;
             terminal.rotation = Quaternion.LookRotation(terminal.position - cam.transform.position, cam.transform.up);
             terminal.localScale = Vector3.one * .00145f;
+            SetWelcomeVisible(true);
             welcomePlacement = null;
         }
 
@@ -90,15 +117,24 @@ namespace SpaceStationVR.Stage5
         {
             if (!holo || !holo.welcomePanel) return;
             terminal = holo.transform;
-            homePos = terminal.position;
-            homeRot = terminal.rotation;
-            homeScale = terminal.localScale;
+            foreach (var r in FindObjectsOfType<MeshRenderer>())
+                if (r.name.StartsWith("FlightCtrl_Mon") || r.name.StartsWith("FlightCtrl_Label"))
+                    r.enabled = false;
 
             var scaler = terminal.GetComponent<CanvasScaler>();
             if (scaler) scaler.dynamicPixelsPerUnit = 32f;
             var canvas = terminal.GetComponent<Canvas>();
             if (canvas && !canvas.worldCamera) canvas.worldCamera = Camera.main;
 
+            if (holo.mission && holo.welcomePanel.transform.Find("Btn_ShortPatrol") &&
+                holo.resultPanel && holo.hudPanel && PhaseBinder.Instance)
+            {
+                var console=holo.gameObject.AddComponent<OrbitTerminal>();
+                console.Install(holo);
+                flightMenu=gameObject.AddComponent<OrbitMenu>();
+                flightMenu.Install(holo,console,welcomeGate);
+                return;
+            }
             StylePanel(holo.welcomePanel.transform, true);
             if (holo.hudPanel) StylePanel(holo.hudPanel.transform, false);
             if (holo.resultPanel) StylePanel(holo.resultPanel.transform, false);
@@ -138,18 +174,18 @@ namespace SpaceStationVR.Stage5
         void StyleWelcome()
         {
             var p = holo.welcomePanel.transform;
-            Text(p, "Text_Title", "星穹巡检官", new Vector2(0, 142), new Vector2(620, 88), TextAlignmentOptions.Left, 64, new Color(.90f, .97f, 1f));
-            Text(p, "Text_Intro", "三处系统离线。\n完成舱内恢复，随后出舱核查三处设备。", new Vector2(0, 34), new Vector2(610, 100),
-                TextAlignmentOptions.Left, 25, new Color(.68f, .82f, .88f));
+            Kicker(p, "晨班   /   07:00", new Vector2(0, 185), new Vector2(564, 32),
+                TextAlignmentOptions.Left, 21, new Color(.36f, .82f, .9f));
+            Text(p, "Text_Title", "星穹巡检官", new Vector2(0, 117), new Vector2(564, 84),
+                TextAlignmentOptions.Left, 62, new Color(.90f, .97f, 1f));
+            Text(p, "Text_Intro", "三套系统离线。\n先恢复舱内设备，再出舱核查。", new Vector2(0, 15), new Vector2(564, 92),
+                TextAlignmentOptions.Left, 29, new Color(.78f, .90f, .95f));
             var hint = p.Find("Text_Hint");
             if (hint) hint.gameObject.SetActive(false);
-            Kicker(p, "ORBITAL INSPECTION / MORNING SHIFT 05", new Vector2(0, 203), new Vector2(620, 24),
-                TextAlignmentOptions.Left, 15, new Color(.36f, .82f, .9f));
-            Kicker(p, "P-01   L-02   B-03", new Vector2(0, -211), new Vector2(620, 22),
-                TextAlignmentOptions.Left, 14, new Color(.30f, .55f, .62f));
-            LayoutButton(p, "Btn_Start", new Vector2(-150, -122), new Vector2(278, 66), "完整巡检", true);
-            LayoutButton(p, "Btn_ShortPatrol", new Vector2(150, -122), new Vector2(278, 66), "舱内演示", false);
-            AccentLine(p, new Vector2(-310, 0), new Vector2(3, 330), new Color(.29f, .82f, .9f, .9f));
+            Kicker(p, "P-01 电源     L-02 生保     B-03 实验", new Vector2(0, -64), new Vector2(564, 36),
+                TextAlignmentOptions.Left, 22, new Color(1f, .74f, .39f), "S5_OfflineSystems");
+            LayoutButton(p, "Btn_Start", new Vector2(-146, -151), new Vector2(270, 76), "完整巡检", true);
+            LayoutButton(p, "Btn_ShortPatrol", new Vector2(146, -151), new Vector2(270, 76), "舱内演示", false);
         }
 
         void StyleHud()
@@ -222,84 +258,99 @@ namespace SpaceStationVR.Stage5
 
         void StyleWrist()
         {
-            var canvas = FindT("EVA_WristHUD_Canvas");
-            if (!canvas) return;
-            var bg = canvas.Find("Wrist_BG") as RectTransform;
-            if (bg)
+            var canvas=FindT("EVA_WristHUD_Canvas") as RectTransform;
+            if(!canvas) return;
+            var bg=canvas.Find("Wrist_BG") as RectTransform;
+            if(!bg) return;
+            var img=bg.GetComponent<Image>();
+            FlightPanel.Skin(img,FlightPanel.Case,1.52f);
+            img.color=Color.white;
+            canvas.sizeDelta=bg.sizeDelta=new Vector2(494,410);
+            var t=bg.Find("Text_WristChecklist")?.GetComponent<TMP_Text>();
+            if(t)
             {
-                bg.sizeDelta = new Vector2(460, 370);
-                StyleImage(bg.GetComponent<Image>(), panelSprite, new Color(1, 1, 1, .97f));
+                t.font=DawnFonts.Get();
+                t.fontSize=22;
+                t.lineSpacing=10;
+                t.alignment=TextAlignmentOptions.Left;
+                t.color=OrbitView.Paper;
+                t.enableWordWrapping=false;
+                t.rectTransform.anchoredPosition=new Vector2(5,83);
+                t.rectTransform.sizeDelta=new Vector2(417,155);
             }
-            var rt = canvas as RectTransform;
-            if (rt) rt.sizeDelta = new Vector2(460, 370);
-
-            var check = FindT("Text_WristChecklist");
-            if (check)
+            FlightPanel.Icon(bg,Symbol.Orbit,-191,161,34,OrbitView.Ice);
+            OrbitView.Text(bg,"Link","舱外作业",-78,162,164,39,24,OrbitView.Paper);
+            OrbitView.Text(bg,"Signal","E V A    /    0 1",127,161,159,37,17,OrbitView.Sky,TextAlignmentOptions.Right);
+            OrbitView.Box(bg,"Rule",0,139,413,2,OrbitView.Tile);
+            void Key(string name,string text,float x,float y,float w,Symbol mark,bool hot=false)
             {
-                var t = check.GetComponent<TMP_Text>();
-                if (t)
-                {
-                    t.fontSize = 20;
-                    t.lineSpacing = 5f;
-                    t.alignment = TextAlignmentOptions.Left;
-                    t.color = new Color(.82f, .94f, .97f);
-                    t.rectTransform.anchoredPosition = new Vector2(0, 50);
-                    t.rectTransform.sizeDelta = new Vector2(420, 176);
-                }
+                var tr=bg.Find("Btn_EVA_"+name) as RectTransform;
+                if(!tr || !tr.TryGetComponent<Button>(out var button)) return;
+                tr.anchoredPosition=new Vector2(x,y);
+                tr.sizeDelta=new Vector2(w,57);
+                FlightPanel.Button(button,hot);
+                FlightPanel.Icon(tr,mark,31-w/2,0,27,hot?OrbitView.Ink:OrbitView.Ice);
+                var label=tr.GetComponentInChildren<TMP_Text>(true);
+                if(!label) return;
+                label.font=DawnFonts.Get();
+                label.text=text;
+                label.alignment=TextAlignmentOptions.Center;
+                label.enableAutoSizing=true;
+                label.fontSizeMax=label.fontSize=22;
+                label.fontSizeMin=16;
+                label.color=hot?OrbitView.Ink:OrbitView.Paper;
+                label.enableWordWrapping=false;
+                var rect=label.rectTransform;
+                rect.anchorMin=rect.anchorMax=rect.pivot=Vector2.one*.5f;
+                rect.sizeDelta=new Vector2(w-60,43);
+                rect.anchoredPosition=new Vector2(16,0);
             }
-            Kicker(canvas, "EVA / 舱外作业", new Vector2(0, 160), new Vector2(420, 20), TextAlignmentOptions.Left, 15, new Color(.35f, .82f, .9f));
-            StyleWristButton(canvas, "Btn_EVA_Visor", "滤光镜", new Vector2(-96, -35), new Vector2(174, 44), new Color(.28f, .24f, .08f), new Color(1f, .78f, .32f));
-            StyleWristButton(canvas, "Btn_EVA_Jetpack", "喷气开关", new Vector2(96, -35), new Vector2(174, 44), new Color(.06f, .24f, .34f), new Color(.46f, .86f, 1f));
-            StyleWristButton(canvas, "Btn_EVA_ArmTour", "观景一圈，返回此处", new Vector2(0, -88), new Vector2(374, 44), new Color(.06f, .28f, .23f), new Color(.56f, .94f, .79f), 18);
-            StyleWristButton(canvas, "Btn_EVA_Reel", "收绳返航", new Vector2(-96, -140), new Vector2(174, 44), new Color(.30f, .17f, .07f), new Color(1f, .66f, .32f));
-            StyleWristButton(canvas, "Btn_EVA_Return", "一键返舱", new Vector2(96, -140), new Vector2(174, 44), new Color(.06f, .28f, .16f), new Color(.55f, .94f, .70f));
-            AccentLine(canvas, new Vector2(-226, 18), new Vector2(2, 330), new Color(.29f, .82f, .9f, .75f));
+            Key("Visor","滤光镜",-106,-24,205,Symbol.Sun);
+            Key("Jetpack","喷气开关",106,-24,205,Symbol.Jet);
+            Key("ArmTour","机械臂巡游",0,-85,417,Symbol.Orbit);
+            Key("Reel","收绳返航",-106,-146,205,Symbol.Reel);
+            Key("Return","返回气闸",106,-146,205,Symbol.Home,true);
         }
 
         void StyleHelmet()
         {
-            var canvas = FindT("EVA_HelmetHUD_Canvas");
-            if (!canvas) return;
-            foreach (var name in new[] { "HUD_LeftBox", "HUD_RightBox", "HUD_AlertBar" })
-            {
-                var box = canvas.Find(name) as RectTransform;
-                if (box) StyleImage(box.GetComponent<Image>(), panelSprite, new Color(1, 1, 1, .44f));
-            }
-            foreach (var name in new[] { "Text_LeftStats", "Text_RightStats", "Text_Alert" })
-            {
-                var t = FindT(name, canvas);
-                if (!t) continue;
-                var tmp = t.GetComponent<TMP_Text>();
-                if (!tmp) continue;
-                tmp.fontSize = 23;
-                tmp.lineSpacing = 3f;
-                tmp.color = new Color(.78f, .94f, 1f);
-            }
+            var hud=FindObjectOfType<EVAWristAndHelmetHUD>(true);
+            if(hud) hud.InstallVisor();
         }
 
         void StyleReturnPrompt()
         {
-            var prompt = FindT("Stage4_ReturnPrompt");
-            if (!prompt) return;
-            var bg = prompt.Find("Bg");
-            if (bg)
+            var p=FindT("Stage4_ReturnPrompt");
+            if(!p) return;
+            foreach(var name in new[]{"Bg","Stage4_ContinueButton","Stage4_ReturnNowButton"})
             {
-                var r = bg.GetComponent<Renderer>();
-                if (r) r.sharedMaterial = Stage5Surface.DarkMetal;
+                var part=p.Find(name);
+                if(part && part.TryGetComponent<MeshRenderer>(out var r)) r.enabled=false;
             }
-            foreach (var pair in new[] { ("Title", 26f), ("Body", 22f) })
+            var back=DawnFonts.WorldCanvas(p,p.TransformPoint(0,0,.012f),p.rotation*Quaternion.Euler(0,180,0),664,350);
+            back.sortingOrder=-2;
+            var t=back.transform;
+            FlightPanel.Panel(t,"ReturnCase",0,0,684,359,FlightPanel.Case,1.28f);
+            FlightPanel.Icon(t,Symbol.Home,-100,108,43,OrbitView.Gold);
+            OrbitView.Box(t,"Rule",0,70,554,2,OrbitView.Tile);
+            foreach(string name in new[]{"Title","Body"})
             {
-                var child = prompt.Find(pair.Item1);
-                if (!child) continue;
-                var t = child.GetComponentInChildren<TMP_Text>(true);
-                if (t) { t.fontSize = pair.Item2; t.color = pair.Item1 == "Title" ? new Color(1f, .82f, .48f) : new Color(.80f, .92f, .96f); }
+                var c=p.Find(name);
+                if(!c) continue;
+                c.localRotation=Quaternion.Euler(0,180,0);
+                c.localPosition=new Vector3(0,name=="Title"?.108f:.022f,.018f);
+                var txt=c.GetComponentInChildren<TMP_Text>(true);
+                txt.fontSize=name=="Title"?30:25;
+                txt.color=OrbitView.Paper;
             }
-            foreach (var btnName in new[] { "Stage4_ContinueButton", "Stage4_ReturnButton" })
+            foreach(bool stay in new[]{true,false})
             {
-                var btn = prompt.Find(btnName);
-                if (!btn) continue;
-                var t = btn.GetComponentInChildren<TMP_Text>(true);
-                if (t) t.fontSize = 20;
+                var b=p.Find(stay?"Stage4_ContinueButton":"Stage4_ReturnNowButton");
+                var cap=p.Find(b.name+"_Label");
+                b.localPosition=new Vector3(stay?.147f:-.147f,-.085f,.026f);
+                cap.localPosition=b.localPosition+Vector3.forward*.018f;
+                FlightPanel.Bezel(cap.GetComponentInChildren<TMP_Text>(true),stay?Symbol.Route:Symbol.Home,275,88,stay,25);
+                FlightKey.Connect(b,cap,264,86);
             }
         }
 
@@ -378,37 +429,6 @@ namespace SpaceStationVR.Stage5
             if (t) { t.text = label; t.fontSize = 27; t.color = primary ? new Color(.94f, .99f, 1f) : new Color(.77f, .91f, .95f); t.characterSpacing = 2f; }
         }
 
-        void StyleWristButton(Transform canvas, string name, string label, Vector2 pos, Vector2 size, Color bg, Color fg, float font = 19)
-        {
-            var b = canvas.Find(name);
-            if (!b) return;
-            var rt = (RectTransform)b;
-            rt.anchoredPosition = pos;
-            rt.sizeDelta = size;
-            var img = b.GetComponent<Image>();
-            if (img)
-            {
-                img.sprite = buttonSprite;
-                img.type = Image.Type.Sliced;
-                img.color = bg;
-                img.pixelsPerUnitMultiplier = 1f;
-            }
-            var t = b.GetComponentInChildren<TMP_Text>(true);
-            if (t)
-            {
-                if (name != "Btn_EVA_ArmTour") t.text = label;
-                t.fontSize = font;
-                t.color = fg;
-                t.characterSpacing = 1f;
-                t.enableWordWrapping = false;
-                t.alignment = TextAlignmentOptions.Center;
-                t.rectTransform.anchorMin = t.rectTransform.anchorMax = new Vector2(.5f, .5f);
-                t.rectTransform.pivot = new Vector2(.5f, .5f);
-                t.rectTransform.anchoredPosition = Vector2.zero;
-                t.rectTransform.sizeDelta = new Vector2(size.x - 12f, size.y - 4f);
-            }
-        }
-
         static TMP_Text Text(Transform panel, string name, string value, Vector2 pos, Vector2 size, TextAlignmentOptions align, float font, Color color)
         {
             var tr = panel.Find(name);
@@ -427,9 +447,9 @@ namespace SpaceStationVR.Stage5
             return t;
         }
 
-        static void Kicker(Transform panel, string text, Vector2 pos, Vector2 size, TextAlignmentOptions align, float font, Color color)
+        static void Kicker(Transform panel, string text, Vector2 pos, Vector2 size, TextAlignmentOptions align, float font, Color color, string id = "S5_Kicker")
         {
-            var existing = panel.Find("S5_Kicker") as RectTransform;
+            var existing = panel.Find(id) as RectTransform;
             TMP_Text t;
             if (existing)
             {
@@ -437,7 +457,7 @@ namespace SpaceStationVR.Stage5
             }
             else
             {
-                var go = new GameObject("S5_Kicker", typeof(RectTransform));
+                var go = new GameObject(id, typeof(RectTransform));
                 go.transform.SetParent(panel, false);
                 t = go.AddComponent<TextMeshProUGUI>();
                 t.font = DawnFonts.Get();

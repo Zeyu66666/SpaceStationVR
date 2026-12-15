@@ -104,6 +104,9 @@ namespace StarPatrol.UI
         public string Grade => !FullPatrol ? "S" :
             CheckpointsCompleted >= 3 ? "S" : CheckpointsCompleted > 0 ? "A" : "B";
         public bool FullPatrol { get; private set; }
+        public SpaceStationVR.Dawn.OrbitShift Shift { get; } = new SpaceStationVR.Dawn.OrbitShift();
+        int nextShift;
+        public int NextShift => nextShift % 3;
         public float IndoorTime { get; private set; }
         public float EvaTime { get; private set; }
         public int CheckpointsCompleted { get; private set; }
@@ -129,6 +132,7 @@ namespace StarPatrol.UI
         public void FinishReturn(float outsideSeconds)
         {
             if (!FullPatrol || !IsAllFixed || !IsMissionRunning || IsMissionComplete) return;
+            Shift.Stop();
             EvaTime = outsideSeconds;
             TotalTime = elapsed;
             IsMissionComplete = true;
@@ -187,6 +191,7 @@ namespace StarPatrol.UI
         public void StartMission()
         {
             if (IsMissionRunning) return;
+            Shift.Begin(FullPatrol ? nextShift++ : 0, !FullPatrol);
             IsMissionRunning = true;
             IsMissionComplete = false;
             resultShown = false;
@@ -211,6 +216,7 @@ namespace StarPatrol.UI
         {
             if (shutterRoutine != null) { StopCoroutine(shutterRoutine); shutterRoutine = null; }
             suppressEvents = true;
+            Shift.Reset();
             FullPatrol = false;
             WindowOpenedThisRun = false;
             WindowFullyOpen = false;
@@ -511,6 +517,7 @@ namespace StarPatrol.UI
                 {
                     IsMissionComplete = true;
                     TotalTime = elapsed;
+                    Shift.Stop();
                 }
                 OnAllFixedEvent?.Invoke();
                 if (!FullPatrol || openWindowOnAllFixed) TryOpenWindow();
@@ -519,7 +526,11 @@ namespace StarPatrol.UI
 
         void Update()
         {
-            if (IsMissionRunning && !IsMissionComplete) elapsed += Time.deltaTime;
+            if (IsMissionRunning && !IsMissionComplete)
+            {
+                elapsed += Time.deltaTime;
+                Shift.Advance(Time.deltaTime);
+            }
 
             for (int i = 0; i < lightSetups.Count; i++)
             {

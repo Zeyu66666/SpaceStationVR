@@ -47,7 +47,7 @@ namespace SpaceStationVR.Dawn
             public TMP_Text subtitleLine;
             public Canvas panel;
             public GameObject recall;
-            public GameObject recallLabel;
+            public OrbitConsole console;
             public TMP_Text restartLabel;
             public float lastTouchedAt;
             public float lastObservedAt;
@@ -79,6 +79,7 @@ namespace SpaceStationVR.Dawn
         readonly Dictionary<string, Material> materials = new Dictionary<string, Material>();
         StationMissionManager mission;
         EVADesktopPreviewController desktop;
+        EVAAirlockSequence airlock;
         Transform eye;
         Transform overlay;
         bool installed;
@@ -106,10 +107,12 @@ namespace SpaceStationVR.Dawn
         {
             if (installed) return true;
             mission = manager;
+            airlock = FindObjectOfType<EVAAirlockSequence>(true);
             eye = view;
             desktop = FindObjectOfType<EVADesktopPreviewController>();
             var root = new GameObject("Dawn_StationOverlay");
             overlay = root.transform;
+            overlay.SetParent(transform, true);
             var found = FindObjectsOfType<RepairStation>(true)
                 .OrderBy(r => System.Array.IndexOf(Ids, r.StationId)).ToArray();
             if (found.Length < 3)
@@ -129,7 +132,20 @@ namespace SpaceStationVR.Dawn
                     root = st.transform,
                     prop = FindNamed(PropNames[Mathf.Clamp(i, 0, 2)])?.transform
                 };
-                if (view2.prop) view2.zeroG = view2.prop.GetComponent<ZeroGProp>();
+                if (view2.prop)
+                {
+                    view2.zeroG = view2.prop.GetComponent<ZeroGProp>();
+                    // The original box included a large grab halo. At retrieval distance the eye
+                    // could be inside it, causing rays to pass straight through the visible part.
+                    if (view2.prop.TryGetComponent<BoxCollider>(out var box))
+                    {
+                        var scale=view2.prop.lossyScale;
+                        var edge=Vector3.Scale(box.size,scale);
+                        float max=Mathf.Max(Mathf.Abs(edge.x),Mathf.Abs(edge.y),Mathf.Abs(edge.z));
+                        float limit=i==0 ? .40f : .345f;
+                        if (max>limit) box.size*=limit/max;
+                    }
+                }
                 view2.restart = st.GetComponentsInChildren<XRBaseInteractable>(true)
                     .FirstOrDefault(x => x && (x.name.Contains("Restart") || x.name.Contains("Launch")));
                 // 兼容 RepairStation 挂在子节点、插槽/按钮在站点头下的层级。
@@ -159,7 +175,7 @@ namespace SpaceStationVR.Dawn
                 }
                 SkipSocketShrink:
                 stations.Add(view2);
-                BuildPanel(view2);
+                view2.console = OrbitConsole.Install(overlay,view2,mission,eye);
                 BuildLamps(view2);
                 BuildCue(view2);
                 view2.extra = BuildExtra(view2);
@@ -178,7 +194,7 @@ namespace SpaceStationVR.Dawn
                 view2.restart.activated.AddListener(_ => OnRestartActivated(view2));
                 if (view2.repair)
                 {
-                    view2.repair.RequireOperationBeforeRepair = mission.FullPatrol;
+                    view2.repair.RequireOperationBeforeRepair = true;
                     view2.repair.OperationReady = false;
                 }
                 view2.socket.selectEntered.AddListener(_ => HandleInsert(view2));
@@ -218,6 +234,8 @@ namespace SpaceStationVR.Dawn
             if (st == null) return;
             EnsureExtra(st);
             if (st.completed || st.standby) return;
+            if (!mission || !mission.IsMissionRunning || mission.IsMissionComplete) return;
+            if (st.console) st.console.Inserted();
             if (st.lastHoverAngle >= 0f && st.lastHoverAngle > 110f)
             {
                 StartCoroutine(RejectReversed(st));
@@ -269,7 +287,7 @@ namespace SpaceStationVR.Dawn
             {
                 Vector3 away = eye ? (grab.transform.position - eye.position).normalized : Vector3.forward;
                 grab.transform.position += away * .08f;
-                if (grab.TryGetComponent<Rigidbody>(out var body)) body.velocity = away * .25f;
+                if (grab.TryGetComponent<Rigidbody>(out var body) && !body.isKinematic) body.velocity = away * .25f;
             }
             Hint(st, "装反了：触点朝里，双竖条对准再推。", 3.4f);
             DawnAudio.PlayAt("warn", SocketPoint(st), .45f);
@@ -283,6 +301,8 @@ namespace SpaceStationVR.Dawn
             EnsureExtra(st);
             if (st.completed) return;
             st.standby = false;
+            if (st.console) st.console.Removed();
+            if (st.repair) st.repair.OperationReady = false;
             st.lastTouchedAt = Time.time;
             st.extra.done = false;
             st.extra.animating = false;
@@ -317,7 +337,7 @@ namespace SpaceStationVR.Dawn
             SetRestartLabel(st, "完成");
             if (mission) mission.SetStage(st.index, StarPatrol.UI.StationMissionManager.StationStage.Online);
             SetReadout(st, DoneLine(st), "ONLINE · 复检正常", new Color(.35f, 1f, .62f));
-            Hint(st, st.id == "Power" ? "能源复检正常，已完成。" : st.id == "LifeSupport" ? "生保流量正常，已完成。" : "补光正常，已完成。", 2.2f);
+            Hint(st, st.id == "Power" ? "能源复检正常，已完成。" : st.id == "LifeSupport" ? "生保流量正常，已完成。" : "根区供水正常，已完成。", 2.2f);
             DawnAudio.PlayAt("success", SocketPoint(st), .5f);
             StartCoroutine(Recheck(st));
         }
@@ -383,6 +403,7 @@ namespace SpaceStationVR.Dawn
             }
             if (st.extra.done) return true;
             if (st.extra.animating) return false;
+            if (st.console && !st.console.CheckOperation()) return false;
             if (st.extraRoutine != null) StopCoroutine(st.extraRoutine);
             st.extraRoutine = StartCoroutine(AnimateExtra(st));
             return true;
@@ -426,7 +447,7 @@ namespace SpaceStationVR.Dawn
             st.extraRoutine = null;
             SetReadout(st, ExtraDoneLine(st), "就绪 · 按下重启确认", new Color(.4f, .9f, 1f));
             if (st.id == "LifeSupport") Hint(st, "锁环到位，白线对齐，流量上来了。按下重启。", 3.4f);
-            else if (st.id == "BioLab") Hint(st, "探头已上线。按下启动，确认补光。", 3.4f);
+            else if (st.id == "BioLab") Hint(st, "探头已上线。按下启动，确认供水。", 3.4f);
             SetRestartEnabled(st, true);
             if (st.repair) st.repair.OperationReady = true;
             SetRestartLabel(st, st.id == "BioLab" ? "启动" : "重启");
@@ -448,7 +469,7 @@ namespace SpaceStationVR.Dawn
 
         public void HandleExtraActivated(StationView st, string source = "ui")
         {
-            if (st == null) return;
+            if (st == null || !mission || !mission.IsMissionRunning || mission.IsMissionComplete) return;
             if (Time.time - st.lastPressAt < .32f) return;
             st.lastPressAt = Time.time;
             st.lastTouchedAt = Time.time;
@@ -460,14 +481,6 @@ namespace SpaceStationVR.Dawn
             }
             if (!TryExtra(st)) return;
             if (st.extra.kind == "breaker") StartCoroutine(ForwardToRestart(st));
-        }
-
-        void RefreshRecall(StationView st)
-        {
-            if (!st.recall) return;
-            bool available = !st.completed && st.zeroG != null && !st.zeroG.IsInserted && !st.zeroG.IsGrabbed;
-            if (st.recall.activeSelf != available) st.recall.SetActive(available);
-            if (st.recallLabel && st.recallLabel.activeSelf != available) st.recallLabel.SetActive(available);
         }
 
         bool SuppressSocket(StationView st, bool suppress)
@@ -485,6 +498,12 @@ namespace SpaceStationVR.Dawn
             var grab = st.prop ? st.prop.GetComponent<XRGrabInteractable>() : null;
             bool inserted = st.zeroG && st.zeroG.IsInserted;
             if (st.socket && st.socket.hasSelection) st.socketSuppressed = false;
+            if (st.zeroG && st.zeroG.IsDocked && !inserted)
+            {
+                st.lastHoverAngle = -1f;
+                if (st.socketSuppressed) ClearSocketSuppression(st.socket);
+                return;
+            }
             if (!grab || st.completed || inserted)
             {
                 st.lastHoverAngle = -1f;
@@ -504,7 +523,8 @@ namespace SpaceStationVR.Dawn
             {
                 // 反向：先锁住插槽，避免“松手也对上”的自动吸附；给出换向提示。
                 bool changed = SuppressSocket(st, true);
-                if (changed || Time.time - st.lastHintAt > 1.5f) Hint(st, "装反了：触点朝里，双竖条对准再推。", 3.2f);
+                if (!(desktop && desktop.HeldProp == grab) && (changed || Time.time - st.lastHintAt > 1.5f))
+                    Hint(st, "装反了，转动零件让触点朝里", 3.2f);
                 return;
             }
             if (Time.time > st.suppressUntil) SuppressSocket(st, false);
@@ -539,42 +559,6 @@ namespace SpaceStationVR.Dawn
         {
             if (Time.time - lastReachHint < 2f) return;
             lastReachHint = Time.time;
-        }
-
-        void PlaceFrontControls(StationView st)
-        {
-            if (!st.restart || !st.socket) return;
-            var socketPos = SocketPoint(st);
-            var panelPos = st.panel ? st.panel.transform.position : socketPos + Vector3.forward;
-            var outward = panelPos - socketPos;
-            outward.y = 0f;
-            if (outward.sqrMagnitude < .01f) outward = Vector3.forward;
-            outward.Normalize();
-            var right = Vector3.Cross(Vector3.up, outward).normalized;
-            var target = panelPos + right * .22f - Vector3.up * .22f;
-            var button = st.restart.transform;
-            var delta = target - button.position;
-            button.position = target;
-            foreach (var suffix in new[] { "_Collar", "_HazardRing" })
-            {
-                var sibling = button.parent ? button.parent.Find(button.name + suffix) : null;
-                if (sibling) sibling.position += delta;
-            }
-
-            var rot = Quaternion.LookRotation(-outward, Vector3.up);
-            var canvas = DawnFonts.WorldCanvas(overlay, target - Vector3.up * .15f, rot, 240f, 52f);
-            canvas.transform.localScale = Vector3.one * .0012f;
-            var bg = new GameObject("Bg", typeof(RectTransform)).AddComponent<UnityEngine.UI.Image>();
-            bg.transform.SetParent(canvas.transform, false);
-            var rect = (RectTransform)bg.transform;
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
-            bg.color = new Color(.03f, .06f, .08f, .72f);
-            bg.raycastTarget = false;
-            st.restartLabel = DawnFonts.Label(canvas.transform, "RestartLabel", 220f, 46f, 26f);
-            st.restartLabel.text = "合闸";
         }
 
         void SetRestartLabel(StationView st, string text)
@@ -625,7 +609,7 @@ namespace SpaceStationVR.Dawn
                 SetRestartEnabled(st, false);
                 if (st.repair)
                 {
-                    st.repair.RequireOperationBeforeRepair = mission && mission.FullPatrol;
+                    st.repair.RequireOperationBeforeRepair = true;
                     st.repair.OperationReady = false;
                 }
                 SetRestartLabel(st, mission && mission.FullPatrol ? "合闸" : "重启");
@@ -674,17 +658,10 @@ namespace SpaceStationVR.Dawn
                 float speed = st.extra.done && !st.completed ? 7f : 2.4f;
                 float pulse = st.completed ? 1f : .55f + .45f * Mathf.Sin(Time.time * speed + i);
                 ApplyLamps(st, color * (.5f + .5f * pulse));
-                if (st.panel && eye)
-                {
-                    var to = st.panel.transform.position - eye.position;
-                    to.y = 0f;
-                    if (to.sqrMagnitude > .04f)
-                        st.panel.transform.rotation = Quaternion.LookRotation(to.normalized, Vector3.up);
-                }
                 if (st.cue)
                 {
                     st.cue.enabled = !st.completed;
-                    if (!st.completed) st.cue.intensity = st.standby ? .32f : .42f + .28f * Mathf.Sin(Time.time * 3.1f + i);
+                    if (!st.completed) st.cue.intensity = st.standby ? .07f : .12f + .055f * Mathf.Sin(Time.time * 2.2f + i);
                 }
 
                 if (held && st.zeroG && !st.completed)
@@ -701,7 +678,7 @@ namespace SpaceStationVR.Dawn
                 }
 
                 TrackDirection(st);
-                RefreshRecall(st);
+
 
                 // 观察：只有盯住站点读数屏并停留，才算“读到故障”；修好不会自动记。
                 if (!st.completed && mission.FullPatrol && !mission.IsDiagnosed(st.index) && eye && st.readout)
@@ -739,9 +716,9 @@ namespace SpaceStationVR.Dawn
         {
             foreach (var st in stations)
             {
-                if (!st.prop || st.completed) continue;
+                if (!st.prop || st.completed || !st.prop.gameObject.activeInHierarchy || Time.time - st.lastTouchedAt < 1f) continue;
                 var pos = st.prop.position;
-                if (pos.y > -2.5f && pos.y < 3.5f && st.prop.gameObject.activeInHierarchy) continue;
+                if (pos.y > -2.5f && pos.y < 3.5f) continue;
                 Recall(st, silent: true);
             }
         }
@@ -756,20 +733,21 @@ namespace SpaceStationVR.Dawn
         bool Recall(StationView st, bool silent)
         {
             if (st.completed || !st.prop) return false;
+            if (airlock && airlock.CurrentState != EVAAirlockState.PressurizedIndoors) return false;
             if (st.zeroG && (st.zeroG.IsGrabbed || st.zeroG.IsInserted)) return false;
             var camera = Camera.main;
             if (!camera) return false;
-            var target = camera.transform.position + camera.transform.forward * .46f - Vector3.up * .12f;
-            if (st.zeroG) st.zeroG.ReleaseSelection();
+            var target = camera.transform.TransformPoint(.10f,-.13f,.65f);
+            // Keep the retrieved object clear of the cabinet even when working close to it.
+            if (st.index == 0) target.x = Mathf.Min(1.03f,target.x);
+            if (st.index == 1) target.x = Mathf.Max(-1.03f,target.x);
+            if (st.index == 2) target.z = Mathf.Max(-6.10f,target.z);
+            var face=Quaternion.LookRotation(camera.transform.forward, camera.transform.up);
+            st.prop.rotation=face*Quaternion.Euler(0,14f,-5)*OrbitObservatory.PresentRotation(st);
+            if(st.prop.TryGetComponent<Rigidbody>(out var rb)) rb.rotation=st.prop.rotation;
+            if (st.zeroG) st.zeroG.PresentForPickup(target);
+            else st.prop.position = target;
             st.lastTouchedAt = Time.time;
-            st.prop.position = target;
-            var body = st.prop.GetComponent<Rigidbody>();
-            if (body)
-            {
-                body.position = target;
-                body.velocity = Vector3.zero;
-                body.angularVelocity = Vector3.zero;
-            }
             DawnAudio.PlayAt("servo", target, .35f);
             if (!silent)
             {
@@ -779,80 +757,13 @@ namespace SpaceStationVR.Dawn
         }
 
         // ---------------------------------------------------------------- visuals
-        void BuildPanel(StationView st)
-        {
-            // Anchor the readout above the station's own button, 20 cm off the cabinet face.
-            var outward = st.id == "Power" ? Vector3.left : st.id == "LifeSupport" ? Vector3.right : Vector3.forward;
-            // Holographic service panel floating clear of the physical controls.
-            var position = st.id == "Power" ? new Vector3(1.16f, .06f, 1.3f) :
-                st.id == "LifeSupport" ? new Vector3(-1.16f, .1f, -1.62f) : new Vector3(-.92f, .06f, -6.08f);
-            st.panelAnchor = position;
-            var rotation = Quaternion.LookRotation(-outward, Vector3.up);
-            st.panel = DawnFonts.WorldCanvas(overlay, position, rotation, 500f, 100f);
-            st.panel.name = "Dawn_Readout_" + st.id;
-            var bg = new GameObject("Bg", typeof(RectTransform)).AddComponent<UnityEngine.UI.Image>();
-            bg.transform.SetParent(st.panel.transform, false);
-            var rect = (RectTransform)bg.transform;
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
-            bg.color = new Color(.01f, .035f, .05f, .82f);
-            bg.raycastTarget = false;
-            st.readout = DawnFonts.Label(st.panel.transform, "Value", 470f, 44f, 30f);
-            st.readout.alignment = TextAlignmentOptions.Top;
-            st.readout.rectTransform.anchoredPosition = new Vector2(0f, 24f);
-            st.subtitleLine = DawnFonts.Label(st.panel.transform, "Tag", 470f, 46f, 23f);
-            st.subtitleLine.rectTransform.anchoredPosition = new Vector2(0f, -38f);
-
-            if (st.id == "LifeSupport")
-            {
-                // 流量条与读数同屏，避免实体浮标被柜体/手柄挡住后读不到。
-                var barBg = new GameObject("FlowBarBg", typeof(RectTransform)).AddComponent<UnityEngine.UI.Image>();
-                barBg.transform.SetParent(st.panel.transform, false);
-                barBg.rectTransform.anchoredPosition = new Vector2(208f, -4f);
-                barBg.rectTransform.sizeDelta = new Vector2(30f, 64f);
-                barBg.color = new Color(.06f, .1f, .13f, .95f);
-                barBg.raycastTarget = false;
-                var bar = new GameObject("FlowBarFill", typeof(RectTransform)).AddComponent<UnityEngine.UI.Image>();
-                bar.transform.SetParent(st.panel.transform, false);
-                bar.rectTransform.anchoredPosition = new Vector2(208f, -26f);
-                bar.rectTransform.sizeDelta = new Vector2(20f, 8f);
-                bar.color = new Color(.35f, .95f, 1f, 1f);
-                bar.raycastTarget = false;
-                st.flowBar = bar.rectTransform;
-                var barLabel = DawnFonts.Label(st.panel.transform, "FlowLabel", 48f, 20f, 15f);
-                barLabel.rectTransform.anchoredPosition = new Vector2(208f, 28f);
-                barLabel.text = "流量";
-                barLabel.color = new Color(.55f, .9f, 1f);
-            }
-
-            // Recall control under the readout keeps a lost part recoverable without walking back.
-            var positionBelow = position + Vector3.up * .2f;
-            var recall = Primitive(PrimitiveType.Cube, "Recall_" + st.id, overlay, positionBelow, rotation,
-                new Vector3(.22f, .06f, .012f));
-            recall.GetComponent<MeshRenderer>().sharedMaterial = MaterialFor("Mat_Titanium");
-            var interactable = recall.AddComponent<XRSimpleInteractable>();
-            interactable.interactionLayers = st.restart.interactionLayers;
-            recall.layer = st.restart.gameObject.layer;
-            recall.AddComponent<BoxCollider>().size = new Vector3(1.2f, 2.6f, 8f);
-            st.recall = recall;
-            interactable.activated.AddListener(_ => TryRecall(st.id));
-            interactable.selectEntered.AddListener(_ => TryRecall(st.id));
-            var labelCanvas = DawnFonts.WorldCanvas(overlay, positionBelow + outward * .016f, rotation, 380f, 72f);
-            labelCanvas.transform.localScale = Vector3.one * .002f;
-            st.recallLabel = labelCanvas.gameObject;
-            var label = DawnFonts.Label(labelCanvas.transform, "RecallLabel", 350f, 64f, 32f);
-            label.text = "召回配件";
-            label.color = new Color(.86f, .93f, 1f);
-        }
-
         void BuildCue(StationView st)
         {
             // Amber breathing light above the cabinet: the one fault cue a player can spot from the berth.
             var go = new GameObject("Dawn_Cue_" + st.id);
             go.transform.SetParent(overlay, false);
-            go.transform.position = SocketPoint(st) + Vector3.up * .34f + Vector3.forward * .12f;
+            go.transform.position = SocketPoint(st) + Vector3.up * .23f +
+                (st.index==0 ? Vector3.left : st.index==1 ? Vector3.right : Vector3.forward) * .33f;
             var light = go.AddComponent<Light>();
             light.type = LightType.Point;
             light.color = new Color(1f, .62f, .24f);
@@ -917,11 +828,11 @@ namespace SpaceStationVR.Dawn
             plate.GetComponent<MeshRenderer>().sharedMaterial = MaterialFor("Mat_Dark_Metal");
             var armPivot = new GameObject("Arm").transform;
             armPivot.SetParent(pivot, false);
-            armPivot.localPosition = new Vector3(0f, -.02f, .035f);
+            armPivot.localPosition = new Vector3(0f, -.02f, .078f);
             var arm = Primitive(PrimitiveType.Cube, "Dawn_Breaker_Handle", armPivot, new Vector3(0f, -.095f, 0f),
                 Quaternion.identity, new Vector3(.04f, .19f, .04f));
             arm.GetComponent<MeshRenderer>().sharedMaterial = MaterialFor("Mat_Hazard_Amber");
-            var knob = Primitive(PrimitiveType.Sphere, "Knob", arm.transform, new Vector3(0f, -.5f, 0f), Quaternion.identity, Vector3.one * .055f);
+            var knob = Primitive(PrimitiveType.Sphere, "Knob", arm.transform, new Vector3(0f, -.5f, 0f), Quaternion.identity, new Vector3(1.4f,.30f,1.4f));
             knob.GetComponent<MeshRenderer>().sharedMaterial = MaterialFor("Mat_Btn_Red");
             var simple = arm.AddComponent<XRSimpleInteractable>();
             simple.interactionLayers = st.restart.interactionLayers;
@@ -932,8 +843,10 @@ namespace SpaceStationVR.Dawn
                 kind = "breaker",
                 pivot = armPivot,
                 interactable = simple,
-                open = Quaternion.Euler(38f, 0f, 0f),
-                closed = Quaternion.Euler(-26f, 0f, 0f),
+                // The hinge points out of the cabinet. Both rests and the entire travel
+                // stay in the aisle-facing half space of the socket.
+                open = Quaternion.Euler(-21f, 0f, 0f),
+                closed = Quaternion.Euler(-146f, 0f, 0f),
                 openPos = Vector3.zero,
                 closedPos = Vector3.zero
             };
@@ -969,10 +882,9 @@ namespace SpaceStationVR.Dawn
             leverPlate.GetComponent<MeshRenderer>().sharedMaterial = MaterialFor("Mat_Dark_Metal");
             var handle = Primitive(PrimitiveType.Cube, "Dawn_LockRing_Handle", lever, new Vector3(0f, -.03f, .03f), Quaternion.identity, new Vector3(.035f, .1f, .035f));
             handle.GetComponent<MeshRenderer>().sharedMaterial = MaterialFor("Mat_Hazard_Amber");
-            var knob = Primitive(PrimitiveType.Sphere, "RingKnob", handle.transform, new Vector3(0f, -.55f, 0f), Quaternion.identity, Vector3.one * .045f);
+            var knob = Primitive(PrimitiveType.Sphere, "RingKnob", handle.transform, new Vector3(0f, -.55f, 0f), Quaternion.identity, new Vector3(1.3f,.45f,1.3f));
             knob.GetComponent<MeshRenderer>().sharedMaterial = MaterialFor("Mat_Btn_Red");
-            var label = DawnFonts.Label(PlaceLabel(lever.position + Vector3.up * .38f, lever.rotation), "RingLabel", 300f, 60f, 30f);
-            label.text = "锁环";
+
             var simple = handle.AddComponent<XRSimpleInteractable>();
             simple.interactionLayers = st.restart.interactionLayers;
             handle.layer = st.restart.gameObject.layer;
@@ -1002,21 +914,19 @@ namespace SpaceStationVR.Dawn
             back.GetComponent<MeshRenderer>().sharedMaterial = MaterialFor("Mat_Dark_Metal");
             for (int i = 0; i < 3; i++)
             {
-                var mark = Primitive(PrimitiveType.Cube, "Mark" + i, root, new Vector3(0f, -.08f + i * .08f, -.012f),
+                var mark = Primitive(PrimitiveType.Cube, "Mark" + i, root, new Vector3(0f, -.08f + i * .08f, .012f),
                     Quaternion.identity, new Vector3(.05f, .004f, .002f));
                 mark.GetComponent<MeshRenderer>().sharedMaterial = MaterialFor("Mat_Titanium");
             }
-            var floatGo = Primitive(PrimitiveType.Cube, "Float", root, new Vector3(0f, -.09f, -.004f),
+            var floatGo = Primitive(PrimitiveType.Cube, "Float", root, new Vector3(0f, -.09f, .018f),
                 Quaternion.identity, new Vector3(.045f, .03f, .012f));
             floatGo.GetComponent<MeshRenderer>().sharedMaterial = MaterialFor("Mat_Glow_Green");
             if (st.extra != null)
             {
                 st.extra.flowFloat = floatGo.GetComponent<MeshRenderer>();
-                st.extra.flowLow = new Vector3(0f, -.09f, -.004f);
-                st.extra.flowHigh = new Vector3(0f, .065f, -.004f);
+                st.extra.flowLow = new Vector3(0f, -.09f, .018f);
+                st.extra.flowHigh = new Vector3(0f, .065f, .018f);
             }
-            var label = DawnFonts.Label(PlaceLabel(root.position + Vector3.up * .17f, root.rotation), "FlowLabel", 200f, 40f, 22f);
-            label.text = "流量";
         }
 
         Extra BuildProbe(StationView st)
@@ -1030,8 +940,7 @@ namespace SpaceStationVR.Dawn
             var lamp = Primitive(PrimitiveType.Sphere, "ProbeLamp", pivot, new Vector3(0f, .05f, -.01f), Quaternion.identity, Vector3.one * .022f);
             var lampRenderer = lamp.GetComponent<MeshRenderer>();
             lampRenderer.sharedMaterial = MaterialFor("Mat_Glow_Amber");
-            var label = DawnFonts.Label(PlaceLabel(pivot.position + Vector3.up * .12f, pivot.rotation), "ProbeLabel", 300f, 60f, 30f);
-            label.text = "探头自检";
+
             var simple = body.AddComponent<XRSimpleInteractable>();
             simple.interactionLayers = st.restart.interactionLayers;
             body.layer = st.restart.gameObject.layer;
@@ -1048,14 +957,6 @@ namespace SpaceStationVR.Dawn
                 lamp = lampRenderer
             };
             return extra;
-        }
-
-        Transform PlaceLabel(Vector3 worldPosition, Quaternion rotation)
-        {
-            // World canvases read correctly from their -Z side, so the label faces back toward the corridor.
-            var canvas = DawnFonts.WorldCanvas(overlay, worldPosition, rotation * Quaternion.Euler(0f, 180f, 0f), 300f, 60f);
-            canvas.transform.localScale = Vector3.one * .0016f;
-            return canvas.transform;
         }
 
         // ---------------------------------------------------------------- helpers
@@ -1166,7 +1067,7 @@ namespace SpaceStationVR.Dawn
             {
                 case "Power": return "P-01  合闸位  28.1 V";
                 case "LifeSupport": return "L-02  锁环到位  待测";
-                default: return "B-03  探头在线  320 lx";
+                default: return "B-03  根区探头在线";
             }
         }
 
@@ -1176,7 +1077,7 @@ namespace SpaceStationVR.Dawn
             {
                 case "Power": return "P-01  母线 28.4 V";
                 case "LifeSupport": return "L-02  流量 1.8 L/min";
-                default: return "B-03  探头在线  320 lx";
+                default: return "B-03  根区探头在线";
             }
         }
 
@@ -1186,7 +1087,7 @@ namespace SpaceStationVR.Dawn
             {
                 case "Power": return "电池已接入。按红色按钮或扳右侧手柄合闸。";
                 case "LifeSupport": return "滤芯到位。按红色按钮或扳锁环手柄，让白线对齐。";
-                default: return "培养盒到位。按红色按钮或按补光探头自检。";
+                default: return "培养盒到位。按红色按钮或按含水探头自检。";
             }
         }
 
@@ -1201,15 +1102,13 @@ namespace SpaceStationVR.Dawn
         void SetReadout(StationView st, string line, string tag, Color tagColor)
         {
             if (st.readout) st.readout.text = line;
-            if (st.subtitleLine)
-            {
-                st.subtitleLine.text = "";
-                if (st.subtitleLine.gameObject.activeSelf) st.subtitleLine.gameObject.SetActive(false);
-            }
+            if (st.readout) st.readout.color = tagColor;
         }
 
         void Hint(StationView st, string text, float seconds)
         {
+            if (st.console && (text.Contains("装反") || text.Contains("不兼容") || text.Contains("先接") ||
+                text.Contains("先放") || text.Contains("先装") || text.Contains("先把"))) st.console.Notify(text, seconds);
             st.lastHint = text;
             st.lastHintAt = Time.time;
             LastHint = text;
