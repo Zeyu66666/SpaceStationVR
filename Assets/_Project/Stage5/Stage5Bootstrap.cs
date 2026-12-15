@@ -39,6 +39,8 @@ namespace SpaceStationVR.Stage5
         IEnumerator Start()
         {
             yield return new WaitForSeconds(.45f);
+            var observatory=FindObjectOfType<SpaceStationVR.Dawn.OrbitObservatory>();
+            if (observatory && observatory.enabled && observatory.HasHorizon) yield break;
             var earthMat = Resources.Load<Material>("Stage5/S5_Earth_4K");
             var atmoMat = Resources.Load<Material>("Stage5/S5_EarthAtmosphere");
             if (!earthMat) yield break;

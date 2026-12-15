@@ -5,6 +5,7 @@ using System.IO;
 using System.Text;
 using System.Linq;
 using TMPro;
+using SpaceStationVR.Dawn;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -14,6 +15,44 @@ using UnityEngine.XR.Interaction.Toolkit;
 
 namespace SpaceStationVR.EVA.EditorTools
 {
+    // Desktop batches have no tracked device and XRI may disable the controller
+    // GameObjects. Exercise its actual select filters and dispatch with a separate
+    // pose source. Never enable or reposition a real player's controllers.
+    internal static class EVAInputProbe
+    {
+        public static bool RigWired(Transform rig)
+        {
+            if (!rig) return false;
+            var rays = rig.GetComponentsInChildren<XRRayInteractor>(true);
+            var hands = rig.GetComponentsInChildren<XRDirectInteractor>(true);
+            foreach (string side in new[] { "Left Controller", "Right Controller" })
+            {
+                var controller = rig.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == side);
+                if (!controller || !hands.Any(h => h.transform.IsChildOf(controller)) ||
+                    !rays.Any(r => r.transform.IsChildOf(controller) && r.name == "Ray Interactor" &&
+                        r.enableUIInteraction && r.maxRaycastDistance >= OrbitTraverse.AssistedReach)) return false;
+            }
+            return true;
+        }
+
+        public static XRRayInteractor Ray(Transform eye, XRInteractionManager manager)
+        {
+            var source = new GameObject("EVA test ray");
+            source.SetActive(false);
+            source.transform.SetParent(eye,false);
+            source.transform.localPosition = new Vector3(.16f,-.14f,.23f);
+            var controller = source.AddComponent<XRController>();
+            controller.enableInputActions = controller.enableInputTracking = false;
+            var ray = source.AddComponent<XRRayInteractor>();
+            ray.enableUIInteraction = false;
+            ray.interactionManager = manager;
+            ray.maxRaycastDistance = 10f;
+            ray.interactionLayers = -1;
+            source.SetActive(true);
+            return ray;
+        }
+    }
+
     /// <summary>
     /// 《星穹巡检官》EVA 宇航服与舱外太空漫步自动化验证套件：
     ///   ① TestScene_EVA + MainStation 双场景静态结构自检；
@@ -239,9 +278,9 @@ namespace SpaceStationVR.EVA.EditorTools
                 return;
             }
 
-            if (EditorApplication.timeSinceStartup - _startRealtime > 120.0)
+            if (EditorApplication.timeSinceStartup - _startRealtime > 195.0)
             {
-                PublishSmoke("===== EVA 四阶段全闭环冒烟测试 =====\nFAIL  测试超时 120 秒\n结论：失败 ✘", 1);
+                PublishSmoke("===== EVA 四阶段全闭环冒烟测试 =====\nFAIL  测试超时 195 秒\n结论：失败 ✘", 1);
                 return;
             }
 
@@ -278,7 +317,7 @@ namespace SpaceStationVR.EVA.EditorTools
 
         private static IEnumerator RunEVASmokeRoutine()
         {
-            yield return 5;
+            yield return 1.8f;
 
             var log = new StringBuilder();
             int failCount = 0;
@@ -320,6 +359,14 @@ namespace SpaceStationVR.EVA.EditorTools
             Assert(blockedDepress && airlock.IsAlertBanner && airlock.StatusBanner.Contains("头盔"),
                 "安全防呆：未戴头盔按泄压按钮被阻断并给出红字告警");
 
+            var mission = StarPatrol.UI.StationMissionManager.Instance;
+            var ui = UnityEngine.Object.FindObjectOfType<StarPatrol.UI.HoloUIManager>();
+            Assert(mission && ui, "任务及正式巡检入口就绪");
+            if (!mission || !ui) { FinishSmoke(log, failCount); yield break; }
+            ui.OnClickFullPatrol();
+            yield return .35f;
+            Assert(mission.IsMissionRunning && mission.FullPatrol && !OrbitMenu.Blocked, "开始完整巡检，收起主界面");
+
             // 2. 阶段 1：穿躯干 → 戴头盔 → 镀金滤光镜开合
             suit.EquipSuit();
             yield return 0.55f;
@@ -341,11 +388,18 @@ namespace SpaceStationVR.EVA.EditorTools
             // 3. 阶段 2：气闸泄压（101.3 → 0.0 kPa & 0 dB 真空静音）
             //    MainStation 的正式出舱要求三站已修复。补齐前置状态而不是关掉闸门，
             //    顺带断言“修复完成才解锁”这条规则本身。
-            var mission = StarPatrol.UI.StationMissionManager.Instance;
             if (mission != null)
             {
-                mission.StartFullPatrol();
-                yield return null;
+                var shift = mission.Shift;
+                shift.Key(0, 1);
+                Assert(shift.Submit(0), "保留通风和摄影负载");
+                for (int i = 0; i < 10 && shift.AirLeft != shift.Demand; i++)
+                    shift.Key(1, shift.AirLeft < shift.Demand ? 0 : 2);
+                shift.Key(1,1);
+                shift.Advance(2f);
+                Assert(shift.Submit(1), "风量试验达标");
+                for (int i = 0; i < 20 && !shift.Irrigated; i++) shift.Key(2, shift.Water < shift.Low ? 2 : 0);
+                Assert(shift.Submit(2), "根区含水量达标");
                 mission.CompletePowerRepair();
                 mission.CompleteLifeRepair();
                 mission.CompleteBioRepair();
@@ -361,6 +415,17 @@ namespace SpaceStationVR.EVA.EditorTools
                     "遮板真正开完后气闸才解锁正式出舱");
             }
 
+            var cam = Camera.main;
+            var motor = UnityEngine.Object.FindObjectOfType<SpaceStationVR.Integration.StationMicroGravityPlayer>();
+            if (!cam || !motor) { Assert(false,"舱内推进组件齐全"); FinishSmoke(log, failCount); yield break; }
+            float slideBy = Time.time + 28f;
+            while (cam.transform.position.z < 8.74f && Time.time < slideBy)
+            {
+                motor.ApplyIndoorThrust(Vector3.forward,1,Time.deltaTime);
+                yield return null;
+            }
+            motor.Brake();
+            Assert(cam.transform.position.z >= 8.74f, "沿纵向通道抵达气闸");
             bool startedDepress = airlock.TryStartDepressurize(0.35f);
             Assert(startedDepress, "阶段 2：戴盔后气闸泄压正常启动");
             yield return 0.85f;
@@ -371,12 +436,15 @@ namespace SpaceStationVR.EVA.EditorTools
             // 4. 阶段 3：出舱互斥切换 + 扶手攀爬 + 冷气背包限速 + 系绳 + 机械臂巡游 + 3 处打卡
             bool startedExit = airlock.TryExitToExterior(0.10f);
             Assert(startedExit, "阶段 3：触发出舱切换");
-            yield return 0.45f;
+            float outsideBy = Time.time + 12f;
+            while (Time.time < outsideBy && !airlock.IsOutside) yield return null;
+            Assert(OrbitTraverse.Current && OrbitTraverse.Current.Steps == 3 && !OrbitTraverse.HasControl, "出舱梯三次握持");
             Assert(airlock.IsOutside && !interior.activeSelf && exterior.activeSelf,
                 "出舱后严格互斥渲染：SpaceStation_Interior 禁用、SpaceStation_Exterior 激活");
             Assert(loco.IsExteriorActive && tether.IsTetherActive,
                 "舱外太空移动系统与安全系绳已激活");
 
+            if (!airlock.IsOutside) { FinishSmoke(log, failCount); yield break; }
             // 扶手攀爬推拉测试
             Vector3 posBeforeClimb = rig.transform.position;
             loco.SimulateHandrailPull(new Vector3(0f, 0f, -0.45f));
@@ -397,6 +465,7 @@ namespace SpaceStationVR.EVA.EditorTools
             Assert(loco.IsJetpackEnabled && loco.CurrentVelocity.magnitude <= 1.21f && horizonLocked,
                 $"MMU 冷气背包严格限速（{loco.CurrentVelocity.magnitude:F2} <= 1.20 m/s）且锁死水平防翻滚");
             loco.SetJetpackEnabled(false);
+            loco.SettleAtRail();
 
             // 安全系绳告警（>10m）、弹性拉停（>14m）与一键收绳返航
             Vector3 extOrigin = rig.transform.position;
@@ -413,11 +482,15 @@ namespace SpaceStationVR.EVA.EditorTools
             yield return 0.3f;
             Assert(tether.IsReeling || tether.CurrentDistance < 2.0f, "一键收绳返航运行正常");
             tether.CancelReel();
+            Assert(!tether.IsReeling, "收绳可中止");
+            tether.ReelBackToAirlock();
+            float reelBy = Time.time + 18f;
+            while (tether.IsReeling && Time.time < reelBy) yield return null;
+            Assert(tether.AtPort && !tether.IsReeling && !tether.IsWarning, "恢复收绳，停在天顶平台");
 
             // 阶段四：统一状态、真实移动与手动操作（不调用完成）
             var stage4 = UnityEngine.Object.FindObjectOfType<EVAStage4Controller>();
             var desktop = UnityEngine.Object.FindObjectOfType<EVADesktopPreviewController>();
-            var cam = Camera.main;
             Assert(stage4 != null && desktop != null && cam != null, "第四阶段控制器/桌面输入/相机已装配");
             if (stage4 == null || desktop == null || cam == null) { FinishSmoke(log, ++failCount); yield break; }
 
@@ -431,15 +504,40 @@ namespace SpaceStationVR.EVA.EditorTools
                 return hit;
             }
 
-            // 玩家沿现有移动系统到达机械臂脚限位（不直接改 rig 坐标）
-            loco.LeapToPosition(stage4.ArmDockControl.position - Vector3.up * 0.95f);
-            yield return 1.1f;
+            IEnumerable<object> Travel(Vector3 waypoint, string label)
+            {
+                float end = Time.time + 2f + Vector3.Distance(cam.transform.position, waypoint) * 1.7f;
+                float prior = Time.time;
+                while (Vector3.Distance(cam.transform.position, waypoint) > .018f && Time.time < end)
+                {
+                    yield return null;
+                    if (!airlock.IsOutside || !loco.IsExteriorActive || armRide.IsRiding || tether.IsReeling || OrbitTraverse.HasControl) break;
+                    float dt = Mathf.Clamp(Time.time - prior, 0, .04f);
+                    prior = Time.time;
+                    loco.MoveClear(Vector3.ClampMagnitude(waypoint - cam.transform.position, dt * 1.35f));
+                }
+                yield return .15f;
+                Assert(Vector3.Distance(cam.transform.position, waypoint) <= .055f && !tether.IsClamped,
+                    label + " 受限移动到位 " + cam.transform.position.ToString("F2"));
+            }
+
+            // Exercise remote blocking while the control is visible and still enabled.
+            ClickWorld(stage4.ArmDockControl.position, "远处点脚限位");
+            yield return .25f;
+            Assert(desktop.LastActionBlockedByReach && !stage4.ArmLocked && !inspect.IsCompleted(0),
+                "手套触距阻止远程停靠");
+            armRide.StartTour(rig.transform);
+            Assert(!armRide.IsRiding, "舱口不可远程登乘");
+            foreach (var wait in Travel(new Vector3(.25f, 3.82f, -4.59f), "脚限位器")) yield return wait;
             Assert(!inspect.IsCompleted(0), "靠近脚限位器不自动完成");
             ClickWorld(stage4.ArmDockControl.position, "屏幕坐标点停靠锁止");
             yield return 1.45f;
             Assert(stage4.ArmLocked && inspect.IsCompleted(0), "标线对齐、确认灯亮后锁止并记录");
 
             // 观景一圈：腕表按钮主动开启、可中止、回起点、不自动完成别的点
+            Assert(!GameObject.Find("EVA_WristHUD_Canvas"), "桌面未抬腕时腕表收起");
+            desktop.SetWristRaised(true);
+            yield return .25f;
             var wristCanvasGo = GameObject.Find("EVA_WristHUD_Canvas");
             Assert(wristCanvasGo != null && wristCanvasGo.activeInHierarchy, "腕表 HUD 在外舱可见");
             var wristBtn = UnityEngine.Object.FindObjectsOfType<UnityEngine.UI.Button>(true)
@@ -447,9 +545,11 @@ namespace SpaceStationVR.EVA.EditorTools
             Assert(wristBtn != null, "腕表观景按钮存在");
             var wristGo = wristBtn ? wristBtn.gameObject : null;
             var wristLabel = wristGo ? wristGo.GetComponentInChildren<TMPro.TMP_Text>(true) : null;
-            Assert(wristLabel != null && wristLabel.text.Contains("观景一圈"), "腕表按钮文字为观景一圈，返回此处");
+            Assert(wristLabel && wristLabel.text.Contains("机械臂巡游") && wristLabel.text.Contains("返回") &&
+                   wristBtn.isActiveAndEnabled && wristBtn.interactable, "腕表可用且写明巡游和返回");
             if (wristBtn != null) wristBtn.onClick.Invoke();
-            yield return 0.45f;
+            yield return .16f;
+            Assert(armRide.Boarding && wristLabel && wristLabel.text.Contains("结束巡游"), "双靴登乘中可中止巡游");
             Assert(armRide.IsRiding && armRide.Progress01 > 0f && armRide.CurrentSpeed <= 0.48f,
                 $"观景一圈启动成功（进度 {armRide.Progress01 * 100f:F1}%，速度 {armRide.CurrentSpeed:F2} m/s）");
             if (wristBtn != null) wristBtn.onClick.Invoke();
@@ -461,17 +561,47 @@ namespace SpaceStationVR.EVA.EditorTools
             if (wristBtn != null) wristBtn.onClick.Invoke();
             yield return 0.3f;
             Assert(armRide.IsRiding, "观景一圈可再次主动开启");
-            yield return 29f;
-            Assert(!armRide.IsRiding, "观景一圈完成后回到停靠起点");
+            var home = armRide.ArmRideAnchor.position;
+            float tourBy = Time.time + 47f, maxSpeed = 0, furthest = 0;
+            bool crossed = false, restraint = true;
+            while (armRide.IsRiding && Time.time < tourBy)
+            {
+                if (!armRide.Boarding)
+                {
+                    crossed |= armRide.Progress01 > .95f;
+                    maxSpeed = Mathf.Max(maxSpeed, armRide.CurrentSpeed);
+                    furthest = Mathf.Max(furthest, Vector3.Distance(home,armRide.ArmRideAnchor.position));
+                    restraint &= !tether.IsClamped && !loco.IsJetpackEnabled;
+                }
+                yield return null;
+            }
+            Assert(crossed && restraint && furthest > .45f && maxSpeed <= .451f,
+                $"完成巡游，最大偏移 {furthest:F2} m，峰值 {maxSpeed:F3} m/s");
+            Assert(!armRide.IsRiding && Vector3.Distance(home,armRide.ArmRideAnchor.position)<.002f, "观景一圈完成后回到停靠起点");
             Assert(inspect.CompletedCount == 1, "完整巡游也不自动完成太阳翼/隔热盖");
 
+            desktop.SetWristRaised(false);
+            yield return .25f;
+            Assert(wristCanvasGo && !wristCanvasGo.activeInHierarchy, "桌面收腕后腕表隐藏");
+
             // 太阳翼：先错选 B（不记功），再 A 读回稳定；实际屏幕坐标
-            loco.LeapToPosition(stage4.SolarTarget.position - Vector3.up * 0.95f);
-            yield return 1.1f;
+            foreach (var wait in Travel(new Vector3(.25f, 3.82f, 4.68f), "变径段上方")) yield return wait;
+            foreach (var wait in Travel(new Vector3(2.10f, 3.45f, 4.68f), "绕至太阳翼")) yield return wait;
+            foreach (var wait in Travel(new Vector3(2.10f, 1.28f, 4.68f), "太阳翼")) yield return wait;
             Assert(!inspect.IsCompleted(1), "靠近太阳翼不自动完成");
             ClickWorld(stage4.SolarBControl.position, "屏幕坐标点 B 路");
             yield return 0.2f;
             Assert(!stage4.SolarStable && !inspect.IsCompleted(1), "错选 B 不记功，可重试");
+            var sim = mission.Shift;
+            for (int i = 0; i < 7 && !sim.Tracking; ++i)
+            {
+                var control = sim.SolarAngle > 0 ? stage4.SolarMinusControl : stage4.SolarPlusControl;
+                int watts = sim.SolarWatts;
+                ClickWorld(control.position, "屏幕坐标调角");
+                yield return .42f;
+                Assert(sim.SolarWatts > watts, "余弦投影增大");
+            }
+            Assert(sim.Tracking && stage4.WingStill, "发电覆盖负载及充电裕量");
             ClickWorld(stage4.SolarAControl.position, "屏幕坐标点 A 路");
             yield return 1.7f;
             Assert(stage4.SolarStable && inspect.IsCompleted(1), "选 A 且读回稳定后记录");
@@ -481,12 +611,19 @@ namespace SpaceStationVR.EVA.EditorTools
             Assert(inspect.CompletedCount == afterA, "重复双击不重复计分");
 
             // 隔热盖：只开不合不计，合回锁扣才计；实际屏幕坐标
-            loco.LeapToPosition(stage4.ThermalTarget.position - Vector3.up * 0.95f);
-            yield return 1.1f;
+            foreach (var wait in Travel(new Vector3(2.10f, 3.45f, 4.68f), "离开太阳翼")) yield return wait;
+            foreach (var wait in Travel(new Vector3(-1.01f, 3.45f, -.61f), "热控")) yield return wait;
             Assert(!inspect.IsCompleted(2), "靠近隔热盖不自动完成");
+            bool packBefore = loco.IsJetpackEnabled;
             ClickWorld(stage4.ThermalControl.position, "屏幕坐标点打开隔热盖");
+            Assert(desktop.HoveredColliderForTests && desktop.HoveredColliderForTests.transform == stage4.ThermalControl &&
+                   loco.IsJetpackEnabled == packBefore, "瞬间转向热控面板，胸前喷气开关不截获点击");
             yield return 0.45f;
             Assert(stage4.ThermalOpen && !inspect.IsCompleted(2), "只打开露出标记不记功");
+            yield return .52f;
+            ClickWorld((sim.InitialTemperature > 26 ? stage4.OpenLouvers : stage4.ShutLouvers).position, "调节辐射散热");
+            yield return OrbitShift.HeatSeconds + .25f;
+            Assert(sim.TemperatureSafe && !inspect.IsCompleted(2), "温度稳定但仍需合盖");
             ClickWorld(stage4.ThermalControl.position, "屏幕坐标点合回锁扣");
             yield return 0.9f;
             Assert(stage4.ThermalDone && inspect.IsCompleted(2), "合回锁扣后才记录");
@@ -498,29 +635,33 @@ namespace SpaceStationVR.EVA.EditorTools
 
             // XR 模拟：同一 A 路接口在 0.9m 射线内可选、远处被 ReachGate 拒绝
             var xrMgr4 = UnityEngine.Object.FindObjectOfType<UnityEngine.XR.Interaction.Toolkit.XRInteractionManager>();
-            var ray4 = UnityEngine.Object.FindObjectOfType<UnityEngine.XR.Interaction.Toolkit.XRRayInteractor>();
+            Assert(EVAInputProbe.RigWired(rig.transform), "两侧控制器含直抓、射线与界面交互配置");
+            var ray4 = EVAInputProbe.Ray(cam.transform, xrMgr4);
             var simpleA = stage4.SolarAControl ? stage4.SolarAControl.GetComponent<UnityEngine.XR.Interaction.Toolkit.XRSimpleInteractable>() : null;
+            Assert(xrMgr4 && ray4 && simpleA, "XR 管理器、射线与 A 路就绪");
             if (xrMgr4 != null && ray4 != null && simpleA != null)
             {
                 var gate4 = simpleA.GetComponent<SpaceStationVR.Interaction.ReachGate>();
                 Assert(gate4 != null, "XR A 路接口挂载 ReachGate 过滤");
-                loco.LeapToPosition(stage4.SolarTarget.position - Vector3.up * 0.95f);
-                yield return 1.1f;
+                // Approach the console face, not the displaced mechanical gimbal. Measure
+                // the simulated controller-to-collider distance independently of ReachGate.
+                foreach (var wait in Travel(new Vector3(2.10f, 3.45f, 4.68f), "回到太阳翼上方")) yield return wait;
+                foreach (var wait in Travel(new Vector3(2.10f, 1.28f, 4.68f), "射线测距")) yield return wait;
+                cam.transform.rotation = Quaternion.LookRotation(stage4.SolarGroupTransform.position-cam.transform.position);
+                yield return .25f;
+                var buttonCollider = simpleA.GetComponent<Collider>();
+                float nearDistance = SpaceStationVR.Interaction.PhysicalReach.DistanceTo(buttonCollider, ray4.transform.position);
+                Assert(nearDistance <= .9f, $"XR A 路近距测点 {nearDistance:F3} m 在触距内");
                 bool nearOk = gate4 != null && gate4.Process(ray4, simpleA);
                 Assert(nearOk, "XR 射线近距在 0.9m 内放行 A 路接口");
-                rig.transform.position += Vector3.right * 2.5f;
-                yield return 0.35f;
+                foreach (var wait in Travel(new Vector3(4.60f, 1.28f, 4.68f), "离开触及范围")) yield return wait;
+                float farDistance = SpaceStationVR.Interaction.PhysicalReach.DistanceTo(buttonCollider, ray4.transform.position);
+                Assert(farDistance > .9f, $"XR A 路远距测点 {farDistance:F3} m 在触距外");
                 bool farOk = gate4 != null && gate4.Process(ray4, simpleA);
                 Assert(!farOk, "XR 射线远距被 ReachGate 拒绝");
-                rig.transform.position -= Vector3.right * 2.5f;
-                yield return 0.35f;
             }
 
-            // 距离反例：从隔热盖处远程点脚限位，1.45m 守卫拦截
-            ClickWorld(stage4.ArmDockControl.position, "远处点脚限位（应被触距拦截）");
-            yield return 0.2f;
-            Assert(desktop.LastActionBlockedByReach || !stage4.ArmLocked, "远程无限手不生效");
-
+            UnityEngine.Object.Destroy(ray4.gameObject);
             // XR 模拟：同一距离下 ReachGate 允许近、拒绝远
             var xrProbe = UnityEngine.Object.FindObjectOfType<UnityEngine.XR.Interaction.Toolkit.XRInteractionManager>();
             var solarSimple = stage4.SolarAControl ? stage4.SolarAControl.GetComponent<UnityEngine.XR.Interaction.Toolkit.XRSimpleInteractable>() : null;
@@ -532,9 +673,11 @@ namespace SpaceStationVR.EVA.EditorTools
             }
 
             // 5. 阶段 4：返舱复压 + 脱盔 + QuickEVA 快捷直达回归验证
-            bool startedReturn = airlock.TryReturnAndRepressurize(0.35f, 0.10f);
+            bool startedReturn = airlock.RequestNormalReturn();
             Assert(startedReturn, "阶段 4：触发返舱复压");
-            yield return 1.15f;
+            float returnBy = Time.time + 29f;
+            while (airlock.CurrentState != EVAAirlockState.PressurizedIndoors && Time.time < returnBy) yield return null;
+            Assert(OrbitTraverse.Current.ReturnSteps == 3 && !tether.IsTetherActive, "系绳引导返程并完成三次下梯握持");
             Assert(airlock.CurrentState == EVAAirlockState.PressurizedIndoors &&
                    Mathf.Abs(airlock.AirlockPressureKpa - 101.3f) < 0.2f &&
                    interior.activeSelf && !exterior.activeSelf && !audio.IsVacuumSilent,

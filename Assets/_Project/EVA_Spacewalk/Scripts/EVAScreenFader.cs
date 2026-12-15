@@ -88,6 +88,11 @@ namespace SpaceStationVR.EVA
             float elapsed = 0f;
             while (elapsed < duration)
             {
+                if (SpaceStationVR.Dawn.OrbitMenu.Current && SpaceStationVR.Dawn.OrbitMenu.Current.Paused)
+                {
+                    yield return null;
+                    continue;
+                }
                 elapsed += Time.unscaledDeltaTime;
                 float t = Mathf.Clamp01(elapsed / duration);
                 currentFade = Mathf.Lerp(start, targetAlpha, t * t * (3f - 2f * t));

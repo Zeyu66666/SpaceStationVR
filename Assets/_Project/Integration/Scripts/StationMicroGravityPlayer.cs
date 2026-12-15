@@ -328,6 +328,7 @@ namespace SpaceStationVR.Integration
                 HasSurfaceLeverage = false;
                 return;
             }
+            if (SpaceStationVR.Dawn.OrbitMenu.Blocked || SpaceStationVR.Dawn.OrbitTraverse.HasControl) return;
             float dt = Mathf.Min(Time.deltaTime,.05f);
             if (dt <= 0) return;
             ReadStick(dt);

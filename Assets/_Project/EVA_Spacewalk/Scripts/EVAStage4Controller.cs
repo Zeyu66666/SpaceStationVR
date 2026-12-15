@@ -46,15 +46,14 @@ namespace SpaceStationVR.EVA
 
         ArmState armState;
         float armAlignStart = -1f;
-        bool armAligning;
         XRSimpleInteractable armDockButton;
         Transform armDockAnchor;
         Transform armDockGroup;
         Transform solarGroup;
-        Transform solarHeaderGroup;
         Transform thermalGroup;
         XRSimpleInteractable armTourButton;
         TMP_Text armDockText;
+        Transform dockLabel;
         TMP_Text armTourText;
         Renderer armDockLamp;
         Renderer armAlignTarget;
@@ -65,10 +64,19 @@ namespace SpaceStationVR.EVA
         XRSimpleInteractable solarAButton;
         XRSimpleInteractable solarBButton;
         TMP_Text solarStatusText;
-        Renderer solarALamp;
-        Renderer solarBLamp;
+        OrbitArray array;
+        XRSimpleInteractable decrease, increase;
+        public Transform SolarMinusControl => decrease ? decrease.transform : null;
+        public Transform SolarPlusControl => increase ? increase.transform : null;
+        public bool SolarRejected => solarState==SolarState.RejectedB;
+        public bool WingStill => array && array.Settled;
 
         ThermalState thermalState;
+        OrbitField field;
+        XRSimpleInteractable cool, conserve;
+        public bool Latching => thermalState==ThermalState.Latching;
+        public Transform OpenLouvers => cool?cool.transform:null;
+        public Transform ShutLouvers => conserve?conserve.transform:null;
         float thermalLatchAt = -1f;
         Quaternion thermalClosed;
         Vector3 thermalClosedPos;
@@ -86,6 +94,7 @@ namespace SpaceStationVR.EVA
         GameObject returnHighlight;
         bool promptOpen;
         bool returnInProgress;
+        EVASuitController suit;
         Renderer[] fpChestRenderers;
         bool[] fpChestOriginalEnabled;
         bool fpChestHidden;
@@ -111,7 +120,7 @@ namespace SpaceStationVR.EVA
         public Transform ReturnTarget => returnRoot;
         public Transform ArmDockControl => armDockButton ? armDockButton.transform : null;
         public Transform ThermalMarkerTransform => thermalMarker ? thermalMarker.transform : null;
-        public Transform ThermalCoverControl => thermalButton ? thermalButton.transform : null;
+        public Transform ThermalCoverControl => field ? field.CoverTarget : thermalButton ? thermalButton.transform : null;
         public Transform SolarGroupTransform => solarGroup;
         public Transform ThermalGroupTransform => thermalGroup;
         public Transform ArmTourControl => armTourButton ? armTourButton.transform : null;
@@ -148,9 +157,10 @@ namespace SpaceStationVR.EVA
         public string SolarStatus => solarState == SolarState.StableA ? "A 路稳定"
             : solarState == SolarState.ReadingA ? "A 路读取中"
             : solarState == SolarState.RejectedB ? "B 路不匹配"
+            : mission && mission.Shift.Running && !mission.Shift.Tracking ? "调角 "+mission.Shift.SolarWatts+" W"
             : "A 路待复核";
         public string ThermalStatus => thermalState == ThermalState.Done ? "隔热盖已复位"
-            : thermalState == ThermalState.Open ? "检查标记已露出"
+            : thermalState == ThermalState.Open ? (mission.Shift.TemperatureSafe?"合盖锁止":"调节百叶")
             : thermalState == ThermalState.Latching ? "锁扣合回中"
             : "隔热盖待检查";
 
@@ -190,7 +200,8 @@ namespace SpaceStationVR.EVA
             armRoot = cps[0].targetTransform;
             solarRoot = cps[1].targetTransform;
             thermalRoot = cps[2].targetTransform;
-            exteriorRoot = GameObject.Find("SpaceStation_Exterior")?.transform;
+            for(Transform p=solarRoot;p;p=p.parent) if(p.name=="SpaceStation_Exterior") exteriorRoot=p;
+            if(!exteriorRoot) exteriorRoot=GameObject.Find("SpaceStation_Exterior")?.transform;
 
             controlsRoot = new GameObject("Stage4_EVA_Controls").transform;
             controlsRoot.SetParent(exteriorRoot != null ? exteriorRoot : transform, false);
@@ -199,12 +210,28 @@ namespace SpaceStationVR.EVA
             BuildArmControls(cps[0]);
             BuildSolarControls(cps[1]);
             BuildThermalControls(cps[2]);
+            if (array)
+            {
+                controlsRoot.gameObject.AddComponent<OrbitTruss>().Install(armRoot);
+                OrbitField.Foot(armDockGroup,armRoot);
+                OrbitField.Support(solarGroup,solarRoot,Vector3.zero);
+                field=thermalGroup.gameObject.AddComponent<OrbitField>();
+                field.Install(this,mission,thermalRoot);
+                cool=MakeVentKey(1);
+                conserve=MakeVentKey(0);
+                thermalGroup.localScale=Vector3.one*.78f;
+                // Mount the truss above the raised titanium seam, clear of the louver keys.
+                var radial=thermalRoot.position-new Vector3(0,.28f,thermalRoot.position.z);
+                thermalGroup.position+=radial.normalized*.235f;
+                field.AlignCover();
+            }
             BuildReturnControls();
 
             if (mission != null) mission.OnMissionResetEvent.AddListener(ResetStage);
-            if (airlock != null) airlock.SetNormalReturnGate(TryRequestNormalReturn);
+            if (airlock != null) airlock.SetNormalReturnGate(TryRequestNormalReturn, this);
             if (wrist != null) wrist.SetStage4(this);
-            var chest = GameObject.Find("EVA_FP_ChestDCM_Root");
+            suit=FindObjectOfType<EVASuitController>();
+            var chest=playerRig?playerRig.GetComponentsInChildren<Transform>(true).FirstOrDefault(t=>t.name=="EVA_FP_ChestDCM_Root")?.gameObject:null;
             if (chest != null) { fpChestRenderers = chest.GetComponentsInChildren<Renderer>(true); fpChestOriginalEnabled = new bool[fpChestRenderers.Length]; for (int i = 0; i < fpChestRenderers.Length; i++) fpChestOriginalEnabled[i] = fpChestRenderers[i] != null && fpChestRenderers[i].enabled; }
             inspect.CompletionGate = CanComplete;
             airlock.AirlockStateChanged += OnAirlockStateChanged;
@@ -229,35 +256,39 @@ namespace SpaceStationVR.EVA
                 float projection = Vector3.Dot(c.bounds.center - armRoot.position, toStation) + c.bounds.extents.magnitude;
                 footExtent = Mathf.Max(footExtent, projection);
             }
-            Vector3 dockPos = armRoot.position - toStation * (footExtent + .56f) + Vector3.up * .30f;
+            Vector3 dockPos = armRoot.position - toStation * (footExtent + .56f) + Vector3.up * .47f;
             Quaternion face = Quaternion.LookRotation(-toStation, Vector3.up);
 
             armDockGroup = new GameObject("Stage4_ArmDockGroup").transform;
             armDockGroup.SetParent(controlsRoot, false);
             armDockGroup.SetPositionAndRotation(dockPos, face);
-            var panel = MakePlate("Stage4_ArmDockPanel", dockPos, face, new Vector3(.46f, .18f, .025f), new Color(.08f, .13f, .16f), armDockGroup);
+            MakePlate("Stage4_ArmDockPanel", dockPos + face * Vector3.up * .046f, face, new Vector3(.54f, .32f, .025f), new Color(.08f, .13f, .16f), armDockGroup);
             var anchorGo = new GameObject("Stage4_ArmDockAnchor");
             anchorGo.transform.SetParent(controlsRoot, false);
             Vector3 fixedAnchorPos = armRoot.position - toStation * (footExtent + .34f) + Vector3.up * .28f;
-            anchorGo.transform.SetPositionAndRotation(fixedAnchorPos, face);
+            // Use a level footprint for docking. The sloped arm axis otherwise turns eye
+            // height into a fore/aft alignment error even directly above the foot plate.
+            anchorGo.transform.SetPositionAndRotation(fixedAnchorPos,
+                Quaternion.LookRotation(Vector3.ProjectOnPlane(-toStation, Vector3.up), Vector3.up));
             armDockAnchor = anchorGo.transform;
-            armDockButton = MakeButton("Stage4_ArmDockButton", dockPos + face * Vector3.forward * .02f + Vector3.up * .02f,
+            armDockButton = MakeButton("Stage4_ArmDockButton", dockPos + face * Vector3.forward * .032f,
                 face, new Vector3(.32f, .11f, .02f), new Color(.18f, .32f, .38f), OnDockActivate, "停靠锁止", armDockGroup, .32f, .08f, 26f);
-            armDockText = MakeLabel("Stage4_ArmDockText", dockPos + face * Vector3.forward * .02f + Vector3.up * .22f, face, .58f, .10f, "脚限位器 · 待停靠", 28f, new Color(.85f, .95f, 1f), armDockGroup);
-            armDockLamp = MakeLamp("Stage4_ArmDockLamp", dockPos + Vector3.up * .02f - right * .24f, face, Amber, .028f, .028f, armDockGroup);
-            armAlignTarget = MakeLamp("Stage4_ArmAlignTarget", dockPos + Vector3.up * .02f + right * .08f, face, Green, .012f, .055f, armDockGroup);
-            armAlignPlayer = MakeLamp("Stage4_ArmAlignPlayer", dockPos + Vector3.up * .02f + right * .08f, face, Amber, .012f, .055f, armDockGroup);
+            armDockText = MakeLabel("Stage4_ArmDockText", dockPos + face * Vector3.forward * .02f + face * Vector3.up * .151f, face, .58f, .10f, "脚限位器 · 待停靠", 28f, new Color(.85f, .95f, 1f), armDockGroup);
+            armDockLamp = MakeLamp("Stage4_ArmDockLamp", dockPos + face * Vector3.forward * .032f - right * .207f, face, Amber, .028f, .028f, armDockGroup);
+            armAlignTarget = MakeLamp("Stage4_ArmAlignTarget", dockPos + face * Vector3.forward * .027f + face * Vector3.up * .112f, face, Green, .012f, .055f, armDockGroup);
+            armAlignPlayer = MakeLamp("Stage4_ArmAlignPlayer", dockPos + face * Vector3.forward * .027f + face * Vector3.up * .112f, face, Amber, .012f, .055f, armDockGroup);
 
-            Vector3 tourPos = dockPos + right * .30f;
-            armTourButton = MakeButton("Stage4_ArmTourButton", tourPos, face, new Vector3(.26f, .08f, .02f), new Color(.18f, .30f, .34f), OnTourActivate, null, armDockGroup);
-            armTourText = MakeLabel("Stage4_ArmTourText", tourPos + face * Vector3.forward * .045f, face, .40f, .08f, "观景一圈，返回此处", 20f, new Color(.8f, .93f, 1f), armDockGroup);
+            dockLabel = armDockGroup.Find("Stage4_ArmDockButton_Label");
+            Vector3 tourPos = armDockButton.transform.position;
+            armTourButton = MakeButton("Stage4_ArmTourButton", tourPos, face, new Vector3(.37f, .11f, .02f), new Color(.18f, .30f, .34f), OnTourActivate, null, armDockGroup);
+            armTourText = MakeLabel("Stage4_ArmTourText", tourPos + face * Vector3.forward * .017f, face, .37f, .08f, "观景一圈，返回此处", 29f, new Color(.8f, .93f, 1f), armDockGroup);
             armTourButton.gameObject.SetActive(false);
-            armTourText.gameObject.SetActive(false);
+            armTourText.transform.parent.gameObject.SetActive(false);
         }
 
         void OnDockActivate()
         {
-            if (!CanOperate() || armState == ArmState.Locked) return;
+            if (!CanOperate() || armState != ArmState.Idle) return;
             float dist = head != null && armDockButton != null ? Vector3.Distance(head.position, armDockButton.transform.position) : 99f;
             if (dist > 1.5f)
             {
@@ -266,7 +297,7 @@ namespace SpaceStationVR.EVA
             }
             armState = ArmState.Aligning;
             armAlignStart = Time.time;
-            if (armDockText) armDockText.text = "脚限位器 · 对中标线中";
+            if (armDockText) armDockText.text = "脚限位器 · 对中";
             if (armDockLamp) armDockLamp.sharedMaterial = MakeMat(Amber, 1.4f);
             if (wrist) wrist.RefreshAllUI();
         }
@@ -283,12 +314,13 @@ namespace SpaceStationVR.EVA
             if (armAlignPlayer)
             {
                 armAlignPlayer.sharedMaterial = MakeMat(aligned ? Green : Amber, 1.3f);
-                armAlignPlayer.transform.position = dockT.position + Vector3.up * .1f + dockT.right * Mathf.Clamp(lateral.x, -.18f, .18f);
+                float error = aligned ? 0f : Mathf.Clamp((offset - .60f) * .4f + .03f, .03f, .20f);
+                armAlignPlayer.transform.localPosition = new Vector3(Mathf.Sign(lateral.x) * error, .112f, .042f);
             }
             if (!aligned)
             {
                 armAlignStart = Time.time;
-                if (armDockText) armDockText.text = "脚限位器 · 标线未对齐";
+                if (armDockText) armDockText.text = dist > 1.5f ? "脚限位器 · 距离过远" : "脚限位器 · 未对齐";
                 return;
             }
             if (armDockText) armDockText.text = "脚限位器 · 标线对齐";
@@ -297,7 +329,7 @@ namespace SpaceStationVR.EVA
                 if (!CanOperate())
                 {
                     armState = ArmState.Idle;
-                    if (armDockText) armDockText.text = "脚限位器 · 当前不可入账";
+                    if (armDockText) armDockText.text = "停靠中断";
                     if (armDockLamp) armDockLamp.sharedMaterial = MakeMat(Amber, 1.2f);
                     return;
                 }
@@ -309,15 +341,17 @@ namespace SpaceStationVR.EVA
                 if (!Complete(0))
                 {
                     armState = ArmState.Idle;
-                    if (armDockText) armDockText.text = "脚限位器 · 暂未入账，请重试";
+                    if (armDockText) armDockText.text = "停靠失败 · 请重试";
                     if (armDockLamp) armDockLamp.sharedMaterial = MakeMat(Amber, 1.2f);
                     if (armTourButton) armTourButton.gameObject.SetActive(false);
-                    if (armTourText) armTourText.gameObject.SetActive(false);
+                    if (armTourText) armTourText.transform.parent.gameObject.SetActive(false);
                     if (wrist) wrist.RefreshAllUI();
                     return;
                 }
+                armDockButton.gameObject.SetActive(false);
+                dockLabel.gameObject.SetActive(false);
                 if (armTourButton) armTourButton.gameObject.SetActive(true);
-                if (armTourText) armTourText.gameObject.SetActive(true);
+                if (armTourText) armTourText.transform.parent.gameObject.SetActive(true);
                 if (wrist) wrist.RefreshAllUI();
             }
         }
@@ -372,49 +406,66 @@ namespace SpaceStationVR.EVA
             Quaternion face = Quaternion.LookRotation(-toStation, Vector3.up);
             solarGroup = new GameObject("Stage4_SolarGroup").transform;
             solarGroup.SetParent(controlsRoot, false);
-            solarGroup.SetPositionAndRotation(solarRoot.position, face);
-            Vector3 basePos = solarRoot.position + face * Vector3.forward * .62f + face * Vector3.up * .98f + face * Vector3.right * .40f;
-            Vector3 rightF = face * Vector3.right;
-            Vector3 upF = face * Vector3.up;
-            MakePlate("Stage4_SolarBracket", basePos - face * Vector3.forward * .03f, face,
-                new Vector3(.90f, .48f, .02f), new Color(.06f, .10f, .13f), solarGroup);
-            solarHeaderGroup = new GameObject("Stage4_SolarHeaderGroup").transform;
-            solarHeaderGroup.SetParent(controlsRoot, false);
-            solarHeaderGroup.SetPositionAndRotation(basePos + upF * .42f, face);
-            MakePlate("Stage4_SolarHeader", basePos + upF * .42f - face * Vector3.forward * .03f, face,
-                new Vector3(.88f, .22f, .02f), new Color(.05f, .09f, .12f), solarHeaderGroup);
-            MakeLabel("Stage4_Solar_Title", basePos + upF * .38f, face, .72f, .10f, "太阳翼供电根部", 32f, new Color(.8f, .94f, 1f), solarHeaderGroup);
-            solarStatusText = MakeLabel("Stage4_Solar_Status", basePos + upF * .49f, face, .72f, .09f, "A 路待复核", 28f, new Color(.7f, .9f, 1f), solarHeaderGroup);
-            solarAButton = MakeButton("Stage4_Solar_A", basePos - rightF * .21f, face, new Vector3(.36f, .20f, .03f),
-                new Color(.10f, .22f, .20f), OnSolarA, "A 路 · 主供电", solarGroup, .35f, .12f, 34f);
-            solarBButton = MakeButton("Stage4_Solar_B", basePos + rightF * .21f, face, new Vector3(.36f, .20f, .03f),
-                new Color(.22f, .16f, .11f), OnSolarB, "B 路 · 备用", solarGroup, .35f, .12f, 32f);
-            solarALamp = MakeLamp("Stage4_Solar_ALamp", basePos - rightF * .21f + upF * .12f, face, Green, .034f, .034f, solarGroup);
-            solarBLamp = MakeLamp("Stage4_Solar_BLamp", basePos + rightF * .21f + upF * .12f, face, Off, .034f, .034f, solarGroup);
+            // Pivot through the console, so aiming never orbits the switches around the gimbal.
+            Vector3 basePos = solarRoot.position + face * Vector3.forward * .55f + Vector3.up * .60f;
+            solarGroup.SetPositionAndRotation(basePos, face);
+            array=solarGroup.gameObject.AddComponent<OrbitArray>();
+            array.Install(this,mission,solarGroup,solarRoot);
+            solarStatusText=array.Status;
 
+            XRSimpleInteractable Control(int key,string id,Action action)
+            {
+                var pos=solarGroup.TransformPoint(OrbitArray.ButtonLocation(key)+Vector3.forward*.016f);
+                var hit=MakeButton("Stage4_Solar_"+id,pos,face,new Vector3(.198f,.137f,.038f),
+                                   Off,action,null,solarGroup);
+                hit.GetComponent<Renderer>().enabled=false;
+                array.Connect(key,hit.transform);
+                return hit;
+            }
+            decrease=Control(0,"Minus",()=>TurnSolar(-1));
+            increase=Control(1,"Plus",()=>TurnSolar(1));
+            solarAButton=Control(2,"A",OnSolarA);
+            solarBButton=Control(3,"B",OnSolarB);
+        }
+
+        bool InSolarReach() => head && solarGroup &&
+            Vector3.Distance(head.position,solarGroup.position) <= 1.55f;
+
+        public void TurnSolar(int direction)
+        {
+            if (!CanOperate() || !InSolarReach() || SolarStable || SolarReading || direction==0) return;
+            array.Touch(direction<0?0:1);
+            solarState=SolarState.Waiting;
+            bool met=mission.Shift.Tracking;
+            mission.Shift.TurnWing(direction);
+            if(!met && mission.Shift.Tracking) DawnAudio.PlayAt("relay",solarGroup.position,.34f,1.2f);
+            if(wrist) wrist.RefreshAllUI();
         }
 
         void OnSolarA()
         {
-            if (!CanOperate()) return;
-            if (solarState == SolarState.StableA || solarState == SolarState.ReadingA) return;
+            if (!CanOperate() || !InSolarReach() || SolarStable || SolarReading) return;
+            array.Touch(2);
+            if (!mission.Shift.Tracking || !array.Settled)
+            {
+                solarState=SolarState.Waiting;
+                if(!mission.Shift.Tracking) mission.Shift.VerifySolar();
+                DawnAudio.PlayAt("warn",solarGroup.position,.3f,.92f);
+                if(wrist) wrist.RefreshAllUI();
+                return;
+            }
             solarState = SolarState.ReadingA;
             solarReadStart = Time.time;
-            if (solarALamp) solarALamp.sharedMaterial = MakeMat(Amber, 1.5f);
-            if (solarBLamp) solarBLamp.sharedMaterial = MakeMat(Off, 0f);
-            if (solarStatusText) solarStatusText.text = "A 路读取中";
             if (wrist) wrist.RefreshAllUI();
         }
 
         void OnSolarB()
         {
-            if (!CanOperate()) return;
-            if (solarState == SolarState.StableA) return;
+            if (!CanOperate() || !InSolarReach() || SolarStable) return;
+            array.Touch(3);
             solarState = SolarState.RejectedB;
             solarReadStart = -1f;
-            if (solarBLamp) solarBLamp.sharedMaterial = MakeMat(Red, 1.7f);
-            if (solarALamp) solarALamp.sharedMaterial = MakeMat(Off, 0f);
-            if (solarStatusText) solarStatusText.text = "B 路 ≠ 任务 A 路";
+            DawnAudio.PlayAt("warn",solarGroup.position,.3f,.84f);
             if (wrist) wrist.RefreshAllUI();
         }
 
@@ -423,15 +474,9 @@ namespace SpaceStationVR.EVA
             if (head == null) return;
             if (solarGroup != null)
             {
-                var d = head.position - solarRoot.position;
+                var d = head.position - solarGroup.position;
                 if (d.sqrMagnitude > .01f)
-                    solarGroup.rotation = Quaternion.LookRotation(d.normalized, Vector3.up) * Quaternion.Euler(14f, 0f, 0f);
-            }
-            if (solarHeaderGroup != null)
-            {
-                var d = head.position - solarHeaderGroup.position;
-                if (d.sqrMagnitude > .01f)
-                    solarHeaderGroup.rotation = Quaternion.LookRotation(d.normalized, Vector3.up);
+                    solarGroup.rotation = Quaternion.LookRotation(d.normalized, Vector3.up);
             }
             if (armDockGroup != null)
             {
@@ -441,43 +486,31 @@ namespace SpaceStationVR.EVA
             }
             if (thermalGroup != null)
             {
-                var d = head.position - thermalRoot.position;
+                var d = head.position - thermalGroup.position;
                 if (d.sqrMagnitude > .01f) thermalGroup.rotation = Quaternion.LookRotation(d.normalized, Vector3.up);
+                if(field) field.AlignCover();
             }
         }
 
         void UpdateSolarRead()
         {
-            if (solarState != SolarState.ReadingA) return;
-            if (head == null || solarRoot == null)
+            if (!SolarReading) return;
+            if (!CanOperate() || !InSolarReach() || !mission.Shift.Tracking || !array.Settled)
             {
                 solarState = SolarState.Waiting;
-                return;
-            }
-            if (Vector3.Distance(head.position, solarRoot.position) > 1.7f)
-            {
-                solarState = SolarState.Waiting;
-                if (solarALamp) solarALamp.sharedMaterial = MakeMat(Off, 0f);
-                if (solarStatusText) solarStatusText.text = "A 路读取中断";
+                solarReadStart = -1f;
+                if(wrist) wrist.RefreshAllUI();
                 return;
             }
             if (Time.time - solarReadStart < 1.4f) return;
-            if (!CanOperate())
+            if(!mission.Shift.VerifySolar())
             {
-                solarState = SolarState.Waiting;
-                if (solarALamp) solarALamp.sharedMaterial = MakeMat(Off, 0f);
-                if (solarStatusText) solarStatusText.text = "A 路读取中断";
+                solarState=SolarState.Waiting;
                 return;
             }
             solarState = SolarState.StableA;
-            if (solarALamp) solarALamp.sharedMaterial = MakeMat(Green, 1.7f);
-            if (solarStatusText) solarStatusText.text = "A 路稳定";
-            if (!Complete(1))
-            {
-                solarState = SolarState.Waiting;
-                if (solarALamp) solarALamp.sharedMaterial = MakeMat(Off, 0f);
-                if (solarStatusText) solarStatusText.text = "A 路暂未入账，请重试";
-            }
+            if(!Complete(1)) solarState=SolarState.Waiting;
+            else DawnAudio.PlayAt("relay",solarGroup.position,.48f);
             if (wrist) wrist.RefreshAllUI();
         }
 
@@ -502,26 +535,45 @@ namespace SpaceStationVR.EVA
             thermalGroup.SetParent(controlsRoot, false);
             thermalGroup.SetPositionAndRotation(thermalRoot.position, face);
             Vector3 upF = face * Vector3.up;
-            Vector3 panelPos = thermalRoot.position + face * Vector3.forward * .36f + upF * .20f;
-            MakePlate("Stage4_ThermalMast", thermalRoot.position + face * Vector3.forward * .19f + upF * .09f, face,
-                new Vector3(.06f, .30f, .05f), new Color(.07f, .11f, .14f), thermalGroup);
+            Vector3 panelPos = thermalRoot.position + face * Vector3.forward * .53f + upF * .20f;
             MakeLabel("Stage4_Thermal_Title", panelPos + upF * .15f, face, .54f, .09f, "穹顶隔热盖", 28f, new Color(.8f, .94f, 1f), thermalGroup);
             thermalStatusText = MakeLabel("Stage4_Thermal_Status", panelPos + upF * .05f, face, .54f, .08f, "待打开", 25f, new Color(.7f, .9f, 1f), thermalGroup);
-            thermalLamp = MakeLamp("Stage4_Thermal_Lamp", panelPos + upF * .24f, face, Amber, .032f, .032f, thermalGroup);
-            MakePlate("Stage4_ThermalBracket", panelPos - face * Vector3.forward * .04f, face,
-                new Vector3(.58f, .34f, .02f), new Color(.06f, .10f, .13f), thermalGroup);
+            thermalLamp = MakeLamp("Stage4_Thermal_Lamp", panelPos + upF * .05f + face * Vector3.right * .205f, face, Amber, .032f, .032f, thermalGroup);
+            MakePlate("Stage4_ThermalBracket", panelPos + upF * .02f - face * Vector3.forward * .04f, face,
+                new Vector3(.50f, .38f, .02f), new Color(.06f, .10f, .13f), thermalGroup);
             Vector3 controlPos = panelPos - upF * .07f;
             thermalControl = MakeButton("Stage4_Thermal_Control", controlPos, face, new Vector3(.30f, .12f, .03f),
-                new Color(.22f, .18f, .12f), OnThermalActivate, "翻盖 / 锁扣", thermalGroup, .28f, .08f, 26f);
+                new Color(.22f, .18f, .12f), OnThermalActivate, "打开盖板", thermalGroup, .28f, .08f, 26f);
 
-            thermalMarker = MakePlate("Stage4_Thermal_Marker", thermalRoot.position + face * Vector3.forward * .30f + face * Vector3.right * .40f + upF * .10f,
-                face, new Vector3(.26f, .16f, .015f), Green, controlsRoot).gameObject;
+            thermalAction = thermalGroup.Find("Stage4_Thermal_Control_Label").GetComponentInChildren<TMP_Text>(true);
+            thermalMarker = MakePlate("Stage4_Thermal_Marker", panelPos + face * Vector3.right * .34f,
+                face, new Vector3(.18f, .16f, .015f), Green, thermalGroup).gameObject;
             thermalMarker.SetActive(false);
-            thermalMarkLabel = MakeLabel("Stage4_Thermal_MarkLabel", thermalRoot.position + face * Vector3.forward * .30f + face * Vector3.right * .40f + upF * .27f,
-                face, .38f, .08f, "检查标记", 26f, new Color(.6f, 1f, .8f));
+            thermalMarkLabel = MakeLabel("Stage4_Thermal_MarkLabel", panelPos + face * Vector3.right * .34f + face * Vector3.forward * .012f,
+                face, .18f, .08f, "检查标记", 28f, Color.black, thermalGroup);
             if (thermalMarkLabel) thermalMarkLabel.gameObject.SetActive(false);
         }
 
+        XRSimpleInteractable MakeVentKey(int i)
+        {
+            var group=thermalGroup;
+            var key=MakeButton(i==0?"Stage4_Louvers_Shut":"Stage4_Louvers_Open",
+                group.TransformPoint(OrbitField.Pad(i)+Vector3.forward*.016f),group.rotation,
+                new Vector3(.186f,.133f,.04f),Off,()=>AdjustLouvers(i==1),null,group);
+            key.GetComponent<MeshRenderer>().enabled=false;
+            field.Connect(i,key.transform);
+            return key;
+        }
+
+        public bool AdjustLouvers(bool open)
+        {
+            if (!CanOperate() || thermalState!=ThermalState.Open || !field || !field.Opened) return false;
+            if(!mission.Shift.TryLouvers(open)) return false;
+            DawnAudio.PlayAt("relay",field.Radiator.position,.32f,open?.89f:1.1f);
+            return true;
+        }
+
+        TMP_Text thermalAction;
         void OnThermalActivate()
         {
             if (!CanOperate()) return;
@@ -529,16 +581,26 @@ namespace SpaceStationVR.EVA
             if (thermalState == ThermalState.Closed)
             {
                 thermalState = ThermalState.Open;
-                thermalRoot.localRotation = thermalClosed * Quaternion.Euler(-78f, 0f, 0f);
+                thermalAction.text = "合盖锁止";
+                thermalRoot.localRotation = thermalClosed;
+                DawnAudio.PlayAt("relay",thermalRoot.position,.34f);
                 thermalRoot.position = thermalClosedPos;
                 if (thermalMarker) thermalMarker.SetActive(true);
                 if (thermalMarkLabel) thermalMarkLabel.gameObject.SetActive(true);
                 if (thermalLamp) thermalLamp.sharedMaterial = MakeMat(Amber, 1.4f);
-                if (thermalStatusText) thermalStatusText.text = "检查标记已露出";
+                if (thermalStatusText) thermalStatusText.text = "散热器已展开";
                 return;
             }
-            // open -> close + latch; only this second manual action records the point.
+            if(!mission.Shift.TemperatureSafe)
+            {
+                if(field) field.Interlock();
+                DawnAudio.PlayAt("warn",thermalGroup.position,.28f,.92f);
+                return;
+            }
+            DawnAudio.PlayAt("relay",thermalGroup.position,.37f);
+            // The cover must latch after a successful heat exchange measurement.
             thermalState = ThermalState.Latching;
+            thermalAction.text = "锁止中";
             thermalLatchAt = Time.time;
             thermalRoot.localRotation = thermalClosed;
             thermalRoot.position = thermalClosedPos;
@@ -555,16 +617,19 @@ namespace SpaceStationVR.EVA
             if (!CanOperate())
             {
                 thermalState = ThermalState.Closed;
+                if (thermalAction) thermalAction.text = "打开盖板";
                 if (thermalLamp) thermalLamp.sharedMaterial = MakeMat(Amber, 1.2f);
-                if (thermalStatusText) thermalStatusText.text = "锁扣已合回 · 当前不可入账";
+                if (thermalStatusText) thermalStatusText.text = "锁止中断 · 请重试";
                 return;
             }
             thermalState = ThermalState.Done;
+            thermalAction.text = "已锁止";
             if (thermalLamp) thermalLamp.sharedMaterial = MakeMat(Green, 1.6f);
             if (thermalStatusText) thermalStatusText.text = "隔热盖已复位";
-            if (!Complete(2))
+            if (!mission.Shift.ConfirmThermal() || !Complete(2))
             {
                 thermalState = ThermalState.Closed;
+                if (thermalAction) thermalAction.text = "打开盖板";
                 if (thermalLamp) thermalLamp.sharedMaterial = MakeMat(Amber, 1.2f);
                 if (thermalStatusText) thermalStatusText.text = "锁扣已合回 · 暂未入账，请重试";
             }
@@ -591,10 +656,10 @@ namespace SpaceStationVR.EVA
             var bg = MakePlate("Bg", panelPos, face, new Vector3(.64f, .36f, .02f), new Color(.03f, .07f, .09f), returnPrompt.transform);
             bg.localPosition = Vector3.zero;
             bg.localRotation = Quaternion.identity;
-            var titleT = MakeLabel("Title", panelPos, face, .60f, .10f, "提前返航", 29f, new Color(1f, .92f, .65f), returnPrompt.transform, true);
+            var titleT = MakeLabel("Title", panelPos, face, .60f, .10f, "提前返航", 29f, new Color(1f, .92f, .65f), returnPrompt.transform, false);
             var titleCanvas = titleT.transform.parent;
             titleCanvas.localPosition = new Vector3(0f, .11f, .025f);
-            returnBodyText = MakeLabel("Body", panelPos, face, .60f, .08f, "舱外核查未完成", 24f, new Color(.85f, .95f, 1f), returnPrompt.transform, true);
+            returnBodyText = MakeLabel("Body", panelPos, face, .60f, .08f, "舱外核查未完成", 24f, new Color(.85f, .95f, 1f), returnPrompt.transform, false);
             var bodyCanvas = returnBodyText.transform.parent;
             bodyCanvas.localPosition = new Vector3(0f, .035f, .025f);
             continueButton = MakeButton("Stage4_ContinueButton", panelPos, face,
@@ -631,14 +696,23 @@ namespace SpaceStationVR.EVA
             if (airlock == null) return true;
             if (!outside) return true;
             int done = inspect != null ? inspect.CompletedCount : 0;
-            if (done >= 3) { returnInProgress = true; return true; }
+            if (done >= 3) return true;
             ShowReturnPrompt(done);
             return false;
         }
 
         void ShowReturnPrompt(int done)
         {
-            if (returnPrompt == null) return;
+            if (returnPrompt == null || promptOpen || OrbitMenu.Blocked || airlock.ReturningToPort) return;
+            if (!UnityEngine.XR.XRSettings.isDeviceActive)
+            {
+                var desktop = FindObjectOfType<EVADesktopPreviewController>();
+                if (desktop && desktop.IsDesktopPreviewActive)
+                {
+                    if (desktop.IsCursorLocked) desktop.ReleaseMenuCursor();
+                    if (desktop.WristUp) desktop.SetWristRaised(false);
+                }
+            }
             SetFirstPersonChestVisible(false);
             promptOpen = true;
             if (head != null)
@@ -668,15 +742,11 @@ namespace SpaceStationVR.EVA
 
         void OnReturnNow()
         {
-            returnInProgress = true;
-            promptOpen = false;
-            SetFirstPersonChestVisible(true);
-            if (returnPrompt) returnPrompt.SetActive(false);
-            if (wrist) wrist.RefreshAllUI();
-            airlock?.TryReturnAndRepressurize();
+            if (!promptOpen || !airlock || !airlock.BeginConfirmedReturn()) return;
+            OnContinueInspection();
         }
 
-        public bool RequestNormalReturn() => TryRequestNormalReturn();
+        public bool RequestNormalReturn() => airlock && airlock.RequestNormalReturn();
 
         public void ToggleTourFromShortcut()
         {
@@ -694,11 +764,13 @@ namespace SpaceStationVR.EVA
         void SetFirstPersonChestVisible(bool visible)
         {
             if (fpChestRenderers == null) return;
+            // A bolted display is part of the new suit. Only hide the old head-relative one.
+            if (suit != null && suit.UsesSuitHarness) visible = true;
             if (fpChestHidden == !visible) return;
             fpChestHidden = !visible;
             for (int i = 0; i < fpChestRenderers.Length; i++)
                 if (fpChestRenderers[i] != null)
-                    fpChestRenderers[i].enabled = visible || (fpChestOriginalEnabled != null && i < fpChestOriginalEnabled.Length && fpChestOriginalEnabled[i]);
+                    fpChestRenderers[i].enabled = visible && (fpChestOriginalEnabled == null || i>=fpChestOriginalEnabled.Length || fpChestOriginalEnabled[i]);
         }
 
         bool Complete(int index)
@@ -709,8 +781,10 @@ namespace SpaceStationVR.EVA
 
         void Update()
         {
-            if (!outside) return;
+            if (!outside || OrbitMenu.Blocked) return;
             UpdateControlGroups();
+            if(head && armDockGroup && !UnityEngine.XR.XRSettings.isDeviceActive)
+                SetFirstPersonChestVisible(!promptOpen && (head.position-armDockGroup.position).sqrMagnitude>3.6f);
             UpdateArmAlignment();
             UpdateSolarRead();
             UpdateThermalLatch();
@@ -730,7 +804,7 @@ namespace SpaceStationVR.EVA
                 returnHighlight.GetComponent<Renderer>().sharedMaterial = MakeMat(ready ? Green : Off, ready ? 1.6f : 0f);
             }
             if (armTourText && arm != null)
-                armTourText.text = arm.IsRiding ? "中止 · 返回此处" : "观景一圈，返回此处";
+                armTourText.text = arm.Docking ? "减速回程" : arm.IsRiding ? "中止 · 返回此处" : "观景一圈，返回此处";
         }
 
         public void ResetStage()
@@ -738,11 +812,12 @@ namespace SpaceStationVR.EVA
             StopAllCoroutines();
             armState = ArmState.Idle;
             armAlignStart = -1f;
-            armAligning = false;
             solarState = SolarState.Waiting;
             solarReadStart = -1f;
             thermalState = ThermalState.Closed;
+            if (thermalAction) thermalAction.text = "打开盖板";
             thermalLatchAt = -1f;
+            if(field) field.ResetForShift();
             promptOpen = false;
             SetFirstPersonChestVisible(true);
             returnInProgress = false;
@@ -755,8 +830,10 @@ namespace SpaceStationVR.EVA
             if (thermalMarker) thermalMarker.SetActive(false);
             if (thermalMarkLabel) thermalMarkLabel.gameObject.SetActive(false);
             if (returnPrompt) returnPrompt.SetActive(false);
+            if (armDockButton) armDockButton.gameObject.SetActive(true);
+            if (dockLabel) dockLabel.gameObject.SetActive(true);
             if (armTourButton) armTourButton.gameObject.SetActive(false);
-            if (armTourText) armTourText.gameObject.SetActive(false);
+            if (armTourText) armTourText.transform.parent.gameObject.SetActive(false);
             ResetVisualState();
             if (wrist) wrist.RefreshAllUI();
         }
@@ -765,10 +842,12 @@ namespace SpaceStationVR.EVA
         {
             if (armDockLamp) armDockLamp.sharedMaterial = MakeMat(Amber, 1.2f);
             if (armAlignTarget) armAlignTarget.sharedMaterial = MakeMat(Green, 1.2f);
-            if (armAlignPlayer) armAlignPlayer.sharedMaterial = MakeMat(Amber, 1.2f);
+            if (armAlignPlayer)
+            {
+                armAlignPlayer.sharedMaterial = MakeMat(Amber, 1.2f);
+                armAlignPlayer.transform.localPosition = new Vector3(.17f, .112f, .042f);
+            }
             if (armDockText) armDockText.text = "脚限位器 · 待停靠";
-            if (solarALamp) solarALamp.sharedMaterial = MakeMat(Green, 1.1f);
-            if (solarBLamp) solarBLamp.sharedMaterial = MakeMat(Off, 0f);
             if (solarStatusText) solarStatusText.text = "A 路待复核";
             if (thermalLamp) thermalLamp.sharedMaterial = MakeMat(Amber, 1.2f);
             if (thermalStatusText) thermalStatusText.text = "待打开";
@@ -781,7 +860,7 @@ namespace SpaceStationVR.EVA
             if (!outside || airlock.IsStaffDemo) return false;
             if (airlock.CurrentState != EVAAirlockState.OutsideEVA) return false;
             if (!mission.FullPatrol || !mission.IsMissionRunning || mission.IsMissionComplete) return false;
-            if (returnInProgress || promptOpen) return false;
+            if (returnInProgress || promptOpen || airlock.ReturningToPort || OrbitMenu.Blocked || OrbitTraverse.HasControl) return false;
             if (arm != null && arm.IsRiding) return false;
             if (Time.time - resetAt < .5f) return false;
             return true;
@@ -791,8 +870,8 @@ namespace SpaceStationVR.EVA
         {
             if (!CanOperate()) return false;
             if (index == 0) return armState == ArmState.Locked;
-            if (index == 1) return solarState == SolarState.StableA;
-            if (index == 2) return thermalState == ThermalState.Done;
+            if (index == 1) return solarState == SolarState.StableA && mission.Shift.SolarVerified;
+            if (index == 2) return thermalState == ThermalState.Done && mission.Shift.ThermalVerified;
             return false;
         }
 
@@ -809,7 +888,11 @@ namespace SpaceStationVR.EVA
             if (returnPrompt) returnPrompt.SetActive(false);
             if (armState == ArmState.Aligning) armState = ArmState.Idle;
             if (solarState == SolarState.ReadingA) solarState = SolarState.Waiting;
-            if (thermalState == ThermalState.Latching) thermalState = ThermalState.Closed;
+            if (thermalState == ThermalState.Latching)
+            {
+                thermalState = ThermalState.Closed;
+                if (thermalAction) thermalAction.text = "打开盖板";
+            }
         }
 
         void OnDestroy()
@@ -856,7 +939,7 @@ namespace SpaceStationVR.EVA
             float lastFire = -1f;
             void Fire()
             {
-                if (Time.unscaledTime - lastFire < .3f) return;
+                if (OrbitMenu.Blocked || Time.unscaledTime - lastFire < .3f) return;
                 lastFire = Time.unscaledTime;
                 action();
             }

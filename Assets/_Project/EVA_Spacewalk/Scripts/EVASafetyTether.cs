@@ -1,15 +1,15 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using SpaceStationVR.Dawn;
 
 namespace SpaceStationVR.EVA
 {
     /// <summary>
-    /// 舱外物理安全系绳（防飞失）：
-    /// - 用 16 段悬链线 LineRenderer 连接气闸锚点 EVA_Tether_Origin 与腰间 Tether_PlayerAttach；
-    /// - 距离 > 10m 变红告警；> 14m 触发弹性拉回限位；
-    /// - 提供 ReelBackToAirlock() 一键平缓收绳返回天顶气闸口。
+    /// 舱外安全系绳。按绕过舱壁的路径估算放绳长度，松弛方向来自运动和锚点。
+    /// 收绳使用眼部净空单独规划，保留头显的跟踪位移。
     /// </summary>
+    [DefaultExecutionOrder(989)]
     [DisallowMultipleComponent]
     public class EVASafetyTether : MonoBehaviour
     {
@@ -36,14 +36,31 @@ namespace SpaceStationVR.EVA
         private bool isReeling;
         private float currentDistance;
         private Coroutine reelRoutine;
+        readonly OrbitShell cord=new OrbitShell(), route=new OrbitShell(), reach=new OrbitShell();
+        readonly Vector3[] display=new Vector3[OrbitShell.Last+1];
+        EVASpaceLocomotion drive;
+        EVARoboticArmRide ride;
+        Transform eye;
+        Vector3 lastClip,slip;
+        bool initialized;
+        public float ActualLineLength {get;private set;}
+        public float LineClearance {get;private set;}
+        public float ReelSpeedNow {get;private set;}
+        public bool CanReach(Vector3 grip,float reserve)
+        {
+            return !isTetherActive || reach.Fit(OriginPosition,grip,.034f)<=maxTetherLength-reserve;
+        }
 
         public bool IsTetherActive => isTetherActive;
         public bool IsWarning => isWarning;
         public bool IsClamped => isClamped;
         public bool IsReeling => isReeling;
+        public bool AtPort => playerRig && airlockReturnPoint &&
+            (playerRig.position - airlockReturnPoint.position).sqrMagnitude < .45f * .45f;
         public float CurrentDistance => currentDistance;
         public float WarningDistance => warningDistance;
         public float MaxTetherLength => maxTetherLength;
+        public Vector3 OriginPosition => tetherOrigin ? tetherOrigin.position : transform.position;
 
         public event Action<bool> WarningStateChanged;
         public event Action ReelCompleted;
@@ -66,6 +83,15 @@ namespace SpaceStationVR.EVA
         public void SetTetherActive(bool active)
         {
             isTetherActive = active;
+            initialized=false;
+            currentDistance=ActualLineLength=ReelSpeedNow=0;
+            if(active)
+            {
+                eye=Camera.main?Camera.main.transform:null;
+                drive=GetComponent<EVASpaceLocomotion>();
+                ride=GetComponent<EVARoboticArmRide>();
+            }
+            if(isWarning) WarningStateChanged?.Invoke(false);
             isWarning = false;
             isClamped = false;
             if (!active && reelRoutine != null)
@@ -86,39 +112,50 @@ namespace SpaceStationVR.EVA
         {
             if (!isTetherActive || tetherOrigin == null || playerRig == null) return;
 
-            Vector3 start = tetherOrigin.position;
-            Vector3 attachPos = playerAttach != null ? playerAttach.position : (playerRig.position + Vector3.up * 1.0f);
-            Vector3 delta = attachPos - start;
-            currentDistance = delta.magnitude;
-
-            bool nextWarning = currentDistance > warningDistance;
-            if (nextWarning != isWarning)
+            if(OrbitMenu.Current && OrbitMenu.Current.Paused) return;
+            Vector3 start=tetherOrigin.position;
+            Vector3 clip=playerAttach?playerAttach.position:playerRig.position+Vector3.up;
+            bool main=OrbitTraverse.Current;
+            currentDistance=main?cord.Fit(start,clip,.042f):Vector3.Distance(start,clip);
+            isClamped=false;
+            if(!isReeling && currentDistance>maxTetherLength)
             {
-                isWarning = nextWarning;
-                WarningStateChanged?.Invoke(isWarning);
+                isClamped=true;
+                // If we hit the end, remove only the outgoing component.
+                // Sliding along the limit or moving back is still possible.
+                for(int iteration=0;iteration<3 && currentDistance>maxTetherLength+.0001f;iteration++)
+                {
+                    Vector3 nearest=main?cord.At(maxTetherLength):start+(clip-start).normalized*maxTetherLength;
+                    var correction=nearest-clip;
+                    if(main && eye) correction=OrbitShell.Outside(eye.position+correction,.254f)-eye.position;
+                    if(drive) drive.LimitOutwardVelocity(-correction.normalized);
+                    playerRig.position+=correction;
+                    clip+=correction;
+                    currentDistance=main?cord.Fit(start,clip,.042f):Vector3.Distance(start,clip);
+                }
             }
-
-            // 超过最大绳长 14m 触发柔性弹性拉停，防止飞失深空
-            if (!isReeling && currentDistance > maxTetherLength && delta.sqrMagnitude > 1e-4f)
+            // A small deadband prevents the buzzer retriggering with every breath.
+            bool warn=currentDistance>warningDistance-(isWarning?.18f:0);
+            if(warn!=isWarning)
             {
-                isClamped = true;
-                Vector3 clampedAttach = start + delta.normalized * maxTetherLength;
-                Vector3 correction = clampedAttach - attachPos;
-                playerRig.position += correction;
-                attachPos = clampedAttach;
-                currentDistance = maxTetherLength;
+                isWarning=warn;
+                WarningStateChanged?.Invoke(warn);
             }
-            else
-            {
-                isClamped = false;
-            }
-
-            UpdateCatenaryVisual(start, attachPos);
+            DrawLine(start,clip,main);
         }
 
         public void ReelBackToAirlock(Action onArrived = null)
         {
             if (!isTetherActive || playerRig == null) return;
+            if (SpaceStationVR.Dawn.OrbitMenu.Blocked || isReeling) return;
+            if (ride && ride.IsRiding) return;
+            if (OrbitTraverse.Current) OrbitTraverse.Current.Cancel();
+            var locomotion=drive;
+            if (locomotion)
+            {
+                locomotion.ReleaseForReel();
+                if(locomotion.IsJetpackEnabled) locomotion.SetJetpackEnabled(false);
+            }
             if (reelRoutine != null) StopCoroutine(reelRoutine);
             reelRoutine = StartCoroutine(ReelRoutine(onArrived));
         }
@@ -131,6 +168,7 @@ namespace SpaceStationVR.EVA
                 reelRoutine = null;
             }
             isReeling = false;
+            ReelSpeedNow=0;
         }
 
         private IEnumerator ReelRoutine(Action onArrived)
@@ -140,13 +178,29 @@ namespace SpaceStationVR.EVA
                 ? airlockReturnPoint.position
                 : (tetherOrigin != null ? tetherOrigin.position + Vector3.up * 0.4f : playerRig.position);
 
-            while (Vector3.Distance(playerRig.position, target) > 0.08f)
+            bool guided=eye && OrbitTraverse.Current;
+            Vector3 offset=guided?eye.position-playerRig.position:Vector3.zero;
+            var start=playerRig.position+offset;
+            var finish=target+offset;
+            float length=guided?route.Fit(start,finish,.422f):Vector3.Distance(start,finish);
+            float travelled=0;
+            float speedCap=Mathf.Clamp(reelSpeed,.25f,1.8f);
+            if(UnityEngine.XR.XRSettings.isDeviceActive) speedCap=Mathf.Min(speedCap,.85f);
+            ReelSpeedNow=0;
+            // Defer one frame, so a no-op reel can still be cancelled by reset.
+            yield return null;
+            while(travelled<length)
             {
-                playerRig.position = Vector3.MoveTowards(playerRig.position, target, reelSpeed * Time.deltaTime);
+                float dt=Mathf.Min(.04f,Time.deltaTime);
+                if(dt<=0 || OrbitMenu.Blocked){ yield return null; continue; }
+                float stopAt=Mathf.Sqrt(2*2.15f*(length-travelled));
+                ReelSpeedNow=Mathf.Min(Mathf.Min(speedCap,stopAt),ReelSpeedNow+dt*1.72f);
+                travelled=Mathf.Min(length,travelled+dt*ReelSpeedNow);
+                Vector3 next=guided?route.At(travelled):Vector3.Lerp(start,finish,travelled/length);
+                playerRig.position=next-offset;
                 yield return null;
             }
-
-            playerRig.position = target;
+            ReelSpeedNow=0;
             isReeling = false;
             reelRoutine = null;
             ReelCompleted?.Invoke();
@@ -176,25 +230,43 @@ namespace SpaceStationVR.EVA
             }
         }
 
-        private void UpdateCatenaryVisual(Vector3 start, Vector3 end)
+        void DrawLine(Vector3 start,Vector3 clip,bool main)
         {
-            if (lineRenderer == null) return;
-            int count = Mathf.Max(4, segmentCount);
-            if (lineRenderer.positionCount != count) lineRenderer.positionCount = count;
-
-            float slack = Mathf.Clamp01(1f - currentDistance / maxTetherLength);
-            float sag = 0.45f * slack;
-            Vector3 sagAxis = (Vector3.down * 0.7f + Vector3.right * 0.3f).normalized;
-
-            for (int i = 0; i < count; i++)
+            if(!lineRenderer) return;
+            float dt=Mathf.Min(.05f,Time.deltaTime);
+            if(!initialized || (clip-lastClip).sqrMagnitude>.16f) { slip=Vector3.zero; lastClip=clip; }
+            initialized=true;
+            var axis=(clip-start).normalized;
+            if(dt>.0001f)
             {
-                float t = (float)i / (count - 1);
-                Vector3 p = Vector3.Lerp(start, end, t);
-                float parabola = 4f * t * (1f - t);
-                p += sagAxis * (sag * parabola);
-                lineRenderer.SetPosition(i, p);
+                var speed=Vector3.ClampMagnitude((lastClip-clip)/dt,1.45f);
+                slip=Vector3.Lerp(slip,Vector3.ProjectOnPlane(speed,axis),1-Mathf.Exp(-3.15f*dt));
             }
-
+            lastClip=clip;
+            // A floating bight trails a change of direction, with no preferred
+            // downward acceleration. Collapse the loop at the limit and on reel-in.
+            Vector3 radial=new Vector3(start.x,start.y,0).normalized;
+            Vector3 bias=Vector3.ProjectOnPlane(radial*.28f+Vector3.left*.125f,axis);
+            float free=Mathf.Clamp01((maxTetherLength-currentDistance)/3.2f);
+            free*=Mathf.Clamp01(currentDistance/1.45f)*(isReeling?.19f:1);
+            ActualLineLength=0;
+            LineClearance=999f;
+            for(int i=0;i<=OrbitShell.Last;i++)
+            {
+                float u=i/(float)OrbitShell.Last;
+                Vector3 p=main?cord.path[i]:Vector3.Lerp(start,clip,u);
+                if(i>0 && i<OrbitShell.Last)
+                {
+                    p+=(bias+slip*(.09f+.17f*u))*(free*4*u*(1-u));
+                    if(main) p=OrbitShell.Outside(p,.034f);
+                }
+                display[i]=p;
+                if(i>0) ActualLineLength+=Vector3.Distance(display[i-1],p);
+                if (i>0 && i<OrbitShell.Last)
+                    LineClearance=Mathf.Min(LineClearance,OrbitShell.Radius(p)-OrbitShell.Skin(p));
+            }
+            if(lineRenderer.positionCount!=display.Length) lineRenderer.positionCount=display.Length;
+            lineRenderer.SetPositions(display);
             Color col = isWarning ? warningColor : normalColor;
             lineRenderer.startColor = col;
             lineRenderer.endColor = col;

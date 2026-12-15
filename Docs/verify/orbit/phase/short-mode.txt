@@ -1,0 +1,42 @@
+PASS  PhaseBinder 已安装
+PASS  任务/UI/桌面输入/EVA/相机引用齐全
+PASS  完整模式关闭了“全修复即自动开窗”
+PASS  开局未计时且舷窗不可开
+PASS  飞控语音片段已加载（37 条）
+PASS  三个站点操作实例就绪
+PASS  复电序列分为三段
+PASS  欢迎页双入口已生成
+PASS  开局三站重启按钮均被前置条件锁住
+PASS  射线分发入口可调用
+PASS  LifeSupport 立体启动键已显示
+PASS  LifeSupport 启动键中心在交互区内且偏差小于 15 mm
+PASS  LifeSupport 启动键正面射线命中交互体
+PASS  Power 立体启动键已显示
+PASS  Power 启动键中心在交互区内且偏差小于 15 mm
+PASS  Power 启动键正面射线命中交互体
+PASS  BioLab 立体启动键已显示
+PASS  BioLab 启动键中心在交互区内且偏差小于 15 mm
+PASS  BioLab 启动键正面射线命中交互体
+PASS  舱内演示模式开始
+PASS  短版：插入能源电池
+PASS  短版插入即就绪
+PASS  短版读数屏同步待重启
+PASS  短版 HoloUI 同步就绪
+PASS  短版引导指向重启
+PASS  短版能源修复
+PASS  短版自动调校就绪 LifeSupport
+PASS  短版自动调校就绪 BioLab
+PASS  默认不弹科普提示，不阻塞视野
+PASS  短版三站修复完成
+PASS  短版无需抵近穹顶
+PASS  短版结算面板已显示
+PASS  短版报告不出现 EVA 项
+PASS  短版保留用时记录
+PASS  短版去掉限时文案
+PASS  短版无侧屏
+PASS  短版无返程灯带
+PASS  短版只有开场，无开窗/返航/演示播报
+PASS  短版播报至多开场一句（实际：）
+PASS  短版禁止正式出舱
+PASS  短版界面提示与语音同源
+PASS  短版 Console 无 Error/Exception

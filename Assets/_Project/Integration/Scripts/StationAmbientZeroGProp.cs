@@ -63,6 +63,15 @@ namespace SpaceStationVR.Integration
             phase = phaseSeed;
         }
 
+        // Relocate the equilibrium as well as the object so ambient drift cannot pull it back over a control.
+        public void MovePocket(Vector3 point)
+        {
+            homePosition = transform.position = point;
+            velocity = Vector3.zero;
+            wanderRadius = Mathf.Min(wanderRadius, .18f);
+            hasLastCamPos = false;
+        }
+
         private void Awake()
         {
             homePosition = transform.position;

@@ -1,4 +1,5 @@
 using TMPro;
+using UnityEngine.TextCore.LowLevel;
 using UnityEngine;
 
 namespace SpaceStationVR.Dawn
@@ -9,12 +10,33 @@ namespace SpaceStationVR.Dawn
         static TMP_FontAsset font;
         static bool looked;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Reset() { font=null; looked=false; }
+
         public static TMP_FontAsset Get()
         {
             if (font) return font;
             if (!looked)
             {
                 looked = true;
+                var face = Resources.Load<Font>("Orbit/OrbitalSansSC");
+                if(face)
+                {
+                    font=TMP_FontAsset.CreateFontAsset(face,64,7,GlyphRenderMode.SDFAA,2048,2048,AtlasPopulationMode.Dynamic,true);
+                    if(font)
+                    {
+                        font.name="Orbital Sans SC Runtime";
+                        font.fallbackFontAssetTable=new System.Collections.Generic.List<TMP_FontAsset>();
+                        foreach(var fallback in Resources.FindObjectsOfTypeAll<TMP_FontAsset>())
+                        {
+                            if(!fallback || fallback.name!="EVA_SimHei_Dynamic_SDF" || !fallback.sourceFontFile) continue;
+                            var backup=TMP_FontAsset.CreateFontAsset(fallback.sourceFontFile);
+                            if(backup) font.fallbackFontAssetTable.Add(backup);
+                            break;
+                        }
+                        return font;
+                    }
+                }
                 foreach (var candidate in Resources.FindObjectsOfTypeAll<TMP_FontAsset>())
                 {
                     if (!candidate || candidate.name != "EVA_SimHei_Dynamic_SDF") continue;

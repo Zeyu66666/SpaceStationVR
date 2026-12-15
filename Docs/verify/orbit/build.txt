@@ -1,0 +1,3 @@
+Succeeded | 656195652 bytes | 0 errors | 5 warnings | 00:00:23.9273854
+2022.3.62f3
+Assets/_Project/Scenes/MainStation.unity

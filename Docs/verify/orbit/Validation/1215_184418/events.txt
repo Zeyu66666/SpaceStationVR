@@ -1,0 +1,259 @@
+1.20 2022.3.62f3 NVIDIA GeForce RTX 4060 Ti 1600x900 Direct3D11 lite=True
+9.25 PASS  desktop ready
+9.25 PASS  briefing visible
+10.79 briefing 1600x900 camera render + sync readback sample 150 mean 7.49 ms median 7.33 ms p95 8.48 ms
+10.79 PASS  in view Btn_Start (608, 289, 1)
+10.80 device=True pointer=(607.59, 289.13) top=Btn_Start focus=True
+10.80 click Btn_Start ray=- ui=XRUIInputModule eye=(0.00, -0.19, 2.20) dist=1.44
+11.57 PASS  menu starts full patrol
+12.16 PASS  N navigation
+12.48 PASS  V free flight
+15.10 PASS  WASD (0.34, -0.12, 0.32) reached (0.30, -0.16, 0.36)
+16.53 power rack 1600x900 camera render + sync readback sample 150 mean 6.34 ms median 6.08 ms p95 8.65 ms
+16.53 PASS  in view Orbit_Power_Key0 (631, 460, 1)
+16.53 device=True pointer=(630.85, 459.59) top=- focus=True
+16.53 click Orbit_Power_Key0 ray=Orbit_Power_Key0 ui=XRUIInputModule eye=(0.30, -0.16, 0.36) dist=1.00
+16.76 PASS  Power lesson
+16.86 PASS  in view Recall_Power (805, 299, 1)
+16.86 device=True pointer=(804.85, 299.40) top=- focus=True
+16.86 click Recall_Power ray=Recall_Power ui=XRUIInputModule eye=(0.30, -0.16, 0.36) dist=1.05
+17.08 PASS  in view Recall_Power (805, 299, 1)
+17.08 device=True pointer=(804.85, 299.40) top=- focus=True
+17.08 click Recall_Power ray=Recall_Power ui=XRUIInputModule eye=(0.30, -0.16, 0.36) dist=1.05
+17.31 PASS  in view Prop_BatteryCell (920, 294, 1)
+17.31 device=True pointer=(919.91, 294.12) top=- focus=True
+17.31 click Prop_BatteryCell ray=Prop_BatteryCell ui=XRUIInputModule eye=(0.30, -0.16, 0.36) dist=0.67
+17.54 PASS  Power pick up
+17.55 PASS  in view Socket_Power (800, 450, 1)
+17.55 device=True pointer=(800.00, 450.00) top=- focus=True
+17.55 click Socket_Power ray=Socket_Power ui=XRUIInputModule eye=(0.30, -0.16, 0.36) dist=1.17
+18.16 PASS  Power inserted
+18.26 PASS  in view Recall_Power (805, 424, 1)
+18.26 device=True pointer=(804.76, 423.83) top=- focus=True
+18.26 click Recall_Power ray=Recall_Power ui=XRUIInputModule eye=(0.30, -0.16, 0.36) dist=1.05
+18.48 PASS  Power calibrated
+18.48 PASS  in view Power_Restart_Button (800, 450, 1)
+18.49 device=True pointer=(800.00, 450.00) top=- focus=True
+18.49 click Power_Restart_Button ray=Power_Restart_Button ui=XRUIInputModule eye=(0.30, -0.16, 0.36) dist=1.21
+20.20 PASS  Power restored
+23.43 PASS  WASD (-0.30, -0.12, -2.27) reached (-0.26, -0.16, -2.23)
+23.81 PASS  in view Orbit_LifeSupport_Key0 (658, 441, 1)
+23.81 device=True pointer=(657.99, 441.24) top=- focus=True
+23.81 click Orbit_LifeSupport_Key0 ray=Orbit_LifeSupport_Key0 ui=XRUIInputModule eye=(-0.26, -0.16, -2.23) dist=1.23
+24.03 PASS  LifeSupport lesson
+24.16 PASS  in view Recall_LifeSupport (794, 308, 1)
+24.16 device=True pointer=(794.35, 308.13) top=- focus=True
+24.16 click Recall_LifeSupport ray=Recall_LifeSupport ui=XRUIInputModule eye=(-0.26, -0.16, -2.23) dist=1.12
+24.38 PASS  in view Recall_LifeSupport (794, 308, 1)
+24.38 device=True pointer=(794.35, 308.13) top=- focus=True
+24.38 click Recall_LifeSupport ray=Recall_LifeSupport ui=XRUIInputModule eye=(-0.26, -0.16, -2.23) dist=1.12
+24.61 PASS  in view Prop_O2Filter (920, 294, 1)
+24.61 device=True pointer=(919.91, 294.12) top=- focus=True
+24.61 click Prop_O2Filter ray=Prop_O2Filter ui=XRUIInputModule eye=(-0.26, -0.16, -2.23) dist=0.67
+24.83 PASS  LifeSupport pick up
+24.83 PASS  in view Socket_LifeSupport (800, 450, 1)
+24.83 device=True pointer=(800.00, 450.00) top=- focus=True
+24.84 click Socket_LifeSupport ray=Socket_LifeSupport ui=XRUIInputModule eye=(-0.26, -0.16, -2.23) dist=1.18
+25.44 PASS  LifeSupport inserted
+25.57 PASS  in view Orbit_LifeSupport_Key0 (658, 416, 1)
+25.57 device=True pointer=(657.86, 416.44) top=- focus=True
+25.57 click Orbit_LifeSupport_Key0 ray=Orbit_LifeSupport_Key0 ui=XRUIInputModule eye=(-0.26, -0.16, -2.23) dist=1.23
+25.79 PASS  in view Orbit_LifeSupport_Key0 (658, 416, 1)
+25.79 device=True pointer=(657.86, 416.44) top=- focus=True
+25.79 click Orbit_LifeSupport_Key0 ray=Orbit_LifeSupport_Key0 ui=XRUIInputModule eye=(-0.26, -0.16, -2.23) dist=1.23
+26.02 PASS  in view Orbit_LifeSupport_Key0 (658, 416, 1)
+26.02 device=True pointer=(657.86, 416.44) top=- focus=True
+26.02 click Orbit_LifeSupport_Key0 ray=Orbit_LifeSupport_Key0 ui=XRUIInputModule eye=(-0.26, -0.16, -2.23) dist=1.23
+26.24 PASS  in view Recall_LifeSupport (794, 425, 1)
+26.24 device=True pointer=(794.44, 425.25) top=- focus=True
+26.24 click Recall_LifeSupport ray=Recall_LifeSupport ui=XRUIInputModule eye=(-0.26, -0.16, -2.23) dist=1.12
+28.26 PASS  LifeSupport calibrated
+28.27 PASS  in view LifeSupport_Restart_Button (800, 450, 1)
+28.27 device=True pointer=(800.00, 450.00) top=- focus=True
+28.27 click LifeSupport_Restart_Button ray=LifeSupport_Restart_Button ui=XRUIInputModule eye=(-0.26, -0.16, -2.23) dist=1.24
+29.33 PASS  in view LifeSupport_Restart_Button (800, 450, 1)
+29.33 device=True pointer=(800.00, 450.00) top=- focus=True
+29.33 click LifeSupport_Restart_Button ray=LifeSupport_Restart_Button ui=XRUIInputModule eye=(-0.26, -0.16, -2.23) dist=1.24
+30.21 PASS  LifeSupport restored
+33.73 PASS  WASD (0.00, -0.09, -5.64) reached (-0.04, -0.13, -5.60)
+34.08 PASS  in view Orbit_BioLab_Key0 (648, 444, 1)
+34.08 device=True pointer=(647.73, 443.72) top=- focus=True
+34.08 click Orbit_BioLab_Key0 ray=Orbit_BioLab_Key0 ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=1.13
+34.31 PASS  BioLab lesson
+34.41 PASS  in view Recall_BioLab (804, 303, 1)
+34.41 device=True pointer=(803.71, 303.03) top=- focus=True
+34.41 click Recall_BioLab ray=Recall_BioLab ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=1.17
+34.64 PASS  in view Recall_BioLab (804, 303, 1)
+34.64 device=True pointer=(803.71, 303.03) top=- focus=True
+34.64 click Recall_BioLab ray=Recall_BioLab ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=1.17
+34.86 PASS  in view Prop_SpacePlantBox (982, 281, 1)
+34.86 device=True pointer=(982.13, 280.75) top=- focus=True
+34.86 click Prop_SpacePlantBox ray=Prop_SpacePlantBox ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=0.57
+35.08 PASS  BioLab pick up
+35.09 PASS  in view Socket_BioLab (800, 450, 1)
+35.09 device=True pointer=(800.00, 450.00) top=- focus=True
+35.09 click Socket_BioLab ray=Socket_BioLab ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=1.26
+35.69 PASS  BioLab inserted
+35.79 PASS  in view Orbit_BioLab_Key2 (944, 426, 1)
+35.79 device=True pointer=(944.48, 425.71) top=- focus=True
+35.79 click Orbit_BioLab_Key2 ray=Orbit_BioLab_Key2 ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=1.25
+36.01 PASS  in view Orbit_BioLab_Key2 (944, 426, 1)
+36.02 device=True pointer=(944.48, 425.71) top=- focus=True
+36.02 click Orbit_BioLab_Key2 ray=Orbit_BioLab_Key2 ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=1.25
+36.24 PASS  in view Orbit_BioLab_Key2 (944, 426, 1)
+36.24 device=True pointer=(944.48, 425.71) top=- focus=True
+36.24 click Orbit_BioLab_Key2 ray=Orbit_BioLab_Key2 ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=1.25
+36.46 PASS  in view Orbit_BioLab_Key2 (944, 426, 1)
+36.47 device=True pointer=(944.48, 425.71) top=- focus=True
+36.47 click Orbit_BioLab_Key2 ray=Orbit_BioLab_Key2 ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=1.25
+36.69 PASS  in view Orbit_BioLab_Key2 (944, 426, 1)
+36.69 device=True pointer=(944.48, 425.71) top=- focus=True
+36.69 click Orbit_BioLab_Key2 ray=Orbit_BioLab_Key2 ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=1.25
+36.91 PASS  in view Orbit_BioLab_Key2 (944, 426, 1)
+36.91 device=True pointer=(944.48, 425.71) top=- focus=True
+36.91 click Orbit_BioLab_Key2 ray=Orbit_BioLab_Key2 ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=1.25
+37.14 PASS  in view Orbit_BioLab_Key2 (944, 426, 1)
+37.14 device=True pointer=(944.48, 425.71) top=- focus=True
+37.14 click Orbit_BioLab_Key2 ray=Orbit_BioLab_Key2 ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=1.25
+37.36 PASS  in view Orbit_BioLab_Key2 (944, 426, 1)
+37.36 device=True pointer=(944.48, 425.71) top=- focus=True
+37.36 click Orbit_BioLab_Key2 ray=Orbit_BioLab_Key2 ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=1.25
+37.58 PASS  BioLab calibrated
+37.59 PASS  in view BioLab_Launch_Button (800, 450, 1)
+37.59 device=True pointer=(800.00, 450.00) top=- focus=True
+37.59 click BioLab_Launch_Button ray=BioLab_Launch_Button ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=1.08
+38.65 PASS  in view BioLab_Launch_Button (800, 450, 1)
+38.65 device=True pointer=(800.00, 450.00) top=- focus=True
+38.65 click BioLab_Launch_Button ray=BioLab_Launch_Button ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=1.08
+39.53 PASS  BioLab restored
+39.63 PASS  all three in one run
+43.55 PASS  WASD (0.00, 0.28, -6.87) reached (-0.07, 0.24, -6.83)
+48.16 PASS  automatic cupola dwell
+48.87 cupola 1600x900 camera render + sync readback sample 150 mean 3.31 ms median 3.25 ms p95 4.18 ms
+48.87 PASS  research enabled
+49.03 PASS  photo frame
+49.93 PASS  photo in memory
+59.60 PASS  WASD (0.21, -0.12, 8.47) reached (0.17, -0.08, 8.43)
+59.61 PASS  in view EVA_Suit_Equip_Trigger (800, 450, 1)
+59.61 device=True pointer=(800.00, 450.00) top=- focus=True
+59.61 click EVA_Suit_Equip_Trigger ray=EVA_Suit_Equip_Trigger ui=XRUIInputModule eye=(0.17, -0.08, 8.43) dist=1.19
+59.83 PASS  equip suit
+61.74 PASS  WASD (0.25, 0.27, 8.41) reached (0.17, 0.23, 8.43)
+61.74 PASS  in view EVA_Helmet_Prop (800, 450, 1)
+61.75 device=True pointer=(800.00, 450.00) top=- focus=True
+61.75 click EVA_Helmet_Prop ray=EVA_Helmet_Prop ui=XRUIInputModule eye=(0.17, 0.23, 8.43) dist=1.43
+61.98 PASS  latch helmet
+63.48 PASS  WASD (-0.38, 0.14, 8.34) reached (-0.34, 0.18, 8.38)
+63.58 PASS  in view EVA_Btn_Depressurize (800, 360, 1)
+63.59 device=True pointer=(800.00, 359.57) top=- focus=True
+63.59 click EVA_Btn_Depressurize ray=EVA_Btn_Depressurize ui=XRUIInputModule eye=(-0.34, 0.18, 8.38) dist=1.20
+63.82 PASS  vent reached
+68.29 PASS  vent complete
+69.94 PASS  WASD (0.00, 0.15, 8.94) reached (-0.04, 0.18, 8.90)
+70.04 PASS  in view EVA_ExitControl (800, 450, 1)
+70.04 device=True pointer=(800.00, 450.00) top=- focus=True
+70.04 click EVA_ExitControl ray=EVA_ExitControl ui=XRUIInputModule eye=(-0.04, 0.18, 8.90) dist=1.04
+70.64 PASS  EVA via hatch
+71.70 PASS  EVA route
+71.95 PASS  EVA route disabled
+79.22 PASS  WASD (0.25, 3.82, -4.59) reached (0.21, 3.86, -4.55)
+79.28 PASS  in view Stage4_ArmDockButton (800, 467, 1)
+79.28 device=True pointer=(800.00, 467.14) top=- focus=True
+79.28 click Stage4_ArmDockButton ray=Stage4_ArmDockButton ui=XRUIInputModule eye=(0.21, 3.86, -4.55) dist=0.75
+80.28 PASS  arm aligned
+80.28 PASS  rigid telescopic links installed
+88.37 PASS  WASD (2.10, 1.28, 4.68) reached (2.06, 1.32, 4.64)
+88.47 PASS  in view Stage4_Solar_Minus (800, 450, 1)
+88.47 device=True pointer=(800.00, 450.00) top=- focus=True
+88.47 click Stage4_Solar_Minus ray=Stage4_Solar_Minus ui=XRUIInputModule eye=(2.06, 1.32, 4.64) dist=0.83
+88.93 PASS  in view Stage4_Solar_Minus (800, 450, 1)
+88.94 device=True pointer=(800.00, 450.00) top=- focus=True
+88.94 click Stage4_Solar_Minus ray=Stage4_Solar_Minus ui=XRUIInputModule eye=(2.06, 1.32, 4.64) dist=0.83
+89.40 PASS  in view Stage4_Solar_Minus (800, 450, 1)
+89.40 device=True pointer=(800.00, 450.00) top=- focus=True
+89.40 click Stage4_Solar_Minus ray=Stage4_Solar_Minus ui=XRUIInputModule eye=(2.06, 1.32, 4.64) dist=0.83
+89.86 PASS  in view Stage4_Solar_Minus (800, 450, 1)
+89.87 device=True pointer=(800.00, 450.00) top=- focus=True
+89.87 click Stage4_Solar_Minus ray=Stage4_Solar_Minus ui=XRUIInputModule eye=(2.06, 1.32, 4.64) dist=0.83
+90.33 PASS  solar angle
+90.33 PASS  in view Stage4_Solar_A (800, 450, 1)
+90.33 device=True pointer=(800.00, 450.00) top=- focus=True
+90.33 click Stage4_Solar_A ray=Stage4_Solar_A ui=XRUIInputModule eye=(2.06, 1.32, 4.64) dist=0.77
+91.74 PASS  main bus
+93.51 PASS  WASD (2.10, 3.45, 4.68) reached (2.06, 3.41, 4.64)
+98.72 PASS  WASD (-1.01, 3.45, -0.61) reached (-0.97, 3.41, -0.57)
+98.72 PASS  in view Stage4_Thermal_Control (800, 450, 1)
+98.72 device=True pointer=(800.00, 450.00) top=- focus=True
+98.72 click Stage4_Thermal_Control ray=Stage4_Thermal_Control ui=XRUIInputModule eye=(-0.97, 3.41, -0.57) dist=0.74
+98.95 PASS  radiator cover
+100.49 radiator 1600x900 camera render + sync readback sample 150 mean 4.66 ms median 4.58 ms p95 5.52 ms
+100.49 PASS  in view Stage4_Louvers_Open (800, 450, 1)
+100.49 device=True pointer=(800.00, 450.00) top=- focus=True
+100.50 click Stage4_Louvers_Open ray=Stage4_Louvers_Open ui=XRUIInputModule eye=(-0.97, 3.41, -0.57) dist=0.77
+102.00 PASS  safe temperature
+102.00 PASS  in view Stage4_Thermal_Control (800, 450, 1)
+102.01 device=True pointer=(800.00, 450.00) top=- focus=True
+102.01 click Stage4_Thermal_Control ray=Stage4_Thermal_Control ui=XRUIInputModule eye=(-0.97, 3.41, -0.57) dist=0.74
+102.56 PASS  three checkpoints
+107.65 PASS  reel in
+108.20 PASS  in view EVA_ExteriorSpawn (800, 448, 1)
+108.20 device=True pointer=(800.00, 448.33) top=- focus=True
+108.20 click EVA_ExteriorSpawn ray=Ext_DockPort_Zenith_CaptureRing ui=XRUIInputModule eye=(-0.05, 4.17, 8.11) dist=1.41
+112.45 PASS  report signed
+113.23 PASS  in view Btn_ReportStudy (522, 247, 1)
+113.23 device=True pointer=(522.33, 247.03) top=Btn_ReportStudy focus=True
+113.23 click Btn_ReportStudy ray=- ui=XRUIInputModule eye=(0.00, -0.19, 8.75) dist=1.57
+113.46 PASS  study 0
+113.56 PASS  in view Answer0 (594, 399, 1)
+113.56 device=True pointer=(593.91, 399.40) top=Answer0 focus=True
+113.56 click Answer0 ray=- ui=XRUIInputModule eye=(0.00, -0.19, 8.75) dist=1.49
+113.78 PASS  retry without credit 0
+113.88 PASS  in view Answer1 (1006, 399, 1)
+113.89 device=True pointer=(1006.09, 399.40) top=Answer1 focus=True
+113.89 click Answer1 ray=- ui=XRUIInputModule eye=(0.00, -0.19, 8.75) dist=1.49
+114.11 PASS  answered 0
+114.11 PASS  in view Next (1111, 296, 1)
+114.11 device=True pointer=(1110.99, 295.74) top=Next focus=True
+114.11 click Next ray=- ui=XRUIInputModule eye=(0.00, -0.19, 8.75) dist=1.58
+114.33 PASS  study 1
+114.34 PASS  in view Answer0 (594, 399, 1)
+114.34 device=True pointer=(593.91, 399.40) top=Answer0 focus=True
+114.34 click Answer0 ray=- ui=XRUIInputModule eye=(0.00, -0.19, 8.75) dist=1.49
+114.56 PASS  answered 1
+114.56 PASS  in view Next (1111, 296, 1)
+114.56 device=True pointer=(1110.99, 295.74) top=Next focus=True
+114.56 click Next ray=- ui=XRUIInputModule eye=(0.00, -0.19, 8.75) dist=1.58
+114.79 PASS  study 2
+114.79 PASS  in view Answer1 (1006, 399, 1)
+114.79 device=True pointer=(1006.09, 399.40) top=Answer1 focus=True
+114.79 click Answer1 ray=- ui=XRUIInputModule eye=(0.00, -0.19, 8.75) dist=1.49
+115.01 PASS  answered 2
+115.01 PASS  in view Next (1111, 296, 1)
+115.02 device=True pointer=(1110.99, 295.74) top=Next focus=True
+115.02 click Next ray=- ui=XRUIInputModule eye=(0.00, -0.19, 8.75) dist=1.58
+115.24 PASS  study 3
+115.24 PASS  in view Answer0 (594, 399, 1)
+115.24 device=True pointer=(593.91, 399.40) top=Answer0 focus=True
+115.24 click Answer0 ray=- ui=XRUIInputModule eye=(0.00, -0.19, 8.75) dist=1.49
+115.47 PASS  answered 3
+115.47 PASS  in view Next (1111, 296, 1)
+115.47 device=True pointer=(1110.99, 295.74) top=Next focus=True
+115.47 click Next ray=- ui=XRUIInputModule eye=(0.00, -0.19, 8.75) dist=1.58
+115.69 PASS  study 4
+115.79 PASS  in view Answer0 (594, 399, 1)
+115.79 device=True pointer=(593.91, 399.40) top=Answer0 focus=True
+115.79 click Answer0 ray=- ui=XRUIInputModule eye=(0.00, -0.19, 8.75) dist=1.49
+116.01 PASS  retry without credit 4
+116.12 PASS  in view Answer1 (1006, 399, 1)
+116.12 device=True pointer=(1006.09, 399.40) top=Answer1 focus=True
+116.12 click Answer1 ray=- ui=XRUIInputModule eye=(0.00, -0.19, 8.75) dist=1.49
+116.35 PASS  answered 4
+116.45 PASS  in view Next (1111, 296, 1)
+116.46 device=True pointer=(1110.99, 295.74) top=Next focus=True
+116.46 click Next ray=- ui=XRUIInputModule eye=(0.00, -0.19, 8.75) dist=1.58
+116.68 PASS  lesson finish and score
+116.84 PASS  in view Btn_Menu (1078, 247, 1)
+116.84 device=True pointer=(1077.67, 247.03) top=Btn_Menu focus=True
+116.84 click Btn_Menu ray=- ui=XRUIInputModule eye=(0.00, -0.19, 8.75) dist=1.57
+117.93 PASS  return to selection
+118.04 FINISHED

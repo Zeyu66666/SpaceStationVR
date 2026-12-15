@@ -29792,21 +29792,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.68, y: 0.62, z: 7.6}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!115 &1303715862
-MonoScript:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_Name: 
-  serializedVersion: 7
-  m_DefaultReferences: {}
-  m_Icon: {fileID: 0}
-  m_Type: 0
-  m_ExecutionOrder: 0
-  m_ClassName: StationInteriorHandrail
-  m_Namespace: SpaceStationVR.Integration
-  m_AssemblyName: Assembly-CSharp
 --- !u!1 &1310172191
 GameObject:
   m_ObjectHideFlags: 0
@@ -29990,7 +29975,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1134698291}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1303715862}
+  m_Script: {fileID: 11500000, guid: 3e5e61dba1f6b4d46b769e029ad554df, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   interactable: {fileID: 1322573577}
@@ -32500,7 +32485,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1134698288}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1303715862}
+  m_Script: {fileID: 11500000, guid: 3e5e61dba1f6b4d46b769e029ad554df, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   interactable: {fileID: 1492778127}
@@ -32901,7 +32886,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1134698292}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1303715862}
+  m_Script: {fileID: 11500000, guid: 3e5e61dba1f6b4d46b769e029ad554df, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   interactable: {fileID: 1499350993}
@@ -37203,7 +37188,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1134698293}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1303715862}
+  m_Script: {fileID: 11500000, guid: 3e5e61dba1f6b4d46b769e029ad554df, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   interactable: {fileID: 1723142334}
@@ -38629,7 +38614,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1134698294}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1303715862}
+  m_Script: {fileID: 11500000, guid: 3e5e61dba1f6b4d46b769e029ad554df, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   interactable: {fileID: 1900492012}
@@ -39487,7 +39472,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1134698282}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1303715862}
+  m_Script: {fileID: 11500000, guid: 3e5e61dba1f6b4d46b769e029ad554df, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   interactable: {fileID: 1960147577}
@@ -41003,7 +40988,7 @@ MonoBehaviour:
   m_GameObject: {fileID: 1134698299}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 1303715862}
+  m_Script: {fileID: 11500000, guid: 3e5e61dba1f6b4d46b769e029ad554df, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
   interactable: {fileID: 2092360560}

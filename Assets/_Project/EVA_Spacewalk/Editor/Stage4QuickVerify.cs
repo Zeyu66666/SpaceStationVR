@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using SpaceStationVR.Dawn;
 using SpaceStationVR.EVA;
 using SpaceStationVR.Integration;
 using StarPatrol.UI;
@@ -27,7 +28,7 @@ namespace SpaceStationVR.EVA.EditorTools
         const string PendingExitKey = "[S4Q] PendingExit";
         const string ExitCodeKey = "[S4Q] ExitCode";
         const string ResultName = "Stage4QuickResult.txt";
-        const float TimeoutSeconds = 240f;
+        const float TimeoutSeconds = 390f; // Three flights including 35 assisted pulls and two ladder descents.
 
         static IEnumerator active;
         static readonly Stack<IEnumerator> coroutineStack = new Stack<IEnumerator>();
@@ -55,12 +56,40 @@ namespace SpaceStationVR.EVA.EditorTools
         static EVAWristAndHelmetHUD wrist;
         static EVARoboticArmRide armRide;
         static XRInteractionManager xr;
-        static XRRayInteractor ray;
         static HoloUIManager holo;
         static bool startedOnce;
         static Transform evaRootT;
         static StationMicroGravityPlayer micro;
         static bool lastClickOk;
+        static OrbitCrew crew;
+        static string linkedOutput;
+        static Action<bool,string> linkedCheck;
+
+        // Play through the same controls in the very same mission as the indoor survey.
+        // The editor pump normally interprets bare seconds. Translate them to game-time waits here.
+        public static IEnumerator ContinueFlight(string folder,Action<bool,string> check)
+        {
+            report.Clear(); route.Clear(); shots.Clear();
+            passCount=failCount=0;
+            linkedOutput=folder;
+            linkedCheck=check;
+            var stack=new Stack<IEnumerator>();
+            stack.Push(Run(true));
+            try
+            {
+                while(stack.Count>0)
+                {
+                    var op=stack.Peek();
+                    if(!op.MoveNext()){stack.Pop();continue;}
+                    if(op.Current is IEnumerator nested) stack.Push(nested);
+                    else if(op.Current is float delay) yield return new WaitForSeconds(delay);
+                    else yield return op.Current;
+                }
+                File.WriteAllText(Path.Combine(folder,"exterior.txt"),report.ToString()+"\n"+route.ToString());
+            }
+            finally { linkedCheck=null; linkedOutput=null; }
+        }
+
 
         static Stage4QuickVerify()
         {
@@ -201,6 +230,7 @@ namespace SpaceStationVR.EVA.EditorTools
 
         static void Check(bool cond, string label)
         {
+            linkedCheck?.Invoke(cond,label);
             if (cond) passCount++;
             else failCount++;
             report.AppendLine((cond ? "PASS  " : "FAIL  ") + label);
@@ -211,7 +241,7 @@ namespace SpaceStationVR.EVA.EditorTools
             route.AppendLine($"[{Time.time - routeStart,6:F2}s] {label} pos={head?.position.ToString("F2")}");
         }
 
-        static IEnumerator Run()
+        static IEnumerator Run(bool linked=false)
         {
             yield return 2.5f;
             cam = Camera.main;
@@ -233,20 +263,30 @@ namespace SpaceStationVR.EVA.EditorTools
             stage4 = UnityEngine.Object.FindObjectOfType<EVAStage4Controller>();
             desktop = UnityEngine.Object.FindObjectOfType<EVADesktopPreviewController>();
             xr = UnityEngine.Object.FindObjectOfType<XRInteractionManager>();
-            ray = UnityEngine.Object.FindObjectOfType<XRRayInteractor>();
+            Check(EVAInputProbe.RigWired(rig), "两侧手柄各有直接抓握、射线、界面输入和足够的射程");
             armRide = UnityEngine.Object.FindObjectOfType<EVARoboticArmRide>();
             holo = UnityEngine.Object.FindObjectOfType<HoloUIManager>();
             micro = UnityEngine.Object.FindObjectOfType<StationMicroGravityPlayer>();
-            Check(cam && head && rig && mission && airlock && suit && loco && tether && inspect && stage4 && desktop && xr && holo,
+            crew = UnityEngine.Object.FindObjectOfType<OrbitCrew>();
+            Check(cam && head && rig && mission && airlock && suit && loco && tether && inspect && stage4 && desktop && xr && holo &&
+                  micro && armRide && crew && OrbitTraverse.Current,
                 "快测组件就绪");
-            if (failCount > 0) { Finish(); yield break; }
+            if (failCount > 0) { if(!linked) Finish(); yield break; }
 
             routeStart = Time.time;
-            yield return PrepareEVA();
+            if(!linked) yield return PrepareEVA();
+            else
+            {
+                Check(mission.Shift.FieldRecord && mission.IsAllFixed && airlock.IsOutside &&
+                    suit.IsHelmetOn && tether.IsTetherActive && inspect.CompletedCount==0,"舱内记录与正式出舱状态连续");
+                if(!airlock.IsOutside) yield break;
+            }
+            if (!airlock.IsOutside) { if (!linked) Finish(); yield break; }
             CaptureQuick("q01_hatch");
             Step("出舱，舱口");
 
-            // 1) 机械臂脚限位：旧扶手只跃迁；停靠面板在玩家侧
+            // 1) 金色扶手逐段换手。远处的扶手及旧脚限位不得传送玩家或记分。
+            yield return ReachRail(8, true);
             var footRail = UnityEngine.Object.FindObjectsOfType<EVAHandrail>()
                 .FirstOrDefault(r => r != null && r.Role == EVAHandrailRole.RoboticArmMount);
             if (footRail != null && footRail.Interactable != null)
@@ -256,8 +296,7 @@ namespace SpaceStationVR.EVA.EditorTools
                 yield return .9f;
                 Check(inspect.CompletedCount == 0, "旧脚限位扶手触发不刷分");
             }
-            Vector3 dockFront = stage4.ArmDockControl.position + stage4.ArmDockControl.forward * .55f;
-            yield return TravelTo(stage4.ArmDockControl.position, .55f, "arm");
+            yield return TravelTo(stage4.ArmDockControl, "arm", true);
             Step("到达停靠面板正面");
             Check(inspect.CompletedCount == 0, "旧脚限位扶手/靠近不刷分");
             yield return Shot("q02_arm_before", stage4.ArmDockControl.position, "停靠面板");
@@ -286,27 +325,51 @@ namespace SpaceStationVR.EVA.EditorTools
             Check(inspect.CompletedCount == 1, "巡游不刷其它点");
 
             // 2) 太阳翼：真实扶手 → 移动 → XR select/activate 一次 → 屏幕点 B/A
-            yield return TravelTo(stage4.SolarAControl.position, .8f, "solar");
+            yield return TravelTo(stage4.SolarAControl, "solar");
             Step("到达太阳翼扶手落点");
-            var abCenter = (stage4.SolarAControl.position + stage4.SolarBControl.position) * .5f + Vector3.up * .25f;
+            var abCenter=stage4.SolarGroupTransform.position;
             yield return Shot("q04_solar_before", abCenter, "太阳翼 A/B");
             var b = stage4.SolarBControl ? stage4.SolarBControl.GetComponent<XRSimpleInteractable>() : null;
+            var ray = EVAInputProbe.Ray(head, xr);
+            yield return null;
+            Check(ray && ray.isActiveAndEnabled && b, "模拟 XR 射线与 B 路接口就绪");
             if (ray && b)
             {
-                xr.SelectEnter(ray, b);
+                ray.transform.rotation = Quaternion.LookRotation(b.transform.position - ray.transform.position, head.up);
+                yield return .13f;
+                Check(ray.TryGetCurrent3DRaycastHit(out var h) && h.collider && h.collider.transform == b.transform,
+                    "模拟 XR 指向 B 路，首个命中 " + h.collider?.name);
+                var gate = b.GetComponent<SpaceStationVR.Interaction.ReachGate>();
+                Check(gate && gate.Process(ray,b), "模拟 XR 射线在 B 路触距内");
+                xr.SelectEnter((IXRSelectInteractor)ray,(IXRSelectInteractable)b);
                 yield return .15f;
                 string s1 = stage4.SolarStatus;
                 Check(s1.Contains("B 路"), "XR select 可操作 A/B 接口");
                 b.activated.Invoke(new ActivateEventArgs());
                 yield return .1f;
                 Check(stage4.SolarStatus == s1, "同一次动作 select+activate 不连续开合/重复");
-                if (b.isSelected) xr.SelectExit(ray, b);
+                if (b.isSelected) xr.SelectExit((IXRSelectInteractor)ray,(IXRSelectInteractable)b);
                 yield return .2f;
             }
+            UnityEngine.Object.Destroy(ray.gameObject);
             yield return ClickTarget(stage4.SolarBControl.position, "屏幕点 B 路",
                 "Stage4_Solar_B", stage4.SolarBControl);
             yield return .4f;
             Check(!stage4.SolarStable && !inspect.IsCompleted(1), "错选 B 不记功可重试");
+            yield return ClickTarget(stage4.SolarAControl.position,"功率不足先点 A","Stage4_Solar_A",stage4.SolarAControl);
+            yield return .42f;
+            Check(!stage4.SolarReading && !inspect.IsCompleted(1),"输出不足不能提前读回");
+            var sim=mission.Shift;
+            for(int turn=0;turn<7 && !sim.Tracking;turn++)
+            {
+                bool minus=sim.SolarAngle>0;
+                var turnKey=minus?stage4.SolarMinusControl:stage4.SolarPlusControl;
+                int old=sim.SolarWatts;
+                yield return ClickTarget(turnKey.position,"调角 15°",turnKey.name,turnKey);
+                yield return .39f;
+                Check(sim.SolarWatts>old,"受光面积和发电功率一起增加");
+            }
+            Check(sim.Tracking && stage4.WingStill,"负载和回充均满足");
             yield return ClickTarget(stage4.SolarAControl.position, "屏幕点 A 路",
                 "Stage4_Solar_A", stage4.SolarAControl);
             yield return 1.7f;
@@ -314,7 +377,7 @@ namespace SpaceStationVR.EVA.EditorTools
             yield return Shot("q05_solar_after", abCenter, "太阳翼 A/B");
 
             // 3) 隔热盖：打开露标记，合回锁扣
-            yield return TravelTo(stage4.ThermalControl.position, .8f, "thermal");
+            yield return TravelTo(stage4.ThermalControl, "thermal");
             Step("到达隔热盖扶手落点");
             yield return Shot("q06_thermal_before", stage4.ThermalGroupTransform.position + Vector3.up * .2f, "隔热盖");
             yield return ClickTarget(stage4.ThermalCoverControl.position, "屏幕点打开隔热盖",
@@ -323,9 +386,22 @@ namespace SpaceStationVR.EVA.EditorTools
             Check(stage4.ThermalOpen && !inspect.IsCompleted(2), "只打开露出标记不记功");
             Check(stage4.ThermalMarkerTransform != null && stage4.ThermalMarkerTransform.gameObject.activeSelf, "检查标记已露出");
             var thermalShot = stage4.ThermalMarkerTransform
-                ? (stage4.ThermalMarkerTransform.position + stage4.ThermalControl.position) * .5f + Vector3.up * .12f
+                ? (stage4.ThermalMarkerTransform.position + stage4.ThermalControl.position) * .5f
                 : stage4.ThermalControl.position;
             yield return Shot("q07_thermal_open", thermalShot, "隔热盖检查标记");
+            yield return ClickTarget(stage4.ThermalControl.position,"未调温先试合盖","Stage4_Thermal_Control",stage4.ThermalControl);
+            yield return .36f;
+            Check(stage4.ThermalOpen && !inspect.IsCompleted(2),"温度未达标拒绝合盖");
+            bool hot=sim.InitialTemperature>26;
+            var wrong=hot?stage4.ShutLouvers:stage4.OpenLouvers;
+            var right=hot?stage4.OpenLouvers:stage4.ShutLouvers;
+            yield return ClickTarget(wrong.position,"热控错误方向",wrong.name,wrong);
+            yield return 1.75f;
+            Check(!sim.TemperatureSafe && sim.HeatMeasured && !inspect.IsCompleted(2),"可观察到错误调节结果");
+            yield return ClickTarget(right.position,"修正散热面积",right.name,right);
+            yield return 1.75f;
+            Check(sim.TemperatureSafe && !inspect.IsCompleted(2),"温度进入范围后等待合盖");
+            yield return Shot("q07_thermal_tested",thermalShot,"热控试验");
             yield return ClickTarget(stage4.ThermalCoverControl.position, "屏幕点合回锁扣",
                 "EVA_ExtInspect_Thermal", stage4.ThermalGroupTransform);
             yield return .9f;
@@ -365,20 +441,23 @@ namespace SpaceStationVR.EVA.EditorTools
                 float t = 0f;
                 while (!mission.IsMissionComplete && t < 12f) { t += .2f; yield return .2f; }
                 Check(mission.IsMissionComplete, "3/3 直接返航复压完成");
+                Check(OrbitTraverse.Current.ReturnSteps == 3 && !tether.IsTetherActive && !OrbitTraverse.HasControl, "3/3 下梯三次握持并收绳");
                 Check(!stage4.ReturnPromptOpen, "3/3 不弹提前返航确认");
                 yield return NearReport("q10_report");
                 Step("3/3 交班");
             }
 
+            if(linked) yield break;
             // 5) 1/3 提前返航：确认在眼前、空底条隐藏、期间不入账
             yield return PrepareEVA();
-            yield return TravelTo(stage4.ArmDockControl.position, .45f, "arm2");
+            yield return TravelTo(stage4.ArmDockControl, "arm2");
             yield return ClickTarget(stage4.ArmDockControl.position, "屏幕点停靠（1/3）",
                 "Stage4_ArmDockButton", null);
             yield return 1.6f;
             Check(inspect.CompletedCount == 1, "1/3 前置");
             var returnRail2 = UnityEngine.Object.FindObjectsOfType<EVAHandrail>()
                 .FirstOrDefault(r => r != null && r.Role == EVAHandrailRole.AirlockReturn);
+            Check(returnRail2 && returnRail2.Interactable, "提前返航扶手就绪");
             if (returnRail2 && returnRail2.Interactable)
             {
                 tether.ReelBackToAirlock();
@@ -416,6 +495,7 @@ namespace SpaceStationVR.EVA.EditorTools
                 float t2 = 0f;
                 while (!mission.IsMissionComplete && t2 < 12f) { t2 += .2f; yield return .2f; }
                 Check(mission.IsMissionComplete, "提前返航复压交班");
+                Check(OrbitTraverse.Current.ReturnSteps == 3 && !tether.IsTetherActive && !OrbitTraverse.HasControl, "提前返航下梯三次握持并收绳");
                 yield return NearReport("q12_early_report");
                 Step("1/3 提前返航交班");
             }
@@ -427,20 +507,24 @@ namespace SpaceStationVR.EVA.EditorTools
             airlock.StartQuickEVADemo(.1f, .05f);
             float t3 = 0f;
             while (!airlock.IsOutside && t3 < 6f) { t3 += .2f; yield return .2f; }
+            Check(airlock.IsOutside && airlock.IsStaffDemo, "工作人员通道出舱成功");
             if (airlock.IsOutside)
             {
                 Check(inspect.CompletedCount == 0, "工作人员演示未刷分（出舱时）");
-                yield return TravelTo(stage4.ArmDockControl.position, .45f, "armStaff");
+                yield return TravelTo(stage4.ArmDockControl, "armStaff");
                 yield return ClickTarget(stage4.ArmDockControl.position, "工作人员演示停靠",
                     "Stage4_ArmDockButton", null);
                 yield return 1.4f;
                 Check(inspect.CompletedCount == 0, "工作人员演示停靠也不刷分");
             }
             airlock.SetStaffMode(false);
-            if (airlock.IsOutside && !airlock.IsStaffDemo)
+            if (airlock.IsOutside)
             {
-                airlock.TryReturnAndRepressurize();
-                yield return 1.0f;
+                Check(airlock.TryReturnAndRepressurize(.2f,.08f), "工作人员结束演示");
+                float until = Time.time + 8f;
+                while (airlock.CurrentState != EVAAirlockState.PressurizedIndoors && Time.time < until) yield return null;
+                Check(!airlock.IsStaffDemo && !tether.IsTetherActive && !loco.IsExteriorActive &&
+                      airlock.CurrentState == EVAAirlockState.PressurizedIndoors && inspect.CompletedCount == 0, "演示结束复压且无巡检记录");
             }
 
             yield return .2f;
@@ -464,8 +548,17 @@ namespace SpaceStationVR.EVA.EditorTools
             yield return .35f;
             Check(mission.IsMissionRunning && mission.FullPatrol, "HoloUI 开始入口启动完整巡检");
             yield return .25f;
+            var shift=mission.Shift;
+            shift.Key(0,1);
+            Check(shift.Submit(0),"影区保留通风和对地相机");
             mission.CompletePowerRepair();
+            for(int i=0;i<10 && shift.AirLeft!=shift.Demand;i++) shift.Key(1,shift.AirLeft<shift.Demand?0:2);
+            shift.Key(1,1);
+            shift.Advance(2);
+            Check(shift.Submit(1),"生保预置工况达标");
             mission.CompleteLifeRepair();
+            for(int i=0;i<20 && !shift.Irrigated;i++) shift.Key(2,shift.Water<shift.Low?2:0);
+            Check(shift.Submit(2),"根区预置工况达标");
             mission.CompleteBioRepair();
             yield return .35f;
             Check(mission.IsAllFixed, "三站修复（状态准备）");
@@ -473,6 +566,7 @@ namespace SpaceStationVR.EVA.EditorTools
             float t = 0f;
             while (!mission.WindowFullyOpen && t < 9f) { t += .15f; yield return .15f; }
             Check(mission.WindowFullyOpen && airlock.IsMissionUnlocked, "开窗解锁正式 EVA");
+            yield return ApproachLadder();
             suit.EquipAllImmediate();
             yield return .35f;
             Check(suit.IsSuitWorn && suit.IsHelmetOn, "穿服戴盔（状态准备）");
@@ -483,9 +577,11 @@ namespace SpaceStationVR.EVA.EditorTools
             Check(airlock.CurrentState == EVAAirlockState.DepressurizedIndoors, "泄压完成");
             bool exit = airlock.TryExitToExterior(.06f);
             Check(exit, "出舱");
-            t = 0f;
-            while (!airlock.IsOutside && t < 8f) { t += .12f; yield return .12f; }
+            float deadline = Time.time + 12f;
+            while (Time.time < deadline && (!airlock.IsOutside || !loco.IsExteriorActive || !tether.IsTetherActive))
+                yield return null;
             yield return .5f;
+            Check(OrbitTraverse.Current.Steps == 3 && !OrbitTraverse.HasControl, "出舱梯三次交替握持后交还控制");
             Check(airlock.IsOutside && loco.IsExteriorActive && tether.IsTetherActive, "已出舱、移动与系绳激活");
             Check(inspect.CompletedCount == 0, "复位/新一局巡检点归零");
         }
@@ -519,7 +615,22 @@ namespace SpaceStationVR.EVA.EditorTools
         static IEnumerator ClickTarget(Vector3 world, string label, string expected, Transform face)
         {
             lastClickOk = false;
-            yield return AlignTo(world, label);
+            bool followsHead = face && stage4.ReturnPromptOpen &&
+                (face == stage4.ReturnContinueControl || face == stage4.ReturnNowControl);
+            if (followsHead)
+            {
+                // The confirmation follows the view. Turning to an old world
+                // coordinate moves the button away. Aim the unlocked pointer.
+                Quaternion gaze = cam.transform.rotation;
+                yield return .08f;
+                world = face.position;
+                var pixel = cam.WorldToScreenPoint(world);
+                Check(Quaternion.Angle(gaze, cam.transform.rotation) < 1f && !desktop.IsCursorLocked,
+                    label + " 保持视线并使用已释放的鼠标");
+                Check(pixel.z > 0 && pixel.x > 80 && pixel.x < cam.pixelWidth - 80 &&
+                    pixel.y > 80 && pixel.y < cam.pixelHeight - 80, label + " 按钮在屏幕内且不贴边");
+            }
+            else yield return AlignTo(world, label);
             if (face != null)
             {
                 Vector3 toCam = cam.transform.position - face.position;
@@ -561,54 +672,148 @@ namespace SpaceStationVR.EVA.EditorTools
             CaptureQuick(name);
         }
 
-        static IEnumerator TravelTo(Vector3 target, float stopDistance, string label)
+        static IEnumerator ApproachLadder()
         {
-            var rails = UnityEngine.Object.FindObjectsOfType<EVAHandrail>()
-                .Where(r => r != null && r.Role == EVAHandrailRole.ExteriorHandrail)
-                .OrderBy(r => Vector3.Distance(r.AnchorTransform.position, target)).ToArray();
-            bool clickedRail = false;
-            foreach (var rail in rails)
+            var foot = new Vector3(0, .15f, 8.94f);
+            float until = Time.time + 32f;
+            micro.Brake();
+            Step("气闸进场");
+            // Longitudinal first, as in the desktop pilot. Brake between axes so
+            // momentum from the tunnel does not carry us through the ladder.
+            for (int axis = 2; axis >= 0; --axis)
             {
-                if (rail.Interactable == null) continue;
-                var rc = rail.Interactable.GetComponentInChildren<Collider>();
-                Vector3 rp = rc ? rc.transform.position : rail.Interactable.transform.position;
-                Look(rp);
+                while (Time.time < until && Mathf.Abs(foot[axis] - head.position[axis]) > .075f)
+                {
+                    Vector3 thrust = Vector3.zero;
+                    thrust[axis] = Mathf.Sign(foot[axis] - head.position[axis]);
+                    micro.ApplyIndoorThrust(thrust, 1f, Time.deltaTime);
+                    yield return null;
+                }
+                micro.Brake();
+            }
+            Step("到达梯架");
+            Check(Vector3.Distance(foot, head.position) < .18f && micro.IsIndoorsActive,
+                "舱内推进至梯架前并制动，眼位 " + head.position.ToString("F2"));
+        }
+
+        static IEnumerator ReachRail(int id, bool remote = false)
+        {
+            var run = OrbitTraverse.Current;
+            var obj = GameObject.Find("EVA_Handrail_" + id.ToString("D2"));
+            var rail = obj ? obj.GetComponent<EVAHandrail>() : null;
+            string label = (remote ? "远距尝试 " : "换手 ") + id.ToString("D2");
+            if (!rail || !rail.Interactable || !run) { Check(false, label + " 扶手或移动组件缺失"); yield break; }
+            OrbitTraverse.Contact(rail, out var point, out var tangent, out var normal);
+            var skin = rail.transform.Find("Orbit_Hold" + id.ToString("D2"));
+            var geometry = skin ? skin.GetComponent<MeshFilter>() : null;
+            var finish = skin ? skin.GetComponent<MeshRenderer>() : null;
+            bool fitted = geometry && geometry.sharedMesh && finish && finish.enabled && finish.sharedMaterial &&
+                finish.sharedMaterial.mainTexture && finish.sharedMaterial.mainTexture.name == "RailMarks";
+            if (fitted)
+            {
+                var b = geometry.sharedMesh.bounds;
+                float zFoot = b.center.z > 0 ? b.max.z : b.min.z;
+                Vector3 foot = skin.TransformPoint(0, 0, zFoot);
+                float depth = Vector3.Dot(point-foot,normal);
+                fitted = Vector3.Distance(skin.position,point)<.001f && Vector3.Dot(skin.up,tangent)>.999f &&
+                    depth>.098f && depth<.136f && !rail.GetComponent<Renderer>().enabled &&
+                    (!rail.transform.Find("EVA_GripBand_" + id.ToString("D2")) ||
+                     !rail.transform.Find("EVA_GripBand_" + id.ToString("D2")).GetComponent<Renderer>().enabled);
+            }
+            Check(fitted, label + " 编号贴图、抓握中心、基座朝向及旧网格替换 " +
+                (geometry ? geometry.sharedMesh.bounds.ToString("F3") : "无模型"));
+            if (id == 7) Check(point.z > -2.65f && point.z < -1.69f, "07 底座避开 R2 与 R3 环带");
+            var start = head.position;
+            float distance = Vector3.Distance(start, point);
+            int before = run.Seats, priorHand = run.LastHand, rejected = run.Rejections;
+            bool inReach = distance <= OrbitTraverse.AssistedReach;
+            Check(inReach != remote, label + " 操作距离 " + distance.ToString("F2") + " m");
+            if (inReach == remote) yield break;
+            yield return ClickTarget(point, label, ColliderName(rail.Interactable), null);
+            if (remote)
+            {
+                Check(lastClickOk && run.Rejections == rejected + 1 && !run.Moving && !run.Latched &&
+                    run.Seats == before && (head.position - start).sqrMagnitude < .0001f, "远处扶手可命中但无法把玩家拉过舱体");
+                yield break;
+            }
+            Check(lastClickOk && run.Moving, label + " 开始伸手 " + run.Advice);
+            if (!run.Moving) yield break;
+            float end = Time.time + 11f, miss = 0, extension = 0;
+            bool held = false, clamped = false;
+            while (run.Moving && Time.time < end)
+            {
+                if (run.Latched && crew.Closure > .93f)
+                {
+                    held = true;
+                    miss = Mathf.Max(miss, crew.ContactError);
+                    extension = Mathf.Max(extension, crew.ElbowReach);
+                }
+                clamped |= tether.IsClamped;
                 yield return null;
-                if (!LineOfSightFirst(rp, rc ? rc.name : null)) continue;
-                Step(label + " 点扶手 " + rail.DisplayLabel + " d=" + Vector3.Distance(head.position, rp).ToString("F2"));
-                yield return ClickTarget(rp, label + " 真实点扶手 " + rail.DisplayLabel, rc ? rc.name : null, null);
-                clickedRail = true;
-                yield return .7f;
-                yield return .7f;
-                break;
             }
-            if (!clickedRail) Step(label + " 无可见扶手，直接玩家移动");
-            loco.SetJetpackEnabled(true);
-            float t = 0f;
-            while (Vector3.Distance(head.position, target) > stopDistance && t < 10f)
+            float moved = Vector3.Distance(head.position, start);
+            Check(!run.Moving && run.Latched && held && run.Seats == before + 1 && (before == 0 || run.LastHand == -priorHand),
+                label + " 已交替握稳，计数 " + run.Seats + "，手侧 " + run.LastHand);
+            Check(miss < .014f && extension < .687f && moved > .22f && run.Peak < 1.15f && !clamped,
+                $"{label} 掌差 {miss:F4} m，伸展 {extension:F3} m，位移 {moved:F2} m，峰速 {run.Peak:F3} m/s");
+            Step($"{label} 系绳 {tether.CurrentDistance:F2} m");
+        }
+
+        static IEnumerator DriftTo(Vector3 waypoint, string label)
+        {
+            // Same per-frame movement and hull sweep as desktop W. Never set
+            // the rig transform, disable the tether, or bypass collision.
+            var run = OrbitTraverse.Current;
+            if (run && run.Latched) run.Release(false);
+            float end = Time.time + Vector3.Distance(head.position, waypoint) / .5f + 2f;
+            float previous = Time.time;
+            while (Time.time < end && Vector3.Distance(head.position, waypoint) > .025f)
             {
-                Look(target);
-                Vector3 d = target - head.position;
-                loco.ApplyJetpackThrust(new Vector3(0f, Mathf.Clamp(d.y, -.3f, .3f), 1f), .05f);
-                t += .05f;
-                yield return .05f;
+                yield return null;
+                float dt = Mathf.Clamp(Time.time - previous, 0, .04f);
+                previous = Time.time;
+                if (!airlock.IsOutside || !loco.IsExteriorActive || OrbitTraverse.HasControl ||
+                    tether.IsReeling || armRide.IsRiding || OrbitMenu.Blocked) break;
+                loco.MoveClear(Vector3.ClampMagnitude(waypoint - head.position, dt * 1.4f));
             }
-            loco.SetJetpackEnabled(false);
-            var v = loco.CurrentVelocity;
-            if (v.magnitude > .03f)
+            yield return null;
+            Step(label + " 落点");
+            Check(Vector3.Distance(head.position, waypoint) <= .055f && tether.IsTetherActive && !tether.IsClamped,
+                label + " 受舱壳及绳长约束到达 " + head.position.ToString("F2"));
+        }
+
+        static IEnumerator TravelTo(Transform target, string label, bool branches = false)
+        {
+            int failures = failCount;
+            if (target == stage4.ArmDockControl)
             {
-                var b = cam.transform;
-                var local = new Vector3(Vector3.Dot(-v.normalized, b.right), Vector3.Dot(-v.normalized, Vector3.up), Vector3.Dot(-v.normalized, b.forward));
-                loco.SetJetpackEnabled(true);
-                loco.ApplyJetpackThrust(local.normalized, .3f);
-                loco.SetJetpackEnabled(false);
-                yield return .35f;
+                int[] routeIds = branches ? new[] { 1,2,3,4,9,10,9,4,11,12,11,4,5,6,7,8 } : new[] { 1,2,3,4,5,6,7,8 };
+                foreach (int id in routeIds)
+                {
+                    yield return ReachRail(id);
+                    if (failCount > failures) yield break;
+                }
+                yield return DriftTo(new Vector3(.25f,3.82f,-4.59f), label);
             }
-            yield return .25f;
-            float finalDist = Vector3.Distance(head.position, target);
-            Step(label + " 落点 d=" + finalDist.ToString("F2") + " t=" + t.ToString("F2"));
-            Check(finalDist <= stopDistance + 1.0f, label + " 可达（真实移动后距离 " + finalDist.ToString("F2") + "）");
-            Step(label + " 系绳 " + tether.CurrentDistance.ToString("F2") + "m");
+            else if (target == stage4.SolarAControl)
+            {
+                yield return DriftTo(new Vector3(.25f,3.82f,4.68f), "越过变径段");
+                yield return DriftTo(new Vector3(2.10f,3.45f,4.68f), "绕至太阳翼侧");
+                yield return ReachRail(9);
+                yield return ReachRail(10);
+                yield return DriftTo(new Vector3(2.10f,1.28f,4.68f), label);
+            }
+            else
+            {
+                yield return DriftTo(new Vector3(2.10f,3.45f,4.68f), "离开太阳翼");
+                yield return DriftTo(new Vector3(-1.01f,3.45f,1.38f), "靠近热控");
+                yield return ReachRail(6);
+                yield return DriftTo(new Vector3(-1.01f,3.45f,-.61f), label);
+            }
+            yield return .35f;
+            float distance = Vector3.Distance(head.position, target.position);
+            Check(distance < 1.1f, label + " 操作距离 " + distance.ToString("F2") + " m");
+            Step($"{label} 系绳 {tether.CurrentDistance:F2} m");
         }
 
         static IEnumerator NearReport(string name)
@@ -641,24 +846,6 @@ namespace SpaceStationVR.EVA.EditorTools
             Check(d < 2.6f, "交班报告正面正常靠近（" + d.ToString("F2") + "m）");
             yield return null;
             CaptureQuick(name);
-        }
-
-        static bool LineOfSightFirst(Vector3 world, string expected)
-        {
-            if (!cam) return false;
-            Vector3 dir = world - cam.transform.position;
-            var hits = Physics.RaycastAll(cam.transform.position, dir.normalized, dir.magnitude + .3f, ~0, QueryTriggerInteraction.Collide)
-                .OrderBy(h => h.distance).ToArray();
-            foreach (var h in hits)
-            {
-                if (h.collider == null) continue;
-                var ct = h.collider.transform;
-                if (rig != null && (ct.IsChildOf(rig) || ct == rig)) continue;
-                if (head != null && (ct == head || ct.IsChildOf(head))) continue;
-                if (evaRootT != null && (ct.IsChildOf(evaRootT) || ct == evaRootT)) continue;
-                return string.IsNullOrEmpty(expected) || h.collider.name.Contains(expected);
-            }
-            return false;
         }
 
         static TMP_Text FindText(string name)
@@ -712,15 +899,31 @@ namespace SpaceStationVR.EVA.EditorTools
             int w = 1280, h = 720;
             var rt = new RenderTexture(w, h, 24);
             var prev = cam.targetTexture;
+            var aspect=cam.aspect;
             cam.targetTexture = rt;
+            cam.aspect=(float)w/h;
+            var helmet=UnityEngine.Object.FindObjectOfType<EVAWristAndHelmetHUD>();
+            if(helmet) helmet.LayoutDesktopStats(cam);
             cam.Render();
+            if(name=="q02_arm_before" || name=="q07_thermal_open")
+            {
+                var ray=cam.ViewportPointToRay(name=="q02_arm_before"?new Vector3(.785f,.106f,.02f):new Vector3(.26f,.166f,.02f));
+                var near=new List<string>();
+                foreach(var rr in UnityEngine.Object.FindObjectsOfType<Renderer>())
+                {
+                    if(rr.enabled && rr.bounds.IntersectRay(ray,out float d) && d<1.8f)
+                        near.Add(rr.name+" ("+rr.transform.parent?.name+") "+d.ToString("F3")+" / "+rr.bounds.size.ToString("F2"));
+                }
+                Debug.Log("[Sight] "+name+" "+string.Join(", ",near));
+            }
             var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
             RenderTexture.active = rt;
             tex.ReadPixels(new Rect(0, 0, w, h), 0, 0);
             tex.Apply();
             RenderTexture.active = null;
             cam.targetTexture = prev;
-            string dir = Path.GetFullPath(Path.Combine(Application.dataPath, "../Docs/verify/stage4_quick"));
+            cam.aspect=aspect;
+            string dir = linkedOutput ?? Path.GetFullPath(Path.Combine(Application.dataPath, "../Builds/OrbitVerification/stage4"));
             Directory.CreateDirectory(dir);
             File.WriteAllBytes(Path.Combine(dir, name + ".png"), tex.EncodeToPNG());
             shots.Add(name);

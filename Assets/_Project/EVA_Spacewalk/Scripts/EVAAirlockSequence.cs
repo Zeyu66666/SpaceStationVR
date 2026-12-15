@@ -82,13 +82,6 @@ namespace SpaceStationVR.EVA
         private TMP_Text cueRepress;
         private TMP_Text cueHatch;
         private TMP_Text cueQuick;
-        private LineRenderer ringSuit;
-        private LineRenderer ringHelmet;
-        private LineRenderer ringDepress;
-        private LineRenderer ringRepress;
-        private LineRenderer ringHatch;
-        private Bounds depressBounds;
-        private Bounds repressBounds;
         private Renderer depressRenderer;
         private Renderer repressRenderer;
         private Material depressMat;
@@ -97,12 +90,11 @@ namespace SpaceStationVR.EVA
         private Color repressBaseColor;
         private Color depressBaseEmission;
         private Color repressBaseEmission;
-        private static readonly Vector3 CuePlayer = new Vector3(0f, -0.10f, 8.72f);
         private float cueRefreshTimer;
         private bool cuesBuilt;
         private static readonly Color CueActive = new Color(0.36f, 1f, 0.66f, 1f);
         private static readonly Color CueWarn = new Color(1f, 0.68f, 0.26f, 1f);
-        private static readonly Color CueIdle = new Color(0.56f, 0.72f, 0.80f, 0.55f);
+        private static readonly Color CueIdle = new Color(0.74f, 0.83f, 0.87f, 1f);
 
         private Quaternion innerHatchClosedRot;
         private Quaternion outerCapClosedRot;
@@ -113,6 +105,7 @@ namespace SpaceStationVR.EVA
 
         public EVAAirlockState CurrentState => currentState;
         public float AirlockPressureKpa => airlockPressureKpa;
+        public float HatchTravel { get; private set; }
         public bool IsOutside => currentState == EVAAirlockState.OutsideEVA;
         public bool IsMissionUnlocked => missionUnlocked;
 
@@ -264,15 +257,11 @@ namespace SpaceStationVR.EVA
             root.SetParent(transform, false);
             Vector3 player = new Vector3(0f, -0.10f, 8.72f);
 
-            var suitGo = FindSceneObject("EVA_Suit_Display");
-            var helmetGo = FindSceneObject("EVA_Helmet_Prop");
-            Vector3 suitPos = suitGo ? suitGo.transform.position : new Vector3(1.20f, -0.62f, 7.42f);
-            Vector3 helmetPos = helmetGo ? helmetGo.transform.position : new Vector3(1.20f, 0.38f, 7.44f);
-
-            cueSuit = MakePlate(root, "EVA_Cue_Suit", new Vector3(0.55f, 0.15f, 7.85f), player,
-                "舱外服", 50f, CueActive, 160f, 52f);
-            cueHelmet = MakePlate(root, "EVA_Cue_Helmet", new Vector3(1.18f, 0.86f, 7.95f), player,
-                "头盔", 46f, CueActive, 120f, 46f);
+            // The two operations share one fixed badge on the rack. Blank surfaces are hidden with the text.
+            var rack=new Vector3(1.10f,.687f,7.559f);
+            var rackEye=rack+new Vector3(-1,0,1);
+            cueSuit=MakePlate(root,"EVA_Cue_Suit",rack,rackEye,"穿舱外服",30,CueActive,339,79);
+            cueHelmet=MakePlate(root,"EVA_Cue_Helmet",rack,rackEye,"锁紧头盔",30,CueActive,339,79);
 
             var depressTf = depressurizeButton != null ? depressurizeButton.transform : null;
             var repressTf = repressurizeButton != null ? repressurizeButton.transform : null;
@@ -280,37 +269,18 @@ namespace SpaceStationVR.EVA
             Bounds dB = depressTf != null ? ButtonBounds(depressTf) : new Bounds(new Vector3(-1.22f, -0.10f, 7.68f), Vector3.one * .16f);
             Bounds rB = repressTf != null ? ButtonBounds(repressTf) : new Bounds(new Vector3(-1.11f, -0.10f, 7.57f), Vector3.one * .16f);
             Bounds qB = quickTf != null ? ButtonBounds(quickTf) : new Bounds(new Vector3(-0.99f, -0.10f, 7.46f), Vector3.one * .16f);
-            depressBounds = dB;
-            repressBounds = rB;
             CacheButtonMaterial(depressTf, out depressRenderer, out depressMat, out depressBaseColor, out depressBaseEmission);
             CacheButtonMaterial(repressTf, out repressRenderer, out repressMat, out repressBaseColor, out repressBaseEmission);
-            cueDepress = MakePlate(root, "EVA_Cue_Depress", dB.center + Vector3.up * 0.12f,
-                player, "泄压", 38f, CueIdle, 96f, 38f);
-            cueRepress = MakePlate(root, "EVA_Cue_Repress", rB.center + Vector3.up * 0.12f,
-                player, "复压", 38f, CueIdle, 96f, 38f);
-            cueQuick = MakePlate(root, "EVA_Cue_Quick", qB.center + Vector3.up * (qB.extents.y + 0.07f),
-                player, "演示", 34f, CueIdle, 86f, 34f);
-
-            Vector3 ladderPos = FindLadderCenter();
-            cueHatch = MakePlate(root, "EVA_Cue_Hatch",
-                ladderPos + new Vector3(0f, -0.12f, 0.34f), player,
-                "出舱口", 48f, CueIdle, 170f, 50f);
-
-            ringSuit = MakeRing(root, "EVA_Cue_SuitRing", new Vector3(1.20f, 0.02f, 7.42f),
-                player - new Vector3(1.20f, 0.02f, 7.42f), 0.28f, CueActive);
-            ringHelmet = MakeRing(root, "EVA_Cue_HelmetRing", new Vector3(1.20f, 0.45f, 7.44f),
-                player - new Vector3(1.20f, 0.45f, 7.44f), 0.25f, CueActive);
-            ringDepress = MakeRing(root, "EVA_Cue_ActionRing",
-                (depressurizeButton != null ? depressurizeButton.transform.position : new Vector3(-1.22f, -0.14f, 7.68f)) + Vector3.up * 0.03f,
-                CuePlayer - ((depressurizeButton != null ? depressurizeButton.transform.position : new Vector3(-1.22f, -0.14f, 7.68f)) + Vector3.up * 0.03f),
-                0.095f, CueActive);
-            ringRepress = null;
-            ringHatch = MakeRing(root, "EVA_Cue_HatchRing", ladderPos,
-                player - ladderPos, 0.38f, CueActive);
-
-            // 出舱口方向：两枚朝上的箭头，只在真空就绪时点亮，贴在爬梯上方。
-            MakeChevron(root, "EVA_Cue_ExitArrowA", ladderPos + new Vector3(0f, 0.28f, 0.12f), player, 0.06f, CueActive);
-            MakeChevron(root, "EVA_Cue_ExitArrowB", ladderPos + new Vector3(0f, 0.42f, 0.12f), player, 0.06f, CueActive);
+            // Actual switch captions lie just above the keycaps and follow the orientation of the console.
+            var up=new Vector3(1,.43f,1);
+            Vector3 offset=new Vector3(.024f,.066f,.024f);
+            cueDepress=MakePlate(root,"EVA_Cue_Depress",dB.center+offset,dB.center+offset+up,"泄压",25,CueIdle,118,52);
+            cueRepress=MakePlate(root,"EVA_Cue_Repress",rB.center+offset,rB.center+offset+up,"复压",25,CueIdle,118,52);
+            cueQuick=MakePlate(root,"EVA_Cue_Quick",qB.center+offset,qB.center+offset+up,"演示",25,CueIdle,118,52);
+            Vector3 ladderPos=FindLadderCenter();
+            cueHatch=MakePlate(root,"EVA_Cue_Hatch",ladderPos+new Vector3(0,-.22f,.23f),
+                player,"出舱口",31,CueActive,255,74);
+            cueHatch.transform.parent.gameObject.SetActive(false);
 
             // 出舱口本体也作为可点击面：玩家抬头看到亮起的舱口即可出舱，不必只靠细爬梯。
             var exitPoint = FindSceneObject("EVA_ExitHatch_Point");
@@ -330,7 +300,7 @@ namespace SpaceStationVR.EVA
 
             cuesBuilt = true;
             if (quickEvaButton != null) quickEvaButton.gameObject.SetActive(staffMode);
-            if (cueQuick != null) cueQuick.gameObject.SetActive(staffMode);
+            if (cueQuick != null) cueQuick.transform.parent.gameObject.SetActive(staffMode);
         }
 
         private void RefreshDeviceCues()
@@ -342,29 +312,16 @@ namespace SpaceStationVR.EVA
                               currentState == EVAAirlockState.DepressurizedIndoors;
             bool canExit = currentState == EVAAirlockState.DepressurizedIndoors;
 
-            if (cueSuit != null) cueSuit.gameObject.SetActive(!worn);
-            if (ringSuit != null) ringSuit.enabled = !worn;
-            if (cueHelmet != null) cueHelmet.gameObject.SetActive(worn && !helmet);
-            if (ringHelmet != null) ringHelmet.enabled = worn && !helmet;
-
-            SetCueColor(cueDepress, canDepress ? CueActive : CueIdle);
-            SetCueColor(cueRepress, canRepress ? CueWarn : CueIdle);
-            bool anyAction = canDepress || canRepress;
-            if (ringDepress != null)
-            {
-                Vector3 ringCenter = (canDepress ? depressurizeButton.transform.position : repressurizeButton.transform.position)
-                    + Vector3.up * 0.03f;
-                SetRingShape(ringDepress, ringCenter, CuePlayer - ringCenter, 0.095f);
-                SetRing(ringDepress, anyAction, canDepress ? CueActive : CueWarn);
-            }
-            SetCueColor(cueHatch, canExit ? CueActive : CueIdle);
-            if (ringHatch != null) SetRing(ringHatch, canExit, CueActive);
-
+            bool inBay=currentState!=EVAAirlockState.OutsideEVA;
+            if(cueSuit) cueSuit.transform.parent.gameObject.SetActive(inBay && !worn);
+            if(cueHelmet) cueHelmet.transform.parent.gameObject.SetActive(inBay && worn && !helmet);
+            if(cueHatch) cueHatch.transform.parent.gameObject.SetActive(canExit);
+            SetCueColor(cueDepress,canDepress?CueActive:CueIdle);
+            SetCueColor(cueRepress,canRepress?CueWarn:CueIdle);
             if (quickEvaButton != null)
             {
-                bool showQuick = staffMode;
-                if (quickEvaButton.gameObject.activeSelf != showQuick) quickEvaButton.gameObject.SetActive(showQuick);
-                if (cueQuick != null) cueQuick.gameObject.SetActive(showQuick);
+                if (quickEvaButton.gameObject.activeSelf!=staffMode) quickEvaButton.gameObject.SetActive(staffMode);
+                if(cueQuick) cueQuick.transform.parent.gameObject.SetActive(staffMode);
             }
         }
 
@@ -395,31 +352,6 @@ namespace SpaceStationVR.EVA
             if (mat.HasProperty("_EmissionColor"))
                 mat.SetColor("_EmissionColor", on ? color * 0.9f : baseEmission);
         }
-        private static void SetRingShape(LineRenderer ring, Vector3 center, Vector3 normal, float radius)
-        {
-            if (ring == null) return;
-            if (normal.sqrMagnitude < 1e-4f) normal = Vector3.forward;
-            normal.Normalize();
-            Vector3 u = Vector3.Cross(normal, Vector3.up);
-            if (u.sqrMagnitude < 1e-4f) u = Vector3.right;
-            u.Normalize();
-            Vector3 v = Vector3.Cross(normal, u).normalized;
-            for (int i = 0; i < ring.positionCount; i++)
-            {
-                float a = i / (float)ring.positionCount * Mathf.PI * 2f;
-                ring.SetPosition(i, center + (u * Mathf.Cos(a) + v * Mathf.Sin(a)) * radius);
-            }
-        }
-        private static void SetRing(LineRenderer ring, bool on, Color color)
-        {
-            if (ring == null) return;
-            ring.enabled = on;
-            if (!on) return;
-            ring.startColor = color;
-            ring.endColor = color;
-            if (ring.sharedMaterial != null) ring.sharedMaterial.color = color;
-        }
-
         private static TMP_Text MakePlate(Transform parent, string name, Vector3 pos, Vector3 lookAt,
             string text, float fontSize, Color color, float width, float height)
         {
@@ -435,54 +367,16 @@ namespace SpaceStationVR.EVA
             var rt = (RectTransform)go.transform;
             rt.sizeDelta = new Vector2(width, height);
 
-            var bg = new GameObject("BG", typeof(RectTransform)).AddComponent<Image>();
-            bg.transform.SetParent(go.transform, false);
-            bg.color = new Color(0.012f, 0.06f, 0.09f, 0.62f);
-            bg.raycastTarget = false;
-            ((RectTransform)bg.transform).sizeDelta = new Vector2(width, height);
-
-            var textGo = new GameObject("Text", typeof(RectTransform));
-            textGo.transform.SetParent(go.transform, false);
-            var label = textGo.AddComponent<TextMeshProUGUI>();
-            label.font = DawnFonts.Get();
-            label.text = text;
-            label.fontSize = fontSize;
-            label.alignment = TextAlignmentOptions.Center;
-            label.enableWordWrapping = false;
-            label.overflowMode = TextOverflowModes.Overflow;
-            label.color = color;
-            label.raycastTarget = false;
-            ((RectTransform)textGo.transform).sizeDelta = new Vector2(width - 8f, height - 4f);
-            return label;
-        }
-
-        private static LineRenderer MakeRing(Transform parent, string name, Vector3 center, Vector3 normal,
-            float radius, Color color)
-        {
-            var go = new GameObject(name);
-            go.transform.SetParent(parent, false);
-            var ring = go.AddComponent<LineRenderer>();
-            ring.useWorldSpace = true;
-            ring.loop = true;
-            ring.positionCount = 40;
-            ring.startWidth = ring.endWidth = 0.012f;
-            ring.numCapVertices = 3;
-            var mat = new Material(Shader.Find("Sprites/Default"));
-            mat.color = color;
-            ring.sharedMaterial = mat;
-            ring.startColor = ring.endColor = color;
-            if (normal.sqrMagnitude < 1e-4f) normal = Vector3.forward;
-            normal.Normalize();
-            Vector3 u = Vector3.Cross(normal, Vector3.up);
-            if (u.sqrMagnitude < 1e-4f) u = Vector3.right;
-            u.Normalize();
-            Vector3 v = Vector3.Cross(normal, u).normalized;
-            for (int i = 0; i < 40; i++)
+            bool rack=width>130;
+            go.transform.localScale=Vector3.one*(rack?.00126f:.00109f);
+            FlightPanel.Panel(rt,"Mount",0,0,width,height,rack?FlightPanel.Case:FlightPanel.Well,rack?2.01f:2.8f);
+            if(rack)
             {
-                float a = i / 40f * Mathf.PI * 2f;
-                ring.SetPosition(i, center + (u * Mathf.Cos(a) + v * Mathf.Sin(a)) * radius);
+                var symbol=name.EndsWith("Hatch")?FlightPanel.Symbol.Exit:name.EndsWith("Helmet")?FlightPanel.Symbol.Helmet:FlightPanel.Symbol.Suit;
+                FlightPanel.Icon(rt,symbol,47-width*.5f,0,38,OrbitView.Ice);
             }
-            return ring;
+            return OrbitView.Text(rt,"Mark",text,rack?20:0,0,width-(rack?86:14),height-6,fontSize,
+                rack?OrbitView.Paper:color,TextAlignmentOptions.Center);
         }
 
         private static Bounds ButtonBounds(Transform button)
@@ -498,25 +392,6 @@ namespace SpaceStationVR.EVA
                 if (r != null && r.name == "EVA_Airlock_Ladder") return r.bounds.center;
             return new Vector3(0f, 1.25f, 7.66f);
         }
-        private static void MakeChevron(Transform parent, string name, Vector3 pos, Vector3 lookAt,
-            float size, Color color)
-        {
-            var go = new GameObject(name);
-            go.transform.SetParent(parent, false);
-            var line = go.AddComponent<LineRenderer>();
-            line.useWorldSpace = false;
-            line.positionCount = 3;
-            line.startWidth = line.endWidth = 0.016f;
-            var mat = new Material(Shader.Find("Sprites/Default"));
-            mat.color = color;
-            line.sharedMaterial = mat;
-            line.startColor = line.endColor = color;
-            line.SetPosition(0, new Vector3(-size, size * 0.6f, 0f));
-            line.SetPosition(1, new Vector3(0f, size, 0f));
-            line.SetPosition(2, new Vector3(size, size * 0.6f, 0f));
-            go.transform.SetPositionAndRotation(pos, Quaternion.LookRotation((pos - lookAt).normalized, Vector3.up));
-        }
-
         private static GameObject FindSceneObject(string name)
         {
             foreach (var t in Resources.FindObjectsOfTypeAll<Transform>())
@@ -636,6 +511,7 @@ namespace SpaceStationVR.EVA
             if (requireMainMissionForFormalEVA) missionUnlocked = false;
             IsStaffDemo = false;
             StopAllCoroutines();
+            approach = null;
             activeSequence = null;
             // 复位必须卸下服装与头盔，避免下一局带着上一局的穿戴状态。
             suitController?.UnequipAll();
@@ -649,6 +525,7 @@ namespace SpaceStationVR.EVA
             if (spaceStationInterior) spaceStationInterior.SetActive(true);
             if (currentState != EVAAirlockState.PressurizedIndoors && playerRig && interiorReturnPoint)
                 playerRig.SetPositionAndRotation(interiorReturnPoint.position,interiorReturnPoint.rotation);
+            HatchTravel=0;
             if (innerHatchHinge) innerHatchHinge.localRotation = innerHatchClosedRot;
             if (outerCapHinge) outerCapHinge.localRotation = outerCapClosedRot;
             if (nodeLightCaptured && nodeHubLight)
@@ -701,35 +578,83 @@ namespace SpaceStationVR.EVA
         private void OnQuickEvaPressed(ActivateEventArgs _) => StartQuickEVADemo();
         private void OnQuickEvaSelected(SelectEnterEventArgs _) => StartQuickEVADemo();
 
-        private void OnLadderExitRequested()
+        private void OnLadderExitRequested() => RequestLadder();
+
+        // All player inputs share this gate. Do not start a straight-line climb
+        // across a bulkhead if the player has floated back into the tunnel.
+        public bool RequestLadder()
         {
-            if (currentState == EVAAirlockState.DepressurizedIndoors)
+            if (OrbitMenu.Blocked) return false;
+            if (currentState == EVAAirlockState.PressurizedIndoors)
+                SetBanner("请先完成气闸泄压", alert: true);
+            if (currentState != EVAAirlockState.DepressurizedIndoors) return false;
+            if (OrbitTraverse.Current && Camera.main)
             {
-                TryExitToExterior();
+                var p = Camera.main.transform.position;
+                var entry = OrbitAirlock.Rung(2);
+                if (p.z < entry.z + .08f || Vector3.Distance(p, entry) > 2.14f)
+                {
+                    SetBanner("请移到梯架前，再握住横杆", alert: true);
+                    return false;
+                }
             }
-            else if (currentState == EVAAirlockState.PressurizedIndoors)
-            {
-                SetBanner("缺少 泄压", alert: true);
-            }
+            return TryExitToExterior();
         }
 
         private Func<bool> normalReturnGate;
-        public void SetNormalReturnGate(Func<bool> gate) => normalReturnGate = gate;
+        private Coroutine approach;
+        public bool ReturningToPort => approach != null;
+        EVAStage4Controller returnPanel;
+        public bool ChoosingReturn => returnPanel && returnPanel.ReturnPromptOpen;
+        public bool IsReturnChoice(Transform target) => ChoosingReturn &&
+            (target == returnPanel.ReturnContinueControl || target == returnPanel.ReturnNowControl);
+        public void SetNormalReturnGate(Func<bool> gate, EVAStage4Controller panel = null)
+        {
+            normalReturnGate = gate;
+            returnPanel = panel;
+        }
         public bool RequestNormalReturn()
         {
-            if (normalReturnGate != null && !normalReturnGate()) return false;
-            return TryReturnAndRepressurize();
+            if (!IsOutside || ReturningToPort || activeSequence != null || OrbitMenu.Blocked) return false;
+            if (ChoosingReturn) return false;
+            if (!IsStaffDemo && normalReturnGate != null && !normalReturnGate()) return false;
+            return BeginConfirmedReturn();
         }
 
-        private void OnExteriorReturnRequested()
+        // A confirmed early return and a completed patrol share the same route.
+        // Keep the EVA state (including the suit and tether) until the hatch is reached.
+        internal bool BeginConfirmedReturn()
         {
-            if (normalReturnGate != null && !normalReturnGate()) return;
-            TryReturnAndRepressurize();
+            if (!IsOutside || ReturningToPort || activeSequence != null || OrbitMenu.Blocked) return false;
+            FindObjectOfType<EVAWristAndHelmetHUD>()?.StowDesktopWrist();
+            if (IsStaffDemo || !OrbitTraverse.Current || !safetyTether || !safetyTether.IsTetherActive)
+                return TryReturnAndRepressurize();
+            if (!safetyTether.IsReeling && !(roboticArmRide && roboticArmRide.IsRiding)
+                && safetyTether.AtPort) return TryReturnAndRepressurize();
+            approach = StartCoroutine(ApproachPort());
+            return true;
         }
+
+        private IEnumerator ApproachPort()
+        {
+            SetBanner("返航中 · 正在靠近气闸", false);
+            if (roboticArmRide && roboticArmRide.IsRiding) roboticArmRide.AbortTourAndReturn();
+            yield return null;
+            while (roboticArmRide && roboticArmRide.IsRiding && IsOutside) yield return null;
+            if (IsOutside && safetyTether && !safetyTether.IsReeling)
+                safetyTether.ReelBackToAirlock();
+            while (safetyTether && safetyTether.IsReeling && IsOutside) yield return null;
+            approach = null;
+            if (!IsOutside) yield break;
+            if (safetyTether && safetyTether.AtPort) TryReturnAndRepressurize();
+            else SetBanner("返航中断 · 请重新收绳", true);
+        }
+
+        private void OnExteriorReturnRequested() => RequestNormalReturn();
 
         private void OnChestJetpackSwitch()
         {
-            if (IsOutside) spaceLocomotion?.ToggleJetpack();
+            if (IsOutside && !ChoosingReturn && !ReturningToPort) spaceLocomotion?.ToggleJetpack();
         }
 
         /// <summary>触发阶段 2 气闸泄压（未戴头盔时阻断并红字提示）。</summary>
@@ -780,6 +705,8 @@ namespace SpaceStationVR.EVA
         public bool TryReturnAndRepressurize(float? overrideDuration = null, float? overrideFadeHalf = null)
         {
             if (activeSequence != null) return false;
+            // The emergency path may pre-empt docking or reeling.
+            if (approach != null) { StopCoroutine(approach); approach = null; }
             if (currentState == EVAAirlockState.OutsideEVA || currentState == EVAAirlockState.DepressurizedIndoors)
             {
                 activeSequence = StartCoroutine(ReturnAndRepressurizeRoutine(
@@ -863,6 +790,9 @@ namespace SpaceStationVR.EVA
             SetState(EVAAirlockState.Transitioning);
             SetBanner("出舱中", alert: false);
 
+            var traverse=SpaceStationVR.Dawn.OrbitTraverse.Current;
+            if(traverse && !IsStaffDemo) yield return traverse.Climb();
+            if(currentState!=EVAAirlockState.Transitioning) yield break;
             Action swapToExterior = () =>
             {
                 if (spaceStationInterior != null) spaceStationInterior.SetActive(false);
@@ -911,6 +841,8 @@ namespace SpaceStationVR.EVA
             if (currentState == EVAAirlockState.OutsideEVA)
             {
                 SetState(EVAAirlockState.Transitioning);
+                var traverse=SpaceStationVR.Dawn.OrbitTraverse.Current;
+                bool retrace=traverse && !IsStaffDemo && interiorReturnPoint;
                 Action swapToInterior = () =>
                 {
                     spaceLocomotion?.SetExteriorActive(false);
@@ -927,6 +859,7 @@ namespace SpaceStationVR.EVA
                         fwd.y = 0f;
                         if (fwd.sqrMagnitude < 1e-4f) fwd = Vector3.back;
                         playerRig.rotation = Quaternion.LookRotation(fwd.normalized, Vector3.up);
+                        if(retrace) traverse.SeatForReturn();
                     }
                 };
 
@@ -938,6 +871,9 @@ namespace SpaceStationVR.EVA
                 {
                     swapToInterior();
                 }
+                if(retrace && currentState==EVAAirlockState.Transitioning)
+                    yield return traverse.Descend(interiorReturnPoint.position);
+                if(currentState!=EVAAirlockState.Transitioning) yield break;
             }
 
             SetState(EVAAirlockState.Repressurizing);
@@ -977,6 +913,7 @@ namespace SpaceStationVR.EVA
         {
             if (!hingesCaptured) yield break;
 
+            float startTravel=HatchTravel;
             Quaternion innerStart = innerHatchHinge != null ? innerHatchHinge.localRotation : Quaternion.identity;
             Quaternion innerEnd = open ? innerHatchClosedRot * Quaternion.Euler(innerHatchOpenEulerOffset) : innerHatchClosedRot;
             Quaternion outerStart = outerCapHinge != null ? outerCapHinge.localRotation : Quaternion.identity;
@@ -989,11 +926,13 @@ namespace SpaceStationVR.EVA
                 elapsed += Time.deltaTime;
                 float t = Mathf.Clamp01(elapsed / safeDur);
                 float eased = t * t * (3f - 2f * t);
+                HatchTravel=Mathf.Lerp(startTravel,open?1:0,eased);
                 if (innerHatchHinge != null) innerHatchHinge.localRotation = Quaternion.Slerp(innerStart, innerEnd, eased);
                 if (outerCapHinge != null) outerCapHinge.localRotation = Quaternion.Slerp(outerStart, outerEnd, eased);
                 yield return null;
             }
 
+            HatchTravel=open?1:0;
             if (innerHatchHinge != null) innerHatchHinge.localRotation = innerEnd;
             if (outerCapHinge != null) outerCapHinge.localRotation = outerEnd;
         }

@@ -1,0 +1,281 @@
+PASS  mission insignia visible
+PASS  menu hit Btn_Start got Btn_Start
+PASS  menu hit Btn_Start got Btn_Start
+PASS  start via EventSystem
+PASS  toggle mission guidance
+PASS  quiet navigation
+PASS  ray Orbit_Power_Key0 hit Orbit_Power_Key0 distance=0.95 blocked=False
+PASS  Power lesson
+PASS  ray Recall_Power hit Recall_Power distance=0.99 blocked=False
+PASS  ray Recall_Power hit Recall_Power distance=0.99 blocked=False
+PASS  Power recalled without auto-insertion
+PASS  ray Prop_BatteryCell hit Prop_BatteryCell distance=0.67 blocked=False
+PASS  Power grabbed
+PASS  ray Socket_Power hit Socket_Power distance=1.15 blocked=False
+PASS  Power inserted
+PASS  ray Power_Restart_Button hit Power_Restart_Button distance=1.17 blocked=False
+PASS  Power rejects uncalibrated start
+PASS  ray Orbit_Power_Key2 hit Orbit_Power_Key2 distance=1.07 blocked=False
+PASS  Power calibration valid
+PASS  ray Power_Restart_Button hit Power_Restart_Button distance=1.17 blocked=False
+PASS  Power online
+PASS  ray Orbit_LifeSupport_Key0 hit Orbit_LifeSupport_Key0 distance=1.16 blocked=False
+PASS  LifeSupport lesson
+PASS  ray Recall_LifeSupport hit Recall_LifeSupport distance=1.06 blocked=False
+PASS  ray Recall_LifeSupport hit Recall_LifeSupport distance=1.06 blocked=False
+PASS  LifeSupport recalled without auto-insertion
+PASS  ray Prop_O2Filter hit Prop_O2Filter distance=0.67 blocked=False
+PASS  LifeSupport grabbed
+PASS  ray Socket_LifeSupport hit Socket_LifeSupport distance=1.15 blocked=False
+PASS  LifeSupport inserted
+PASS  ray LifeSupport_Restart_Button hit LifeSupport_Restart_Button distance=1.20 blocked=False
+PASS  LifeSupport rejects uncalibrated start
+PASS  ray Recall_LifeSupport hit Recall_LifeSupport distance=1.06 blocked=False
+PASS  LifeSupport wrong split rejected
+PASS  ray Orbit_LifeSupport_Key2 hit Orbit_LifeSupport_Key2 distance=1.00 blocked=False
+PASS  ray Orbit_LifeSupport_Key2 hit Orbit_LifeSupport_Key2 distance=1.00 blocked=False
+PASS  ray Orbit_LifeSupport_Key2 hit Orbit_LifeSupport_Key2 distance=1.00 blocked=False
+PASS  ray Recall_LifeSupport hit Recall_LifeSupport distance=1.06 blocked=False
+PASS  LifeSupport correct split tested
+PASS  LifeSupport calibration valid
+PASS  ray LifeSupport_Restart_Button hit LifeSupport_Restart_Button distance=1.20 blocked=False
+PASS  LifeSupport intermediate verification
+PASS  ray LifeSupport_Restart_Button hit LifeSupport_Restart_Button distance=1.20 blocked=False
+PASS  LifeSupport online
+PASS  ray Orbit_BioLab_Key0 hit Orbit_BioLab_Key0 distance=1.09 blocked=False
+PASS  BioLab lesson
+PASS  ray Recall_BioLab hit Recall_BioLab distance=1.14 blocked=False
+PASS  ray Recall_BioLab hit Recall_BioLab distance=1.14 blocked=False
+PASS  BioLab recalled without auto-insertion
+PASS  ray Prop_SpacePlantBox hit Prop_SpacePlantBox distance=0.50 blocked=False
+PASS  BioLab grabbed
+PASS  ray Socket_BioLab hit Socket_BioLab distance=1.22 blocked=False
+PASS  BioLab inserted
+PASS  ray BioLab_Launch_Button hit BioLab_Launch_Button distance=1.08 blocked=False
+PASS  BioLab rejects uncalibrated start
+PASS  ray Recall_BioLab hit Recall_BioLab distance=1.14 blocked=False
+PASS  BioLab pumping
+PASS  ray Recall_BioLab hit Recall_BioLab distance=1.14 blocked=False
+PASS  ray Orbit_BioLab_Key2 hit Orbit_BioLab_Key2 distance=1.23 blocked=False
+PASS  BioLab calibration valid
+PASS  ray BioLab_Launch_Button hit BioLab_Launch_Button distance=1.08 blocked=False
+PASS  BioLab intermediate verification
+PASS  ray BioLab_Launch_Button hit BioLab_Launch_Button distance=1.08 blocked=False
+PASS  BioLab online
+PASS  plant observation
+PASS  three physical repairs
+PASS  ray Dawn_WindowOpenPlate hit Dawn_WindowOpenPlate distance=1.43 blocked=False
+PASS  cupola open
+PASS  science observation saved
+PASS  mission variant 1
+PASS  pressure hatch sealed indoors
+PASS  formal unlock after window
+PASS  ray EVA_Suit_Equip_Trigger hit EVA_Suit_Equip_Trigger distance=1.54 blocked=False
+PASS  suit worn separately
+PASS  ray EVA_Helmet_Prop hit EVA_Helmet_Prop distance=1.37 blocked=False
+PASS  helmet latched
+PASS  ray EVA_Btn_Depressurize hit EVA_Btn_Depressurize distance=1.11 blocked=False
+PASS  pressure sequence started
+PASS  pressure released
+PASS  visible hatch fully opened after pressure release
+PASS  ray EVA_ExitControl hit EVA_ExitControl distance=0.92 blocked=False
+PASS  hatch crossed via desktop ray
+PASS  快测组件就绪
+PASS  舱内记录与正式出舱状态连续
+PASS  旧脚限位扶手 相机未被回正（偏 0.0°）
+PASS  旧脚限位扶手 目标在屏幕内且不贴边
+PASS  旧脚限位扶手 视线首个命中 EVA_ArmFootRestraint（实际 EVA_ArmFootRestraint）
+PASS  旧脚限位扶手 屏幕射线点击
+PASS  旧脚限位扶手 实际命中 EVA_ArmFootRestraint（EVA_ArmFootRestraint）
+PASS  旧脚限位扶手触发不刷分
+PASS  arm 真实点扶手 舱外扶手 08 相机未被回正（偏 0.0°）
+PASS  arm 真实点扶手 舱外扶手 08 目标在屏幕内且不贴边
+PASS  arm 真实点扶手 舱外扶手 08 视线首个命中 EVA_Handrail_08（实际 EVA_Handrail_08）
+PASS  arm 真实点扶手 舱外扶手 08 屏幕射线点击
+PASS  arm 真实点扶手 舱外扶手 08 实际命中 EVA_Handrail_08（EVA_Handrail_08）
+PASS  arm 可达（真实移动后距离 0.82）
+PASS  旧脚限位扶手/靠近不刷分
+PASS  停靠面板 相机未被回正（偏 0.0°）
+PASS  停靠面板 目标在屏幕内且不贴边
+PASS  q02 停靠标题 文字世界up与镜头up同向（1.00）
+PASS  q02 停靠标题 文字非掠射（0.98）
+PASS  q02 停靠标题 竖直俯视 文字世界up与镜头up同向（0.99）
+PASS  q02 停靠标题 竖直俯视 文字非掠射（0.98）
+PASS  屏幕点停靠 相机未被回正（偏 0.0°）
+PASS  屏幕点停靠 目标在屏幕内且不贴边
+PASS  屏幕点停靠 视线首个命中 Stage4_ArmDockButton（实际 Stage4_ArmDockButton）
+PASS  屏幕点停靠 屏幕射线点击
+PASS  屏幕点停靠 实际命中 Stage4_ArmDockButton（Stage4_ArmDockButton）
+PASS  标线对齐确认灯亮后锁止记功
+PASS  停靠锁止 相机未被回正（偏 0.0°）
+PASS  停靠锁止 目标在屏幕内且不贴边
+PASS  q03 停靠状态 文字世界up与镜头up同向（1.00）
+PASS  q03 停靠状态 文字非掠射（0.98）
+PASS  q03 停靠状态 竖直俯视 文字世界up与镜头up同向（0.99）
+PASS  q03 停靠状态 竖直俯视 文字非掠射（0.98）
+PASS  观景开始
+PASS  巡游期间不延迟入账
+PASS  观景中止回起点
+PASS  巡游不刷其它点
+PASS  solar 真实点扶手 舱外扶手 10 相机未被回正（偏 0.0°）
+PASS  solar 真实点扶手 舱外扶手 10 目标在屏幕内且不贴边
+PASS  solar 真实点扶手 舱外扶手 10 视线首个命中 EVA_Handrail_10（实际 EVA_Handrail_10）
+PASS  solar 真实点扶手 舱外扶手 10 屏幕射线点击
+PASS  solar 真实点扶手 舱外扶手 10 实际命中 EVA_Handrail_10（EVA_Handrail_10）
+PASS  solar 可达（真实移动后距离 0.80）
+PASS  太阳翼 A/B 相机未被回正（偏 0.0°）
+PASS  太阳翼 A/B 目标在屏幕内且不贴边
+PASS  屏幕点 B 路 相机未被回正（偏 0.0°）
+PASS  屏幕点 B 路 目标在屏幕内且不贴边
+PASS  屏幕点 B 路 设备正面朝向玩家
+PASS  屏幕点 B 路 视线首个命中 Stage4_Solar_B（实际 Stage4_Solar_B）
+PASS  屏幕点 B 路 屏幕射线点击
+PASS  屏幕点 B 路 实际命中 Stage4_Solar_B（Stage4_Solar_B）
+PASS  错选 B 不记功可重试
+PASS  功率不足先点 A 相机未被回正（偏 0.0°）
+PASS  功率不足先点 A 目标在屏幕内且不贴边
+PASS  功率不足先点 A 设备正面朝向玩家
+PASS  功率不足先点 A 视线首个命中 Stage4_Solar_A（实际 Stage4_Solar_A）
+PASS  功率不足先点 A 屏幕射线点击
+PASS  功率不足先点 A 实际命中 Stage4_Solar_A（Stage4_Solar_A）
+PASS  输出不足不能提前读回
+PASS  调角 15° 相机未被回正（偏 0.0°）
+PASS  调角 15° 目标在屏幕内且不贴边
+PASS  调角 15° 设备正面朝向玩家
+PASS  调角 15° 视线首个命中 Stage4_Solar_Plus（实际 Stage4_Solar_Plus）
+PASS  调角 15° 屏幕射线点击
+PASS  调角 15° 实际命中 Stage4_Solar_Plus（Stage4_Solar_Plus）
+PASS  受光面积和发电功率一起增加
+PASS  调角 15° 相机未被回正（偏 0.0°）
+PASS  调角 15° 目标在屏幕内且不贴边
+PASS  调角 15° 设备正面朝向玩家
+PASS  调角 15° 视线首个命中 Stage4_Solar_Plus（实际 Stage4_Solar_Plus）
+PASS  调角 15° 屏幕射线点击
+PASS  调角 15° 实际命中 Stage4_Solar_Plus（Stage4_Solar_Plus）
+PASS  受光面积和发电功率一起增加
+PASS  调角 15° 相机未被回正（偏 0.0°）
+PASS  调角 15° 目标在屏幕内且不贴边
+PASS  调角 15° 设备正面朝向玩家
+PASS  调角 15° 视线首个命中 Stage4_Solar_Plus（实际 Stage4_Solar_Plus）
+PASS  调角 15° 屏幕射线点击
+PASS  调角 15° 实际命中 Stage4_Solar_Plus（Stage4_Solar_Plus）
+PASS  受光面积和发电功率一起增加
+PASS  负载和回充均满足
+PASS  屏幕点 A 路 相机未被回正（偏 0.0°）
+PASS  屏幕点 A 路 目标在屏幕内且不贴边
+PASS  屏幕点 A 路 设备正面朝向玩家
+PASS  屏幕点 A 路 视线首个命中 Stage4_Solar_A（实际 Stage4_Solar_A）
+PASS  屏幕点 A 路 屏幕射线点击
+PASS  屏幕点 A 路 实际命中 Stage4_Solar_A（Stage4_Solar_A）
+PASS  A 路读回稳定后记录
+PASS  太阳翼 A/B 相机未被回正（偏 0.0°）
+PASS  太阳翼 A/B 目标在屏幕内且不贴边
+PASS  thermal 真实点扶手 舱外扶手 06 相机未被回正（偏 0.0°）
+PASS  thermal 真实点扶手 舱外扶手 06 目标在屏幕内且不贴边
+PASS  thermal 真实点扶手 舱外扶手 06 视线首个命中 EVA_Handrail_06（实际 EVA_Handrail_06）
+PASS  thermal 真实点扶手 舱外扶手 06 屏幕射线点击
+PASS  thermal 真实点扶手 舱外扶手 06 实际命中 EVA_Handrail_06（EVA_Handrail_06）
+PASS  thermal 可达（真实移动后距离 0.80）
+PASS  隔热盖 相机未被回正（偏 0.0°）
+PASS  隔热盖 目标在屏幕内且不贴边
+PASS  屏幕点打开隔热盖 相机未被回正（偏 0.0°）
+PASS  屏幕点打开隔热盖 目标在屏幕内且不贴边
+PASS  屏幕点打开隔热盖 设备正面朝向玩家
+PASS  屏幕点打开隔热盖 视线首个命中 EVA_ExtInspect_Thermal（实际 EVA_ExtInspect_Thermal）
+PASS  屏幕点打开隔热盖 屏幕射线点击
+PASS  屏幕点打开隔热盖 实际命中 EVA_ExtInspect_Thermal（EVA_ExtInspect_Thermal）
+PASS  只打开露出标记不记功
+PASS  检查标记已露出
+PASS  隔热盖检查标记 相机未被回正（偏 0.0°）
+PASS  隔热盖检查标记 目标在屏幕内且不贴边
+PASS  未调温先试合盖 相机未被回正（偏 0.0°）
+PASS  未调温先试合盖 目标在屏幕内且不贴边
+PASS  未调温先试合盖 设备正面朝向玩家
+PASS  未调温先试合盖 视线首个命中 Stage4_Thermal_Control（实际 Stage4_Thermal_Control）
+PASS  未调温先试合盖 屏幕射线点击
+PASS  未调温先试合盖 实际命中 Stage4_Thermal_Control（Stage4_Thermal_Control）
+PASS  温度未达标拒绝合盖
+PASS  热控错误方向 相机未被回正（偏 0.0°）
+PASS  热控错误方向 目标在屏幕内且不贴边
+PASS  热控错误方向 设备正面朝向玩家
+PASS  热控错误方向 视线首个命中 Stage4_Louvers_Open（实际 Stage4_Louvers_Open）
+PASS  热控错误方向 屏幕射线点击
+PASS  热控错误方向 实际命中 Stage4_Louvers_Open（Stage4_Louvers_Open）
+PASS  可观察到错误调节结果
+PASS  修正散热面积 相机未被回正（偏 0.0°）
+PASS  修正散热面积 目标在屏幕内且不贴边
+PASS  修正散热面积 设备正面朝向玩家
+PASS  修正散热面积 视线首个命中 Stage4_Louvers_Shut（实际 Stage4_Louvers_Shut）
+PASS  修正散热面积 屏幕射线点击
+PASS  修正散热面积 实际命中 Stage4_Louvers_Shut（Stage4_Louvers_Shut）
+PASS  温度进入范围后等待合盖
+PASS  热控试验 相机未被回正（偏 0.0°）
+PASS  热控试验 目标在屏幕内且不贴边
+PASS  屏幕点合回锁扣 相机未被回正（偏 0.0°）
+PASS  屏幕点合回锁扣 目标在屏幕内且不贴边
+PASS  屏幕点合回锁扣 设备正面朝向玩家
+PASS  屏幕点合回锁扣 视线首个命中 EVA_ExtInspect_Thermal（实际 EVA_ExtInspect_Thermal）
+PASS  屏幕点合回锁扣 屏幕射线点击
+PASS  屏幕点合回锁扣 实际命中 EVA_ExtInspect_Thermal（EVA_ExtInspect_Thermal）
+PASS  合回锁扣后记录
+PASS  隔热盖 相机未被回正（偏 0.0°）
+PASS  隔热盖 目标在屏幕内且不贴边
+PASS  腕表 HUD 可见
+PASS  腕表清单可见
+PASS  返舱扶手就绪
+PASS  系绳收回完成
+PASS  屏幕点返舱扶手 相机未被回正（偏 0.0°）
+PASS  屏幕点返舱扶手 目标在屏幕内且不贴边
+PASS  屏幕点返舱扶手 视线首个命中 Ext_DockPort_Zenith_CaptureRing（实际 Ext_DockPort_Zenith_CaptureRing）
+PASS  屏幕点返舱扶手 屏幕射线点击
+PASS  屏幕点返舱扶手 实际命中 Ext_DockPort_Zenith_CaptureRing（Ext_DockPort_Zenith_CaptureRing）
+PASS  3/3 直接返航复压完成
+PASS  3/3 不弹提前返航确认
+PASS  舱内微重力可自由移动
+PASS  交班报告 相机未被回正（偏 0.0°）
+PASS  交班报告 目标在屏幕内且不贴边
+PASS  交班报告正面正常靠近（1.44m）
+PASS  3/3 continuous arrival
+PASS  report photo and signature
+PASS  menu hit Btn_ReportStudy got Btn_ReportStudy
+PASS  experiment 0
+PASS  menu hit Answer0 got Answer0
+PASS  retry offered 0
+PASS  menu hit Answer1 got Answer1
+PASS  understood 0
+PASS  experiment next label 0
+PASS  menu hit Next got Next
+PASS  experiment 1
+PASS  menu hit Answer1 got Answer1
+PASS  retry offered 1
+PASS  menu hit Answer0 got Answer0
+PASS  understood 1
+PASS  experiment next label 1
+PASS  menu hit Next got Next
+PASS  experiment 2
+PASS  menu hit Answer0 got Answer0
+PASS  retry offered 2
+PASS  menu hit Answer1 got Answer1
+PASS  understood 2
+PASS  experiment next label 2
+PASS  menu hit Next got Next
+PASS  experiment 3
+PASS  menu hit Answer1 got Answer1
+PASS  retry offered 3
+PASS  menu hit Answer0 got Answer0
+PASS  understood 3
+PASS  experiment next label 3
+PASS  menu hit Next got Next
+PASS  experiment 4
+PASS  menu hit Answer0 got Answer0
+PASS  retry offered 4
+PASS  menu hit Answer1 got Answer1
+PASS  understood 4
+PASS  experiment next label 4
+PASS  menu hit Next got Next
+PASS  last lesson returns to report
+PASS  science tally distinct
+PASS  menu hit Btn_Menu got Btn_Menu
+PASS  mode menu and privacy
+PASS  menu hit Btn_Start got Btn_Start
+PASS  clean second round

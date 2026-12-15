@@ -123,9 +123,12 @@ Shader "StarInspector/SpaceTelemetryScreen"
                 flatN = geoLenSq > 1e-12 ? geoCross * rsqrt(geoLenSq) : smoothN;
                 if (dot(flatN, smoothN) < 0.0) flatN = -flatN;
 
+                // Take derivatives before the projection path diverges.
+                float2 duv = abs(ddx(IN.uv)) + abs(ddy(IN.uv));
                 insideMask = 1.0;
                 screenAspect = 1.6;
 
+                float2 screenUV = frac(IN.uv);
                 if (_UseWorldBounds > 0.5)
                 {
                     float3 rel = IN.positionWS - _ScreenCenterWS.xyz;
@@ -186,16 +189,16 @@ Shader "StarInspector/SpaceTelemetryScreen"
                     float vRaw = dot(rel, Vdir) / max(H, 0.02) + 0.5;
                     // Side bevels or slightly out-of-face pixels stay sleek dark glass instead of glowing solid slabs
                     insideMask = step(-0.005, uRaw) * step(uRaw, 1.005) * step(-0.005, vRaw) * step(vRaw, 1.005);
-                    return float2(saturate(uRaw), saturate(vRaw));
+                    screenUV = saturate(float2(uRaw, vRaw));
                 }
-
-                float2 duv = abs(ddx(IN.uv)) + abs(ddy(IN.uv));
-                if ((duv.x + duv.y) > 1e-6) return frac(IN.uv);
-
-                float3 an = abs(flatN);
-                float3 p = IN.positionWS * _PlanarScale;
-                float2 planar = (an.z >= an.x && an.z >= an.y) ? p.xy : ((an.x >= an.y) ? p.zy : p.xz);
-                return frac(planar + 0.5);
+                else if (duv.x + duv.y <= 1e-6)
+                {
+                    float3 an = abs(flatN);
+                    float3 p = IN.positionWS * _PlanarScale;
+                    float2 planar = (an.z >= an.x && an.z >= an.y) ? p.xy : ((an.x >= an.y) ? p.zy : p.xz);
+                    screenUV = frac(planar + 0.5);
+                }
+                return screenUV;
             }
 
             half DrawGrid(float2 uv, float cols, float rows)

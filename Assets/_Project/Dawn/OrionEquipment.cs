@@ -31,14 +31,15 @@ namespace SpaceStationVR.Dawn
         EVASuitController suit;
         EVADesktopPreviewController desktop;
         DawnSequence wake;
-        Material surface;
+        Material surface, handFabric;
+        OrbitCrew body;
 
         GameObject Model(string id, Transform parent)
         {
             var go = Instantiate(Resources.Load<GameObject>("Orion/" + id), parent, false);
             go.name = "Orion_" + id;
             foreach (var renderer in go.GetComponentsInChildren<Renderer>(true))
-                renderer.sharedMaterial = surface;
+                renderer.sharedMaterial = id.Contains("Glove") ? handFabric : surface;
             return go;
         }
 
@@ -59,6 +60,7 @@ namespace SpaceStationVR.Dawn
                 .First(clip => !clip.name.StartsWith("__")) };
         }
 
+        bool useBody;
         readonly List<Mesh> sleeves = new List<Mesh>();
         void AddSleeve(Transform root, bool eva)
         {
@@ -71,7 +73,7 @@ namespace SpaceStationVR.Dawn
             var faces = new List<int>();
             float[] depth = { .032f,.048f,.057f,.061f,.075f,.080f,.091f,.104f,.14f,.195f,.29f };
             float[] radius = { .031f,.036f,.039f,.042f,.042f,.045f,.046f,.05f,.057f,.066f,.074f };
-            for(int j=0;j<depth.Length;j++)
+            for(int j=0;j<(useBody?8:depth.Length);j++)
             {
                 int tile=j<5?1:j==5?(eva?2:3):j==6?1:eva?0:4;
                 for(int i=0;i<16;i++)
@@ -87,9 +89,9 @@ namespace SpaceStationVR.Dawn
             mesh.SetVertices(points); mesh.SetUVs(0,uv); mesh.SetTriangles(faces,0);
             mesh.RecalculateNormals(); mesh.RecalculateTangents();
             sleeve.GetComponent<MeshFilter>().sharedMesh=mesh;
-            sleeve.GetComponent<MeshRenderer>().sharedMaterial=surface;
+            sleeve.GetComponent<MeshRenderer>().sharedMaterial=handFabric;
         }
-        void OnDestroy() { foreach(var sleeve in sleeves) Destroy(sleeve); }
+        void OnDestroy() { foreach(var sleeve in sleeves) Destroy(sleeve); if(handFabric) Destroy(handFabric); }
 
         void Fit(string id, Transform anchor)
         {
@@ -101,12 +103,16 @@ namespace SpaceStationVR.Dawn
         public void Install(Dictionary<string,Transform> nodes)
         {
             surface = Resources.Load<Material>("Orion/SuitSurface");
+            handFabric=new Material(surface){name="Orion · textile glove"};
+            handFabric.SetColor("_BaseColor",new Color(.835f,.858f,.887f,1));
+            handFabric.SetFloat("_Smoothness",.53f);
             suit = nodes["EVA_SystemRoot"].GetComponent<EVASuitController>();
             desktop = suit.GetComponent<EVADesktopPreviewController>();
             wake = GetComponent<DawnSequence>();
             Fit("OrionSuit",nodes["EVA_Suit_Display"]);
             Fit("OrionHelmet",nodes["EVA_Helmet_Prop"]);
             HideLegacyHandsOnRig();
+            useBody=Resources.Load<GameObject>("Orbit/Crew"+(FlightHardware.Lite?"Lite":""))!=null;
             foreach (var side in new[]{-1,1})
             {
                 string suffix = side < 0 ? "L" : "R";
@@ -124,6 +130,12 @@ namespace SpaceStationVR.Dawn
                     side = side, interactors = ctrl.GetComponentsInChildren<XRBaseInteractor>(true),
                     cabin = LoadGlove("Glove_Indoor_" + suffix,mount),
                     eva = LoadGlove("EVA_Glove_" + suffix,mount) });
+            }
+            if(useBody)
+            {
+                nodes.TryGetValue("EVA_FP_ChestDCM_Root",out var mount);
+                body=gameObject.AddComponent<OrbitCrew>();
+                body.Install(GetComponentInChildren<Camera>().transform,hands[0].mount,hands[1].mount,suit,mount);
             }
         }
 
@@ -166,7 +178,10 @@ namespace SpaceStationVR.Dawn
             {
                 var model = hand.controller.model;
                 if (model && model.gameObject.activeSelf && !hand.mount.IsChildOf(model)) model.gameObject.SetActive(false);
-                bool visible = !wake.Opening;
+                // The desktop controller driver is paused while the berth opens. Pose only
+                // the glove meshes here. Tracked hands always follow their real controllers.
+                var berth = wake.BerthView;
+                bool visible = !wake.Opening || wake.Release > .12f;
                 hand.cabin.model.SetActive(visible && !suit.IsSuitWorn);
                 hand.eva.model.SetActive(visible && suit.IsSuitWorn);
                 if (!visible) continue;
@@ -177,6 +192,14 @@ namespace SpaceStationVR.Dawn
                 hand.mount.position = hand.controller.transform.TransformPoint(pc ? Vector3.zero : new Vector3(0,-.022f,-.087f));
                 hand.mount.rotation = hand.controller.transform.rotation * Quaternion.Euler(pc ? 8 : 0, (pc ? 180 : 0) - s * 5, 180 - s * (pc ? 7 : 27))
                     * Quaternion.Euler(90,0,0);
+                if (pc && berth)
+                {
+                    float lift = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.12f, .94f, wake.Release));
+                    hand.mount.position = berth.TransformPoint(new Vector3(
+                        s * Mathf.Lerp(.24f, .18f, lift), Mathf.Lerp(-.36f, -.115f, lift), .39f));
+                    hand.mount.rotation = berth.rotation * Quaternion.Euler(14f + 18f * lift, 180f - s * 8f, 0f)
+                        * Quaternion.Euler(8f, 180f - s * 5f, 180f - s * 7f) * Quaternion.Euler(90f, 0f, 0f);
+                }
                 float grip = 0;
                 if (pc) grip = s > 0 && desktop.HeldProp ? .79f : .18f;
                 else
@@ -186,7 +209,8 @@ namespace SpaceStationVR.Dawn
                     foreach (var interactor in hand.interactors)
                         if (interactor && interactor.hasSelection) grip = Mathf.Max(grip,.84f);
                 }
-                hand.grip = Mathf.MoveTowards(hand.grip,grip,Time.deltaTime * 6);
+                if(body && pc) grip=body.PoseHand(s,hand.mount,grip);
+                hand.grip = Mathf.MoveTowards(hand.grip,grip,Time.deltaTime * 8);
                 var active = suit.IsSuitWorn ? hand.eva : hand.cabin;
                 if (Mathf.Abs(active.sampled-hand.grip) < .002f) continue;
                 active.sampled = hand.grip;

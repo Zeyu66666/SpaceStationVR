@@ -87,12 +87,20 @@ namespace SpaceStationVR.Dawn
             var airlock = evaRoot ? evaRoot.GetComponent<EVAAirlockSequence>() : null;
             var inspect = evaRoot ? evaRoot.GetComponent<EVAInspectController>() : null;
             var holo = FindObjectOfType<HoloUIManager>();
+            if(dawn && airlock) gameObject.AddComponent<OrbitTraverse>().Install(dawn.transform,camera.transform);
 
             ops = gameObject.AddComponent<StationOps>();
             if (!ops.Install(mission, camera.transform))
             {
                 Debug.LogWarning("[Dawn] StationOps 装配不完整，站点增强降级。");
             }
+            if (ops.Stations.Count == 3)
+            {
+                gameObject.AddComponent<OrbitHardware>().Install(ops, mission);
+                gameObject.AddComponent<OrbitHabitat>().Install();
+                gameObject.AddComponent<OrbitObservatory>().Install(ops, mission);
+            }
+            gameObject.AddComponent<OrbitRecorder>().Install(mission,airlock,camera);
             cascade = gameObject.AddComponent<CabinPowerCascade>();
             cascade.Install(mission, transform);
             guidance = gameObject.AddComponent<GuidanceDirector>();

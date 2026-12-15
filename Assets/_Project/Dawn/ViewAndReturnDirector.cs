@@ -4,6 +4,7 @@ using StarPatrol.UI;
 using SpaceStationVR.EVA;
 using SpaceStationVR.Interaction;
 using TMPro;
+using static SpaceStationVR.Dawn.OrbitView;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit;
@@ -24,7 +25,8 @@ namespace SpaceStationVR.Dawn
         Transform windowFrame;
         Canvas sideScreen;
         TMP_Text sideTitle;
-        TMP_Text sideBody;
+        TMP_Text sideBody,sideBudget;
+        MaterialPropertyBlock pulse;
         readonly List<Renderer> pucks = new List<Renderer>();
         readonly List<float> puckPhase = new List<float>();
         GameObject domeBeacon;
@@ -61,6 +63,7 @@ namespace SpaceStationVR.Dawn
         public void Install(StationMissionManager manager, EVAAirlockSequence airlockSequence, EVAInspectController inspect,
             HoloUIManager ui, Transform eyeTransform)
         {
+            pulse=new MaterialPropertyBlock();
             mission = manager;
             airlock = airlockSequence;
             inspection = inspect;
@@ -139,7 +142,12 @@ namespace SpaceStationVR.Dawn
 
         void Update()
         {
-            if (!mission || !mission.IsMissionRunning) return;
+            if (!mission || !mission.IsMissionRunning)
+            {
+                if(sideScreen && sideScreen.gameObject.activeSelf) sideScreen.gameObject.SetActive(false);
+                if(PucksVisible) SetPucks(false);
+                return;
+            }
             if (pucks.Count > 0 && pucks[0] && pucks[0].enabled) PulsePucks();
 
             if (mission.WindowOpenedThisRun)
@@ -150,12 +158,10 @@ namespace SpaceStationVR.Dawn
             }
             if (!WaitingForWindow) return;
 
-            // Beacon above the window keeps breathing while we wait.
-            if (domeBeacon && domeBeacon.activeSelf)
+            if(domeBeacon && domeBeacon.activeSelf)
             {
-                var bob = windowFrame ? windowFrame.position + Vector3.up * .55f : transform.position;
-                domeBeacon.transform.position = bob + Vector3.up * (Mathf.Sin(Time.time * 2.2f) * .035f);
-                domeBeacon.transform.Rotate(Vector3.up, 80f * Time.deltaTime, Space.World);
+                float size=.014f+Mathf.Sin(Time.time*3.2f)*.002f;
+                domeBeacon.transform.localScale=new Vector3(size,size,.009f);
             }
 
             // Full patrol: reaching the dome and facing the window opens it after a short dwell.
@@ -207,7 +213,13 @@ namespace SpaceStationVR.Dawn
             SetSubtitlesVisible(false);
             if (holo && holo.hudPanel) holo.hudPanel.SetActive(false);
             yield return new WaitForSeconds(3.2f);
-            if (sideScreen) sideScreen.gameObject.SetActive(true);
+            if(sideScreen)
+            {
+                var s=mission.Shift;
+                sideBudget.text=$"负载 {s.Consumption} W   +   回充 {OrbitShift.ChargeReserve} W";
+                sideBody.text=$"调至 {s.MinimumSolarWatts} W 以上，读 A 路。\n检查散热百叶，锁好舱盖。";
+                sideScreen.gameObject.SetActive(true);
+            }
             FlightControlVoice.Say("window_01", true);
             yield return new WaitForSeconds(3.4f);
             SetSubtitlesVisible(true);
@@ -255,7 +267,7 @@ namespace SpaceStationVR.Dawn
                 if (!pucks[i]) continue;
                 float k = Mathf.Repeat(Time.time * .55f - puckPhase[i], 1f);
                 float glow = Mathf.SmoothStep(0f, 1f, 1f - Mathf.Abs(k - .5f) * 2f);
-                var block = new MaterialPropertyBlock();
+                var block=pulse;
                 pucks[i].GetPropertyBlock(block);
                 block.SetColor("_BaseColor", Color.Lerp(new Color(.08f, .18f, .24f), new Color(.42f, .95f, 1f), glow));
                 block.SetColor("_EmissionColor", new Color(.35f, .9f, 1f) * (1f + 2.2f * glow));
@@ -266,52 +278,39 @@ namespace SpaceStationVR.Dawn
         // ---------------------------------------------------------------- visuals
         void BuildDomeBeacon()
         {
-            domeBeacon = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            domeBeacon.name = "Dawn_DomeBeacon";
+            domeBeacon=GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            domeBeacon.name="Dawn_DomeBeacon";
             Destroy(domeBeacon.GetComponent<Collider>());
-            var material = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
-            material.color = new Color(1f, .72f, .28f);
-            material.SetColor("_BaseColor", material.color);
-            domeBeacon.GetComponent<MeshRenderer>().sharedMaterial = material;
-            domeBeacon.transform.localScale = new Vector3(.05f, .08f, .05f);
-            domeBeacon.transform.rotation = Quaternion.Euler(0f, 45f, 45f);
-            var anchor = windowFrame ? windowFrame.position + Vector3.up * .55f : new Vector3(0f, .8f, -7.9f);
-            domeBeacon.transform.position = anchor;
+            var material=new Material(Shader.Find("Universal Render Pipeline/Unlit"));
+            material.SetColor("_BaseColor",Gold);
+            domeBeacon.GetComponent<MeshRenderer>().sharedMaterial=material;
+            domeBeacon.transform.SetParent(transform,true);
+            domeBeacon.transform.localScale=Vector3.one*.016f;
+            domeBeacon.transform.position=new Vector3(-1.256f,.249f,-7.411f);
             domeBeacon.SetActive(false);
         }
 
         void BuildOpenPlate()
         {
-            var frame = windowFrame ? windowFrame.position : new Vector3(0f, .25f, -8.02f);
-            var position = frame + new Vector3(-1.15f, -.08f, .55f);
-            openPlate = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            openPlate.name = "Dawn_WindowOpenPlate";
-            Destroy(openPlate.GetComponent<Collider>());
-            openPlate.transform.position = position;
-            openPlate.transform.rotation = Quaternion.Euler(0f, 202f, 0f);
-            openPlate.transform.localScale = new Vector3(.16f, .1f, .02f);
-            openPlate.GetComponent<MeshRenderer>().sharedMaterial = Mat("Mat_Hazard_Amber");
-            openPlate.AddComponent<BoxCollider>().size = Vector3.one;
+            var position=new Vector3(-1.18f,.251f,-7.505f);
+            var heading=Quaternion.Euler(0,207,0);
+            openPlate=new GameObject("Dawn_WindowOpenPlate");
+            openPlate.transform.SetParent(transform,true);
+            openPlate.transform.SetPositionAndRotation(position,heading);
+            var box=openPlate.AddComponent<BoxCollider>();
+            box.size=new Vector3(.315f,.139f,.065f);
             var simple = openPlate.AddComponent<XRSimpleInteractable>();
             ReachGate.EnsureOn(simple);
             simple.selectEntered.AddListener(OnPlateSelected);
             simple.activated.AddListener(OnPlateActivated);
-            var labelAnchor = position + new Vector3(0f, .13f, .02f);
-            openLabel = DawnFonts.WorldCanvas(transform, labelAnchor, Quaternion.Euler(0f, 180f, 0f), 360f, 90f).gameObject;
-            openLabel.name = "Dawn_OpenPlateLabel";
-            openLabel.transform.localScale = Vector3.one * .0022f;
-            var labelBg = new GameObject("Bg", typeof(RectTransform)).AddComponent<UnityEngine.UI.Image>();
-            labelBg.transform.SetParent(openLabel.transform, false);
-            var rect = (RectTransform)labelBg.transform;
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
-            labelBg.color = new Color(.03f, .06f, .08f, .78f);
-            labelBg.raycastTarget = false;
-            var label = DawnFonts.Label(openLabel.transform, "Text", 330f, 70f, 44f);
-            label.text = "开窗";
-            label.color = new Color(1f, .88f, .6f);
+            openLabel=DawnFonts.WorldCanvas(transform,position-heading*Vector3.forward*.036f,heading,325,135).gameObject;
+            openLabel.name="Dawn_OpenPlateLabel";
+            FlightPanel.Panel(openLabel.transform,"Case",0,0,335,146,FlightPanel.Case,1.57f);
+            FlightPanel.Panel(openLabel.transform,"Key",0,0,288,100,FlightPanel.Active,1.52f);
+            FlightPanel.Icon(openLabel.transform,FlightPanel.Symbol.Open,-94,0,48,Ink);
+            Text(openLabel.transform,"Text","打开舷窗",26,0,191,78,36,Ink,TextAlignmentOptions.Center);
+            FlightKey.Connect(openPlate.transform,openLabel.transform,275,100);
+            domeBeacon.transform.position=position+heading*new Vector3(-.154f,.0f,-.043f);
             SetOpenPlate(false);
         }
 
@@ -364,43 +363,20 @@ namespace SpaceStationVR.Dawn
 
         void BuildSideScreen()
         {
-            var frame = windowFrame ? windowFrame.position : new Vector3(0f, .25f, -8.02f);
-            var anchor = frame + new Vector3(1.02f, .02f, .6f);
-            var rotation = Quaternion.Euler(0f, 158f, 0f);
-            sideScreen = DawnFonts.WorldCanvas(transform, anchor, rotation, 460f, 300f);
-            sideScreen.name = "Dawn_SolarWingScreen";
-            sideScreen.transform.localScale = Vector3.one * .0017f;
-            var bg = new GameObject("Bg", typeof(RectTransform)).AddComponent<Image>();
-            bg.transform.SetParent(sideScreen.transform, false);
-            var rect = (RectTransform)bg.transform;
-            rect.anchorMin = Vector2.zero;
-            rect.anchorMax = Vector2.one;
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
-            bg.color = new Color(.01f, .04f, .06f, .9f);
-            bg.raycastTarget = false;
-
-            sideTitle = DawnFonts.Label(sideScreen.transform, "Title", 430f, 56f, 30f);
-            sideTitle.rectTransform.anchoredPosition = new Vector2(0f, 112f);
-            sideTitle.text = "太阳翼根部 · A 路待复核";
-
-            var rootBlock = UIRect(sideScreen.transform, "Root", new Vector2(210f, -78f), new Vector2(90f, 54f), new Color(.3f, .33f, .36f, 1f));
-            var wing = UIRect(sideScreen.transform, "Wing", new Vector2(60f, -78f), new Vector2(210f, 42f), new Color(.16f, .22f, .3f, 1f));
-            for (int i = 0; i < 4; i++)
-                UIRect(sideScreen.transform, "Cell" + i, new Vector2(-12f - i * 48f, -78f), new Vector2(40f, 34f), new Color(.28f, .42f, .58f, 1f));
-            UIRect(sideScreen.transform, "MarkA", new Vector2(196f, -44f), new Vector2(30f, 26f), new Color(.2f, .85f, .55f, 1f));
-            UIRect(sideScreen.transform, "MarkB", new Vector2(196f, -110f), new Vector2(30f, 26f), new Color(.35f, .4f, .45f, 1f));
-            var labelA = DawnFonts.Label(sideScreen.transform, "LabelA", 40f, 30f, 22f);
-            labelA.rectTransform.anchoredPosition = new Vector2(196f, -44f);
-            labelA.text = "A";
-            var labelB = DawnFonts.Label(sideScreen.transform, "LabelB", 40f, 30f, 22f);
-            labelB.rectTransform.anchoredPosition = new Vector2(196f, -110f);
-            labelB.text = "B";
-            labelB.color = new Color(.6f, .64f, .68f);
-            sideBody = DawnFonts.Label(sideScreen.transform, "Body", 430f, 48f, 21f);
-            sideBody.rectTransform.anchoredPosition = new Vector2(0f, -128f);
-            sideBody.text = "外部摄像 04 · 出舱后到根部核对 A/B 铭牌";
-            sideBody.color = new Color(.72f, .82f, .9f);
+            // Bolt the readout to the port jamb. The optical axis stays clear for photography.
+            var anchor=new Vector3(1.617f,.315f,-7.431f);
+            var rotation=Quaternion.Euler(0f,130f,0);
+            sideScreen=DawnFonts.WorldCanvas(transform,anchor,rotation,522,324);
+            sideScreen.name="Dawn_SolarWingScreen";
+            var t=sideScreen.transform;
+            t.localScale=Vector3.one*.00127f;
+            FlightPanel.Panel(t,"Mount",0,0,522,324,FlightPanel.Case,1.3f);
+            FlightPanel.Icon(t,FlightPanel.Symbol.Sun,-193,98,46,Gold);
+            sideTitle=Text(t,"Title","太阳翼 A 路待复核",34,98,368,53,32,Paper);
+            Box(t,"Line",0,60,431,2,Tile);
+            sideBudget=Text(t,"Budget","",0,25,441,57,29,Ice,TextAlignmentOptions.Center);
+            sideBody=Text(t,"Body","",0,-67,441,110,26,Paper,TextAlignmentOptions.Center);
+            sideBody.lineSpacing=10;
             sideScreen.gameObject.SetActive(false);
         }
 
@@ -413,9 +389,9 @@ namespace SpaceStationVR.Dawn
                 go.name = "Dawn_ReturnPuck_" + i;
                 Destroy(go.GetComponent<Collider>());
                 go.transform.SetParent(transform.parent, true);
-                go.transform.position = new Vector3(0f, .92f, z);
-                go.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
-                go.transform.localScale = new Vector3(.075f, .006f, .075f);
+                go.transform.position = new Vector3(z>2.25f?.838f:1.197f,-1.514f,z);
+                go.transform.rotation = Quaternion.identity;
+                go.transform.localScale = new Vector3(.038f, .004f, .206f);
                 var material = new Material(Shader.Find("Universal Render Pipeline/Unlit"));
                 material.color = new Color(.08f, .18f, .24f);
                 go.GetComponent<MeshRenderer>().sharedMaterial = material;
@@ -430,17 +406,6 @@ namespace SpaceStationVR.Dawn
         void SetPucks(bool visible)
         {
             foreach (var puck in pucks) if (puck) puck.enabled = visible;
-        }
-
-        static Image UIRect(Transform parent, string name, Vector2 position, Vector2 size, Color color)
-        {
-            var go = new GameObject(name, typeof(RectTransform)).AddComponent<Image>();
-            go.transform.SetParent(parent, false);
-            go.rectTransform.anchoredPosition = position;
-            go.rectTransform.sizeDelta = size;
-            go.color = color;
-            go.raycastTarget = false;
-            return go;
         }
 
         Transform PlaceLabel(Vector3 worldPosition)

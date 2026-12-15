@@ -1,0 +1,8 @@
+Earth textures © Solar System Scope, based on NASA Visible Earth / Blue Marble Next Generation.
+https://www.solarsystemscope.com/textures/
+Creative Commons Attribution 4.0 International  https://creativecommons.org/licenses/by/4.0/
+Day, night and cloud maps adapted for Unity import, resolution limits, cloud drift, lighting and atmospheric compositing.
+
+Orbital Sans SC is a modified subset of Noto Sans SC. Weight 540, renamed with adjusted line metrics.
+https://github.com/google/fonts/tree/main/ofl/notosanssc
+See OrbitalSansSC-OFL.txt for the SIL Open Font License 1.1.

@@ -21,8 +21,12 @@ namespace SpaceStationVR.Dawn.EditorTools
     {
         const string Key = "DawnPhase.Armed";
 
-        public static void BatchRun()
+        public static void BatchColdStart() => StartRun(true);
+        public static void BatchRun() => StartRun(false);
+
+        static void StartRun(bool coldOnly)
         {
+            SessionState.SetBool("DawnPhase.ColdOnly", coldOnly);
             if (!Application.isBatchMode) return;
             EditorSceneManager.OpenScene("Assets/_Project/Scenes/MainStation.unity");
             SessionState.SetBool(Key, true);
@@ -46,7 +50,11 @@ namespace SpaceStationVR.Dawn.EditorTools
             void Check(bool ok, string message)
             {
                 log.AppendLine((ok ? "PASS  " : "FAIL  ") + message);
-                if (!ok) fail++;
+                if (!ok)
+            {
+                fail++;
+                Debug.Log("[DawnPhase] FAIL "+message);
+            }
             }
 
             var manifest = Resources.Load<TextAsset>("FlightControl/manifest");
@@ -170,7 +178,11 @@ namespace SpaceStationVR.Dawn.EditorTools
         void Check(bool ok, string message)
         {
             log.AppendLine((ok ? "PASS  " : "FAIL  ") + message);
-            if (!ok) fail++;
+            if(!ok)
+            {
+                fail++;
+                Debug.Log("[PhaseMismatch] "+message);
+            }
         }
 
         IEnumerator WaitFor(Func<bool> condition, float timeout, string label)
@@ -182,7 +194,7 @@ namespace SpaceStationVR.Dawn.EditorTools
 
         IEnumerator Run()
         {
-            StartCoroutine(Watchdog(900f));
+            StartCoroutine(Watchdog(1140f));
             yield return new WaitForSeconds(1.5f);
             binder = PhaseBinder.Instance;
             Check(binder != null, "PhaseBinder 已安装");
@@ -219,7 +231,30 @@ namespace SpaceStationVR.Dawn.EditorTools
             Check(typeof(EVADesktopPreviewController).GetMethod("TryDispatchRay") != null, "射线分发入口可调用");
             Capture("01_wake", new Vector3(0f, .35f, 2.1f), new Vector3(1.5f, .1f, .4f));
 
-            yield return ColdStartBattery();
+            VerifyIgnitionCaps();
+            if (Array.IndexOf(Environment.GetCommandLineArgs(),"-phaseShort") >= 0)
+            {
+                yield return ShortContract();
+                Check(errors.Count == 0,"短版 Console 无 Error/Exception");
+                var target=Path.Combine(ProjectRoot,"Builds","OrbitVerification","phase","short-mode.txt");
+                Directory.CreateDirectory(Path.GetDirectoryName(target));
+                File.WriteAllText(target,log.ToString(),new UTF8Encoding(false));
+                Debug.Log("[DawnPhase] Short contract\n"+log);
+                Finish(fail==0);
+                yield break;
+            }
+            bool skipCold=System.Array.IndexOf(System.Environment.GetCommandLineArgs(),"-phaseWarm")>=0;
+            if(!skipCold) yield return ColdStartBattery();
+            else log.AppendLine("Warm test only. The separate four cold-start waits were skipped.");
+            if (SessionState.GetBool("DawnPhase.ColdOnly", false))
+            {
+                SessionState.EraseBool("DawnPhase.ColdOnly");
+                Check(errors.Count == 0, "冷启动 Console 无 Error/Exception");
+                Debug.Log("[DawnPhase] ColdStart\n" + log);
+                Finish(fail == 0);
+                yield break;
+            }
+            Debug.Log("[PhaseSuite] guidance and interactions");
             yield return GuidanceTargeting();
             yield return FeedbackRegression();
             yield return InterruptAndRemove();
@@ -227,6 +262,7 @@ namespace SpaceStationVR.Dawn.EditorTools
             yield return WindowContract();
             yield return MidWindowReset();
             yield return EvaResetScenarios();
+            Debug.Log("[PhaseSuite] six orders");
             yield return SixOrders();
             yield return ShortContract();
             yield return EarlyReturnRound(0);
@@ -234,6 +270,7 @@ namespace SpaceStationVR.Dawn.EditorTools
             yield return EarlyReturnRound(2);
             yield return StaffDemoIsolation();
             yield return HeldPropResetCheck();
+            Debug.Log("[PhaseSuite] ten rounds");
             yield return TenConsecutiveRuns();
 
             Check(errors.Count == 0, "全程 Console 无 Error/Exception（实际 " + errors.Count + "）");
@@ -241,7 +278,7 @@ namespace SpaceStationVR.Dawn.EditorTools
             log.AppendLine("截图 " + shots + " 张");
             log.AppendLine(fail == 0 ? "结论：三阶段 PlayMode 全部通过 ✔" : "结论：" + fail + " 项失败 ✘");
             Debug.Log("[DawnPhase] PlayMode\n" + log);
-            var report = Path.Combine(ProjectRoot, "Docs", "verify", "dawn_phase_report.txt");
+            var report = Path.Combine(ProjectRoot, "Builds", "OrbitVerification", "phase", "dawn_phase_report.txt");
             Directory.CreateDirectory(Path.GetDirectoryName(report));
             File.WriteAllText(report, log.ToString(), new UTF8Encoding(false));
             Finish(fail == 0);
@@ -305,6 +342,8 @@ namespace SpaceStationVR.Dawn.EditorTools
             Capture("13_insert_success", new Vector3(.1f, -.19f, .285f), new Vector3(1.42f, -.2f, .285f), 70f);
 
             Stand(powerFront, powerLook);
+            yield return TuneDevice(power,true);
+            Stand(powerFront, powerLook);
             Check(ClickScreenAt(redButton), "正面：点显眼红钮");
             yield return WaitFor(() => mission.IsPowerFixed, 4f, "红钮等效合闸");
             Check(mission.IsPowerFixed && mission.FixedCount == 1, "红钮走同一合闸/复电流程并完成");
@@ -322,6 +361,7 @@ namespace SpaceStationVR.Dawn.EditorTools
             Stand(powerFront, powerLook);
             Check(ClickScreenAt(power.socket.transform.position), "手柄路径：插入电池");
             yield return new WaitForSeconds(.4f);
+            yield return TuneDevice(power,true);
             Stand(breakerFront, breakerLook);
             Check(ClickScreenAt(breaker), "手柄路径：正面点合闸手柄");
             yield return WaitFor(() => mission.IsPowerFixed, 3.5f, "手柄合闸完成");
@@ -338,7 +378,7 @@ namespace SpaceStationVR.Dawn.EditorTools
             var attach = power.socket.attachTransform ? power.socket.attachTransform : power.socket.transform;
             battery.transform.rotation = attach.rotation * Quaternion.Euler(0f, 0f, 180f);
             var brb = battery.GetComponent<Rigidbody>();
-            if (brb) { brb.velocity = Vector3.zero; brb.angularVelocity = Vector3.zero; brb.rotation = battery.transform.rotation; }
+            if (brb) { if (!brb.isKinematic) { brb.velocity = Vector3.zero; brb.angularVelocity = Vector3.zero; } brb.rotation = battery.transform.rotation; }
             Check(desktop.TryInsertHeldPropIntoSocket(power.socket) && battery.GetComponent<ZeroGProp>().IsInserted, "反向自动转正并一次插入成功");
             Check(desktop.LastInsertAutoTurned && desktop.HeldProp == null, "反向自动转正且零件离手");
             Check(!binder.Voice.LastSubtitle.Contains("装反") && !binder.Voice.LastSubtitle.Contains("先接入"),
@@ -346,7 +386,7 @@ namespace SpaceStationVR.Dawn.EditorTools
             Capture("12_insert_reverse", new Vector3(.1f, -.19f, .285f), new Vector3(1.42f, -.2f, .285f), 70f);
             xr.SelectExit((IXRSelectInteractor)power.socket, (IXRSelectInteractable)battery);
             var away = power.socket.transform.position + new Vector3(-.6f, 0f, -.7f);
-            if (brb) { brb.velocity = Vector3.zero; brb.angularVelocity = Vector3.zero; brb.position = away; }
+            if (brb) { if (!brb.isKinematic) { brb.velocity = Vector3.zero; brb.angularVelocity = Vector3.zero; } brb.position = away; }
             battery.transform.position = away;
             yield return new WaitForSeconds(.4f);
             Stand(new Vector3(away.x, -1.55f, away.z - .8f), battery.transform.position);
@@ -518,6 +558,29 @@ namespace SpaceStationVR.Dawn.EditorTools
         }
 
         // ================================================================ 0c) 冷启动/开场等待/电池停靠
+        void VerifyIgnitionCaps()
+        {
+            Physics.SyncTransforms();
+            foreach (var rs in FindObjectsOfType<RepairStation>(true))
+            {
+                var btn = rs.GetComponentsInChildren<XRBaseInteractable>(true)
+                    .FirstOrDefault(x => x && (x.name.Contains("Restart") || x.name.Contains("Launch")));
+                var station = binder.Ops.Find(rs.StationId);
+                var hardware = FindObjectOfType<OrbitHardware>();
+                var cap = hardware && station != null ? hardware.IgnitionCap(station.index) : null;
+                var face = cap ? cap.GetComponent<MeshRenderer>() : null;
+                var hit = btn ? btn.GetComponent<Collider>() : null;
+                bool visible = face && face.enabled && face.gameObject.activeInHierarchy && face.bounds.size.sqrMagnitude > .01f;
+                bool aligned = visible && hit && hit.enabled && hit.gameObject.activeInHierarchy
+                    && Vector3.Distance(hit.bounds.center, face.bounds.center) < .015f
+                    && hit.bounds.Contains(face.bounds.center);
+                bool reachable = aligned && hit.Raycast(new Ray(face.bounds.center + cap.forward * .35f, -cap.forward), out _, .38f);
+                Check(visible, rs.StationId + " 立体启动键已显示");
+                Check(aligned, rs.StationId + " 启动键中心在交互区内且偏差小于 15 mm");
+                Check(reachable, rs.StationId + " 启动键正面射线命中交互体");
+            }
+        }
+
         IEnumerator ColdStartBattery()
         {
             var battery = GameObject.Find("Prop_BatteryCell").GetComponent<XRGrabInteractable>();
@@ -533,14 +596,6 @@ namespace SpaceStationVR.Dawn.EditorTools
                     .FirstOrDefault(x => x && (x.name.Contains("Restart") || x.name.Contains("Launch")))
                 : null;
             Check(powerStation && powerSocket && powerRestart, "冷启动：能源站实体控件可用");
-            foreach (var rs in FindObjectsOfType<RepairStation>(true))
-            {
-                var btn = rs.GetComponentsInChildren<XRBaseInteractable>(true)
-                    .FirstOrDefault(x => x && (x.name.Contains("Restart") || x.name.Contains("Launch")));
-                var ring = btn && btn.transform.parent ? btn.transform.parent.Find(btn.name + "_HazardRing") : null;
-                Check(btn && ring && Vector3.Distance(btn.transform.position, ring.position) < .05f,
-                    rs.StationId + " 红钮在原圆座（视觉/碰撞同一位置）");
-            }
             Check(!desktop.isActiveAndEnabled || desktop.GetType().GetMethod("ShowToast") == null, "无自动悬停/顶部提示实现");
             Check(!holo.powerStateText.text.Contains("靠近") && !holo.powerStateText.text.Contains("取电池"),
                 "HUD 只显示状态，无手把手提示");
@@ -556,7 +611,7 @@ namespace SpaceStationVR.Dawn.EditorTools
             foreach (var pair in new[] { ("电池", battery), ("滤芯", filter), ("培养盒", box) })
             {
                 var zg = pair.Item2.GetComponent<ZeroGProp>();
-                var rend = pair.Item2.GetComponentInChildren<Renderer>();
+                var rend = pair.Item2.GetComponentsInChildren<MeshRenderer>().FirstOrDefault(r => r && r.enabled && r.bounds.size.sqrMagnitude>.0025f);
                 Check(pair.Item2.gameObject.activeInHierarchy && rend && rend.enabled, pair.Item1 + " 开局可见（渲染开启）");
                 Check(zg.IsDocked && !zg.IsInserted && !zg.IsRecalling, pair.Item1 + " 首次抓取前停靠、未入槽、未召回");
                 Check(Vector3.Distance(pair.Item2.transform.position, zg.SpawnPosition) < .05f, pair.Item1 + " 61 秒后仍在出生点");
@@ -578,7 +633,14 @@ namespace SpaceStationVR.Dawn.EditorTools
             Check(ClickScreenAt(powerSocket.transform.position), "冷启动完整版：屏幕坐标点插槽插入");
             yield return new WaitForSeconds(.4f);
             Check(!mission.IsPowerFixed && powerSocket.hasSelection, "冷启动完整版：电池在插槽中");
-            Check(string.IsNullOrEmpty(binder.Ops.ReadoutTag("Power")), "读数屏无副说明小字");
+            Check(binder.Ops.Find("Power").console.Metric.Contains("负载") && mission.Shift.Consumption>mission.Shift.Capacity, "读数屏说明电池超载");
+            var deck = binder.Ops.Find("Power").console;
+            Check(ClickScreenAt(powerRestart.transform.position), "超载时点击红钮");
+            yield return new WaitForSeconds(.48f);
+            Check(!mission.IsPowerFixed && !powerStation.OperationReady, "不能越过限供保护");
+            Check(ClickScreenAt(deck.Key(2).position), "点击相机开关卸载");
+            yield return new WaitForSeconds(.3f);
+            Check(mission.Shift.Powered && !mission.Shift.EarthMission, "保留风机和补光后满足上限");
             Capture("16_cold_full_front_ready", new Vector3(.1f, -.19f, .285f), new Vector3(1.42f, -.2f, .285f), 70f);
             Check(ClickScreenAt(powerRestart.transform.position), "冷启动完整版：同一机位屏幕坐标点原圆座红钮");
             Check(desktop.HoveredColliderForTests && desktop.HoveredColliderForTests.name.Contains("Restart"),
@@ -636,7 +698,7 @@ namespace SpaceStationVR.Dawn.EditorTools
             desktop.ReleaseHeldProp(true);
             yield return new WaitForSeconds(.35f);
             var lifeSt = binder.Ops.Find("LifeSupport");
-            Check(lifeSt.recall.activeSelf && lifeSt.recallLabel.activeSelf, "失手未插入时召回按钮与标签恢复");
+            Check(lifeSt.recall.activeSelf && lifeSt.console.KeyText(1).Contains("召回"), "失手未插入时召回按钮与标签恢复");
             Check(binder.Guidance.TargetId == "LifeSupport", "失手后仍指向生保站");
 
             // 重新拿起并插入
@@ -646,8 +708,8 @@ namespace SpaceStationVR.Dawn.EditorTools
             Check(binder.Guidance.TargetStep == "insert", "手持时引导指向插槽");
             Check(ClickCenterAt(SocketAim(lifeSt)), "跳站测试：插入生保滤芯");
             yield return new WaitForSeconds(.35f);
-            Check(!lifeSt.recall.activeSelf && !lifeSt.recallLabel.activeSelf, "插入后召回按钮与标签隐藏（不挡锁环）");
-            Check(binder.Guidance.TargetId == "LifeSupport" && binder.Guidance.TargetStep == "extra", "插入后仍指向生保锁环");
+            Check(lifeSt.recall.activeSelf && lifeSt.console.KeyText(1) == "试吹", "插入后中键从召回改为试吹");
+            Check(binder.Guidance.TargetId == "LifeSupport" && binder.Guidance.TargetStep == "tune", "插入后指向风量调节");
 
             // 拔出恢复
             lifeSt.socket.enabled = false;
@@ -655,10 +717,10 @@ namespace SpaceStationVR.Dawn.EditorTools
             filter.GetComponent<ZeroGProp>().ReleaseSelection();
             var away = lifeSt.socket.transform.position + new Vector3(-.5f, 0f, -.5f);
             var rb = filter.GetComponent<Rigidbody>();
-            if (rb) { rb.velocity = Vector3.zero; rb.angularVelocity = Vector3.zero; rb.position = away; }
+            if (rb) { if (!rb.isKinematic) { rb.velocity = Vector3.zero; rb.angularVelocity = Vector3.zero; } rb.position = away; }
             filter.transform.position = away;
             yield return new WaitForSeconds(.45f);
-            Check(lifeSt.recall.activeSelf && lifeSt.recallLabel.activeSelf, "拔出未插入后召回按钮恢复");
+            Check(lifeSt.recall.activeSelf && lifeSt.console.KeyText(1).Contains("召回"), "拔出未插入后召回按钮恢复");
             Check(binder.Guidance.TargetStep == "fetch" || binder.Guidance.TargetStep == "observe", "拔出后引导回到取件/读屏");
             lifeSt.socket.enabled = true;
 
@@ -720,6 +782,7 @@ namespace SpaceStationVR.Dawn.EditorTools
             Check(desktop.TryInsertHeldPropIntoSocket(st.socket), "中断测试：装入滤芯");
             yield return new WaitForSeconds(.35f);
             Check(binder.Ops.IsStandby("LifeSupport"), "中断测试：进入待机");
+            yield return TuneDevice(st,false);
             Stand(new Vector3(-.5f, -1.55f, -1.55f), binder.Ops.ExtraTransform("LifeSupport").position);
             yield return null;
             bool interruptRing = ClickCenterAt(binder.Ops.ExtraTransform("LifeSupport").position);
@@ -744,7 +807,7 @@ namespace SpaceStationVR.Dawn.EditorTools
             st.socket.enabled = false;
             var away = st.socket.transform.position + new Vector3(-.55f, 0f, -.55f);
             var body = filter.GetComponent<Rigidbody>();
-            if (body) { body.velocity = Vector3.zero; body.angularVelocity = Vector3.zero; body.position = away; }
+            if (body) { if (!body.isKinematic) { body.velocity = Vector3.zero; body.angularVelocity = Vector3.zero; } body.position = away; }
             filter.transform.position = away;
             yield return new WaitForSeconds(.45f);
             st.socket.enabled = true;
@@ -789,18 +852,26 @@ namespace SpaceStationVR.Dawn.EditorTools
             desktop.ReleaseHeldProp(true);
             filter.GetComponent<ZeroGProp>().ResetProp();
 
-            // 反向插入：把电池以 180° 放到插槽前，插槽应被锁住并给出换向提示
+            // Remove the battery from its spawn cradle first. A stowed part is deliberately
+            // excluded from proximity sensing, even when a test changes its transform.
             var powerSt = binder.Ops.Find("Power");
             var attach = powerSt.socket.attachTransform ? powerSt.socket.attachTransform : powerSt.socket.transform;
-            var inward = (attach.position - powerSt.socket.transform.position);
-            if (inward.sqrMagnitude < .0001f) inward = Vector3.left;
-            battery.transform.rotation = attach.rotation * Quaternion.Euler(0f, 0f, 180f);
-            var rb = battery.GetComponent<Rigidbody>();
-            if (rb) { rb.velocity = Vector3.zero; rb.angularVelocity = Vector3.zero; rb.rotation = battery.transform.rotation; }
-            yield return null;
-            var target = powerSt.socket.transform.position + inward.normalized * .7f;
-            if (rb) { rb.velocity = Vector3.zero; rb.angularVelocity = Vector3.zero; rb.position = target; }
-            battery.transform.position = target;
+            Stand(new Vector3(.45f,-1.55f,-1.18f),battery.transform.position);
+            Check(ClickCenterAt(battery.transform.position) && desktop.HeldProp==battery,"反向安装试验前先抓取电池");
+            yield return new WaitForSeconds(.24f);
+            desktop.ReleaseHeldProp(true);
+            yield return new WaitForSeconds(.16f);
+            var rb=battery.GetComponent<Rigidbody>();
+            Check(rb && !rb.isKinematic && !powerSt.zeroG.IsDocked,"离手后脱离运输固定座，可自由漂移");
+            var target=powerSt.socket.transform.position+Vector3.left*.56f;
+            var reversed=attach.rotation*Quaternion.Euler(0f,0f,180f);
+            if(rb)
+            {
+                if(!rb.isKinematic){rb.velocity=rb.angularVelocity=Vector3.zero;}
+                rb.position=target;
+                rb.rotation=reversed;
+            }
+            battery.transform.SetPositionAndRotation(target,reversed);
             yield return new WaitForSeconds(1.7f);
             Check(!xr.CanSelect((IXRSelectInteractor)powerSt.socket, (IXRSelectInteractable)battery), "反向时插槽选择被过滤器拒绝");
             Check(binder.Ops.IsSocketSuppressed("Power"), "反向放置时插槽被锁住，松手也不会吸附");
@@ -808,7 +879,7 @@ namespace SpaceStationVR.Dawn.EditorTools
             battery.transform.rotation = attach.rotation;
             if (rb) rb.rotation = attach.rotation;
             var spawn = battery.GetComponent<ZeroGProp>().SpawnPosition;
-            if (rb) { rb.velocity = Vector3.zero; rb.angularVelocity = Vector3.zero; rb.position = spawn; }
+            if (rb) { if (!rb.isKinematic) { rb.velocity = Vector3.zero; rb.angularVelocity = Vector3.zero; } rb.position = spawn; }
             battery.transform.position = spawn;
             yield return new WaitForSeconds(1.4f);
             Check(!binder.Ops.IsSocketSuppressed("Power"), "换向并离开插槽后恢复可用");
@@ -817,10 +888,11 @@ namespace SpaceStationVR.Dawn.EditorTools
             desktop.ReleaseHeldProp(true);
             battery.transform.position = new Vector3(0f, 2.4f, 9.5f);
             yield return new WaitForSeconds(.2f);
-            Stand(new Vector3(.55f, -1.55f, 1.45f), binder.Ops.RecallTransform("Power").position);
+            Stand(new Vector3(.34f, -1.48f, .32f), binder.Ops.RecallTransform("Power").position);
             bool recalled = ClickCenterAt(binder.Ops.RecallTransform("Power").position);
             yield return new WaitForSeconds(.25f);
-            Check(recalled && Vector3.Distance(battery.transform.position, eye.position) < 1.3f, "召回配件回到玩家手前");
+            Check(recalled && desktop.HoveredColliderForTests && desktop.HoveredColliderForTests.transform==powerSt.console.Key(1)
+                && Vector3.Distance(battery.transform.position, eye.position) < .88f && !powerSt.socket.hasSelection, "召回回到玩家手前且不自动入槽");
 
             // 正常插入：待机但未完成
             Check(desktop.TryDesktopGrabProp(battery), "召回后重新抓取电池");
@@ -832,13 +904,13 @@ namespace SpaceStationVR.Dawn.EditorTools
             Check(binder.Ops.IsStandby("Power") && !mission.IsPowerFixed, "插入后进入待机但不判定修复");
             Check(!powerSt.repair.OperationReady && !mission.IsPowerFixed && mission.GetStage(0) == StationMissionManager.StationStage.Inserted,
                 "待机时红钮只合闸，不直接完成修复");
-            Check(binder.Ops.ReadoutText("Power").Contains("待机") && !powerSt.repair.OperationReady,
-                "现场读数待机，红钮待合闸（无副说明）");
+            Check(powerSt.console.Metric.Contains("负载") && !powerSt.repair.OperationReady,
+                "现场读数待机，等待调校后合闸");
             Check(mission.GetStage(0) == StationMissionManager.StationStage.Inserted, "能源阶段=已接入");
             Check(patrol.Message(0).Contains("已接入"), "能源故障屏同步已接入");
             Check(holo.powerStateText.text.Contains("已接入"), "能源 HoloUI 同步已接入");
             yield return null;
-            Check(binder.Guidance.TargetStep == "extra", "能源已插入后引导指向合闸手柄");
+            Check(binder.Guidance.TargetStep == "tune", "电池装入后指向电力调校");
             Check(mission.Diagnosed == diagnosedBeforeInsert, "插入本身不新增观察");
             Capture("02_power_standby", new Vector3(0f, .28f, 1.55f), new Vector3(1.72f, -.4f, .35f));
 
@@ -847,9 +919,12 @@ namespace SpaceStationVR.Dawn.EditorTools
             yield return LookAt(binder.Ops.Find("Power").panel.transform.position, 1f);
             Check(mission.IsDiagnosed(0), "停留读屏后才记录观察（" + DbgObserve() + "）");
             yield return null;
-            Check(binder.Guidance.TargetStep == "extra" && !binder.Voice.HasQueued("power_01"), "读屏后不会再催促取电池");
+            Check(binder.Guidance.TargetStep == "tune" && !binder.Voice.HasQueued("power_01"), "读屏后不会再催促取电池");
 
             // 合闸：真实射线点击手柄
+            Stand(new Vector3(.33f,-1.55f,.493f),powerSt.panel.transform.position);
+            yield return TuneDevice(powerSt,true);
+            Check(binder.Guidance.TargetStep=="extra","功率满足后引导合闸");
             Check(ClickCenterAt(binder.Ops.ExtraTransform("Power").position), "准星命中合闸手柄");
             yield return WaitFor(() => mission.IsPowerFixed, 3f, "合闸完成");
             yield return null;
@@ -888,8 +963,11 @@ namespace SpaceStationVR.Dawn.EditorTools
             Check(patrol.Message(1).Contains("已接入"), "故障屏同步已接入");
             Check(holo.lifeStateText.text.Contains("已接入"), "HoloUI 同步已接入");
             yield return null;
-            Check(binder.Guidance.TargetStep == "extra", "已插入后引导指向锁环");
+            Check(binder.Guidance.TargetStep == "tune", "滤芯装入后引导指向风量调校");
             Check(!binder.Voice.HasQueued("life_00") && !binder.Voice.HasQueued("life_01"), "已插入后不再排队取件提示");
+            Stand(new Vector3(-.36f,-1.55f,-2.15f),lifeSt.panel.transform.position);
+            yield return TuneDevice(lifeSt,true);
+            Check(binder.Guidance.TargetStep=="extra","试吹通过后引导锁环");
             bool ringClick = ClickCenterAt(binder.Ops.ExtraTransform("LifeSupport").position);
             yield return WaitFor(() => binder.Ops.IsExtraDone("LifeSupport"), 2.5f, "锁环闭合");
             yield return null;
@@ -909,12 +987,12 @@ namespace SpaceStationVR.Dawn.EditorTools
             Check(lifeConfirm, "再次按锁环确认重启（可达辅助）");
             yield return WaitFor(() => mission.IsLifeFixed, 2.5f, "生保重启完成");
             yield return null;
-            Check(binder.Ops.ReadoutText("LifeSupport").Contains("1.8"), "生保复检显示 1.8 L/min");
+            Check(lifeSt.console.Metric.Contains("住舱 "+mission.Shift.Demand+" 格") && mission.Shift.Ventilated, "复检显示本局实测的住舱风量");
             Check(mission.GetStage(1) == StationMissionManager.StationStage.Online, "生保阶段=在线");
             Check(patrol.Message(1).Contains("ONLINE"), "生保故障屏同步在线");
             Check(holo.lifeStateText.text.Contains("运行正常"), "生保 HoloUI 同步运行正常");
             Check(binder.Guidance.TargetId == "BioLab", "生保完成后引导转向实验舱");
-            Check(!binder.Ops.RestartEnabled("LifeSupport") && binder.Ops.ReadoutText("LifeSupport").Contains("1.8"), "修复后重启锁定，读数显示复检值");
+            Check(!binder.Ops.RestartEnabled("LifeSupport") && lifeSt.console.Metric.Contains("住舱 "+mission.Shift.Demand+" 格") && mission.Shift.Ventilated, "修复后重启锁定，读数显示复检值");
 
             // 实验舱：培养盒 + 探头自检
             var box = GameObject.Find("Prop_SpacePlantBox").GetComponent<XRGrabInteractable>();
@@ -925,6 +1003,8 @@ namespace SpaceStationVR.Dawn.EditorTools
             yield return new WaitForSeconds(.3f);
             Check(binder.Ops.IsStandby("BioLab") && !mission.IsBioFixed, "培养盒就位但未自检不算修复");
             Check(binder.Ops.IsStandby("BioLab") && !binder.Ops.Find("BioLab").repair.OperationReady, "培养盒就位待自检");
+            Stand(new Vector3(0,-1.55f,-5.55f),binder.Ops.Find("BioLab").panel.transform.position);
+            yield return TuneDevice(binder.Ops.Find("BioLab"),true);
             Check(ClickCenterAt(binder.Ops.ExtraTransform("BioLab").position), "准星命中探头自检");
             yield return WaitFor(() => binder.Ops.IsExtraDone("BioLab"), 2f, "探头自检完成");
             yield return null;
@@ -1137,6 +1217,50 @@ namespace SpaceStationVR.Dawn.EditorTools
             }
         }
 
+        // Both the mixed-order and repeated-shift tests use the real controls.
+        // Avoid writing mission state or assuming a single shift's load/air/water targets.
+        IEnumerator TuneDevice(StationOps.StationView st,bool ray)
+        {
+            if(!mission.FullPatrol) yield break;
+            var model=mission.Shift;
+            if(st==null || !st.console || !st.standby)
+            {
+                Check(false,"调校前需装入部件");
+                yield break;
+            }
+            for(int tries=0;tries<20 && !model.Ready(st.index);tries++)
+            {
+                int key;
+                if(st.index==0) key=2; // keep the fan and grow light
+                else if(st.index==1)
+                {
+                    if(model.Testing) { yield return WaitFor(()=>!model.Testing,3f,"气流试验完成"); continue; }
+                    key=model.AirLeft<model.Demand?0:model.AirLeft>model.Demand?2:1;
+                }
+                else key=model.Water<model.Low?2:0;
+                var cap=st.console.Key(key);
+                int before=model.Revision;
+                if(ray)
+                {
+                    bool hit=ClickCenterAt(cap.position);
+                    if(!hit || !desktop.HoveredColliderForTests || desktop.HoveredColliderForTests.transform!=cap || desktop.LastActionBlockedByReach)
+                    {
+                        Check(false,"调校按键命中 "+cap.name+"，实际 "+desktop.HoveredColliderForTests?.name);
+                        yield break;
+                    }
+                }
+                else cap.GetComponent<XRSimpleInteractable>().activated.Invoke(new ActivateEventArgs());
+                yield return new WaitForSeconds(.16f);
+                if(model.Revision==before)
+                {
+                    Check(false,"按钮必须改变工况 "+cap.name);
+                    yield break;
+                }
+            }
+            Check(model.Ready(st.index) && !model.Locked(st.index),st.id+" 完成调校且未提前计分");
+            yield return null;
+        }
+
         IEnumerator CompleteOne(string id)
         {
             var st = binder.Ops.Find(id);
@@ -1146,15 +1270,26 @@ namespace SpaceStationVR.Dawn.EditorTools
             yield return null;
             if (!desktop.TryInsertHeldPropIntoSocket(st.socket)) { Check(false, "顺序：插入 " + id); yield break; }
             yield return new WaitForSeconds(.3f);
-            if (id == "Power")
+            yield return TuneDevice(st,false);
+            if (!mission.FullPatrol)
             {
-                if (mission.FullPatrol) st.extra.interactable.activated.Invoke(new ActivateEventArgs());
-                else if (st.restartEnabled) st.restart.activated.Invoke(new ActivateEventArgs());
+                // Short mode already latched on insertion. Its auxiliary switch forwards
+                // to restart immediately and clears OperationReady, so check before pressing.
+                bool ready=st.extra.done && st.repair.OperationReady && st.restartEnabled;
+                Check(ready,"短版自动调校就绪 "+id);
+                if(ready) st.restart.activated.Invoke(new ActivateEventArgs());
+            }
+            else if (id == "Power")
+            {
+                st.extra.interactable.activated.Invoke(new ActivateEventArgs());
             }
             else
             {
                 st.extra.interactable.activated.Invoke(new ActivateEventArgs());
-                yield return new WaitForSeconds(id == "LifeSupport" ? .7f : .45f);
+                // Wait for the actual latch. A slow frame may delay the last coroutine
+                // resume until after a fixed-length timer would have fired.
+                yield return WaitFor(() => st.extra.done && st.repair.OperationReady && st.restartEnabled,
+                    2.5f, id + " 锁环或自检完成后才允许确认");
                 if (st.restartEnabled) st.restart.activated.Invoke(new ActivateEventArgs());
             }
             yield return WaitFor(() => binder.Ops.IsCompleted(id), 4f, "顺序：完成 " + id);
@@ -1259,8 +1394,11 @@ namespace SpaceStationVR.Dawn.EditorTools
             }
             else
             {
-                Check(airlock.RequestNormalReturn(), "3/3 直接返航");
+                Check(stage4 != null && stage4.RequestNormalReturn(), "3/3 直接返航");
+                Check(!airlock.RequestNormalReturn(), "返航中不重复启动收绳与复压");
             }
+            if (airlock.ReturningToPort)
+                yield return WaitFor(() => !airlock.ReturningToPort && !airlock.IsOutside, 15f, "收绳靠近气闸后再进舱");
             yield return WaitFor(() => airlock.CurrentState == EVAAirlockState.PressurizedIndoors, 12f, "返舱复压完成");
             yield return new WaitForSeconds(.35f);
             Check(mission.IsMissionComplete && holo.resultPanel.activeSelf, "交班报告已显示");
@@ -1327,6 +1465,14 @@ namespace SpaceStationVR.Dawn.EditorTools
                 yield return new WaitForSeconds(.2f);
                 Check(!s4.SolarStable && !inspect.IsCompleted(1), "错选 B 不记功且可重试");
                 s4.SelectSolarA();
+                Check(!s4.SolarReading && !inspect.IsCompleted(1),"功率不足拒绝读回");
+                for(int step=0;step<6 && !mission.Shift.Tracking;step++)
+                {
+                    s4.TurnSolar(mission.Shift.SolarAngle>0?-1:1);
+                    yield return new WaitForSeconds(.34f);
+                }
+                Check(s4.WingStill && mission.Shift.Tracking,"翼面停止并提供回充余量");
+                s4.SelectSolarA();
                 yield return new WaitForSeconds(1.7f);
                 Check(s4.SolarStable && s4.SolarStatus.Contains("A 路稳定"), "选 A 并读回稳定后记录");
             }
@@ -1335,6 +1481,9 @@ namespace SpaceStationVR.Dawn.EditorTools
                 s4.ToggleThermal();
                 yield return new WaitForSeconds(.45f);
                 Check(s4.ThermalOpen && !inspect.IsCompleted(2), "只打开露出标记不记功");
+                Check(s4.AdjustLouvers(mission.Shift.InitialTemperature>26),"调节散热百叶");
+                yield return new WaitForSeconds(1.75f);
+                Check(mission.Shift.TemperatureSafe && !inspect.IsCompleted(2),"热控调节正确，等待合盖");
                 s4.ToggleThermal();
                 yield return new WaitForSeconds(.9f);
                 Check(s4.ThermalDone && !s4.ThermalOpen, "合回锁扣后才记录");
@@ -1572,6 +1721,9 @@ namespace SpaceStationVR.Dawn.EditorTools
         IEnumerator Watchdog(float seconds)
         {
             yield return new WaitForSeconds(seconds);
+            var path = Path.Combine(ProjectRoot,"Builds","OrbitVerification","phase");
+            Directory.CreateDirectory(path);
+            File.WriteAllText(Path.Combine(path,"incomplete.txt"),log.ToString(),new UTF8Encoding(false));
             Debug.LogError("[DawnPhase] 看门狗超时");
             Finish(false);
         }
@@ -1604,7 +1756,7 @@ namespace SpaceStationVR.Dawn.EditorTools
                 RenderTexture.active = rt;
                 tex.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0);
                 tex.Apply();
-                var dir = Path.Combine(ProjectRoot, "Docs", "verify", "screenshots");
+                var dir = Path.Combine(ProjectRoot, "Builds", "OrbitVerification", "phase", SessionState.GetBool("DawnPhase.ColdOnly", false) ? "opening" : "screenshots");
                 Directory.CreateDirectory(dir);
                 File.WriteAllBytes(Path.Combine(dir, name + ".png"), tex.EncodeToPNG());
                 shots++;

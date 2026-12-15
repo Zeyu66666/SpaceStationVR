@@ -1,4 +1,5 @@
 using TMPro;
+using SpaceStationVR.Dawn;
 using UnityEngine;
 using System.Linq;
 using UnityEngine.UI;
@@ -6,8 +7,8 @@ using UnityEngine.UI;
 namespace SpaceStationVR.EVA
 {
     /// <summary>
-    /// 统一驱动 3 处 EVA 信息面板（全部使用 EVA_SimHei_Dynamic_SDF 确保零缺字）：
-    /// 1. 头盔内角微光 HUD（氧气 100%、服内压 40.0 kPa、心率 78 bpm、外温 -120/+110°C、气闸气压与告警）；
+    /// 统一驱动三处 EVA 信息面板。
+    /// 1. 头盔显示服内参数、舱压或安全绳用量与告警。
     /// 2. 左手腕部清单与 5 枚交互按钮（滤光镜 / 喷气 / 机械臂 / 收绳 / 返舱）；
     /// 3. 节点舱气闸控制台数字气压屏。
     /// </summary>
@@ -116,6 +117,32 @@ namespace SpaceStationVR.EVA
             }
         }
 
+        RectTransform leftBox, rightBox;
+        FlightVisor instrument;
+
+        public void InstallVisor()
+        {
+            if(instrument!=null || !helmetLeftStatsText || !helmetRightStatsText) return;
+            instrument=new FlightVisor(helmetLeftStatsText,helmetRightStatsText,helmetAlertText);
+            RefreshAllUI();
+        }
+
+        public void LayoutDesktopStats(Camera cam)
+        {
+            if (!helmetHudCanvas || !helmetHudCanvas.activeInHierarchy) return;
+            var hud = helmetHudCanvas.transform;
+            if (!leftBox) leftBox = hud.Find("HUD_LeftBox") as RectTransform;
+            if (!rightBox) rightBox = hud.Find("HUD_RightBox") as RectTransform;
+            if (!leftBox || !rightBox) return;
+            float depth = Vector3.Dot(hud.position - cam.transform.position, cam.transform.forward);
+            if(depth<.02f) return;
+            var corner = hud.InverseTransformPoint(cam.ViewportToWorldPoint(new Vector3(.974f,.968f,depth)));
+            float x = Mathf.Max(150f, corner.x - rightBox.rect.width * .5f);
+            float y = corner.y - rightBox.rect.height * .5f;
+            leftBox.anchoredPosition = new Vector2(-x, y);
+            rightBox.anchoredPosition = new Vector2(x, y);
+        }
+
         private void LateUpdate()
         {
             if (wristHudCanvas == null) return;
@@ -145,6 +172,7 @@ namespace SpaceStationVR.EVA
                 }
                 return;
             }
+            LayoutDesktopStats(cam);
             if (wristRaised)
             {
                 if (wristHomeParent != null && t.parent == wristHomeParent)
@@ -200,13 +228,29 @@ namespace SpaceStationVR.EVA
             if (consoleHintText == null) return;
             var parent = consoleHintText.transform.parent;
             var title = parent != null ? parent.Find("Text_ConsoleTitle") : null;
+            if(parent && parent.TryGetComponent<Image>(out var panel))
+            {
+                FlightPanel.Skin(panel,FlightPanel.Case,1.72f);
+                panel.color=Color.white;
+                foreach(var item in parent.GetComponentsInChildren<TMP_Text>(true))
+                {
+                    item.font=DawnFonts.Get();
+                    item.enableAutoSizing=true;
+                    item.fontSizeMin=19;
+                    item.fontSizeMax=item.name=="Text_ConsolePressure"?34:25;
+                    item.rectTransform.sizeDelta=new Vector2(458,45);
+                }
+                FlightPanel.Icon(parent,FlightPanel.Symbol.Exit,-107,60,36,OrbitView.Ice);
+            }
             var titleText = title != null ? title.GetComponent<TMP_Text>() : null;
             if (titleText == null) return;
             titleText.text = "气闸控制";
             titleText.fontSize = 26f;
             consoleHintText.fontSize = 28f;
-            consoleHintText.rectTransform.anchoredPosition = new Vector2(0f, -38f);
+            consoleHintText.rectTransform.anchoredPosition = new Vector2(0f, -51f);
         }
+
+        void RefreshOnToggle(bool _) => RefreshAllUI();
 
         private void OnEnable()
         {
@@ -217,9 +261,9 @@ namespace SpaceStationVR.EVA
                 airlockSequence.StatusBannerChanged += OnBannerChanged;
             }
             if (inspectController != null) inspectController.InspectionStateChanged += RefreshAllUI;
-            if (safetyTether != null) safetyTether.WarningStateChanged += _ => RefreshAllUI();
-            if (spaceLocomotion != null) spaceLocomotion.JetpackModeChanged += _ => RefreshAllUI();
-            if (roboticArmRide != null) roboticArmRide.RideStateChanged += _ => RefreshAllUI();
+            if (safetyTether != null) safetyTether.WarningStateChanged += RefreshOnToggle;
+            if (spaceLocomotion != null) spaceLocomotion.JetpackModeChanged += RefreshOnToggle;
+            if (roboticArmRide != null) roboticArmRide.RideStateChanged += RefreshOnToggle;
         }
 
         private void OnDisable()
@@ -231,6 +275,9 @@ namespace SpaceStationVR.EVA
                 airlockSequence.StatusBannerChanged -= OnBannerChanged;
             }
             if (inspectController != null) inspectController.InspectionStateChanged -= RefreshAllUI;
+            if (safetyTether != null) safetyTether.WarningStateChanged -= RefreshOnToggle;
+            if (spaceLocomotion != null) spaceLocomotion.JetpackModeChanged -= RefreshOnToggle;
+            if (roboticArmRide != null) roboticArmRide.RideStateChanged -= RefreshOnToggle;
         }
 
         private void Update()
@@ -278,10 +325,9 @@ namespace SpaceStationVR.EVA
                 {
                     if (airlockSequence != null && airlockSequence.IsOutside)
                     {
-                        if (stage4 != null) stage4.RequestNormalReturn();
-                        else airlockSequence.RequestNormalReturn();
+                        airlockSequence.RequestNormalReturn();
                     }
-                    else
+                    else if (airlockSequence && airlockSequence.CurrentState == EVAAirlockState.PressurizedIndoors)
                     {
                         suitController?.UnequipAll();
                     }
@@ -301,8 +347,22 @@ namespace SpaceStationVR.EVA
             if (roboticArmRide.IsRiding) roboticArmRide.AbortTourAndReturn();
         }
 
-        private void OnSuitChanged(EVASuitState _) => RefreshAllUI();
-        private void OnAirlockChanged(EVAAirlockState _) => RefreshAllUI();
+        internal void StowDesktopWrist()
+        {
+            if (wristRaised && DesktopMode) desktopPreview.SetWristRaised(false);
+        }
+
+        private void OnSuitChanged(EVASuitState _)
+        {
+            if (!suitController || !suitController.IsHelmetOn) StowDesktopWrist();
+            RefreshAllUI();
+        }
+
+        private void OnAirlockChanged(EVAAirlockState state)
+        {
+            if (state == EVAAirlockState.Transitioning) StowDesktopWrist();
+            RefreshAllUI();
+        }
         private void OnBannerChanged(string _, bool __) => RefreshAllUI();
 
         static string Mark(bool done, string text) =>
@@ -377,43 +437,41 @@ namespace SpaceStationVR.EVA
                 bool desktop = DesktopMode;
                 bool showWrist = suitWorn && (!desktop || wristRaised);
                 if (wristHudCanvas.activeSelf != showWrist) wristHudCanvas.SetActive(showWrist);
-                if (showWrist)
-                {
-                    // The wrist canvas is authored under the FP glove; make sure the glove chain is visible
-                    // even when the XR controller model was hidden by the default controller switch.
-                    var t = wristHudCanvas.transform;
-                    for (int i = 0; i < 8 && t != null; i++)
-                    {
-                        if (!t.gameObject.activeSelf) t.gameObject.SetActive(true);
-                        t = t.parent;
-                    }
-                }
+                // The desktop pose is supplied by LateUpdate. Its detached
+                // canvas must not re-enable XR controller objects or their inputs.
                 if (desktop) SetWristChips(wristRaised && suitWorn);
             }
 
             if (helmetOn)
             {
                 int bpm = outside ? 82 + Mathf.RoundToInt(Mathf.Sin(Time.time * 0.7f) * 3f) : 76;
-                if (helmetLeftStatsText != null)
+                if (instrument!=null)
+                {
+                    instrument.Read(outside,safetyTether,kpa,suitController.IsGoldVisorDown,bpm);
+                }
+                else if (helmetLeftStatsText != null)
                 {
                     helmetLeftStatsText.text =
-                        $"氧气 100%\n服内压 40.0 kPa\n心率 {bpm} bpm";
+                        $"氧量 100%\n服内压 40.0 kPa\n心率 {bpm} bpm";
                 }
-                if (helmetRightStatsText != null)
+                if (instrument==null && helmetRightStatsText != null)
                 {
-                    string extTemp = outside ? "-120°C / +110°C" : "+22°C 舱内";
-                    string visorStr = suitController.IsGoldVisorDown ? "镀金滤光: 开" : "镀金滤光: 关";
+                    string extTemp = outside ? "舱外  /  真空" : "气温  22°C";
+                    string visorStr = suitController.IsGoldVisorDown ? "滤光已开" : "滤光已关";
                     string tetherStr = (outside && safetyTether != null)
                         ? $"安全绳 {safetyTether.CurrentDistance:F1}m"
                         : $"气闸 {kpa:F1} kPa";
-                    helmetRightStatsText.text = $"外温 {extTemp}\n{tetherStr}\n{visorStr}";
+                    helmetRightStatsText.color = outside && safetyTether && safetyTether.IsWarning
+                        ? new Color(1f, .77f, .32f) : new Color(.78f, .94f, 1f);
+                    helmetRightStatsText.text = $"{extTemp}\n{tetherStr}\n{visorStr}";
                 }
                 if (helmetAlertText != null)
                 {
-                    if (outside && safetyTether != null && safetyTether.IsWarning)
+                    if (outside && safetyTether != null && safetyTether.IsWarning &&
+                        (!DesktopMode || safetyTether.MaxTetherLength - safetyTether.CurrentDistance <= .9f))
                     {
-                        helmetAlertText.color = new Color(1f, 0.32f, 0.28f, 1f);
-                        helmetAlertText.text = $"警告：距气闸 {safetyTether.CurrentDistance:F1}m，请注意安全绳！";
+                        helmetAlertText.color = OrbitView.Coral;
+                        helmetAlertText.text = $"绳长告警   {safetyTether.CurrentDistance:F1} m     " + (DesktopMode ? "按 B 收绳" : "抬腕收绳");
                     }
                     else
                     {
@@ -437,21 +495,30 @@ namespace SpaceStationVR.EVA
                 string arm = (roboticArmRide != null && roboticArmRide.IsRiding) ? "巡游中" : (stage4 != null && stage4.ArmLocked ? "已停靠" : "待命");
                 int done = inspectController != null ? inspectController.CompletedCount : 0;
                 wristChecklistText.text =
-                    $"舱外巡检  {done}/3\n" +
-                    $"{Mark(d0, c0)}  1. 机械臂脚限位\n" +
-                    $"{Mark(d1, c1)}  2. 太阳翼 A 路\n" +
-                    $"{Mark(d2, c2)}  3. 穹顶隔热盖\n" +
-                    $"喷气 {jet}   ·   机械臂 {arm}" + (done >= 3 ? "\n返航确认已就绪" : "");
+                    $"<color=#96C8D6>巡检 {done}/3     喷气 {jet}    机械臂 {arm}</color>\n"+
+                    $"01   机械臂脚限位<pos=57%>{Mark(d0,c0)}\n"+
+                    $"02   太阳翼主路<pos=57%>{Mark(d1,c1)}\n"+
+                    $"03   散热器百叶<pos=57%>{Mark(d2,c2)}";
+                bool occupied = roboticArmRide && roboticArmRide.IsRiding;
+                bool busy = safetyTether && safetyTether.IsReeling || airlockSequence && airlockSequence.ReturningToPort;
+                if (btnReelBack) btnReelBack.interactable = outside && !busy && !occupied;
+                if (btnToggleJetpack) btnToggleJetpack.interactable = outside && !busy && !occupied;
                 if (btnArmTour != null)
                 {
                     var t = btnArmTour.GetComponentInChildren<TMP_Text>(true);
-                    if (t != null) t.text = (roboticArmRide != null && roboticArmRide.IsRiding) ? "中止\n返回此处" : "观景一圈\n返回此处";
-                    btnArmTour.interactable = stage4 == null || stage4.ArmLocked || (roboticArmRide != null && roboticArmRide.IsRiding);
+                    if (t != null) t.text = (roboticArmRide != null && roboticArmRide.IsRiding) ? "结束巡游，返回原位" : "机械臂巡游一圈后返回";
+                    btnArmTour.interactable = outside && !busy && (stage4 == null || stage4.ArmLocked || occupied)
+                        && !(roboticArmRide && roboticArmRide.Docking);
                 }
                 if (btnReturnAirlock != null)
                 {
                     var img = btnReturnAirlock.GetComponent<UnityEngine.UI.Image>();
-                    if (img != null) img.color = done >= 3 ? new Color(.2f, .7f, .45f, .95f) : new Color(.12f, .25f, .32f, .95f);
+                    if(img && img.sprite) img.color=done>=3 ? new Color(.77f,1f,.83f):Color.white;
+                    var label=btnReturnAirlock.GetComponentInChildren<TMP_Text>(true);
+                    bool approach=airlockSequence && airlockSequence.ReturningToPort;
+                    btnReturnAirlock.interactable=outside ? !approach :
+                        airlockSequence && airlockSequence.CurrentState==EVAAirlockState.PressurizedIndoors;
+                    if(label) label.text=outside?(approach?"返航中":"返回气闸"):"卸下装备";
                 }
             }
 
