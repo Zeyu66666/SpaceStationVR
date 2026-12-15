@@ -17,6 +17,8 @@ namespace SpaceStationVR.Dawn
         EVAAirlockSequence hatch;
         Camera eye;
         Canvas glass;
+        OrbitFieldNotes notes;
+        public int LessonDevice => notes?.Device ?? 0;
         RectTransform frame, plaque, bearing;
         readonly RectTransform[] corners=new RectTransform[4];
         readonly Image[] ticks=new Image[12];
@@ -49,6 +51,7 @@ namespace SpaceStationVR.Dawn
             hatch=airlock;
             eye=view;
             xr=XRSettings.isDeviceActive;
+            notes=new OrbitFieldNotes(eye,xr);
             var head=eye.transform;
             glass=DawnFonts.WorldCanvas(head,head.position,head.rotation,1600,1000);
             glass.name="Orbit_Visor";
@@ -90,6 +93,7 @@ namespace SpaceStationVR.Dawn
 
         public void Clear()
         {
+            notes?.Hide();
             SuggestedRail=destination=0;
             routeRefresh=0;
             pinned=hidden=offered=false;
@@ -101,7 +105,7 @@ namespace SpaceStationVR.Dawn
 
         public void HideForExposure() { if (glass) glass.gameObject.SetActive(false); }
 
-        void OnDestroy() { if(glass) Destroy(glass.gameObject); }
+        void OnDestroy() { notes?.Dispose(); if(glass) Destroy(glass.gameObject); }
 
         public void Toggle()
         {
@@ -224,9 +228,11 @@ namespace SpaceStationVR.Dawn
             {
                 SuggestedRail=0;
                 routeRefresh=0;
+                notes.Hide();
                 HideForExposure();
                 return;
             }
+            notes.Show(stations,mission.Shift);
             if(frame.gameObject.activeSelf) frame.gameObject.SetActive(false);
             // Amber remaining length lives in the right visor meter. Keep the
             // navigation bearing. Yield the caption slot only for a critical line.
@@ -236,7 +242,14 @@ namespace SpaceStationVR.Dawn
             if(climb && !string.IsNullOrEmpty(climb.Advice))
             {
                 Point(Vector3.zero,false);
-                Announce(xr?"移动":"WASD",climb.Advice,Gold);
+                Announce(hatch && hatch.IsOutside?"舱外":xr?"移动":"WASD",climb.Advice,Gold);
+                return;
+            }
+            if(!xr && climb && climb.NearDockRail)
+            {
+                SuggestedRail=0;
+                Point(stations.ArmDockControl.position,true,.82f);
+                Announce("F","从 08 号杆借力，靠近机械臂面板",Gold,FlightPanel.Symbol.Joint);
                 return;
             }
             if(!Navigating)
@@ -324,6 +337,7 @@ namespace SpaceStationVR.Dawn
                 Spacewalk();
                 return;
             }
+            notes.Hide();
             if(!mission.Shift.Running || mission.IsMissionComplete || hatch.CurrentState!=EVAAirlockState.PressurizedIndoors)
             {
                 HideForExposure();

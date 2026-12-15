@@ -222,7 +222,15 @@ namespace SpaceStationVR.Dawn
         {
             if(failed) yield break;
             yield return Point(Eye.position+Vector3.back);
-            float deadline=Time.realtimeSinceStartup+22f;
+            var air=FindObjectOfType<EVAAirlockSequence>();
+            bool exterior=air && air.IsOutside;
+            var pack=exterior?FindObjectOfType<EVASpaceLocomotion>():null;
+            if(pack && !Has("-noPack") && !pack.IsJetpackEnabled)
+            {
+                yield return Tap(Key.J);
+                Check(pack.IsJetpackEnabled,"jetpack on for powered translation");
+            }
+            float deadline=Time.realtimeSinceStartup+(exterior && Has("-noPack")?110f:28f);
             for(int axis=2;axis>=0;axis--)
             {
                 float epsilon=axis==1?.043f:.045f;
@@ -241,6 +249,8 @@ namespace SpaceStationVR.Dawn
                 }
                 yield return Tap(Key.C);
             }
+            if(pack && Has("-noPack")) Check(!pack.IsJetpackEnabled,"trim only, pack off");
+            else if(pack && pack.IsJetpackEnabled) yield return Tap(Key.J);
             Check(Vector3.Distance(goal,Eye.position)<.15f,"WASD "+goal+" reached "+Eye.position.ToString("F2"));
         }
 
@@ -310,6 +320,11 @@ namespace SpaceStationVR.Dawn
             }
             pointer=new Vector2(Screen.width*.32f,Screen.height*.45f);
             MouseInput();
+            cam=Camera.main;
+            if(!Application.isBatchMode) Snap("first");
+            yield return null;
+            Check(OrbitMenu.Current && OrbitMenu.Current.HomeVisible,"home at first frame");
+            if(Application.isBatchMode) Snap("first");
             yield return new WaitForSecondsRealtime(1);
             var opening=FindObjectOfType<DawnSequence>();
             while(opening && opening.Opening) yield return null;
@@ -335,7 +350,14 @@ namespace SpaceStationVR.Dawn
                 yield break;
             }
             yield return Click(GameObject.Find("Btn_Start").transform);
-            if(Has("-proof") && opening && opening.Opening)
+            if(Has("-rails") && opening && opening.Opening)
+            {
+                yield return Await(()=>opening.Release>.89f,7,"gloves raised");
+                yield return null;
+                Check(FindObjectOfType<OrbitCrew>().Visible,"sleeves visible during wake");
+                Snap("raised");
+            }
+            else if(Has("-proof") && opening && opening.Opening)
             {
                 yield return new WaitForSecondsRealtime(2.58f);
                 Snap("wake");
@@ -590,6 +612,40 @@ namespace SpaceStationVR.Dawn
             if(!failed) Check(condition(),label);
         }
 
+        // Minimum projected distance from a triangle to the tube axis, using
+        // the actual rendered pose rather than the IK target.
+        static float MeshClearance(Transform wrist,Vector3 centre,Vector3 axis)
+        {
+            float best=float.PositiveInfinity;
+            var baked=new Mesh();
+            try
+            {
+                foreach(var skin in wrist.GetComponentsInChildren<SkinnedMeshRenderer>())
+                {
+                    skin.BakeMesh(baked);
+                    var p=baked.vertices;
+                    for(int i=0;i<p.Length;i++)
+                        p[i]=Vector3.ProjectOnPlane(skin.transform.TransformPoint(p[i])-centre,axis);
+                    var tri=baked.triangles;
+                    for(int i=0;i<tri.Length;i+=3)
+                    {
+                        int sign=0;
+                        for(int j=0;j<3;j++)
+                        {
+                            Vector3 a=p[tri[i+j]], b=p[tri[i+(j+1)%3]], edge=b-a;
+                            float u=Mathf.Clamp01(-Vector3.Dot(a,edge)/Mathf.Max(1e-14f,edge.sqrMagnitude));
+                            best=Mathf.Min(best,(a+edge*u).sqrMagnitude);
+                            float side=Vector3.Dot(Vector3.Cross(a,b),axis);
+                            sign+=side>0?1:side<0?-1:0;
+                        }
+                        if(Mathf.Abs(sign)==3) return 0;
+                    }
+                }
+            }
+            finally { Destroy(baked); }
+            return Mathf.Sqrt(best);
+        }
+
         IEnumerator RailTrial()
         {
             var run=OrbitTraverse.Current;
@@ -601,7 +657,7 @@ namespace SpaceStationVR.Dawn
             var route=FindObjectOfType<OrbitFinder>();
             if(Has("-routeCheck")) yield return Tap(Key.N);
             Log("tether base="+tie.OriginPosition.ToString("F3")+" spawn="+FindObjectOfType<EVAAirlockSequence>().InteriorReturnPoint.position);
-            int[] order=branches?new[]{1,2,3,4,9,10,9,4,11,12,11,4,5,6,7,8}:new[]{1,2,3};
+            int[] order=Has("-noPack") && !branches?new[]{1,2,3,4,5,6,7,8}:branches?new[]{1,2,3,4,9,10,9,4,11,12,11,4,5,6,7,8}:new[]{1,2,3};
             for(int step=0;step<order.Length && !failed;step++)
             {
                 int i=order[step];
@@ -649,29 +705,39 @@ namespace SpaceStationVR.Dawn
                 if(failed) yield break;
                 bool reaches=false,holds=false;
                 float end=Time.realtimeSinceStartup+10;
-                float miss=0,extension=0;
+                float miss=0,extension=0,bend=0;
                 while(run.Moving && Time.realtimeSinceStartup<end)
                 {
                     if(!reaches && avatar.GripWeight>.4f && avatar.Closure<.3f){ Snap("extend"+i); reaches=true; }
                     if(run.Latched)
                     {
                         miss=Mathf.Max(miss,avatar.ContactError);
+                        if(avatar.Closure>.93f) bend=Mathf.Max(bend,avatar.WristBend);
                         extension=Mathf.Max(extension,avatar.ElbowReach);
                         if(!holds && avatar.Closure>.93f)
                         {
                             Snap("hold"+i); holds=true;
+                            float firstGap=MeshClearance(avatar.Wrist(run.LastHand<0?0:1),point,tangent);
+                            Check(firstGap>=.01645f && firstGap<.022f,$"rail {i} contact radius {firstGap*1000:F2} mm");
                             Log("rail "+i+" wrist="+avatar.Wrist(run.LastHand<0?0:1).position+" palm="+avatar.Palm+" eye="+Eye.position);
                         }
                     }
                     yield return null;
                 }
                 yield return null;
+                Check(bend<22f,$"rail {i} peak wrist bend {bend:F1} degrees");
                 Check(holds && reaches && run.Latched && !run.Moving && run.Seats==seats+1 && run.LastHand!=last &&
                     (Eye.position-start).magnitude>.22f && miss<.014f && extension<.687f && run.Peak<1.15f && !tie.IsClamped,
                     $"stroke {i} hand {run.LastHand} gap {miss:F4} m arm {extension:F3} m moved {(Eye.position-start).magnitude:F2} m peak {run.Peak:F3} m/s line {tie.CurrentDistance:F2} m");
                 last=run.LastHand;
+                float gap=MeshClearance(avatar.Wrist(run.LastHand<0?0:1),point,tangent);
+                Check(gap>=.01645f && gap<.021f,$"rail {i} nearest glove surface {gap*1000:F2} mm from axis");
                 Snap("latched"+i);
                 yield return null;
+                if(i==7)
+                {
+                    Check(run.Latched && avatar.ContactError<.014f && avatar.WristBend<22f,"rail 07 climbing grip");
+                }
             }
             if(Has("-routeCheck")) yield return Tap(Key.N);
             if(failed) yield break;
@@ -683,6 +749,21 @@ namespace SpaceStationVR.Dawn
                 Check(OrbitMenu.Current.Paused && Vector3.Distance(held,Eye.position)<.001f && run.Latched,"hold through pause");
                 yield return Tap(Key.Escape);
                 yield return null;
+            }
+            if(Has("-noPack"))
+            {
+                yield return new WaitForSecondsRealtime(.22f);
+                Snap("transferPrompt");
+                Check(run.NearDockRail && !drive.IsJetpackEnabled,"08 hand-over available without jetpack");
+                yield return Tap(Key.F);
+                Check(run.Moving,"F begins hand-over");
+                yield return Await(()=>!run.Moving,6,"transfer complete");
+                yield return null;
+                var button=FindObjectOfType<EVAStage4Controller>().ArmDockControl;
+                Log($"dock eye={Eye.position:F3} button={button.position:F3} distance={Vector3.Distance(button.position,Eye.position):F3}");
+                Snap("approachDock");
+                Check(!drive.IsJetpackEnabled && Vector3.Angle(Eye.forward,button.position-Eye.position)<12,"facing lock key, pack off");
+                yield break;
             }
             var origin=Eye.position;
             yield return Tap(Key.Space);
@@ -699,7 +780,8 @@ namespace SpaceStationVR.Dawn
             if(branches)
             {
                 yield return Point(Eye.position+Vector3.back);
-                float until=Time.realtimeSinceStartup+5;
+                yield return Tap(Key.J);
+                float until=Time.realtimeSinceStartup+8;
                 Keys(Key.W);
                 while(!tie.IsClamped && Time.realtimeSinceStartup<until) yield return null;
                 Keys();
@@ -901,7 +983,20 @@ namespace SpaceStationVR.Dawn
                 Check(!station.ReturnPromptOpen && air.IsOutside && !air.ReturningToPort,"stay outside after T");
                 if(failed) yield break;
             }
-            if(Has("-rails")) yield return RailTrial();
+            var assist=FindObjectOfType<EVASpaceLocomotion>();
+            bool usedPack=assist.IsJetpackEnabled;
+            if(Has("-noPack")) assist.JetpackModeChanged+=on=>usedPack|=on;
+            var still=Eye.position;
+            Keys(Key.W,Key.D,Key.E,Key.LeftShift);
+            yield return new WaitForSecondsRealtime(.45f);
+            Keys();
+            yield return null;
+            float displacement=Vector3.Distance(still,Eye.position);
+            Check(!assist.IsJetpackEnabled && displacement>.02f && displacement<.14f && assist.CurrentVelocity.magnitude<=.241f,
+                $"slow trim with diagonal and shift {displacement:F3} m speed {assist.CurrentVelocity.magnitude:F3}");
+            yield return Tap(Key.C);
+            Check(assist.CurrentVelocity.magnitude<.001f,"trim brake");
+            if(Has("-rails") || Has("-noPack")) yield return RailTrial();
             if(failed) yield break;
             if(Has("-interrupt"))
             {
@@ -914,9 +1009,14 @@ namespace SpaceStationVR.Dawn
                 Snap("approach");
                 yield return Tap(Key.N);
             }
-            yield return Move(new Vector3(.25f,3.82f,-4.59f));
-            if(failed) yield break;
-            yield return Point(station.ArmDockControl.position);
+            if(!Has("-noPack"))
+            {
+                yield return Move(new Vector3(.25f,3.82f,-4.59f));
+                if(failed) yield break;
+                yield return Point(station.ArmDockControl.position);
+            }
+            yield return null;
+            Check(finder.LessonDevice==1,"arm lesson");
             Snap("arm");
             yield return Click(station.ArmDockControl);
             if(Has("-interrupt") && !failed)
@@ -928,6 +1028,7 @@ namespace SpaceStationVR.Dawn
             }
             yield return Await(()=>points.IsCompleted(0),3,"arm aligned");
             if(failed) yield break;
+            if(Has("-noPack")) Check(station.ArmLocked && !assist.IsJetpackEnabled,"mechanical arm checkpoint without jetpack");
             var truss=FindObjectOfType<OrbitTruss>();
             Check(truss && truss.Connected,"rigid telescopic links installed");
             if(failed) yield break;
@@ -1001,7 +1102,13 @@ namespace SpaceStationVR.Dawn
             yield return Move(new Vector3(2.10f,1.28f,4.68f));
             if(failed) yield break;
             yield return Point(station.SolarGroupTransform.position);
+            yield return null;
+            Check(finder.LessonDevice==2,"solar lesson");
             Snap("solar");
+            yield return Tap(Key.K);
+            Check(finder.LessonDevice==0,"hide lesson");
+            yield return Tap(Key.K);
+            Check(finder.LessonDevice==2,"restore lesson");
             for(int i=0;i<6 && !mission.Shift.Tracking && !failed;i++)
             {
                 yield return Click(mission.Shift.SolarAngle>0?station.SolarMinusControl:station.SolarPlusControl,true);
@@ -1027,10 +1134,14 @@ namespace SpaceStationVR.Dawn
             if(failed) yield break;
             yield return new WaitForSecondsRealtime(.6f);
             yield return Point((station.ThermalControl.position+station.ThermalMarkerTransform.position)*.5f);
+            yield return null;
+            Check(finder.LessonDevice==3,"radiator lesson");
             Snap("thermal");
             yield return Sample("radiator");
             yield return Click(mission.Shift.InitialTemperature>26?station.OpenLouvers:station.ShutLouvers,true);
             yield return Await(()=>mission.Shift.TemperatureSafe,4,"safe temperature");
+            yield return null;
+            Snap("radiatorResult");
             if(failed) yield break;
             yield return Click(station.ThermalControl,true);
             yield return Await(()=>points.IsCompleted(2) && points.CompletedCount==3,3,"three checkpoints");
@@ -1070,6 +1181,7 @@ namespace SpaceStationVR.Dawn
                 yield return new WaitForSecondsRealtime(.55f);
                 yield return Click(station.ReturnTarget,true);
             }
+            if(Has("-noPack")) Check(!usedPack,"no jetpack activation throughout exterior route");
             if(Has("-proof"))
             {
                 var run=OrbitTraverse.Current;

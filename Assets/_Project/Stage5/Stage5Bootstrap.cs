@@ -23,12 +23,12 @@ namespace SpaceStationVR.Stage5
             if (FindObjectOfType<Stage5Bootstrap>()) return;
             var go = new GameObject("Stage5_Presentation");
             go.AddComponent<Stage5Bootstrap>();
+            go.AddComponent<Stage5UIPolish>();
         }
 
         void Start()
         {
             gameObject.AddComponent<Stage5ArtDirector>();
-            gameObject.AddComponent<Stage5UIPolish>();
             gameObject.AddComponent<Stage5EarthPolish>();
             gameObject.AddComponent<Stage5AudioPolish>();
         }

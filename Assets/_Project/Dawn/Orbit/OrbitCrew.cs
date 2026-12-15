@@ -60,12 +60,15 @@ namespace SpaceStationVR.Dawn
             public float weight, fist;
         }
         readonly Grip[] hands=new Grip[2];
+        readonly float[] railLock=new float[2];
         public float Closure {get;private set;}
         public float ElbowReach {get;private set;}
         public Vector3 Palm {get;private set;}
+        public float WristBend {get;private set;}
         public float WristError {get;private set;}
         public Transform Foot(int side)=>(suit.IsSuitWorn?pressure:flight).boot[side];
         public Transform Wrist(int side)=>wrists[side];
+        public float RailLock(int sign)=>railLock[sign<0?0:1];
 
         public void Install(Transform camera,Transform left,Transform right,EVASuitController wearing,Transform chestMount)
         {
@@ -118,6 +121,7 @@ namespace SpaceStationVR.Dawn
         public void ResetGrip()
         {
             hands[0]=hands[1]=default; strokeForward=Vector3.zero;
+            railLock[0]=railLock[1]=WristBend=0;
             GripWeight=Closure=0; Lead=0; ContactError=WristError=0; Boarding=false;
         }
         public void Board(bool enabled){Boarding=enabled; if(!enabled) ResetGrip();}
@@ -144,8 +148,17 @@ namespace SpaceStationVR.Dawn
             return Quaternion.AngleAxis(turn*yawFollow*viewWeight,up)*along;
         }
 
+        // Calibrated from the two baked Orion pressure gloves against the
+        // 32 mm tube. A diagonal through the fist clears thumb and little finger.
+        const float PalmLength=.073f, PalmDepth=.042f;
+        static Quaternion RailPose(Vector3 radial,Vector3 axis,int sign) =>
+            Quaternion.LookRotation(radial,Vector3.Cross(radial,axis)) *
+            Quaternion.AngleAxis(-sign*Mathf.Atan(.22f)*Mathf.Rad2Deg,Vector3.forward);
+
         public float PoseHand(int side,Transform wrist,float grip)
         {
+            int index=side<0?0:1;
+            railLock[index]=0;
             if(!ready || !head || !desk || !desk.IsDesktopPreviewActive || wake && wake.Opening) return grip;
             bool outside=air && air.IsOutside;
             Vector3 origin=head.position;
@@ -176,12 +189,12 @@ namespace SpaceStationVR.Dawn
                     wrist.SetPositionAndRotation(Vector3.Lerp(wrist.position,hand,lean),Quaternion.Slerp(wrist.rotation,aim,lean));
                 }
             }
-            Grip g=hands[side<0?0:1];
+            Grip g=hands[index];
             if(!occupied && g.weight>0)
             {
-                // A closed hand wraps around the tube. The knuckles face the astronaut.
-                // Find an across-tube direction in the tangent plane, even when looking
-                // directly along a rail. Left and right thumbs point towards one another.
+                // On axial rails the hands alternate on opposite sides like a
+                // rope climb. The thumb edge leads, the fingertips curl inward.
+                // Ladders and cabin handles retain their overhand grip.
                 Vector3 n=g.normal;
                 Vector3 tangent=g.tangent;
                 Vector3 across=Vector3.Cross(tangent,n).normalized;
@@ -192,20 +205,33 @@ namespace SpaceStationVR.Dawn
                 if(across.sqrMagnitude<.02f) across=facing*Vector3.forward;
                 Vector3 direction=(across-n*.25f).normalized;
                 Vector3 dorsal=(n+across*.25f).normalized;
+                bool climbing=!Boarding && strokeForward.sqrMagnitude>.5f;
+                if(climbing)
+                {
+                    direction=-n;
+                    dorsal=-across;
+                }
+                Vector3 contact=g.point+(climbing ? dorsal*PalmDepth : n*(Boarding?.057f:.050f));
                 float extent=Vector3.Distance(g.point,origin);
                 float blend=g.weight*(1-Mathf.SmoothStep(0,1,Mathf.InverseLerp(.73f,.91f,extent)));
-                Vector3 seat=g.point+n*(Boarding?.057f:.050f)-direction*.077f;
-                wrist.position=Vector3.Lerp(wrist.position,seat,blend)+n*(.048f*Mathf.Sin(blend*Mathf.PI));
-                var target=Quaternion.LookRotation(direction,dorsal)*Quaternion.Euler(0,0,180)*Quaternion.Euler(90,0,0);
+                if(climbing)
+                    railLock[index]=Mathf.SmoothStep(0,1,Mathf.InverseLerp(.30f,.98f,blend));
+                var target=climbing?RailPose(dorsal,Vector3.Cross(direction,dorsal),side)
+                    :Quaternion.LookRotation(direction,dorsal)*Quaternion.Euler(0,0,180)*Quaternion.Euler(90,0,0);
+                float fingerBase=climbing?PalmLength:.077f;
+                Vector3 seat=contact-target*Vector3.up*fingerBase;
+                Vector3 approach=climbing?n*.034f+dorsal*.064f:n*.048f;
+                wrist.position=Vector3.Lerp(wrist.position,seat,blend)+approach*Mathf.Sin(blend*Mathf.PI);
                 wrist.rotation=Quaternion.Slerp(wrist.rotation,target,blend);
-                grip=Mathf.Lerp(.09f,.96f,g.fist*blend);
+                grip=climbing?Mathf.Lerp(.18f,Mathf.Lerp(.38f,.53f,g.fist),Mathf.Clamp01(blend*1.6f))
+                    :Mathf.Lerp(.09f,.96f,g.fist*blend);
                 if(Lead==side)
                 {
                     GripWeight=blend;
                     Closure=g.fist*blend;
                     WristError=Vector3.Distance(seat,wrist.position);
-                    Palm=wrist.position+wrist.up*.077f;
-                    ContactError=Vector3.Distance(Palm,g.point+n*(Boarding?.057f:.050f));
+                    Palm=wrist.position+wrist.up*fingerBase;
+                    ContactError=Vector3.Distance(Palm,contact);
                 }
             }
             else if(!outside && !occupied)
@@ -264,6 +290,47 @@ namespace SpaceStationVR.Dawn
             if(pole.sqrMagnitude<.001f) pole=Vector3.ProjectOnPlane(side,dir);
             float height=Mathf.Sqrt(Mathf.Max(.00024f,a*a-along*along));
             Vector3 elbow=shoulder+dir*along+pole.normalized*height;
+            // Solve the grip from the fixed palm back to the elbow. The hand can
+            // roll around the tube, but its fingers must still close across it.
+            int sign=index==0?-1:1;
+            var grip=hands[index];
+            float lockIn=railLock[index];
+            if(lockIn>0)
+            {
+                Vector3 palm=wrist.position+wrist.up*PalmLength;
+                Vector3 span=palm-shoulder;
+                float reach=Mathf.Max(.01f,span.magnitude);
+                Vector3 ray=span/reach;
+                float cuff=suit.IsSuitWorn?.057f:.041f;
+                float lower=b+cuff+PalmLength;
+                float advance=Mathf.Clamp((a*a-lower*lower+reach*reach)/(2*reach),0,a);
+                float radius=Mathf.Sqrt(Mathf.Max(0,a*a-advance*advance));
+                // Place the elbow on the outside of the arm, away from the rail.
+                var bend=Vector3.ProjectOnPlane(grip.normal+side*.64f-strokeForward*.29f,ray);
+                if(bend.sqrMagnitude<.0001f) bend=pole;
+                Vector3 bent=shoulder+ray*advance+bend.normalized*radius;
+                elbow=Vector3.Lerp(elbow,bent,lockIn);
+                Vector3 fore=(palm-elbow).normalized;
+                // Roll about the rail instead of tilting the shaft through the
+                // fingers. Let the elbow absorb the remaining wrist deviation.
+                Vector3 axis=Vector3.Dot(wrist.right,grip.tangent)<0?-grip.tangent:grip.tangent;
+                Vector3 radial=Vector3.Cross(axis,fore).normalized;
+                if(radial.sqrMagnitude<.01f) radial=Vector3.ProjectOnPlane(wrist.forward,axis).normalized;
+                wrist.rotation=Quaternion.Slerp(wrist.rotation,RailPose(radial,axis,sign),lockIn);
+                palm=Vector3.Lerp(palm,grip.point+radial*PalmDepth,lockIn);
+                wrist.position=palm-wrist.up*PalmLength;
+                end=wrist.position-wrist.up*cuff;
+                Vector3 arm=Vector3.RotateTowards(wrist.up,(end-elbow).normalized,18*Mathf.Deg2Rad,0);
+                elbow=Vector3.Lerp(elbow,end-arm*b,lockIn);
+                if(Lead==sign)
+                {
+                    WristBend=Vector3.Angle(end-elbow,wrist.up);
+                    ElbowReach=Vector3.Distance(shoulder,end);
+                    Palm=wrist.position+wrist.up*PalmLength;
+                    var tube=Vector3.ProjectOnPlane(Palm-grip.point,grip.tangent);
+                    ContactError=Mathf.Abs(tube.magnitude-PalmDepth);
+                }
+            }
             Link(set.upper[index],shoulder,elbow,forward,a);
             Link(set.fore[index],elbow,end,side,b);
         }
@@ -275,15 +342,38 @@ namespace SpaceStationVR.Dawn
             if(deficit>0 && up.sqrMagnitude>.01f) point+=up.normalized*deficit;
         }
 
+        bool berthArms;
+        void ShowBerthArms(bool show)
+        {
+            if(berthArms!=show)
+            {
+                berthArms=show;
+                // The seated torso would intersect the sleeping bag. Use just the
+                // two flight sleeves, ending inside the existing wrist seals.
+                foreach(Transform part in flight.root)
+                    if(part!=flight.fore[0] && part!=flight.fore[1]) part.gameObject.SetActive(!show);
+            }
+            if(!show) return;
+            for(int i=0;i<2;i++)
+            {
+                var wrist=wrists[i];
+                var end=wrist.position-wrist.up*.041f;
+                var elbow=head.TransformPoint(new Vector3(i==0?-.32f:.32f,-.405f,.085f));
+                Link(flight.fore[i],elbow,end,head.up,.245f);
+            }
+        }
+
         void LateUpdate()
         {
             if(!ready || !head || !suit) return;
             bool suited=suit.IsSuitWorn;
-            bool hidden=wake && wake.Opening || OrbitMenu.Blocked;
+            bool sleeves=wake && wake.Opening && wake.HandsVisible;
+            ShowBerthArms(sleeves);
+            bool hidden=!sleeves && (OrbitMenu.Blocked || wake && !wake.HandsVisible);
             var set=suited?pressure:flight;
             if(flight.root.gameObject.activeSelf!=( !suited && !hidden)) flight.root.gameObject.SetActive(!suited && !hidden);
             if(pressure.root.gameObject.activeSelf!=(suited && !hidden)) pressure.root.gameObject.SetActive(suited && !hidden);
-            if(hidden){oldPosition=head.position;return;}
+            if(hidden || sleeves){oldPosition=head.position;return;}
             var pos=head.position;
             float dt=Mathf.Min(Time.deltaTime,.05f);
             Vector3 motion=pos-oldPosition;

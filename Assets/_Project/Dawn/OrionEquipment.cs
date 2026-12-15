@@ -15,7 +15,35 @@ namespace SpaceStationVR.Dawn
         {
             public GameObject model;
             public AnimationClip curl;
-            public float sampled = -1;
+            public float sampled = -1, lastWrap;
+            Transform[] joints;
+            Quaternion[] curled;
+            float[] flex;
+
+            // The short outer fingers reach the shaft sooner. Curl the two
+            // longer fingers farther around it without closing the whole fist.
+            public void PrepareRailGrip()
+            {
+                var weights=new Dictionary<string,float>{
+                    {"Index_3",.84f}, {"Middle_2",.31f}, {"Middle_3",1f},
+                    {"Ring_2",.20f}, {"Ring_3",1f}, {"Little_3",.15f}
+                };
+                joints=model.GetComponentsInChildren<Transform>(true).Where(t=>weights.ContainsKey(t.name)).ToArray();
+                curl.SampleAnimation(model,curl.length);
+                curled=joints.Select(t=>t.localRotation).ToArray();
+                flex=joints.Select(t=>weights[t.name]).ToArray();
+                curl.SampleAnimation(model,0);
+            }
+
+            public void Pose(float grip,float wrap)
+            {
+                if(Mathf.Abs(sampled-grip)<.002f && Mathf.Abs(lastWrap-wrap)<.002f) return;
+                sampled=grip; lastWrap=wrap;
+                curl.SampleAnimation(model,curl.length*grip);
+                if(wrap<=0 || joints==null) return;
+                for(int i=0;i<joints.Length;i++)
+                    joints[i].localRotation=Quaternion.Slerp(joints[i].localRotation,curled[i],flex[i]*wrap);
+            }
         }
         sealed class Hand
         {
@@ -55,9 +83,11 @@ namespace SpaceStationVR.Dawn
             animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
             animator.enabled = true;
             AddSleeve(go.transform,id.StartsWith("EVA"));
-            go.SetActive(false);
-            return new Glove { model = go, curl = Resources.LoadAll<AnimationClip>("Orion/" + id)
+            var glove=new Glove { model = go, curl = Resources.LoadAll<AnimationClip>("Orion/" + id)
                 .First(clip => !clip.name.StartsWith("__")) };
+            if(id.StartsWith("EVA")) glove.PrepareRailGrip();
+            go.SetActive(false);
+            return glove;
         }
 
         bool useBody;
@@ -73,7 +103,9 @@ namespace SpaceStationVR.Dawn
             var faces = new List<int>();
             float[] depth = { .032f,.048f,.057f,.061f,.075f,.080f,.091f,.104f,.14f,.195f,.29f };
             float[] radius = { .031f,.036f,.039f,.042f,.042f,.045f,.046f,.05f,.057f,.066f,.074f };
-            for(int j=0;j<(useBody?8:depth.Length);j++)
+            // The crew sleeve includes its own retaining rings. Stop before
+            // the decorative bands so the two sets of rings cannot intersect.
+            for(int j=0;j<(useBody?5:depth.Length);j++)
             {
                 int tile=j<5?1:j==5?(eva?2:3):j==6?1:eva?0:4;
                 for(int i=0;i<16;i++)
@@ -181,7 +213,7 @@ namespace SpaceStationVR.Dawn
                 // The desktop controller driver is paused while the berth opens. Pose only
                 // the glove meshes here. Tracked hands always follow their real controllers.
                 var berth = wake.BerthView;
-                bool visible = !wake.Opening || wake.Release > .12f;
+                bool visible = wake.HandsVisible;
                 hand.cabin.model.SetActive(visible && !suit.IsSuitWorn);
                 hand.eva.model.SetActive(visible && suit.IsSuitWorn);
                 if (!visible) continue;
@@ -212,9 +244,8 @@ namespace SpaceStationVR.Dawn
                 if(body && pc) grip=body.PoseHand(s,hand.mount,grip);
                 hand.grip = Mathf.MoveTowards(hand.grip,grip,Time.deltaTime * 8);
                 var active = suit.IsSuitWorn ? hand.eva : hand.cabin;
-                if (Mathf.Abs(active.sampled-hand.grip) < .002f) continue;
-                active.sampled = hand.grip;
-                active.curl.SampleAnimation(active.model,active.curl.length * hand.grip);
+                float wrap=pc && body && suit.IsSuitWorn ? body.RailLock(s)*Mathf.InverseLerp(.38f,.53f,hand.grip) : 0;
+                active.Pose(hand.grip,wrap);
             }
         }
     }

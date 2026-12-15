@@ -452,7 +452,7 @@ namespace SpaceStationVR.EVA
             // 2. MMU 冷气喷射背包输入（XR 摇杆 + 键鼠 WASD/QE 兜底）
             if (jetpackEnabled)
             {
-                Vector3 input = ReadJetpackInput();
+                Vector3 input = ReadTranslationInput();
                 if (input.sqrMagnitude > 0.01f)
                 {
                     ApplyJetpackThrust(input, Time.deltaTime);
@@ -473,6 +473,22 @@ namespace SpaceStationVR.EVA
                 return;
             }
 
+            // Accessibility assist for small corrections. Use the same collision,
+            // tether and inertial velocity as a push-off. No sprint multiplier.
+            Vector3 trim=ReadTranslationInput();
+            if(trim.sqrMagnitude>.01f && mainCamera && Time.deltaTime>0)
+            {
+                var climb=OrbitTraverse.Current;
+                if(climb && climb.Latched) climb.Release(false);
+                Vector3 forward=Vector3.ProjectOnPlane(mainCamera.forward,Vector3.up);
+                if(forward.sqrMagnitude<.001f) forward=Vector3.Cross(mainCamera.right,Vector3.up);
+                forward.Normalize();
+                Vector3 direction=forward*trim.z+Vector3.Cross(Vector3.up,forward)*trim.x+Vector3.up*trim.y;
+                velocity=Vector3.MoveTowards(velocity,direction*.24f,.56f*Time.deltaTime);
+                MoveClear(velocity*Time.deltaTime);
+                return;
+            }
+
             // 3. 松手低速惯性滑行（Drag = 2.0 防乱飘）
             if (velocity.sqrMagnitude > 1e-5f)
             {
@@ -484,7 +500,7 @@ namespace SpaceStationVR.EVA
             }
         }
 
-        private Vector3 ReadJetpackInput()
+        private Vector3 ReadTranslationInput()
         {
             Vector3 v = Vector3.zero;
 

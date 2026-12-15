@@ -29,6 +29,13 @@ namespace SpaceStationVR.Dawn
         EVASpaceLocomotion loco;
         StationMicroGravityPlayer motor;
         EVARoboticArmRide ride;
+        EVAStage4Controller stations;
+        Transform dockRail;
+        public bool NearDockRail => dockRail && air && air.IsOutside && stations && !stations.ArmLocked &&
+            (eye.position-dockRailPoint).sqrMagnitude<.81f*.81f;
+        public bool AtDockPanel => stations && !stations.ArmLocked && stations.ArmDockControl &&
+            (eye.position-stations.ArmDockControl.position).sqrMagnitude<1.15f*1.15f;
+        Vector3 dockRailPoint;
         EVAAudioAtmosphere sound;
         EVAScreenFader fade;
         int lead=-1;
@@ -68,6 +75,10 @@ namespace SpaceStationVR.Dawn
             if(state==EVAAirlockState.OutsideEVA)
             {
                 lead=-1; Seats=Rejections=ReturnSteps=0;
+                stations=FindObjectOfType<EVAStage4Controller>();
+                var rail=GameObject.Find("EVA_Handrail_08")?.GetComponent<EVAHandrail>();
+                dockRail=rail?rail.transform:null;
+                if(rail) Contact(rail,out dockRailPoint,out _,out _);
             }
         }
         void OnDisable()
@@ -254,6 +265,50 @@ namespace SpaceStationVR.Dawn
             if(fade) fade.SetVignetteTarget(0);
             restEye=eye.position;
             Speed=0; Moving=false;travel=null;
+        }
+
+        // A short assisted hand-over from the last axial rail. Alignment and
+        // locking still require the actual instrument and its normal dwell time.
+        public void ApproachDock()
+        {
+            if(!air || !air.IsOutside || air.ChoosingReturn || air.ReturningToPort || Moving ||
+                Releasing || Ascending || OrbitMenu.Blocked || !loco || loco.IsClimbing ||
+                tether && tether.IsReeling || ride && ride.IsRiding) return;
+            if(stations && stations.ArmLocked){Notify("脚限位器已锁止，按 R 可巡游");return;}
+            if(AtDockPanel && !NearDockRail){Notify("左键点「停靠锁止」，保持对齐 1 秒");return;}
+            if(!NearDockRail || !stations.ArmDockControl){Notify("先靠近 08 号金杆，再按 F 借力停靠");return;}
+            // Stand off below the sloped face, inside the existing alignment gate.
+            Vector3 goal=stations.ArmDockControl.position+new Vector3(-.044f,-.788f,-.120f);
+            if(Vector3.Distance(goal,eye.position)>1.9f) {Notify("请先抓稳 08 号杆");return;}
+            if(tether && !tether.CanReach(goal,.06f)){Notify("系绳余量不足，按 B 收绳");return;}
+            if(loco.IsJetpackEnabled) loco.SetJetpackEnabled(false);
+            loco.SettleAtRail();
+            travel=StartCoroutine(HandOver(goal));
+        }
+
+        IEnumerator HandOver(Vector3 goal)
+        {
+            Moving=true;
+            bool held=Latched;
+            Latched=false;
+            if(desk) desk.BeginGloveView();
+            Vector3 start=eye.position;
+            float duration=Mathf.Max(1.45f,Vector3.Distance(start,goal)*2.1f);
+            float t=0;
+            while(t<duration)
+            {
+                float dt=Mathf.Min(.04f,Time.deltaTime);
+                t+=dt;
+                if(held && t<.36f)
+                    crew.Grasp(lead,pivot,axis,outward,1-Ease(t/.35f),1-Ease(t/.14f));
+                else if(anchor){crew.ResetGrip();anchor=null;}
+                var next=Vector3.Lerp(start,goal,Ease(t/duration));
+                Travel(rig.position+(next-eye.position),dt);
+                if(desk) desk.FrameGlove(stations.ArmDockControl.position-eye.position,dt);
+                yield return null;
+            }
+            anchor=null; crew.ResetGrip(); Speed=0; Moving=false; travel=null;
+            Notify("左键点「停靠锁止」，保持对齐 1 秒");
         }
 
         public bool PushOff()
