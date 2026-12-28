@@ -10,9 +10,9 @@ namespace SpaceStationVR.Dawn
     // All values are in the local coordinate system of a world-space cockpit canvas.
     internal static class OrbitView
     {
-        public static readonly Color Paper = Hex(0xF3F6EE), Sky = Hex(0x99CBDC), Ice = Hex(0x5FE4EC),
-            Gold = Hex(0xFFC361), Mint = Hex(0x8FF2B3), Coral = Hex(0xFF8968), Ink = Hex(0x091523),
-            Slate = Hex(0x172D41), Tile = Hex(0x21415A), Muted = Hex(0x66859A);
+        public static readonly Color Paper = Hex(0xF4F8FB), Sky = Hex(0x8EB5CC), Ice = Hex(0x6BE6F7),
+            Gold = Hex(0xF7B955), Mint = Hex(0x5CE6A0), Coral = Hex(0xFF645C), Ink = Hex(0x060D15),
+            Slate = Hex(0x132434), Tile = Hex(0x1E3A50), Muted = Hex(0x58768B);
 
         public static Color Hex(int hex, float alpha = 1f) =>
             new Color(((hex >> 16) & 255)/255f, ((hex >> 8) & 255)/255f, (hex & 255)/255f, alpha);

@@ -317,20 +317,38 @@ def doorDetails(index):
     combine('Sanitation' if index else 'CrewBadge',(-2.86,0,0) if not index else (-4.22,0,0))
 
 
-def overhead():
+def overhead(index):
     plate(0,0,-.013,1.185,.436,.318,'carbon',.044,.011)
     panel(0,0,.0,1.173,.418,'greige',False)
     for j in [-1,1]:
         x=j*.286
         panel(x,0,.016,.555,.373,'linen',False)
         plate(x,.051,.021,.455,.172,.012,'trim',.027,.003)
-        sticker('kit'+str(10 if j>0 else 11),x-.062,.045,.026,.195,.062)
+        sticker('kit'+str(2*index+int(j>0)),x-.062,.045,.026,.249,.075)
         plate(x,-.096,.023,.219,.062,.018,'gun',.016,.002)
         grip(x,-.097,.027,.156,.009,'silver',0,.024)
         for s in [-1,1]:hinge(x+s*.173,.159,.028,.045)
         plate(x+.155,.054,.026,.055,.083,.01,'blue',.006,.002)
     light(0,-.19,.019,.743)
-    combine('OverheadBin',(0,1.35,0))
+    combine('OverheadBin'+str(index),(1.25*(index-2),1.35,0))
+
+def telemetry():
+    # The live waveform stays on the original 1.04 x .72 m glass.
+    # All solid parts behind its display plane, with a hollow front bezel.
+    plate(0,0,-.022,1.139,.817,.109,'gun',.043,.008)
+    plate(0,0,-.125,1.079,.753,.058,'carbon',.036,.005)
+    for s in (-1,1):
+        plate(0,s*.381,.023,1.118,.049,.081,'silver',.012,.003)
+        plate(s*.543,0,.023,.049,.765,.083,'silver',.012,.003)
+        plate(0,s*.361,.025,1.054,.016,.032,'seal',.005,.001)
+        plate(s*.521,0,.025,.016,.715,.032,'seal',.004,.001)
+        for x in (-.528,0,.528): bolt(x,s*.387,.023,.006)
+        plate(.261*s,0,-.171,.124,.652,.185,'steel',.018,.004)
+        plate(.261*s,0,-.326,.232,.727,.133,'panel',.022,.006)
+        for i in range(6):
+            plate(.569*s,.145-i*.058,-.066,.066,.021,.011,'seal',.004,.001,axis=s*X)
+    plate(-.384,-.383,.025,.085,.008,.005,'cyan',.003,.001)
+    combine('TelemetryFrame',(0,2.24,0))
 
 def main():
     galley()
@@ -339,6 +357,8 @@ def main():
     doorDetails(0)
     doorDetails(1)
     stores()
-    overhead()
+    telemetry()
+    for index in range(6):
+        overhead(index)
     save('Quarters','CrewPlates.png')
 if __name__=='__main__': main()

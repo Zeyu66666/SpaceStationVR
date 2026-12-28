@@ -61,9 +61,18 @@ Shader "StarInspector/First Light"
                 return float2(.792+atan2(dot(n,east),dot(n,zero))*.159154943+_Clock*.000081,
                               .5+asin(clamp(dot(n,pole),-.99999,.99999))*.318309886);
             }
-            float clouds(float2 tc)
+            void sphereGrad(float2 uv,float sharp,out float2 dx,out float2 dy)
             {
-                float weather=SAMPLE_TEXTURE2D(_Clouds,sampler_Clouds,tc+float2(.00011*_Clock,0)).r;
+                dx=ddx(uv);
+                dy=ddy(uv);
+                dx.x=frac(dx.x+.5)-.5;
+                dy.x=frac(dy.x+.5)-.5;
+                dx*=sharp;
+                dy*=sharp;
+            }
+            float clouds(float2 tc,float2 dx,float2 dy)
+            {
+                float weather=SAMPLE_TEXTURE2D_GRAD(_Clouds,sampler_Clouds,tc+float2(.00011*_Clock,0),dx,dy).r;
                 float2 fine=float2(tc.x*13.4+tc.y*2.7,sin(tc.y*11.17+tc.x*3.8)*.35+.5);
                 float haze=SAMPLE_TEXTURE2D(_Clouds,sampler_Clouds,fine).r;
                 return saturate(weather*1.16+(haze-.22)*(.14+.39*weather));
@@ -89,12 +98,14 @@ Shader "StarInspector/First Light"
                 half3 sky=half3(.00055,.00122,.00475)+half3(.001,.004,.008)*(1.-smoothstep(.1,.86,uv.y));
                 sky+=stars(field*36.+1.51,.94)*.57+stars(field*74.+.51,.93)*.16;
                 float2 tc=mapUV(n);
+                float2 tdx,tdy; sphereGrad(tc,.72,tdx,tdy);
                 float2 top=mapUV(normalize(float3(q,sqrt(saturate(1.0033-dot(q,q))))));
-                half3 earth=SAMPLE_TEXTURE2D(_Day,sampler_Day,tc).rgb;
-                half3 cities=SAMPLE_TEXTURE2D(_Cities,sampler_Cities,tc).rgb;
-                half cover=clouds(top);
-                half shade=clouds(mapUV(normalize(n+sun*.0038)));
-                half gradient=cover-clouds(mapUV(normalize(n+sun*.001)));
+                float2 cdx,cdy; sphereGrad(top,.72,cdx,cdy);
+                half3 earth=SAMPLE_TEXTURE2D_GRAD(_Day,sampler_Day,tc,tdx,tdy).rgb;
+                half3 cities=SAMPLE_TEXTURE2D_GRAD(_Cities,sampler_Cities,tc,tdx,tdy).rgb;
+                half cover=clouds(top,cdx,cdy);
+                half shade=clouds(mapUV(normalize(n+sun*.0038)),cdx,cdy);
+                half gradient=cover-clouds(mapUV(normalize(n+sun*.001)),cdx,cdy);
                 half water=smoothstep(.009,.062,earth.b-max(earth.r,earth.g));
                 half3 ground=lerp(earth*1.03,half3(.005,.027,.062),water*.82);
                 ground*=1-.59*shade;

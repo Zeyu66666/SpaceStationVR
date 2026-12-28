@@ -32,6 +32,20 @@ def hatch():
     combine('HatchRim',(0,0,0))
 
     disc(0,0,.018,.547,.099,'panel',96,.006)
+    # Outer retaining flange and the opposite side of the fused viewport.
+    ring(0,0,-.09,.504,.463,.014,'steel',64,.002,-Z)
+    ring(0,0,-.085,.454,.442,.01,'gun',64,.001,-Z)
+    ring(0,.229,-.095,.156,.108,.02,'nickel',40,.003,-Z)
+    disc(0,.229,-.086,.109,.01,'ink',40,.002,-Z)
+    for j in range(12):
+        a=j*pi/6
+        bolt(.483*cos(a),.483*sin(a),-.09,.01,-Z,True)
+    # Moving knuckles join the leaf to both guide pins throughout the stroke.
+    for y in (-.31,.31):
+        plate(.411,y,.092,.084,.071,.085,'gun',.012,.004)
+        plate(.469,y,.107,.16,.058,.036,'steel',.013,.004)
+        disc(.548,y+.04,.089,.031,.08,'nickel',18,.004,Y)
+        bolt(.411,y,.107,.011,black=True)
     disc(0,0,.033,.527,.072,'linen',96,.009)
     ring(0,0,.042,.493,.46,.016,'silver',96,.003)
     ring(0,0,.042,.45,.445,.012,'grey',96,.002)
@@ -54,7 +68,7 @@ def hatch():
         plate(s*.335,.023,.057,.064,.118,.023,'steel',.011,.002)
         bolt(s*.335,.103,.054,.008)
         bolt(s*.335,-.061,.054,.008)
-        sticker('kit'+str(2+s),s*.231,-.301,.037,.122,.04)
+        sticker('hatch' if s<0 else 'seal',s*.231,-.301,.041,.144,.026)
     sticker('leak',0,.418,.04,.206,.036)
     sticker('lock',0,-.405,.04,.174,.033)
     for r,depth,z,c in [(.115,.018,.042,'carbon'),(.095,.022,.061,'grey'),(.064,.055,.088,'nickel')]:
@@ -74,14 +88,11 @@ def hatch():
     combine('HatchWheel',(0,-.144,0))
 
 def iris():
-    # Recessed end plate is below the original pressure hull.
-    disc(0,0,-.045,.54,.037,'ink',64,.004)
+    # A recessed aperture carries the orbital material, independent of cabin lighting.
+    disc(0,0,-.045,.47,.012,'ink',64,.002)
+    combine('ZenithView',(0,0,-.18))
     for i in range(6):
         ring(0,0,-.04+i*.01,.508-i*.015,.493-i*.015,.032,['gun','steel','gun','grey','carbon','seal'][i],72,.002)
-    for j in range(103 if not mobile else 26):
-        a=rnd.uniform(0,pi*2)
-        r=.402*sqrt(rnd.random())
-        disc(r*cos(a),r*sin(a),-.041,.0007+(.0032 if j%5 else .005)*rnd.random(),.001,'ice' if j%4 else 'warm',6,.0003)
     for j in range(8):
         a=pi*j/4
         x,y=cos(a),sin(a)
@@ -116,7 +127,7 @@ def press():
     plate(0,-.975,.162,.684,1.393,.433,'carbon',.03,.006)
     panel(0,-1.05,.21,.663,1.214,'ivory')
     slot(0,-1.517,.215,.494,.167,'steel')
-    sticker('kit1',.114,-.564,.215,.211,.062)
+    sticker('air',.135,-.564,.215,.231,.058)
     grip(-.11,-.546,.212,.184,.014,'blue')
     for s in [-1,1]:
         for j in range(3):

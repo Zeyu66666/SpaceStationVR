@@ -25,6 +25,7 @@ namespace SpaceStationVR.Dawn
             public Quaternion closed;
             public Vector3 openPos;
             public Vector3 closedPos;
+            public float travel;
             public bool done;
             public bool animating;
             public Renderer lamp;
@@ -95,12 +96,14 @@ namespace SpaceStationVR.Dawn
 
         void OnDestroy()
         {
+            if (trackedPlant) trackedPlant.selectExited.RemoveListener(DockReleasedPlant);
             if (Instance == this) Instance = null;
             if (mission)
             {
                 mission.OnMissionResetEvent.RemoveListener(HandleReset);
             }
             ReachGate.ReachBlocked -= HandleReachBlocked;
+            ReachGate.ReachBlockedTarget -= HandleReachBlockedTarget;
         }
 
         public bool Install(StationMissionManager manager, Transform view)
@@ -182,16 +185,17 @@ namespace SpaceStationVR.Dawn
                 if (view2.recall)
                 {
                     var recallInteractable = view2.recall.GetComponent<XRBaseInteractable>();
-                    if (recallInteractable) ReachGate.EnsureOn(recallInteractable);
+                    if (recallInteractable) ReachGate.EnsureOn(recallInteractable, OrbitConsole.ConsoleRayReach);
                 }
-                ReachGate.EnsureOn(view2.restart);
+                ReachGate.EnsureOn(view2.restart, OrbitConsole.ConsoleRayReach);
                 if (view2.extra.interactable)
                 {
-                    ReachGate.EnsureOn(view2.extra.interactable);
-                    view2.extra.interactable.selectEntered.AddListener(_ => HandleExtraActivated(view2, "select"));
-                    view2.extra.interactable.activated.AddListener(_ => HandleExtraActivated(view2, "activate"));
+                    ReachGate.EnsureOn(view2.extra.interactable, OrbitConsole.ConsoleRayReach);
+                    view2.extra.interactable.selectEntered.AddListener(e => HandleExtraInput(view2, "select", e.interactorObject));
+                    view2.extra.interactable.activated.AddListener(e => HandleExtraInput(view2, "activate", e.interactorObject));
                 }
-                view2.restart.activated.AddListener(_ => OnRestartActivated(view2));
+                view2.restart.activated.AddListener(e => OnRestartActivated(view2, e.interactorObject));
+                view2.restart.selectEntered.AddListener(e => OnRestartActivated(view2, e.interactorObject));
                 if (view2.repair)
                 {
                     view2.repair.RequireOperationBeforeRepair = true;
@@ -210,6 +214,7 @@ namespace SpaceStationVR.Dawn
             foreach (var rail in FindObjectsOfType<StationInteriorHandrail>(true))
                 if (rail && rail.Interactable) ReachGate.EnsureOn(rail.Interactable);
             ReachGate.ReachBlocked += HandleReachBlocked;
+            ReachGate.ReachBlockedTarget += HandleReachBlockedTarget;
             mission.OnMissionResetEvent.AddListener(HandleReset);
             HandleReset();
             installed = true;
@@ -223,9 +228,9 @@ namespace SpaceStationVR.Dawn
             st.extra = BuildExtra(st);
             if (st.extra != null && st.extra.interactable)
             {
-                ReachGate.EnsureOn(st.extra.interactable);
-                st.extra.interactable.selectEntered.AddListener(_ => HandleExtraActivated(st, "select"));
-                st.extra.interactable.activated.AddListener(_ => HandleExtraActivated(st, "activate"));
+                ReachGate.EnsureOn(st.extra.interactable, OrbitConsole.ConsoleRayReach);
+                st.extra.interactable.selectEntered.AddListener(e => HandleExtraInput(st, "select", e.interactorObject));
+                st.extra.interactable.activated.AddListener(e => HandleExtraInput(st, "activate", e.interactorObject));
             }
         }
 
@@ -235,7 +240,6 @@ namespace SpaceStationVR.Dawn
             EnsureExtra(st);
             if (st.completed || st.standby) return;
             if (!mission || !mission.IsMissionRunning || mission.IsMissionComplete) return;
-            if (st.console) st.console.Inserted();
             if (st.lastHoverAngle >= 0f && st.lastHoverAngle > 110f)
             {
                 StartCoroutine(RejectReversed(st));
@@ -244,6 +248,7 @@ namespace SpaceStationVR.Dawn
             if (st.extraRoutine != null) { StopCoroutine(st.extraRoutine); st.extraRoutine = null; }
             st.extra.animating = false;
             st.standby = true;
+            if (st.console) st.console.Inserted();
             st.lastTouchedAt = Time.time;
             st.extra.done = false;
             if (mission) mission.SetStage(st.index, StarPatrol.UI.StationMissionManager.StationStage.Inserted);
@@ -267,8 +272,8 @@ namespace SpaceStationVR.Dawn
                 // still waits for OperationReady, so it cannot skip the breaker/cascade.
                 if (st.repair) st.repair.OperationReady = false;
                 SetRestartEnabled(st, true);
-                string nextLabel = st.id == "Power" ? "合闸" : st.id == "LifeSupport" ? "锁环" : "自检";
-                string nextTag = st.id == "Power" ? "就绪 · 按红色按钮合闸（或扳手柄）"
+                string nextLabel = st.id == "Power" ? "辅助合闸" : st.id == "LifeSupport" ? "锁环" : "自检";
+                string nextTag = st.id == "Power" ? "就绪 · 扳手柄合闸，红钮自动辅助"
                     : st.id == "LifeSupport" ? "就绪 · 按红色按钮锁环（或扳手柄）"
                     : "就绪 · 按红色按钮自检（或按探头）";
                 SetRestartLabel(st, nextLabel);
@@ -338,6 +343,16 @@ namespace SpaceStationVR.Dawn
             if (mission) mission.SetStage(st.index, StarPatrol.UI.StationMissionManager.StationStage.Online);
             SetReadout(st, DoneLine(st), "ONLINE · 复检正常", new Color(.35f, 1f, .62f));
             Hint(st, st.id == "Power" ? "能源复检正常，已完成。" : st.id == "LifeSupport" ? "生保流量正常，已完成。" : "根区供水正常，已完成。", 2.2f);
+            // Clear outdated pre-repair teaching subtitle and play crisp Flight Control confirmation
+            string staleLab = st.index == 0 ? "lab_power" : st.index == 1 ? "lab_air" : "lab_root";
+            FlightControlVoice.DropQueued(staleLab);
+            FlightControlVoice.CancelCurrentIf(staleLab);
+            string doneVoice = st.index == 0 ? "power_03" : st.index == 1 ? "life_03" :
+                (mission && mission.Shift.Has(OrbitShift.Grow) ? "bio_03" : null);
+            // The cascade owns the bus call on the production rig. Keep the fallback for isolated stations.
+            if (st.index == 0 && CabinPowerCascade.Instance && CabinPowerCascade.Instance.SectionCount > 0) doneVoice = null;
+            if (!string.IsNullOrEmpty(doneVoice) && FlightControlVoice.Instance && !FlightControlVoice.Instance.HasLine(doneVoice))
+                FlightControlVoice.Say(doneVoice);
             DawnAudio.PlayAt("success", SocketPoint(st), .5f);
             StartCoroutine(Recheck(st));
         }
@@ -389,7 +404,7 @@ namespace SpaceStationVR.Dawn
         public Transform RecallTransform(string id) => Find(id)?.recall ? Find(id).recall.transform : null;
         public Transform ExtraTransform(string id) => Find(id)?.extra?.interactable ? Find(id).extra.interactable.transform : null;
 
-        bool TryExtra(StationView st)
+        bool TryExtra(StationView st, bool assisted=true)
         {
             if (st.completed) return false;
             if (!st.standby)
@@ -403,10 +418,19 @@ namespace SpaceStationVR.Dawn
             }
             if (st.extra.done) return true;
             if (st.extra.animating) return false;
-            if (st.console && !st.console.CheckOperation()) return false;
+            if (st.console && !st.console.CheckOperation(assisted)) return false;
             if (st.extraRoutine != null) StopCoroutine(st.extraRoutine);
             st.extraRoutine = StartCoroutine(AnimateExtra(st));
             return true;
+        }
+
+        internal static void PoseMechanism(Extra extra,float travel)
+        {
+            extra.travel=Mathf.Clamp01(travel);
+            if(!extra.pivot) return;
+            if(extra.kind=="probe")
+                extra.pivot.localPosition=Vector3.Lerp(extra.openPos,extra.closedPos,extra.travel);
+            else extra.pivot.localRotation=Quaternion.Slerp(extra.open,extra.closed,extra.travel);
         }
 
         IEnumerator AnimateExtra(StationView st)
@@ -416,29 +440,15 @@ namespace SpaceStationVR.Dawn
             string sound = extra.kind == "breaker" ? "breaker" : extra.kind == "ring" ? "ratchet" : "beep";
             DawnAudio.PlayAt(sound, SocketPoint(st), .55f);
             float duration = extra.kind == "ring" ? .5f : extra.kind == "probe" ? .22f : .32f;
-            float t = 0f;
-            while (t < duration)
+            float from=extra.travel;
+            duration=Mathf.Max(.09f,duration*(1-from));
+            for(float t=0;t<duration;t+=Time.deltaTime)
             {
-                t += Time.deltaTime;
-                float k = Mathf.SmoothStep(0f, 1f, t / duration);
-                if (extra.kind == "probe")
-                {
-                    // 按压式：沿轴向推进再回弹，不做旋转。
-                    if (extra.pivot) extra.pivot.localPosition = Vector3.Lerp(extra.openPos, extra.closedPos, k);
-                    if (extra.lamp) extra.lamp.enabled = ((int)(t * 26f)) % 2 == 0;
-                }
-                else
-                {
-                    if (extra.pivot) extra.pivot.localRotation = Quaternion.Slerp(extra.open, extra.closed, k);
-                    if (extra.lamp) extra.lamp.enabled = ((int)(t * 18f)) % 2 == 0;
-                }
+                PoseMechanism(extra,Mathf.SmoothStep(from,1,t/duration));
+                if(extra.lamp) extra.lamp.enabled=((int)(t*22f))%2==0;
                 yield return null;
             }
-            if (extra.pivot)
-            {
-                extra.pivot.localRotation = extra.closed;
-                if (extra.kind == "probe") extra.pivot.localPosition = extra.closedPos;
-            }
+            PoseMechanism(extra,1);
             if (extra.lamp) extra.lamp.enabled = true;
             if (extra.flowFloat) extra.flowFloat.transform.localPosition = extra.flowHigh;
             SetFlowBar(st, .6f);
@@ -479,8 +489,64 @@ namespace SpaceStationVR.Dawn
                 if (!st.completed && st.restartEnabled) StartCoroutine(ForwardToRestart(st));
                 return;
             }
-            if (!TryExtra(st)) return;
+            // Only the original actuator decides credit. ForwardToRestart also fires the red button.
+            if (!TryExtra(st, source == "restart" || source == "ui")) return;
             if (st.extra.kind == "breaker") StartCoroutine(ForwardToRestart(st));
+        }
+
+        // Neo 3 only. The invisible GrowHood wall fills the BioLab socket and the
+        // probe's button sits in its mouth. Keep them solid for everything else;
+        // ignoring just these pairs leaves the probe's UI/raycast target intact.
+        StationView trackedGarden;
+        XRGrabInteractable trackedPlant;
+        public void EnableTrackedPlantDock()
+        {
+            if (trackedPlant) return;
+            var st = Find("BioLab");
+            if (st == null || !st.zeroG || !st.socket ||
+                !st.prop.TryGetComponent<XRGrabInteractable>(out var part) ||
+                !st.prop.TryGetComponent<BoxCollider>(out var box)) return;
+            var hood = FindNamed("Cupola_GrowHood");
+            var probe = st.extra?.pivot;
+            if (hood && hood.TryGetComponent<Collider>(out var wall)) Physics.IgnoreCollision(box, wall);
+            if (probe && probe.TryGetComponent<Collider>(out var button)) Physics.IgnoreCollision(box, button);
+            trackedGarden = st;
+            trackedPlant = part;
+            trackedPlant.selectExited.AddListener(DockReleasedPlant);
+            Debug.Log("[OrbitXR] R9 tracked grips and BioLab dock ready");
+        }
+
+        void DockReleasedPlant(SelectExitEventArgs args)
+        {
+            var st = trackedGarden;
+            if (args.isCanceled || !(args.interactorObject is XRDirectInteractor || args.interactorObject is XRRayInteractor) ||
+                !installed || !mission || !mission.IsMissionRunning || mission.IsMissionComplete ||
+                st.completed || st.standby || !st.zeroG || st.zeroG.IsDocked || st.zeroG.IsRecalling ||
+                !trackedPlant || trackedPlant.isSelected || !trackedPlant.isActiveAndEnabled ||
+                !st.socket || !st.socket.isActiveAndEnabled || !st.socket.socketActive || st.socket.hasSelection) return;
+
+            var mount = st.socket.attachTransform ? st.socket.attachTransform : st.socket.transform;
+            // 25 cm trigger + about 15 cm of pot. Never pull it across the cabin.
+            float distance = Vector3.Distance(st.prop.position, mount.position);
+            if (distance > .42f) return;
+            var manager = trackedPlant.interactionManager;
+            if (!manager || manager != st.socket.interactionManager || !st.prop.TryGetComponent<Rigidbody>(out var body)) return;
+
+            // The pot has no keyed contacts. Orient it only on release, before the
+            // normal selection filters run. Still respect layer, reset and socket locks.
+            var previous = st.prop.rotation;
+            body.rotation = st.prop.rotation = mount.rotation;
+            if (!manager.CanSelect((IXRSelectInteractor)st.socket, (IXRSelectInteractable)trackedPlant))
+            {
+                body.rotation = st.prop.rotation = previous;
+                return;
+            }
+            st.lastHoverAngle = 0f;
+            body.position = st.prop.position = mount.position;
+            // Complete the hand-off before XRI's delayed throw. The real socket
+            // emits the ordinary RepairStation, standby and self-test events.
+            manager.SelectEnter((IXRSelectInteractor)st.socket, (IXRSelectInteractable)trackedPlant);
+            Debug.Log($"[OrbitXR] BioLab grip release {distance:F3}m docked={st.zeroG.IsInserted}");
         }
 
         bool SuppressSocket(StationView st, bool suppress)
@@ -498,6 +564,14 @@ namespace SpaceStationVR.Dawn
             var grab = st.prop ? st.prop.GetComponent<XRGrabInteractable>() : null;
             bool inserted = st.zeroG && st.zeroG.IsInserted;
             if (st.socket && st.socket.hasSelection) st.socketSuppressed = false;
+            if (st == trackedGarden)
+            {
+                // No angle lock or competing in-hand slerp for the round planter.
+                if (grab && grab.isSelected) st.lastTouchedAt = Time.time;
+                st.lastHoverAngle = -1f;
+                if (st.socketSuppressed) ClearSocketSuppression(st.socket);
+                return;
+            }
             if (st.zeroG && st.zeroG.IsDocked && !inserted)
             {
                 st.lastHoverAngle = -1f;
@@ -529,15 +603,49 @@ namespace SpaceStationVR.Dawn
             }
             if (Time.time > st.suppressUntil) SuppressSocket(st, false);
             // 接近正确角度时柔和吸附；桌面已由控制器对齐，不重复扭。
-            if (grab.isSelected && st.lastHoverAngle > 32f && !(desktop && desktop.HeldProp == grab))
+            if (grab.isSelected && !grab.useDynamicAttach && st.lastHoverAngle > 32f && !(desktop && desktop.HeldProp == grab))
                 grab.transform.rotation = Quaternion.Slerp(grab.transform.rotation, attach.rotation, Time.deltaTime * 4.5f);
+        }
+
+        static bool ReachAllows(IXRInteractor source, Component target)
+        {
+            if (source == null || target == null) return true;
+            var col = target.GetComponentInChildren<Collider>();
+            if (col == null) return true;
+            return source is XRRayInteractor ray
+                ? PhysicalReach.CanReach(ray.transform, col, OrbitConsole.ConsoleRayReach) && !PhysicalReach.BlockedByWall(ray.transform, col)
+                : PhysicalReach.HandCanReach(source.transform, col);
+        }
+
+        void HandleExtraInput(StationView st, string source, IXRInteractor interactor)
+        {
+            if (st == null || st.extra == null || !st.extra.interactable) return;
+            if (!ReachAllows(interactor, st.extra.interactable))
+            {
+                NotifyStationTooFar(st);
+                return;
+            }
+            HandleExtraActivated(st, source);
+        }
+
+        void NotifyStationTooFar(StationView st)
+        {
+            if (st == null || Time.time - lastReachHint < 1.2f) return;
+            lastReachHint = Time.time;
+            st.console?.Notify("距离过远，请靠近操作", 2.0f);
+            DawnAudio.PlayAt("warn", SocketPoint(st), .32f);
         }
 
         float lastReachHint;
 
-        void OnRestartActivated(StationView st)
+        void OnRestartActivated(StationView st, IXRInteractor interactor = null)
         {
             if (!mission || !mission.IsMissionRunning || st.completed) return;
+            if (st.restart && !ReachAllows(interactor, st.restart))
+            {
+                NotifyStationTooFar(st);
+                return;
+            }
             if (!mission.FullPatrol) return;                 // 短版由 RepairStation 直接完成
             if (st.extra != null && st.extra.done) return;   // 已合闸，交给 RepairStation 提交
             if (st.standby) HandleExtraActivated(st, "restart");
@@ -559,6 +667,24 @@ namespace SpaceStationVR.Dawn
         {
             if (Time.time - lastReachHint < 2f) return;
             lastReachHint = Time.time;
+        }
+
+        void HandleReachBlockedTarget(IXRSelectInteractable target, float distance)
+        {
+            if (OrbitMenu.Blocked || target == null) return;
+            var tf = target.transform;
+            if (!tf) return;
+            for (int i = 0; i < stations.Count; i++)
+            {
+                var st = stations[i];
+                if (st == null) continue;
+                bool match = (st.restart && tf.IsChildOf(st.restart.transform)) ||
+                    (st.extra != null && st.extra.interactable && tf.IsChildOf(st.extra.interactable.transform)) ||
+                    (st.console && tf.IsChildOf(st.console.transform));
+                if (!match) continue;
+                NotifyStationTooFar(st);
+                return;
+            }
         }
 
         void SetRestartLabel(StationView st, string text)
@@ -622,6 +748,7 @@ namespace SpaceStationVR.Dawn
 
         void ResetExtraVisual(StationView st)
         {
+            st.extra.travel=0;
             var extra = st.extra;
             if (extra.pivot)
             {
@@ -648,7 +775,7 @@ namespace SpaceStationVR.Dawn
                 if (!st.completed && st.restartLabel)
                 {
                     string expected = st.extra != null && st.extra.done ? (st.id == "BioLab" ? "启动" : "重启")
-                        : st.standby ? (st.id == "Power" ? "合闸" : st.id == "LifeSupport" ? "锁环" : "自检")
+                        : st.standby ? (st.id == "Power" ? "辅助合闸" : st.id == "LifeSupport" ? "锁环" : "自检")
                         : (mission.FullPatrol ? "合闸" : "重启");
                     if (st.restartLabel.text != expected) SetRestartLabel(st, expected);
                 }
@@ -944,14 +1071,15 @@ namespace SpaceStationVR.Dawn
             var simple = body.AddComponent<XRSimpleInteractable>();
             simple.interactionLayers = st.restart.interactionLayers;
             body.layer = st.restart.gameObject.layer;
-            body.AddComponent<BoxCollider>().size = new Vector3(3.2f, 1.2f, 3.2f);
+            // Fit the probe hit volume cleanly around the 6 cm cap without encroaching on Socket_BioLab's ray mouth.
+            body.AddComponent<BoxCollider>().size = new Vector3(1.55f, 1.4f, 1.55f);
             var extra = new Extra
             {
                 kind = "probe",
                 pivot = body.transform,
                 interactable = simple,
-                open = Quaternion.identity,
-                closed = Quaternion.identity,
+                open = body.transform.localRotation,
+                closed = body.transform.localRotation,
                 openPos = Vector3.zero,
                 closedPos = new Vector3(0f, 0f, -.014f),
                 lamp = lampRenderer
@@ -1085,7 +1213,7 @@ namespace SpaceStationVR.Dawn
         {
             switch (st.id)
             {
-                case "Power": return "电池已接入。按红色按钮或扳右侧手柄合闸。";
+                case "Power": return "电池已接入。扳动手柄合闸，红钮可自动辅助合闸。";
                 case "LifeSupport": return "滤芯到位。按红色按钮或扳锁环手柄，让白线对齐。";
                 default: return "培养盒到位。按红色按钮或按含水探头自检。";
             }

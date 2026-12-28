@@ -53,6 +53,9 @@ namespace SpaceStationVR.EVA
         [SerializeField] private EVAAudioAtmosphere audioAtmosphere;
         [SerializeField] private EVAScreenFader screenFader;
 
+        public const float ConsoleRayReach = 1.65f;
+        public const float SuitRackRayReach = 1.45f;
+
         [Header("流程参数")]
         [Tooltip("勾选时正式泄压需先完成三站主线维修；EVA_Btn_QuickEVA 始终可用")]
         [SerializeField] private bool requireMainMissionForFormalEVA = false;
@@ -78,6 +81,10 @@ namespace SpaceStationVR.EVA
 
         private TMP_Text cueSuit;
         private TMP_Text cueHelmet;
+        private XRSimpleInteractable wearHelmetControl;
+        private XRSimpleInteractable exitControl;
+        private float helmetNearHintUntil;
+        private float exitNearHintUntil;
         private TMP_Text cueDepress;
         private TMP_Text cueRepress;
         private TMP_Text cueHatch;
@@ -112,6 +119,8 @@ namespace SpaceStationVR.EVA
         public Transform InteriorReturnPoint => interiorReturnPoint;
         public Transform DepressurizeButtonTransform => depressurizeButton ? depressurizeButton.transform : null;
         public Transform ExitHatchTransform => innerHatchHinge ? innerHatchHinge : interiorReturnPoint;
+        public Transform HelmetWearControl => wearHelmetControl ? wearHelmetControl.transform : null;
+        public Transform ExitCueControl => exitControl ? exitControl.transform : null;
         public string StatusBanner => statusBanner;
         public bool IsAlertBanner => isAlertBanner;
 
@@ -212,8 +221,10 @@ namespace SpaceStationVR.EVA
             TuneButtonCollider(depressurizeButton, .08f);
             TuneButtonCollider(repressurizeButton, .08f);
             TuneButtonCollider(quickEvaButton, .08f);
-            ReachGate.EnsureOn(depressurizeButton);
+            ReachGate.EnsureOn(depressurizeButton, ConsoleRayReach);
+            ReachGate.EnsureOn(repressurizeButton, ConsoleRayReach);
             InstallAirlockReachGates();
+            suitController?.SetJetpackSwitchInteractable(currentState == EVAAirlockState.OutsideEVA);
 
             mission = FindObjectOfType<StationMissionManager>();
             if (gameObject.scene.name == "MainStation" && mission) requireMainMissionForFormalEVA = true;
@@ -261,7 +272,10 @@ namespace SpaceStationVR.EVA
             var rack=new Vector3(1.10f,.687f,7.559f);
             var rackEye=rack+new Vector3(-1,0,1);
             cueSuit=MakePlate(root,"EVA_Cue_Suit",rack,rackEye,"穿舱外服",30,CueActive,339,79);
-            cueHelmet=MakePlate(root,"EVA_Cue_Helmet",rack,rackEye,"锁紧头盔",30,CueActive,339,79);
+            cueHelmet=MakePlate(root,"EVA_Cue_Helmet",rack,rackEye,"戴头盔",30,CueActive,339,79);
+            wearHelmetControl=MakeCueControl(root,cueHelmet,"EVA_HelmetWearControl",WearHelmetFromCue);
+            FlightKey.Connect(wearHelmetControl.transform,cueHelmet.transform.parent,331,75);
+            ReachGate.EnsureOn(wearHelmetControl);
 
             var depressTf = depressurizeButton != null ? depressurizeButton.transform : null;
             var repressTf = repressurizeButton != null ? repressurizeButton.transform : null;
@@ -279,24 +293,11 @@ namespace SpaceStationVR.EVA
             cueQuick=MakePlate(root,"EVA_Cue_Quick",qB.center+offset,qB.center+offset+up,"演示",25,CueIdle,118,52);
             Vector3 ladderPos=FindLadderCenter();
             cueHatch=MakePlate(root,"EVA_Cue_Hatch",ladderPos+new Vector3(0,-.22f,.23f),
-                player,"出舱口",31,CueActive,255,74);
-            cueHatch.transform.parent.gameObject.SetActive(false);
-
-            // 出舱口本体也作为可点击面：玩家抬头看到亮起的舱口即可出舱，不必只靠细爬梯。
-            var exitPoint = FindSceneObject("EVA_ExitHatch_Point");
-            Vector3 hatchPos = exitPoint != null ? exitPoint.transform.position : new Vector3(0f, 1.35f, 8.55f);
-            var exitGo = new GameObject("EVA_ExitControl");
-            exitGo.transform.SetParent(root, false);
-            exitGo.transform.position = hatchPos + new Vector3(0f, -0.05f, 0.10f);
-            var exitBox = exitGo.AddComponent<BoxCollider>();
-            exitBox.size = new Vector3(1.25f, 0.85f, 0.35f);
-            exitBox.isTrigger = true;
-            var exitSimple = exitGo.AddComponent<XRSimpleInteractable>();
-            exitSimple.interactionManager = FindObjectOfType<XRInteractionManager>();
-            exitSimple.colliders.Clear();
-            exitSimple.colliders.Add(exitBox);
-            exitSimple.activated.AddListener(_ => OnLadderExitRequested());
-            exitSimple.selectEntered.AddListener(_ => OnLadderExitRequested());
+                player,"出舱口",31,CueActive,312,90);
+            // A ray points at the lit plate instead of an unseen volume at the hatch pivot.
+            // Both controllers ignore trigger-only colliders; the movement hull uses layer 2 only.
+            exitControl=MakeCueControl(root,cueHatch,"EVA_ExitControl",_=>OnLadderExitRequested());
+            FlightKey.Connect(exitControl.transform,cueHatch.transform.parent,305,86);
 
             cuesBuilt = true;
             if (quickEvaButton != null) quickEvaButton.gameObject.SetActive(staffMode);
@@ -314,8 +315,23 @@ namespace SpaceStationVR.EVA
 
             bool inBay=currentState!=EVAAirlockState.OutsideEVA;
             if(cueSuit) cueSuit.transform.parent.gameObject.SetActive(inBay && !worn);
-            if(cueHelmet) cueHelmet.transform.parent.gameObject.SetActive(inBay && worn && !helmet);
-            if(cueHatch) cueHatch.transform.parent.gameObject.SetActive(canExit);
+            if(cueHelmet)
+            {
+                bool canWear=inBay && worn && !helmet;
+                cueHelmet.transform.parent.gameObject.SetActive(canWear);
+                if(wearHelmetControl) wearHelmetControl.gameObject.SetActive(canWear);
+                bool nearer=Time.unscaledTime<helmetNearHintUntil;
+                cueHelmet.text=nearer?"靠近戴头盔":"戴头盔";
+                SetCueColor(cueHelmet,nearer?CueWarn:CueActive);
+            }
+            if(cueHatch)
+            {
+                cueHatch.transform.parent.gameObject.SetActive(canExit);
+                if(exitControl) exitControl.gameObject.SetActive(canExit);
+                bool nearer=Time.unscaledTime<exitNearHintUntil;
+                cueHatch.text=nearer?"请靠近梯架":"出舱口";
+                SetCueColor(cueHatch,nearer?CueWarn:CueActive);
+            }
             SetCueColor(cueDepress,canDepress?CueActive:CueIdle);
             SetCueColor(cueRepress,canRepress?CueWarn:CueIdle);
             if (quickEvaButton != null)
@@ -323,6 +339,63 @@ namespace SpaceStationVR.EVA
                 if (quickEvaButton.gameObject.activeSelf!=staffMode) quickEvaButton.gameObject.SetActive(staffMode);
                 if(cueQuick) cueQuick.transform.parent.gameObject.SetActive(staffMode);
             }
+        }
+
+        private XRSimpleInteractable MakeCueControl(Transform root,TMP_Text caption,string name,Action<IXRInteractor> action)
+        {
+            var target=new GameObject(name);
+            target.SetActive(false);
+            target.transform.SetParent(root,false);
+            var box=target.AddComponent<BoxCollider>();
+            // Physical rays need a non-trigger. Small and fitted to the visible face.
+            box.isTrigger=false;
+            var simple=target.AddComponent<XRSimpleInteractable>();
+            simple.interactionManager=FindObjectOfType<XRInteractionManager>();
+            simple.colliders.Add(box);
+            simple.activated.AddListener(e=>action(e.interactorObject));
+            simple.selectEntered.AddListener(e=>action(e.interactorObject));
+            AlignCueControl(simple,caption);
+            return simple;
+        }
+
+        private static void AlignCueControl(XRSimpleInteractable control,TMP_Text caption)
+        {
+            if(!control || !caption || !(caption.transform.parent is RectTransform face)) return;
+            var t=control.transform;
+            var scale=face.lossyScale;
+            t.SetPositionAndRotation(face.position-face.forward*.019f,face.rotation);
+            t.GetComponent<BoxCollider>().size=new Vector3(
+                face.rect.width*Mathf.Abs(scale.x)+.020f,face.rect.height*Mathf.Abs(scale.y)+.018f,.058f);
+            // The collider has unit scale; it is not a child of the scaled world-space canvas.
+        }
+
+        internal void PlaceExitCue(Vector3 position,Quaternion rotation)
+        {
+            if(!cueHatch) return;
+            cueHatch.transform.parent.SetPositionAndRotation(position,rotation);
+            AlignCueControl(exitControl,cueHatch);
+        }
+
+        private void WearHelmetFromCue(IXRInteractor hand)
+        {
+            if(OrbitMenu.Blocked || !suitController || !suitController.IsSuitWorn ||
+               suitController.IsHelmetOn || currentState!=EVAAirlockState.PressurizedIndoors) return;
+            if(hand!=null)
+            {
+                var box=wearHelmetControl.GetComponent<Collider>();
+                bool canReach=hand is XRRayInteractor
+                    ? PhysicalReach.RayCanReach(hand.transform,box) && !PhysicalReach.BlockedByWall(hand.transform,box)
+                    : PhysicalReach.HandCanReach(hand.transform,box);
+                if(!canReach)
+                {
+                    helmetNearHintUntil=Time.unscaledTime+2.5f;
+                    SetBanner("靠近整备架，再戴头盔",true);
+                    RefreshDeviceCues();
+                    return;
+                }
+            }
+            suitController.EquipHelmet();
+            RefreshDeviceCues();
         }
 
         private static void SetCueColor(TMP_Text label, Color color)
@@ -428,10 +501,12 @@ namespace SpaceStationVR.EVA
             {
                 suitController.JetpackSwitchActivated += OnChestJetpackSwitch;
             }
+            ReachGate.ReachBlockedTarget += OnReachBlockedTarget;
         }
 
         private void OnDisable()
         {
+            ReachGate.ReachBlockedTarget -= OnReachBlockedTarget;
             if (depressurizeButton != null)
             {
                 depressurizeButton.activated.RemoveListener(OnDepressurizePressed);
@@ -541,40 +616,88 @@ namespace SpaceStationVR.EVA
             SetBanner("缺少 维修",false);
         }
 
-        private void OnDepressurizePressed(ActivateEventArgs args)
+        private void OnDepressurizePressed(ActivateEventArgs args) => PressDepressurize(args.interactorObject);
+        private void OnDepressurizeSelected(SelectEnterEventArgs args) => PressDepressurize(args.interactorObject);
+
+        private void OnReachBlockedTarget(IXRSelectInteractable target, float distance)
         {
-            if (!ReachAllows(args.interactorObject, depressurizeButton)) return;
+            if (OrbitMenu.Blocked || target == null) return;
+            if (depressurizeButton != null && ReferenceEquals(target, depressurizeButton))
+            {
+                SetBanner("靠近泄压键，从正面操作", alert: true);
+                SpaceStationVR.Dawn.DawnAudio.PlayAt("warn", depressurizeButton.transform.position, .35f);
+                Debug.Log($"[EVAAirlock] 侧握泄压被 ReachGate 拦截：dist={distance:F2}m (max={ConsoleRayReach:F2}m) 或被舱壁遮挡。");
+                return;
+            }
+            if (repressurizeButton != null && ReferenceEquals(target, repressurizeButton))
+            {
+                SetBanner("靠近复压键，从正面操作", alert: true);
+                SpaceStationVR.Dawn.DawnAudio.PlayAt("warn", repressurizeButton.transform.position, .35f);
+                Debug.Log($"[EVAAirlock] 侧握复压被 ReachGate 拦截：dist={distance:F2}m (max={ConsoleRayReach:F2}m) 或被舱壁遮挡。");
+                return;
+            }
+            var tf = target.transform;
+            if (tf && (tf.name == "EVA_Suit_Equip_Trigger" || tf.name == "EVA_Suit_Display" ||
+                (tf.parent && tf.parent.name == "EVA_Suit_Display")))
+            {
+                SetBanner("靠近航天服展示架操作", alert: true);
+                SpaceStationVR.Dawn.DawnAudio.PlayAt("warn", tf.position, .35f);
+            }
+        }
+
+        void PressDepressurize(IXRInteractor source)
+        {
+            if (OrbitMenu.Blocked) return;
+            if (!ReachAllows(source, depressurizeButton, ConsoleRayReach))
+            {
+                var col = depressurizeButton ? depressurizeButton.GetComponentInChildren<Collider>() : null;
+                float dist = (source != null && col != null) ? PhysicalReach.DistanceTo(col, source.transform.position) : -1f;
+                SetBanner("靠近泄压键，从正面操作", alert: true);
+                SpaceStationVR.Dawn.DawnAudio.PlayAt("warn", depressurizeButton ? depressurizeButton.transform.position : transform.position, .35f);
+                Debug.Log($"[EVAAirlock] 未泄压：射线超出触及范围或被舱壁遮挡 (dist={dist:F2}m, max={ConsoleRayReach:F2}m)。");
+                return;
+            }
             TryStartDepressurize();
         }
 
-        private void OnDepressurizeSelected(SelectEnterEventArgs args)
-        {
-            if (!ReachAllows(args.interactorObject, depressurizeButton)) return;
-            TryStartDepressurize();
-        }
-
-        bool ReachAllows(IXRInteractor interactor, XRBaseInteractable target)
+        bool ReachAllows(IXRInteractor interactor, XRBaseInteractable target, float maxRay = PhysicalReach.RayReach)
         {
             if (interactor == null || target == null) return true; // 桌面直接调用由桌面触及守卫负责
             var col = target.GetComponentInChildren<Collider>();
             if (col == null) return true;
             bool ok = interactor is XRRayInteractor ray
-                ? PhysicalReach.RayCanReach(ray.transform, col) && !PhysicalReach.BlockedByWall(ray.transform, col)
+                ? PhysicalReach.CanReach(ray.transform, col, maxRay) && !PhysicalReach.BlockedByWall(ray.transform, col)
                 : PhysicalReach.HandCanReach(interactor.transform, col);
-            if (!ok) return false;
             return ok;
         }
 
         void InstallAirlockReachGates()
         {
-            foreach (var name in new[] { "EVA_Suit_Equip_Trigger", "EVA_Suit_Display", "EVA_Helmet_Grab_Attach", "EVA_Helmet_Prop" })
+            foreach (var name in new[] { "EVA_Suit_Equip_Trigger", "EVA_Suit_Display" })
+                foreach (var t in FindObjectsOfType<Transform>(true))
+                    if (t.name == name)
+                        foreach (var i in t.GetComponentsInChildren<XRBaseInteractable>(true))
+                            ReachGate.EnsureOn(i, SuitRackRayReach);
+            foreach (var name in new[] { "EVA_Helmet_Grab_Attach", "EVA_Helmet_Prop" })
                 foreach (var t in FindObjectsOfType<Transform>(true))
                     if (t.name == name)
                         foreach (var i in t.GetComponentsInChildren<XRBaseInteractable>(true))
                             ReachGate.EnsureOn(i);
         }
-        private void OnRepressurizePressed(ActivateEventArgs _) => TryReturnAndRepressurize();
-        private void OnRepressurizeSelected(SelectEnterEventArgs _) => TryReturnAndRepressurize();
+        private void OnRepressurizePressed(ActivateEventArgs args) => PressRepressurize(args.interactorObject);
+        private void OnRepressurizeSelected(SelectEnterEventArgs args) => PressRepressurize(args.interactorObject);
+
+        void PressRepressurize(IXRInteractor source)
+        {
+            if (OrbitMenu.Blocked) return;
+            if (!ReachAllows(source, repressurizeButton, ConsoleRayReach))
+            {
+                SetBanner("靠近复压键，从正面操作", alert: true);
+                SpaceStationVR.Dawn.DawnAudio.PlayAt("warn", repressurizeButton ? repressurizeButton.transform.position : transform.position, .35f);
+                return;
+            }
+            TryReturnAndRepressurize();
+        }
         private void OnQuickEvaPressed(ActivateEventArgs _) => StartQuickEVADemo();
         private void OnQuickEvaSelected(SelectEnterEventArgs _) => StartQuickEVADemo();
 
@@ -594,7 +717,9 @@ namespace SpaceStationVR.EVA
                 var entry = OrbitAirlock.Rung(2);
                 if (p.z < entry.z + .08f || Vector3.Distance(p, entry) > 2.14f)
                 {
+                    exitNearHintUntil=Time.unscaledTime+2.5f;
                     SetBanner("请移到梯架前，再握住横杆", alert: true);
+                    RefreshDeviceCues();
                     return false;
                 }
             }
@@ -679,7 +804,7 @@ namespace SpaceStationVR.EVA
                 }
                 if (mission != null && !mission.WindowFullyOpen)
                 {
-                    DenyFormalEVA("缺少 穹顶开窗", "eva_gate_window");
+                    DenyFormalEVA("先去穹顶开窗", "eva_gate_window");
                     return false;
                 }
                 if (!missionUnlocked)
@@ -940,6 +1065,8 @@ namespace SpaceStationVR.EVA
         private void SetState(EVAAirlockState next)
         {
             currentState = next;
+            suitController?.SetJetpackSwitchInteractable(currentState == EVAAirlockState.OutsideEVA);
+            if(cuesBuilt) RefreshDeviceCues();
             AirlockStateChanged?.Invoke(currentState);
         }
 

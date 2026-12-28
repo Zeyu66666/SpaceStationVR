@@ -114,8 +114,20 @@ def limb(name,length,top,bottom,arm,proximal,eva):
     main='cloth' if eva else 'lapis'; trim='rim' if eva else 'navy'
     a=top*k; b=bottom*k; n=14 if mobile else 27
     profile=[(a*.77,a*.52,a*.53),(a*.56,a*.82,a*.77),(a*.24,a*.968,a*.89)]
+    bellows=eva and arm and not proximal
+    if bellows:
+        # Form the pleats from the sleeve itself. Separate capped grey bands
+        # used to cut through both cloth shells when the elbow flexed.
+        pleats=3 if mobile else 4
+        steps=pleats*(4 if mobile else 6)
+        for j in range(steps+1):
+            t=j/steps
+            ridge=.5-.5*cos(2*pi*t*pleats)
+            r=.076-.005*t+.0055*ridge
+            profile.append((-.072*t,r,r*.972))
     for j in range(n+1):
         q=j/n
+        if bellows and q*length<.077: continue
         fold=sin(q*31+1.2+sin(q*13))* .0032+sin(q*17)*.0021
         r=(a*(1-q)+q*b)+fold+.006*sin(q*pi)
         if arm and not proximal:
@@ -128,7 +140,7 @@ def limb(name,length,top,bottom,arm,proximal,eva):
     if proximal:
         band(-.065,a+.008,a+.008,.033,'orange' if eva else trim)
         band(-.099,a+.007,a+.005,.009,'blueTape' if eva else 'edgeBlue')
-    else:
+    elif not bellows:
         for j in range(3 if mobile else 5):
             y=-.005-j*.015
             band(y,a+.005-.0009*j,a+.006-.0007*j,.011,trim)
@@ -155,9 +167,12 @@ def limb(name,length,top,bottom,arm,proximal,eva):
         band(y,b+.007,b+.007,.062,'webbing')
         band(y+.019,b+.009,b+.009,.016,'silver' if eva else 'edgeBlue')
         band(y-.011,b+.01,b+.01,.01,'orange' if eva else 'blueTape')
-    else:
+    elif not (eva and arm):
         band(y,b+.004,b+.004,.022,trim)
     panel=profile[3:-2] if not arm or proximal else [v for v in profile[3:-2] if v[0]>-length+.057]
+    if eva and arm:
+        # Stop the raised piping at the sewn edges, before the bending zone.
+        panel=[v for v in panel if v[0]>-length+.046] if proximal else [v for v in panel if v[0]<-.076]
     path([(0,v[0],v[2]+.002) for v in panel],.0025,trim,6)
     if arm and not mobile:
         for side in [-1,1]:

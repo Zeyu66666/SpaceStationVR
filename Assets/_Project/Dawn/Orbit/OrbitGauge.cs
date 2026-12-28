@@ -11,6 +11,16 @@ namespace SpaceStationVR.Dawn
         public int station;
         public bool standby, online;
 
+        int tick;
+        void Update()
+        {
+            if(shift==null || !standby || online || station==0 || !shift.Running) return;
+            int frame=(int)(Time.time*20);
+            if(tick==frame) return;
+            tick=frame;
+            SetVerticesDirty();
+        }
+
         protected override void OnPopulateMesh(VertexHelper vh)
         {
             vh.Clear();
@@ -49,12 +59,43 @@ namespace SpaceStationVR.Dawn
                     float x = -300 + i*60;
                     var color = !standby ? (i<2 ? Gold : Tile) : i < shift.AirLeft ? Ice : Gold;
                     if (shift.Testing && i >= Mathf.FloorToInt(shift.FlowProgress*10)) color = Tile;
-                    Fill(vh,x+3,x+57,-16,16,color);
+                    Fill(vh,x+3,x+57,-11,19,color);
                 }
                 if (standby)
                 {
-                    float m = -300+60*shift.Demand;
-                    Fill(vh,m-4,m+4,-25,25,Paper);
+                    // Air tracers leave the central manifold in proportion to each cabin's flow.
+                    for(int side=0;side<2;side++)
+                    {
+                        int flow=side==0?shift.AirLeft:shift.AirRight;
+                        for(int n=0;n<flow;n++)
+                        {
+                            float phase=Mathf.Repeat(n/(float)flow+Time.time*(shift.Testing?1.3f:.35f),1);
+                            float x=side==0?-300+60*flow*(1-phase):300-60*flow*(1-phase);
+                            Fill(vh,x-5,x+5,-2,10,Ink);
+                        }
+                    }
+                    if(shift.Guided)
+                    {
+                        // Guided training keeps the explicit target line; Full Patrol hides it (B1-01).
+                        float m = -300+60*shift.Demand;
+                        Fill(vh,m-4,m+4,-25,25,Paper);
+                    }
+                    else
+                    {
+                        // Differential wind-pressure balance meter (B1-02): deflects toward the over-served
+                        // side and centers cleanly in the green zero mark only when both cabins balance.
+                        Fill(vh,-152,152,-25,-17,Slate);
+                        Fill(vh,-16,16,-26,-16,Hex(0x2F785A));
+                        for(int t=-2;t<=2;t++)
+                            Fill(vh,t*64-1.5f,t*64+1.5f,-27,-15,t==0?Mint:Muted);
+                        int diff=shift.AirLeft-shift.Demand;
+                        float ratio=Mathf.Clamp(diff/4f,-1f,1f);
+                        float sway=shift.Testing?Mathf.Sin(Time.time*14f)*4f:0f;
+                        float px=Mathf.Clamp(ratio*128f+sway,-144f,144f);
+                        Color needleCol=diff==0?Mint:(Mathf.Abs(diff)==1?Gold:Coral);
+                        Fill(vh,px-4.5f,px+4.5f,-29,-13,Ink);
+                        Fill(vh,px-2.5f,px+2.5f,-28,-14,needleCol);
+                    }
                 }
             }
             else
@@ -69,6 +110,16 @@ namespace SpaceStationVR.Dawn
                 if (standby)
                 {
                     Fill(vh,-300,value,-11,11,value > high ? Coral : Ice);
+                    for(int n=0;n<20;n++)
+                    {
+                        float x=-285+n*30;
+                        Fill(vh,x-7,x+7,-6,6,x<value?Hex(0x247E99):Paper);
+                    }
+                    if(shift.Pumping)
+                    {
+                        float drop=Mathf.Lerp(-300,value,Mathf.Repeat(Time.time*1.4f,1));
+                        Fill(vh,drop-6,drop+6,-9,9,Paper);
+                    }
                     Fill(vh,value-3,value+3,-20,20,Paper);
                 }
                 for (int i=1;i<20;i++) Fill(vh,-302+i*30,-298+i*30,-17,-10,Ink);

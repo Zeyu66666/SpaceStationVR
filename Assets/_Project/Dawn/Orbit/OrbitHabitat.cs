@@ -17,6 +17,24 @@ namespace SpaceStationVR.Dawn
             foreach(var r in cabin.GetComponentsInChildren<MeshRenderer>(true))
             {
                 string n=r.name;
+                if(n=="Wall_LowerKick_R_1" || n=="Wall_LowerKick_R_2")
+                {
+                    // The original 42 degree kick panels projected through the
+                    // flight desk and the end of L-02. Keep the liner behind them.
+                    var t=r.transform;
+                    t.rotation=Quaternion.identity;
+                    t.position+=new Vector3(-1.82f-r.bounds.center.x,-1.09f-r.bounds.center.y,0);
+                }
+                if(n=="Cupola_SideGlass_R" || n=="Cupola_SideGlass_L")
+                {
+                    var glass=r.transform;
+                    var normal=glass.right;
+                    if(Vector3.Dot(normal,-r.bounds.center)<0) normal=-normal;
+                    var casing=Part("TelemetryFrame",cabin,Vector3.zero,false);
+                    // In this imported FBX the local Y axis runs along the
+                    // wide edge. Project station up into the face instead.
+                    casing.SetPositionAndRotation(r.bounds.center,Quaternion.LookRotation(normal,Vector3.up));
+                }
                 if(n.StartsWith("Galley_",StringComparison.Ordinal) ||
                    n.StartsWith("Hygiene_",StringComparison.Ordinal) ||
                    n.StartsWith("SleepCabin1_",StringComparison.Ordinal) ||
@@ -43,7 +61,7 @@ namespace SpaceStationVR.Dawn
                 }
             }
             for(int j=0;j<3;j++) for(int side=-1;side<=1;side+=2)
-                Bay("OverheadBin",.974f*side,1.293f,5.666f-1.25f*j,28*side);
+                Bay("OverheadBin"+(side>0?j:5-j),.974f*side,1.293f,5.666f-1.25f*j,28*side);
             if(!Lite)
             {
                 Fill(galley,new Vector3(0,.67f,-.446f),new Color(1,.849f,.688f),1.61f,.74f);

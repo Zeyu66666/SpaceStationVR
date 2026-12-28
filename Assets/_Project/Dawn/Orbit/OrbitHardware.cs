@@ -10,7 +10,7 @@ namespace SpaceStationVR.Dawn
     /// <summary>Runtime installation of the scale Blender parts. The scene's XRI objects remain authoritative.</summary>
     internal static class FlightHardware
     {
-        static Material paint, crewPaint, uniformPaint, railPaint;
+        static Material paint, crewPaint, uniformPaint, railPaint, cabinetPaint;
         static readonly HashSet<string> crewParts=new HashSet<string>();
         static readonly Dictionary<string,Mesh> meshes=new Dictionary<string,Mesh>();
         public static bool Lite { get; private set; }
@@ -18,7 +18,7 @@ namespace SpaceStationVR.Dawn
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Clear()
         {
-            paint=crewPaint=uniformPaint=railPaint=null;
+            paint=crewPaint=uniformPaint=railPaint=cabinetPaint=null;
             crewParts.Clear();
             meshes.Clear();
             Lite=Application.isMobilePlatform || Array.IndexOf(Environment.GetCommandLineArgs(),"-orbitLite")>=0;
@@ -71,6 +71,8 @@ namespace SpaceStationVR.Dawn
             return t;
         }
 
+        public static Mesh MeshFor(string id)=>meshes.TryGetValue(id,out var mesh)?mesh:null;
+
         public static Transform Part(string name,Transform parent,Vector3 local,bool flip=true)
         {
             if (!meshes.TryGetValue(name,out var mesh)) { Debug.LogError("[Orbit] missing part "+name); return null; }
@@ -85,6 +87,16 @@ namespace SpaceStationVR.Dawn
                 name.StartsWith("EVA",StringComparison.Ordinal)) && parent.name.EndsWith(" clothing",StringComparison.Ordinal);
             renderer.sharedMaterial=name.StartsWith("Hold",StringComparison.Ordinal) && railPaint ? railPaint :
                 clothing?uniformPaint:crewParts.Contains(name)?crewPaint:paint;
+            if(name.StartsWith("OverheadBin",StringComparison.Ordinal) || name=="CabinDoor" || name=="CrewBunk" || name=="MessRack" ||
+               name=="CrewBadge" || name=="Sanitation" || name=="ReturnStrip")
+            {
+                if(!cabinetPaint)
+                {
+                    cabinetPaint=new Material(crewPaint){name="Orbit · cabin enamel"};
+                    cabinetPaint.SetFloat("_CabinEnamel",1);
+                }
+                renderer.sharedMaterial=cabinetPaint;
+            }
             renderer.shadowCastingMode=Lite ? ShadowCastingMode.Off : ShadowCastingMode.On;
             return t;
         }
@@ -102,6 +114,12 @@ namespace SpaceStationVR.Dawn
         StationOps.StationView power,air;
         StationMissionManager mission;
         Transform volts,amps,litres;
+        readonly Transform[] rockers=new Transform[4];
+        readonly Renderer[] lenses=new Renderer[4];
+        readonly bool[] contact=new bool[4];
+        MaterialPropertyBlock indicator;
+        public bool Contact(int index)=>contact[index];
+        public float RockerAngle(int i)=>Mathf.DeltaAngle(0,rockers[i].localEulerAngles.x);
         readonly Transform[] caps=new Transform[3];
         readonly Vector3[] homes=new Vector3[3];
         readonly float[] push={-1,-1,-1};
@@ -135,8 +153,13 @@ namespace SpaceStationVR.Dawn
             {
                 switch(prop.name)
                 {
-                    case "Ambient_AerospacePen_Core": prop.MovePocket(new Vector3(-1.05f,-.41f,.991f)); break;
-                    case "Ambient_Wrench_Power": prop.MovePocket(new Vector3(.99f,.46f,-1.07f)); break;
+                    case "Ambient_WaterDrop_CoreMain":
+                    case "Ambient_WaterDrop_CoreSub":
+                    case "Ambient_AerospacePen_Core":
+                    case "Ambient_FloatingCitrus_Hab":
+                    case "Ambient_Wrench_Power":
+                        prop.gameObject.SetActive(false);
+                        break;
                     case "Ambient_DrinkPouch_Core": prop.MovePocket(new Vector3(1.14f,-.28f,-3.06f)); break;
                     case "Ambient_OrbitalCamera_Cupola": prop.MovePocket(new Vector3(1.26f,.45f,-6.05f)); break;
                     case "Ambient_WaterDrop_CupolaLarge": prop.MovePocket(new Vector3(-1.19f,.45f,-5.9f)); break;
@@ -178,6 +201,18 @@ namespace SpaceStationVR.Dawn
             }
             else
             {
+                indicator=new MaterialPropertyBlock();
+                indicator.SetFloat("_LampSupply",.008f);
+                for(int i=0;i<rockers.Length;i++)
+                {
+                    var pivot=new GameObject("Contactor_"+i).transform;
+                    pivot.SetParent(root,false);
+                    pivot.localPosition=new Vector3(-.551f+i*.108f,.084f,-.042f);
+                    lenses[i]=FlightHardware.Part("PowerRocker",pivot,Vector3.zero).GetComponent<Renderer>();
+                    lenses[i].SetPropertyBlock(indicator);
+                    pivot.localRotation=Quaternion.Euler(-19f,0,0);
+                    rockers[i]=pivot;
+                }
                 volts=FlightHardware.Part("Index",root,new Vector3(.176f,-.242f,-.032f));
                 amps=FlightHardware.Part("Index",root,new Vector3(.407f,-.242f,-.032f));
                 var arm=st.extra.pivot;
@@ -211,10 +246,31 @@ namespace SpaceStationVR.Dawn
         {
             if(!mission) return;
             var shift=mission.Shift;
+            for(int k=0;k<rockers.Length;k++)
+            {
+                float travel=k==3?(power.completed?1f:power.extra.travel):
+                    (power.standby && shift.Has(1<<k)?1f:0f);
+                bool closed=k==3?power.completed:travel>.99f;
+                if(contact[k]!=closed)
+                {
+                    contact[k]=closed;
+                    lenses[k].SetPropertyBlock(closed?null:indicator);
+                    if(k<3 && power.standby) DawnAudio.PlayAt("tick",rockers[k].position,.12f,1f+k*.04f);
+                }
+                var target=Quaternion.Euler(Mathf.Lerp(-19f,19f,travel),0,0);
+                // The main rocker is keyed to the breaker shaft. A second follower
+                // would lag the handle on fast drags and on spring return.
+                rockers[k].localRotation=k==3?target:
+                    Quaternion.RotateTowards(rockers[k].localRotation,target,Time.deltaTime*350f);
+            }
             float v=power.completed ? 28.4f : power.standby ? 28.1f : 18.6f;
             Drive(volts,v/30f);
             Drive(amps,power.standby?shift.Consumption/v/5f:0);
-            Drive(litres,air.completed ? .36f : shift.Testing ? .08f+.28f*shift.FlowProgress : shift.Ventilated && air.standby ? .36f : .08f);
+            float airBalance = 1f - Mathf.Clamp01(Mathf.Abs(shift.AirLeft - shift.Demand) / 5f);
+            float airNeedle = air.completed ? .36f :
+                shift.Testing ? .10f + .26f * shift.FlowProgress * (.45f + .55f * airBalance) :
+                air.standby ? .08f + .26f * airBalance : .08f;
+            Drive(litres, airNeedle);
             for(int i=0;i<caps.Length;i++)
             {
                 if (!caps[i]) continue;

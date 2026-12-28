@@ -1,181 +1,216 @@
-using System.Collections;
 using System.Collections.Generic;
 using StarPatrol.UI;
 using UnityEngine;
 
 namespace SpaceStationVR.Dawn
 {
-    // Breaker closes -> the corridor repowers cabin by cabin, with relay clicks and a vent fan spooling up.
-    // Runs after StationMissionManager already turned the lights white, so it only rewrites intensity.
+    // One scaled clock for contactors, segmented strips, task lamps and the ventilation ramp.
     [DefaultExecutionOrder(970)]
     public sealed class CabinPowerCascade : MonoBehaviour
     {
         public static CabinPowerCascade Instance { get; private set; }
-
-        sealed class Section
-        {
-            public readonly List<Light> lights = new List<Light>();
-            public readonly List<float> baseline = new List<float>();
-            public readonly List<float> original = new List<float>();
-            public Vector3 anchor;
-            public int index;
-        }
-
+        static readonly int Wave = Shader.PropertyToID("_CabinWave");
+        static readonly float[] Starts = { .12f, .66f, 1.16f };
+        static readonly float[] Ends = { .64f, 1.15f, 1.98f };
+        readonly Vector3[] anchors = new Vector3[3];
+        readonly List<(Renderer strip, Material original, Material low)> strips =
+            new List<(Renderer, Material, Material)>();
+        readonly List<(Light lamp, float intensity)> tasks = new List<(Light, float)>();
+        readonly Dictionary<Material, Material> emergency = new Dictionary<Material, Material>();
+        static readonly int LampSupply = Shader.PropertyToID("_LampSupply");
+        readonly List<Renderer> ceiling = new List<Renderer>();
+        MaterialPropertyBlock block;
+        Light sun;
+        float daylight;
         StationMissionManager mission;
-        readonly List<Section> sections = new List<Section>();
         AudioSource fan;
-        Coroutine running;
-        Transform rig;
+        float clock;
+        int contactors;
+        bool advisoryPending;
 
         public bool Running { get; private set; }
         public bool Done { get; private set; }
         public int LitSections { get; private set; }
-        public int SectionCount => sections.Count;
+        public int SectionCount { get; private set; }
+        public int StripCount => strips.Count;
+        public int CeilingCount => ceiling.Count;
+        public float FanSpeed { get; private set; }
+        public float Elapsed => clock;
 
-        void Awake()
-        {
-            Instance = this;
-        }
+        void Awake() => Instance = this;
 
         void OnDestroy()
         {
+            if (mission)
+            {
+                mission.OnPowerFixedEvent.RemoveListener(HandlePowerFixed);
+                mission.OnMissionResetEvent.RemoveListener(HandleReset);
+            }
             if (Instance == this) Instance = null;
+            SwitchStrips(false);
+            if (sun) sun.intensity = daylight;
+            foreach (var mat in emergency.Values) Destroy(mat);
             if (fan) Destroy(fan.gameObject);
         }
 
         public bool Install(StationMissionManager manager, Transform playerRig)
         {
+            if (mission || !manager || manager.cabinLights == null || manager.cabinLights.Count == 0) return false;
             mission = manager;
-            rig = playerRig;
-            if (!mission || mission.cabinLights == null || mission.cabinLights.Count == 0)
+            block = new MaterialPropertyBlock();
+            sun = RenderSettings.sun;
+            if (sun) daylight = sun.intensity;
+            SectionCount = Starts.Length;
+            var counts = new int[SectionCount];
+            foreach (var lamp in mission.cabinLights)
             {
-                Debug.LogWarning("[Dawn] 复电序列：没有可用的舱灯。");
-                return false;
+                if (!lamp) continue;
+                int i = StationMissionManager.CabinSection(lamp.transform.position.z);
+                anchors[i] += lamp.transform.position;
+                counts[i]++;
             }
-            var ordered = new List<Light>();
-            foreach (var light in mission.cabinLights)
-                if (light) ordered.Add(light);
-            ordered.Sort((a, b) => b.transform.position.z.CompareTo(a.transform.position.z));
-            for (int i = 0; i < ordered.Count; i++)
+            for (int i = 0; i < SectionCount; i++)
+                if (counts[i] > 0) anchors[i] /= counts[i];
+
+            var interior = GameObject.Find("SpaceStation_Interior");
+            if (interior)
             {
-                int sectionIndex = Mathf.Min(2, i * 3 / Mathf.Max(1, ordered.Count));
-                while (sections.Count <= sectionIndex) sections.Add(new Section { index = sections.Count });
-                sections[sectionIndex].lights.Add(ordered[i]);
-                sections[sectionIndex].original.Add(ordered[i].intensity);
-                sections[sectionIndex].baseline.Add(Mathf.Max(mission.normalIntensity, ordered[i].intensity));
-                sections[sectionIndex].anchor += ordered[i].transform.position;
+                var shader = Resources.Load<Shader>("Orbit/CabinStrip");
+                foreach (var r in interior.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    string n = r.name;
+                    if (n == "Orbit_ReturnStrip") ceiling.Add(r);
+                    if (!(n.StartsWith("Cabin_LightStrip") || n.StartsWith("Hab_LightStrip") ||
+                        n.StartsWith("Node_LightStrip") || n.StartsWith("PortalGlow_") ||
+                        n.StartsWith("Cupola_SideGlow_") || n.StartsWith("Deck_LEDSmall_"))) continue;
+                    var old = r.sharedMaterial;
+                    if (!old || !shader || !shader.isSupported) continue;
+                    if (!emergency.TryGetValue(old, out var low))
+                    {
+                        low = new Material(shader) { name = "Emergency " + old.name, enableInstancing = true };
+                        low.SetColor("_Emitter", old.HasProperty("_EmissionColor") ? old.GetColor("_EmissionColor") : Color.white);
+                        emergency.Add(old, low);
+                    }
+                    strips.Add((r, old, low));
+                }
+                foreach (var l in interior.GetComponentsInChildren<Light>(true))
+                    if (l.name == "Bounced task light") tasks.Add((l, l.intensity));
             }
-            foreach (var section in sections)
-                if (section.lights.Count > 0) section.anchor /= section.lights.Count;
-            var power = FindNamed("Station_Power");
-            float powerZ = power ? power.position.z : 0f;
-            int nearest = 0;
-            for (int i = 1; i < sections.Count; i++)
-                if (Mathf.Abs(sections[i].anchor.z - powerZ) < Mathf.Abs(sections[nearest].anchor.z - powerZ)) nearest = i;
-            var powerSection = sections[nearest];
-            sections.Sort((a, b) =>
-            {
-                if (a == powerSection) return -1;
-                if (b == powerSection) return 1;
-                return a.anchor.z.CompareTo(b.anchor.z);
-            });
-            for (int i = 0; i < sections.Count; i++) sections[i].index = i;
             mission.OnPowerFixedEvent.AddListener(HandlePowerFixed);
             mission.OnMissionResetEvent.AddListener(HandleReset);
-            fan = DawnAudio.Loop("fan_loop", transform, .0f);
-            Done = false;
-            LitSections = 0;
+            fan = DawnAudio.Loop("fan_loop", playerRig ? playerRig : transform, 0);
+            HandleReset();
             return true;
         }
 
-        void HandlePowerFixed()
+        void SwitchStrips(bool emergencyMode)
         {
-            if (running != null) StopCoroutine(running);
-            running = StartCoroutine(Repower());
+            if (!emergencyMode)
+                foreach (var r in ceiling) if (r) r.SetPropertyBlock(null);
+            foreach (var item in strips)
+                if (item.strip) item.strip.sharedMaterial = emergencyMode ? item.low : item.original;
+        }
+
+        void SetTaskLights()
+        {
+            // P-01 opens on the eclipse leg. Cut stray directional light through the thin
+            // cabin shell only while the shutters are closed. Restore the original key exactly.
+            if (sun) sun.intensity = Mathf.Lerp(.12f * daylight, daylight, mission.CabinPower(0));
+            foreach (var r in ceiling)
+            {
+                float z = r.transform.position.z;
+                float d = Mathf.Abs(z - .35f);
+                float start = z > 2.25f ? 1.16f + (d-1.44f)*.077f : .12f + d*.093f;
+                float k = Mathf.SmoothStep(.036f, 1f, Mathf.InverseLerp(start, start + .105f, clock));
+                block.SetFloat(LampSupply, k);
+                r.SetPropertyBlock(block);
+            }
+            foreach (var t in tasks)
+                if (t.lamp) t.lamp.intensity = t.intensity * mission.AccentPower(t.lamp.transform.position.z);
         }
 
         void HandleReset()
         {
-            if (running != null) StopCoroutine(running);
-            running = null;
-            Running = false;
-            Done = false;
-            LitSections = 0;
-            if (fan) fan.volume = 0f;
-            foreach (var section in sections)
-                for (int i = 0; i < section.lights.Count; i++)
-                    if (section.lights[i]) section.lights[i].intensity = section.original[i];
+            clock = FanSpeed = 0;
+            LitSections = contactors = 0;
+            Running = Done = advisoryPending = false;
+            if (fan) fan.volume = 0;
+            Shader.SetGlobalFloat(Wave, 0);
+            SwitchStrips(true);
+            SetTaskLights();
         }
 
-        IEnumerator Repower()
+        void HandlePowerFixed()
         {
+            if (Running || Done) return;
             Running = true;
-            Done = false;
-            LitSections = 0;
-            foreach (var section in sections)
-                foreach (var light in section.lights)
-                    if (light) light.intensity = Mathf.Max(.03f, light.intensity * .05f);
-            DawnAudio.PlayAt("relay", sections.Count > 0 ? sections[sections.Count - 1].anchor : transform.position, .6f);
-            yield return new WaitForSeconds(.28f);
-
-            for (int s = 0; s < sections.Count; s++)
-            {
-                var section = sections[s];
-                DawnAudio.PlayAt("relay", section.anchor, .7f);
-                DawnAudio.PlayAt("spool", section.anchor, .35f, 1f + s * .06f);
-                float t = 0f;
-                while (t < .34f)
-                {
-                    t += Time.deltaTime;
-                    float k = Mathf.SmoothStep(0f, 1f, t / .34f);
-                    for (int i = 0; i < section.lights.Count; i++)
-                        if (section.lights[i]) section.lights[i].intensity = Mathf.Lerp(.03f, section.baseline[i], k);
-                    yield return null;
-                }
-                LitSections++;
-                SaySection(section.index);
-                yield return new WaitForSeconds(.22f);
-            }
-
-            Running = false;
-            Done = true;
-            if (fan)
-            {
-                float t = 0f;
-                while (t < 1.4f)
-                {
-                    t += Time.deltaTime;
-                    fan.volume = Mathf.Lerp(0f, .16f, t / 1.4f);
-                    yield return null;
-                }
-                fan.volume = .16f;
-            }
-            running = null;
+            mission.SetCabinBus(0, 0, 0);
+            DawnAudio.PlayAt("relay", anchors[0], .52f);
+            var voice = FlightControlVoice.Instance;
+            if (voice && !voice.HasLine("power_03"))
+                FlightControlVoice.Say("power_03", true);
+            advisoryPending = mission.FullPatrol;
         }
 
-        void SaySection(int index)
-        {
-            string[] lines = { "power_04", "power_05", "power_06" };
-        }
+        float Level(int section) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(Starts[section], Ends[section], clock));
 
-        static Transform FindNamed(string name)
+        void Update()
         {
-            foreach (var t in FindObjectsOfType<Transform>(true))
-                if (t.name == name) return t;
-            return null;
+            if ((!Running && !advisoryPending && (!Done || FanSpeed >= 1)) || Time.deltaTime <= 0) return;
+            clock += Time.deltaTime;
+            if (Running)
+            {
+                while (contactors < SectionCount && clock >= Starts[contactors])
+                {
+                    var position = anchors[contactors];
+                    DawnAudio.PlayAt("relay", position, .65f);
+                    DawnAudio.PlayAt("spool", position, .31f, 1f + contactors * .06f);
+                    contactors++;
+                }
+                Shader.SetGlobalFloat(Wave, clock);
+                mission.SetCabinBus(Level(0), Level(1), Level(2));
+                SetTaskLights();
+                while (LitSections < SectionCount && clock >= Ends[LitSections]) LitSections++;
+                if (LitSections == SectionCount)
+                {
+                    Running = false;
+                    Done = true;
+                    // Release material and lighting ownership before the later EVA pressure cycle.
+                    SwitchStrips(false);
+                }
+            }
+            if (FanSpeed < 1)
+            {
+                FanSpeed = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.62f, 2.9f, clock));
+                if (fan) fan.volume = .16f * FanSpeed;
+            }
+            if (advisoryPending && clock > 5.95f)
+            {
+                // One location-specific call, only in dead air. Never queue three reports behind teaching.
+                advisoryPending = false;
+                var voice = FlightControlVoice.Instance;
+                var ops = StationOps.Instance;
+                if (!voice || voice.Busy || !mission.IsMissionRunning || mission.IsAllFixed ||
+                    (ops && (ops.IsStandby("LifeSupport") || ops.IsStandby("BioLab")))) return;
+                var eye = Camera.main;
+                if (!eye) return;
+                float z = eye.transform.position.z;
+                FlightControlVoice.Say(z > 2.25f ? "power_06" : z < -1f ? "power_05" : "power_04");
+            }
         }
 
         public void ForceCompleteForTests()
         {
-            if (running != null) StopCoroutine(running);
-            running = null;
-            foreach (var section in sections)
-                for (int i = 0; i < section.lights.Count; i++)
-                    if (section.lights[i]) section.lights[i].intensity = section.baseline[i];
-            if (fan) fan.volume = .16f;
-            LitSections = sections.Count;
-            Running = false;
+            if (!mission || !mission.IsPowerFixed) return;
+            clock = 3;
+            LitSections = contactors = SectionCount;
+            FanSpeed = 1;
+            Running = advisoryPending = false;
             Done = true;
+            mission.SetCabinBus(1, 1, 1);
+            SetTaskLights();
+            SwitchStrips(false);
+            if (fan) fan.volume = .16f;
         }
     }
 }

@@ -1,0 +1,53 @@
+# Phase 2B Independent Dual-Camera Visual Review Record
+Date: 2026-12-16
+Build Chain: StarPatrol_2B_R8 (initial 24-shot audit -> NO-GO, 3 blockers) -> StarPatrol_2B_R9 (14-shot re-audit -> GO, 0 blockers, 0 regressions)
+Gallery: Builds/StarPatrol_2B_R9/Validation/双视角审片_2B.html (42 pairs)
+
+=====================================================================
+1. INITIAL AUDIT — StarPatrol_2B_R8 (24/24 PNGs, independent read-only subagent)
+=====================================================================
+Verdict: NO-GO (3 BLOCKERs identified and resolved in R9)
+- [BLOCKER-1] L-02 console displayed missing-glyph tofu boxes (`CO□`) for Unicode subscript `₂` (`U+2082`).
+  -> Fixed in R9 by replacing all `CO₂` across OrbitConsole.cs, OrbitMenuViews.cs, and OrbitReview.cs with crisp `CO2`.
+- [BLOCKER-2] BioLab-online.png (Earth vs Sprout) cropped the grow chamber and top header because the test camera stayed pitched down at the lower restart button.
+  -> Fixed in R9 by re-aiming OrbitPilot cleanly at B-03 panel before capturing BioLab-online.png so both the full console and left-side SSV/B-03 grow chamber appear uncropped in frame.
+- [BLOCKER-3] LifeSupport-online.png cropped ~85% of the L-02 console screen for the same lower-button pitch reason.
+  -> Fixed in R9 by re-aiming OrbitPilot at L-02 panel before LifeSupport-online.png AND adding dedicated l2-balanced.png showing both green CO2 lamps and centered green balance needle.
+- Minor polish items from R8 also fixed in R9:
+  - Question 4 Option D copy tightened from 3 cramped lines (orphan `止`) to 2 clean balanced lines.
+  - EVASpaceLocomotion.NearestHandrailLabel() updated to lazily scan active exterior handrails so low/depleted N2 alerts name actual rails (`01号扶手`) with comfortable nav-bar margins.
+  - OrbitCrew waist anchor plate & cable ferrule switched to brushed metallic material with brighter gold carabiner gate.
+
+Passed unchanged from R8 (verified across full 24-shot set):
+- B1-03 thermal.png (no pre-decision spoiler, clean compact `提示` key, no premature dotted curve), thermalDenied.png (coral divergence warning + dotted curve post-mistake), thermalHelp.png (`已提示` + `求助指引`).
+- B3-05 tether-waist.png & ext-tether-hook.png (symmetric HUD cards, metallic waist D-ring & carabiner attached cleanly to torso & yellow safety tether, 0 visor penetration).
+- B3-07 wrist.png (clean `巡检 3/3 喷气 耗尽 氮气 0%` checklist, zero overlap).
+- B4-03 transferPrompt.png & approachDock.png (clear click/F dock prompt, centered ArmDockControl lock framing).
+- B4-04 question0.png (crisp 2x2 A/B/C/D grid + live telemetry header, clean `⩽` glyph).
+- B4-05/B4-07/B4-09 report.png (Earth photo + ★★★ 零失误 + `科学签收` stamp coexist with 0 overlap) & report-early.png (`★☆☆ 待交接`, NO signoff stamp, explicit `待交接 / 未签收` & `本班未拍摄观测照片`).
+- 1216 Baseline Look: Power-online.png, vista.png, truss.png confirm neutral-white cabin recovery lighting, crisp Earth limb, gold MLI & starfield (no oversaturated ACES, heavy bloom, or dark vignette).
+
+=====================================================================
+2. FINAL RE-AUDIT — StarPatrol_2B_R9 (14/14 targeted PNGs, independent read-only subagent)
+=====================================================================
+Verdict: GO (0 BLOCKERs, 0 Regressions, 2 non-blocking MINOR notes)
+
+- BLOCKER-1 (CO2 glyphs & balance feedback) — ALL PASS:
+  - 1216_221244/LifeSupport-tune.png: PASS (crisp `CO2`, zero tofu boxes, red needle far-left 3/7).
+  - 1216_221244/l2-skew-left.png: PASS (crisp `CO2`, amber left lamp, amber needle left of center 6/4).
+  - 1216_221244/l2-skew-right.png: PASS (crisp `CO2`, amber right lamp, amber needle right of center 8/2).
+  - 1216_221244/l2-help.png: PASS (crisp `CO2`, `已求助` + explicit Layer-3 direction).
+  - 1216_221244/l2-balanced.png: PASS (crisp `CO2`, both lamps green `住舱 CO2 绿` / `实验 CO2 绿`, centered green needle on target tick 7/3).
+- BLOCKER-3 (Uncropped L-02 online screen) — PASS:
+  - 1216_221244/LifeSupport-online.png: PASS (full console bezel, LED bar, header, 7/3 gauge, summary, 3 buttons completely uncropped below subtitle).
+- BLOCKER-2 (Uncropped B-03 screen & Earth vs Sprout physical grow-light contrast) — PASS:
+  - 1216_220245/BioLab-online.png (Earth route): PASS (console uncropped, `P-01 已暂卸补光灯（节电 34W）· 科学相机在线`, left-third SSV/B-03 grow chamber clearly OFF / UNLIT).
+  - 1216_220938/BioLab-online.png (Sprout route): PASS (console uncropped, `P-01 已暂卸科学相机 · B-03 补光供电中`, left-third SSV/B-03 grow chamber UNMISTAKABLY LIT with warm-white interior illumination across louvers, leaves, and tray).
+  - HTML gallery (`双视角审片_2B.html`) updated to pair `BioLab-online.png` (Earth) vs `BioLab-online.png` (Sprout) directly for B2-02 contrast.
+- MINOR Polish & Regression Spot-Checks — PASS:
+  - 1216_220245/question4.png: PASS (Option D fits cleanly on 2 balanced lines with bevel padding).
+  - 1216_221559/n2-depleted.png: PASS (`01号扶手` explicitly shown in both red alert banner and lower nav bar with comfortable padding).
+  - 1216_220245/report.png: PASS (zero regressions, photo + `科学签收` stamp coexist with 0 overlap, `★★★ 零失误`).
+- Non-blocking MINOR observations recorded transparently:
+  1. Auxiliary capture `BioLab-chamber.png` panned right instead of left toward the grow chamber (actual lighting verification is fully proven by uncropped `BioLab-online.png` Earth vs Sprout; gallery pairs `BioLab-online.png`).
+  2. In `ext-tether-hook.png`, the waist D-ring & carabiner sit solidly attached with no clipping, though the metallic body reflects dark starfield in shadowed viewing angles (deferred to Phase 2C material polish).

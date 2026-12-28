@@ -23,6 +23,9 @@ namespace SpaceStationVR.Dawn
         {
             if (scene.name != "MainStation") return;
             var root = scene.GetRootGameObjects().FirstOrDefault(o => o.name == "VR_Player_Rig");
+#if UNITY_ANDROID && !UNITY_EDITOR
+            if(root && !root.GetComponent<NeoControllerInput>()) root.AddComponent<NeoControllerInput>();
+#endif
             if (root && !root.GetComponent<DawnSequence>()) root.AddComponent<DawnSequence>();
         }
 
@@ -50,10 +53,11 @@ namespace SpaceStationVR.Dawn
                 .GroupBy(t => t.name).ToDictionary(g => g.Key, g => g.First());
             if (!nodes.TryGetValue("SpaceStation_Interior", out var inside)) return;
             nodes.TryGetValue("SpaceStation_Exterior", out var outside);
-            // Place the antenna on a separate hull sector, away from the docking approach.
+            // Reserve the sector between the two port radiators. The mast and dish
+            // must stay out of both wing sweeps and the manipulator approach.
             if(nodes.TryGetValue("Ext_RelayAntenna",out var aerial))
             {
-                aerial.RotateAround(new Vector3(0,.28f,0),Vector3.forward,-39f);
+                aerial.RotateAround(new Vector3(0,.28f,0),Vector3.forward,-65f);
                 aerial.position+=Vector3.forward*1.31f;
             }
             var model = Resources.Load<GameObject>("Dawn/DawnSet");
@@ -217,6 +221,9 @@ namespace SpaceStationVR.Dawn
             var pos = cargo.position;
             pos.z = Mathf.SmoothStep(19f,12.3f,elapsedOutside/30f);
             cargo.position = pos;
+            // Leave Ext_Cargo_42 on its independent approach. The transfer rig owns
+            // the three existing jaws while an equipment case is in transit.
+            if(ride && ride.Freight && ride.Freight.Busy) return;
             foreach (var jaw in fingers)
                 jaw.SetBlendShapeWeight(0, Mathf.MoveTowards(jaw.GetBlendShapeWeight(0),
                     ride && ride.IsRiding ? 100f : 0f, 72f * Time.deltaTime));

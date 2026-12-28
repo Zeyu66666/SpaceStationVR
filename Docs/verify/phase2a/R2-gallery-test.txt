@@ -1,0 +1,2 @@
+Edge headless, 1440 x 900, 34 paired states decoded, keyboard wrap passed, 390 x 844, all five sections and final step navigation passed. Console errors 0.
+欠压 | 行程过半 | 松手回弹 | 主舱 | 穹顶 | 后舱 | 额定照明 | 月面 | 太阳 | 大气边缘 | 极区 | 夜侧 | 伴飞星 | 停靠 | 左腕 | 右腕 | 夹取 | 离架 | 调肩 | 同轴进给 | 锁止 | 归位 | 初始偏角 | 扫转 | 对日 | 光伏晶格 | 反向追光 | 检查舱盖 | 开盖 | 展开 | 达标 | 合盖 | 低温收拢 | 低温达标

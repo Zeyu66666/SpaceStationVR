@@ -48,6 +48,7 @@ namespace SpaceStationVR.Dawn
         public bool Releasing {get;private set;}
         public int Rejections {get;private set;}
         public const float AssistedReach=3.15f;
+        static bool IsVR => Application.platform == RuntimePlatform.Android || XRSettings.isDeviceActive;
         Coroutine travel;
         StationInteriorHandrail inside;
         Transform anchor;
@@ -234,7 +235,7 @@ namespace SpaceStationVR.Dawn
                 float reach=Ease((1.01f-look.magnitude)/.35f);
                 if(passing)
                 {
-                    float extend=1-Ease((time-.16f)/.34f);
+                    float extend=1-Ease((time-.16f)/.42f);
                     crew.TargetHand(-lead,prior,priorAxis,priorNormal,extend,1-Ease((time-.07f)/.15f));
                 }
                 crew.Grasp(lead,pivot,axis,outward,reach*Ease(time/.36f),0);
@@ -274,13 +275,13 @@ namespace SpaceStationVR.Dawn
             if(!air || !air.IsOutside || air.ChoosingReturn || air.ReturningToPort || Moving ||
                 Releasing || Ascending || OrbitMenu.Blocked || !loco || loco.IsClimbing ||
                 tether && tether.IsReeling || ride && ride.IsRiding) return;
-            if(stations && stations.ArmLocked){Notify("脚限位器已锁止，按 R 可巡游");return;}
-            if(AtDockPanel && !NearDockRail){Notify("左键点「停靠锁止」，保持对齐 1 秒");return;}
-            if(!NearDockRail || !stations.ArmDockControl){Notify("先靠近 08 号金杆，再按 F 借力停靠");return;}
+            if(stations && stations.ArmLocked){Notify(IsVR?"脚限位器已锁止，点面板或抬腕可巡游":"脚限位器已锁止，按 R 可巡游");return;}
+            if(AtDockPanel && !NearDockRail){Notify(IsVR?"扣扳机点「停靠锁止」，保持对齐 1 秒":"左键点「停靠锁止」，保持对齐 1 秒");return;}
+            if(!NearDockRail || !stations.ArmDockControl){Notify(IsVR?"先靠近 08 号金杆，再瞄准机械臂面板停靠":"先靠近 08 号金杆，再左键点机械臂面板停靠（或按 F）");return;}
             // Stand off below the sloped face, inside the existing alignment gate.
             Vector3 goal=stations.ArmDockControl.position+new Vector3(-.044f,-.788f,-.120f);
             if(Vector3.Distance(goal,eye.position)>1.9f) {Notify("请先抓稳 08 号杆");return;}
-            if(tether && !tether.CanReach(goal,.06f)){Notify("系绳余量不足，按 B 收绳");return;}
+            if(tether && !tether.CanReach(goal,.06f)){Notify(IsVR?"系绳余量不足，抬腕点收绳":"系绳余量不足，按 B 收绳");return;}
             if(loco.IsJetpackEnabled) loco.SetJetpackEnabled(false);
             loco.SettleAtRail();
             travel=StartCoroutine(HandOver(goal));
@@ -307,8 +308,37 @@ namespace SpaceStationVR.Dawn
                 if(desk) desk.FrameGlove(stations.ArmDockControl.position-eye.position,dt);
                 yield return null;
             }
-            anchor=null; crew.ResetGrip(); Speed=0; Moving=false; travel=null;
-            Notify("左键点「停靠锁止」，保持对齐 1 秒");
+            // Approaching from the other hand can require a larger turn. Allow
+            // the existing speed-limited framing to finish, respecting manual look.
+            Speed=0;
+            for(float settle=0;desk && settle<.55f && Vector3.Angle(eye.forward,stations.ArmDockControl.position-eye.position)>5f;)
+            {
+                float dt=Mathf.Min(.04f,Time.deltaTime);
+                settle+=dt;
+                desk.FrameGlove(stations.ArmDockControl.position-eye.position,dt);
+                yield return null;
+            }
+            anchor=null; crew.ResetGrip(); Moving=false; travel=null;
+            Notify(IsVR?"扣扳机点「停靠锁止」，保持对齐 1 秒":"左键点「停靠锁止」，保持对齐 1 秒");
+        }
+
+        // The brake also works during an assisted reach or dock transfer.
+        // If the fingers are already seated, stop without dropping that hold.
+        public void Brake()
+        {
+            if(!Moving || Ascending) return;
+            if(!Latched) Cancel();
+            else
+            {
+                if(travel!=null) StopCoroutine(travel);
+                travel=null;
+                Moving=false;
+                Speed=0;
+                restEye=eye.position;
+                if(fade) fade.SetVignetteTarget(0);
+            }
+            loco.SettleAtRail();
+            Notify(Latched?"已制动，保持抓握":"已制动，可重新选择扶手");
         }
 
         public bool PushOff()
@@ -321,7 +351,11 @@ namespace SpaceStationVR.Dawn
         {
             if(!Latched || Moving || Releasing) return;
             Releasing=true; Latched=false;
-            if(impulse) loco.ReleaseWith(departure*.72f);
+            if(impulse)
+            {
+                loco.ReleaseWith(departure*.72f);
+                FindObjectOfType<OrbitFinder>()?.ExplainPush();
+            }
             travel=StartCoroutine(Withdraw());
         }
         IEnumerator Withdraw()
@@ -378,6 +412,22 @@ namespace SpaceStationVR.Dawn
             crew.Grasp(lead,pivot,axis,outward,1-Ease(retreat),1-Ease(retreat*2.8f));
         }
 
+        // Rotate the XR rig horizontally around the current eye so scripted climbs
+        // face the ladder without tilting pitch/roll or shifting room-scale eye position.
+        void TurnToward(Vector3 worldTarget, float maxDegPerSec, float dt)
+        {
+            if (!rig || !eye || dt <= 0f) return;
+            Vector3 to = worldTarget - eye.position;
+            to.y = 0f;
+            Vector3 fwd = eye.forward;
+            fwd.y = 0f;
+            if (to.sqrMagnitude < 1e-4f || fwd.sqrMagnitude < 1e-4f) return;
+            float delta = Vector3.SignedAngle(fwd.normalized, to.normalized, Vector3.up);
+            if (Mathf.Abs(delta) < 0.5f) return;
+            float step = Mathf.Clamp(delta, -maxDegPerSec * dt, maxDegPerSec * dt);
+            rig.RotateAround(eye.position, Vector3.up, step);
+        }
+
         // Called while the view is black and both hatches are open. Place the
         // eyes at the final outbound rung, retaining the user's actual XR height.
         public void SeatForReturn()
@@ -387,7 +437,12 @@ namespace SpaceStationVR.Dawn
             Ascending=Descending=true;
             ReturnSteps=0;
             if(motor) motor.Brake();
+#if UNITY_ANDROID || UNITY_EDITOR
+            if(rig.TryGetComponent<NeoControllerInput>(out var neo)) neo.ResetPitch();
+#endif
             rig.position+=new Vector3(.029f,1.38f,8.613f)-eye.position;
+            if(IsVR && !(desk && desk.IsDesktopPreviewActive))
+                TurnToward(OrbitAirlock.Rung(0),3600f,1f);
             if(desk)
             {
                 desk.ResetViewForShift();
@@ -418,29 +473,36 @@ namespace SpaceStationVR.Dawn
         }
 
         // Final hand-over-hand move from the airlock to the lip of the open hatch.
-        // The XR camera is never aimed or tilted by this routine.
+        // In VR, smoothly align horizontal yaw toward the ladder so the player watches the climb.
         public IEnumerator Climb()
         {
             if(!crew || !eye || !rig) yield break;
             Cancel();
             if(motor) motor.Brake();
+#if UNITY_ANDROID || UNITY_EDITOR
+            if(rig.TryGetComponent<NeoControllerInput>(out var neo)) neo.ResetPitch();
+#endif
             Ascending=true;Steps=0;Peak=0;
+            bool deskActive=desk && desk.IsDesktopPreviewActive;
             if(desk) desk.BeginGloveView();
             crew.Board(true);
             if(fade) fade.SetVignetteTarget(XRSettings.isDeviceActive?.34f:.11f);
-            var offset=eye.position-rig.position;
-            Vector3 start=rig.position;
-            Vector3 foot=new Vector3(0,.872f,8.404f)-offset;
+            Vector3 startEye=eye.position;
+            Vector3 footEye=new Vector3(0,.872f,8.404f);
             float t=0;
-            float approach=Mathf.Max(.54f,Vector3.Distance(start,foot)*1.65f);
+            float approach=Mathf.Max(IsVR && !deskActive?.68f:.54f,Vector3.Distance(startEye,footEye)*1.65f);
             while(t<approach)
             {
                 float dt=Mathf.Min(.04f,Time.deltaTime);
                 t+=dt;
-                Travel(Vector3.Lerp(start,foot,Ease(t/approach)),dt);
-                if(desk) desk.FrameGlove(OrbitAirlock.Rung(2)-eye.position,dt);
+                if(IsVR && !deskActive) TurnToward(OrbitAirlock.Rung(2),280f,dt);
+                Vector3 goalEye=Vector3.Lerp(startEye,footEye,Ease(t/approach));
+                Travel(rig.position+(goalEye-eye.position),dt);
+                if(deskActive) desk.FrameGlove(OrbitAirlock.Rung(2)-eye.position,dt);
                 yield return null;
             }
+            if(IsVR && !deskActive) TurnToward(OrbitAirlock.Rung(2),280f,0.12f);
+            var offset=eye.position-rig.position;
             yield return LadderStroke(false,offset);
             Speed=0;
             crew.ResetGrip();

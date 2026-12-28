@@ -19,15 +19,23 @@ namespace SpaceStationVR.Dawn
         Canvas glass;
         OrbitFieldNotes notes;
         public int LessonDevice => notes?.Device ?? 0;
-        RectTransform frame, plaque, bearing;
+        RectTransform frame, plaque, bearing, lunar;
+        RawImage lunarImage;
+        OrbitSky sky;
+        float lunarDwell;
+        public bool ScopeOpen => lunar && lunar.gameObject.activeInHierarchy;
         readonly RectTransform[] corners=new RectTransform[4];
         readonly Image[] ticks=new Image[12];
-        TMP_Text line, code;
+        readonly System.Collections.Generic.List<Renderer> photoHiddenRenderers=new System.Collections.Generic.List<Renderer>();
+        bool handsHiddenForPhoto;
+        TMP_Text line, code, camTagL, camTagR;
         Image marker;
         GuidanceDirector guide;
         EVAStage4Controller stations;
         EVAWristAndHelmetHUD wrist;
         EVASafetyTether tether;
+        EVASpaceLocomotion motor;
+        public void ExplainPush()=>notes?.Push();
         EVARoboticArmRide tour;
         Image modeIcon;
         bool bound;
@@ -50,13 +58,13 @@ namespace SpaceStationVR.Dawn
             mission=owner;
             hatch=airlock;
             eye=view;
-            xr=XRSettings.isDeviceActive;
+            xr=Application.platform==RuntimePlatform.Android || XRSettings.isDeviceActive;
             notes=new OrbitFieldNotes(eye,xr);
             var head=eye.transform;
             glass=DawnFonts.WorldCanvas(head,head.position,head.rotation,1600,1000);
             glass.name="Orbit_Visor";
             var t=glass.transform;
-            float offset=xr?.94f:.415f;
+            float offset=xr?1.22f:.415f;
             t.localPosition=Vector3.forward*offset;
             t.localRotation=Quaternion.identity;
             t.localScale=Vector3.one*(offset/920f);
@@ -66,34 +74,64 @@ namespace SpaceStationVR.Dawn
                 int x=i%2==0?-1:1;
                 int y=i<2?-1:1;
                 var corner=corners[i]=Rect(frame,"Bracket",0,0,2,2);
-                Box(corner,"Base",-x*16,-y*1,37,6,Hex(0x0A1D24,.55f));
-                Box(corner,"Base",-x*1,-y*16,6,37,Hex(0x0A1D24,.55f));
-                Box(corner,"Edge",-x*16,0,35,3,Paper);
-                Box(corner,"Edge",0,-y*16,3,35,Paper);
+                Box(corner,"Base",-x*22,-y*1,48,6,Hex(0x050C14,.82f));
+                Box(corner,"Base",-x*1,-y*22,6,48,Hex(0x050C14,.82f));
+                Box(corner,"Edge",-x*22,0,44,2.6f,Ice);
+                Box(corner,"Edge",0,-y*22,2.6f,44,Ice);
             }
-            marker=Box(frame,"Centre",0,0,6,6,Ice);
-            var bar=Rect(frame,"Hold",0,-306,256,18);
-            Box(bar,"Bed",0,0,260,19,Hex(0x06131D,.93f));
+            // Aerospace optical precision crosshair with crisp dark shadow backing so it reads over white clouds
+            var cross=Rect(frame,"Crosshair",0,0,44,44);
+            Color crossShadow=Hex(0x050C14,.82f);
+            Box(cross,"ShL",-14,0,15,4.2f,crossShadow);
+            Box(cross,"ShR",14,0,15,4.2f,crossShadow);
+            Box(cross,"ShT",0,14,4.2f,15,crossShadow);
+            Box(cross,"ShB",0,-14,4.2f,15,crossShadow);
+            Box(cross,"TickL",-14,0,12,2.0f,Paper);
+            Box(cross,"TickR",14,0,12,2.0f,Paper);
+            Box(cross,"TickT",0,14,2.0f,12,Paper);
+            Box(cross,"TickB",0,-14,2.0f,12,Paper);
+            marker=Box(frame,"Centre",0,0,4.5f,4.5f,Ice);
+            var tagBackL=Box(frame,"CamMetaLBg",-235,248,256,28,Hex(0x050C14,.74f));
+            camTagL=Text(tagBackL.transform,"CamMetaL","ORB-CAM  //  50MM  F/2.8",0,0,244,24,15,Ice,TextAlignmentOptions.Center);
+            camTagL.characterSpacing=3;
+            var tagBackR=Box(frame,"CamMetaRBg",235,248,224,28,Hex(0x050C14,.74f));
+            camTagR=Text(tagBackR.transform,"CamMetaR","ALT  400 KM  ·  LEO",0,0,212,24,15,Paper,TextAlignmentOptions.Center);
+            camTagR.characterSpacing=3;
+            var bar=Rect(frame,"Hold",0,-304,268,16);
+            Box(bar,"Bed",0,0,272,16,Hex(0x050C14,.88f));
+            Box(bar,"BedLineT",0,8,272,1.2f,new Color(Ice.r,Ice.g,Ice.b,.42f));
             for(int i=0;i<ticks.Length;i++)
-                ticks[i]=Box(bar,"Tick",21*(i-5.5f),0,18,9,Muted);
-            plaque=Rect(t,"Readout",0,-388,706,79);
-            FlightPanel.Panel(plaque,"Nav",0,0,706,80,FlightPanel.Glass,2.2f);
-            modeIcon=FlightPanel.Icon(plaque,FlightPanel.Symbol.Route,-310,0,38,Ice);
-            code=Text(plaque,"Key","",-210,0,155,52,25,Ice,TextAlignmentOptions.Center);
-            Box(plaque,"Divider",-128,0,2,38,Muted);
-            line=Text(plaque,"Text","",100,0,439,60,28,Paper,TextAlignmentOptions.Center);
-            bearing=Rect(t,"Bearing",0,0,66,46);
+                ticks[i]=Box(bar,"Tick",21.5f*(i-5.5f),0,17,7.0f,new Color(Sky.r,Sky.g,Sky.b,.28f));
+            plaque=Rect(t,"Readout",0,-394,560,56);
+            FlightPanel.OpticalFrame(plaque,"Nav",0,0,560,56,Ice,0.88f,true,10f);
+            modeIcon=FlightPanel.Icon(plaque,FlightPanel.Symbol.Route,-246,0,25,Ice);
+            code=Text(plaque,"Key","",-168,0,126,40,20,Ice,TextAlignmentOptions.Center);
+            code.fontStyle=FontStyles.Bold;
+            Box(plaque,"Divider",-98,0,1.4f,28,new Color(Ice.r,Ice.g,Ice.b,.38f));
+            line=Text(plaque,"Text","",84,0,340,44,22,Paper,TextAlignmentOptions.Center);
+            bearing=Rect(t,"Bearing",0,0,58,40);
             for(int i=-1;i<=1;i+=2)
             {
-                var seg=Box(bearing,"Chevron",i*8,0,6,24,Gold);
+                var seg=Box(bearing,"Chevron",i*7,0,4.5f,20,Gold);
                 seg.rectTransform.localRotation=Quaternion.Euler(0,0,i*45);
             }
+            sky=GetComponent<OrbitSky>();
+            lunar=Rect(t,"LRO",257,58,214,244);
+            FlightPanel.OpticalFrame(lunar,"Sight",0,0,214,244,Ice,.93f,true,9f);
+            lunarImage=Rect(lunar,"Lunar disc",0,15,192,192).gameObject.AddComponent<RawImage>();
+            lunarImage.raycastTarget=false;
+            Text(lunar,"Optics","月面   /   LRO  20×",0,-98,198,33,19,Paper,TextAlignmentOptions.Center);
+            lunar.gameObject.SetActive(false);
+            FlightPanel.MakeVisorOverlay(t, 42, true);
             Clear();
         }
 
         public void Clear()
         {
-            notes?.Hide();
+            SetPhotoHandsHidden(false);
+            lunarDwell=0;
+            if(lunar) lunar.gameObject.SetActive(false);
+            notes?.Reset();
             SuggestedRail=destination=0;
             routeRefresh=0;
             pinned=hidden=offered=false;
@@ -105,7 +143,36 @@ namespace SpaceStationVR.Dawn
 
         public void HideForExposure() { if (glass) glass.gameObject.SetActive(false); }
 
-        void OnDestroy() { notes?.Dispose(); if(glass) Destroy(glass.gameObject); }
+        void SetPhotoHandsHidden(bool hide)
+        {
+            if (handsHiddenForPhoto == hide) return;
+            handsHiddenForPhoto = hide;
+            if (hide)
+            {
+                photoHiddenRenderers.Clear();
+                var crew = FindObjectOfType<OrbitCrew>();
+                if (crew)
+                {
+                    foreach (var r in crew.GetComponentsInChildren<Renderer>(true))
+                        if (r && r.enabled) { r.enabled = false; photoHiddenRenderers.Add(r); }
+                    for (int s = 0; s < 2; s++)
+                    {
+                        var w = crew.Wrist(s);
+                        if (!w) continue;
+                        foreach (var r in w.GetComponentsInChildren<Renderer>(true))
+                            if (r && r.enabled) { r.enabled = false; photoHiddenRenderers.Add(r); }
+                    }
+                }
+            }
+            else
+            {
+                for (int i = 0; i < photoHiddenRenderers.Count; i++)
+                    if (photoHiddenRenderers[i]) photoHiddenRenderers[i].enabled = true;
+                photoHiddenRenderers.Clear();
+            }
+        }
+
+        void OnDestroy() { SetPhotoHandsHidden(false); notes?.Dispose(); if(glass) Destroy(glass.gameObject); }
 
         public void Toggle()
         {
@@ -218,12 +285,13 @@ namespace SpaceStationVR.Dawn
                 stations=FindObjectOfType<EVAStage4Controller>();
                 wrist=FindObjectOfType<EVAWristAndHelmetHUD>();
                 tether=FindObjectOfType<EVASafetyTether>();
+                motor=FindObjectOfType<EVASpaceLocomotion>();
                 tour=FindObjectOfType<EVARoboticArmRide>();
                 MapRails();
                 bound=stations;
             }
             if(!stations || stations.ReturnPromptOpen || OrbitMenu.Blocked || hatch.ReturningToPort ||
-                OrbitTraverse.HasControl || wrist && wrist.WristRaised ||
+                OrbitTraverse.HasControl ||
                 tether && tether.IsReeling || tour && tour.IsRiding)
             {
                 SuggestedRail=0;
@@ -232,7 +300,10 @@ namespace SpaceStationVR.Dawn
                 HideForExposure();
                 return;
             }
-            notes.Show(stations,mission.Shift);
+            bool raised=wrist && wrist.WristRaised;
+            notes.Show(stations,mission.Shift,raised,tether,motor);
+            // Enforce strict single bottom dock: yield navigation plaque whenever field notes or wrist are active
+            if(raised || notes.Device!=0){HideForExposure();return;}
             if(frame.gameObject.activeSelf) frame.gameObject.SetActive(false);
             // Amber remaining length lives in the right visor meter. Keep the
             // navigation bearing. Yield the caption slot only for a critical line.
@@ -245,11 +316,11 @@ namespace SpaceStationVR.Dawn
                 Announce(hatch && hatch.IsOutside?"舱外":xr?"移动":"WASD",climb.Advice,Gold);
                 return;
             }
-            if(!xr && climb && climb.NearDockRail)
+            if(climb && climb.NearDockRail)
             {
                 SuggestedRail=0;
                 Point(stations.ArmDockControl.position,true,.82f);
-                Announce("F","从 08 号杆借力，靠近机械臂面板",Gold,FlightPanel.Symbol.Joint);
+                Announce(xr?"扳机停靠":"左键停靠",xr?"对准机械臂面板扣扳机停靠":"对准机械臂面板点击停靠（兼容 F）",Gold,FlightPanel.Symbol.Joint);
                 return;
             }
             if(!Navigating)
@@ -329,37 +400,76 @@ namespace SpaceStationVR.Dawn
             }
         }
 
+        static bool ThroughPort(Vector3 eyePosition)
+        {
+            var offset=eyePosition-new Vector3(0,.25f,-8.02f);
+            if(offset.z<=0 || offset.z>2.35f) return false;
+            var near=offset-OrbitSky.Moon*(offset.z/OrbitSky.Moon.z);
+            return near.sqrMagnitude<1.04f;
+        }
+
         void LateUpdate()
         {
             if(!recorder || !glass || !mission || !eye || !hatch) return;
+            // A short deliberate look at the physical Moon opens a magnified instrument,
+            // without changing either eye projection. The plate never enters the saved exposure.
+            // The route switch only hides navigation. Sight through the actual clear aperture,
+            // independently of whether this shift photographs the seedlings or the Earth.
+            bool observe=sky && sky.Ready && !OrbitMenu.Blocked && !recorder.Aiming &&
+                mission.Shift.Running && mission.WindowFullyOpen && !mission.IsMissionComplete &&
+                hatch.CurrentState==EVAAirlockState.PressurizedIndoors &&
+                ThroughPort(eye.transform.position) &&
+                Vector3.Dot(eye.transform.forward,OrbitSky.Moon)>(ScopeOpen?.9914f:.9981f);
+            lunarDwell=observe?lunarDwell+Time.deltaTime:0;
+            bool showLunar=lunarDwell>.34f;
+            if(lunar.gameObject.activeSelf!=showLunar)
+            {
+                if(showLunar) lunarImage.texture=sky.LunarPlate();
+                lunar.gameObject.SetActive(showLunar);
+            }
+            if(showLunar)
+            {
+                SetPhotoHandsHidden(false);
+                notes.Hide();
+                glass.gameObject.SetActive(true);
+                plaque.gameObject.SetActive(false);
+                frame.gameObject.SetActive(false);
+                bearing.gameObject.SetActive(false);
+                return;
+            }
             if(hatch.IsOutside && mission.Shift.Running && !mission.IsMissionComplete)
             {
+                SetPhotoHandsHidden(false);
                 Spacewalk();
                 return;
             }
             notes.Hide();
             if(!mission.Shift.Running || mission.IsMissionComplete || hatch.CurrentState!=EVAAirlockState.PressurizedIndoors)
             {
+                SetPhotoHandsHidden(false);
                 HideForExposure();
                 return;
             }
             if(!plaque.gameObject.activeSelf) plaque.gameObject.SetActive(true);
-            if(!recorder.Aiming && OrbitInertia.InView) { HideForExposure(); return; }
+            if(!recorder.Aiming && OrbitInertia.InView) { SetPhotoHandsHidden(false); HideForExposure(); return; }
             if(!guide) guide=GetComponent<GuidanceDirector>();
             if(since<=0) since=Time.unscaledTime;
             bool frameOn=recorder.Aiming;
+            SetPhotoHandsHidden(frameOn);
             if(frame.gameObject.activeSelf!=frameOn) frame.gameObject.SetActive(frameOn);
             if(frameOn)
             {
                 float h=920*Mathf.Tan(recorder.PhotoFov*Mathf.Deg2Rad*.5f);
                 for(int i=0;i<4;i++)
                     corners[i].anchoredPosition=new Vector2((i%2==0?-1:1)*1.6f*h,(i<2?-1:1)*h);
+                if(camTagL && camTagL.transform.parent is RectTransform bgL) bgL.anchoredPosition=new Vector2(-1.6f*h+130,h+24);
+                if(camTagR && camTagR.transform.parent is RectTransform bgR) bgR.anchoredPosition=new Vector2(1.6f*h-114,h+24);
                 for(int i=0;i<ticks.Length;i++)
                 {
-                    var c=recorder.Exposure*ticks.Length>i?Mint:Muted;
+                    var c=recorder.Exposure*ticks.Length>i?Mint:new Color(Sky.r,Sky.g,Sky.b,.24f);
                     if(ticks[i].color!=c) ticks[i].color=c;
                 }
-                marker.color=recorder.Exposure>0?Mint:Paper;
+                marker.color=recorder.Exposure>0?Mint:Ice;
                 bool framed=recorder.InPosition;
                 var target=framed?recorder.Target:recorder.PhotoSpot;
                 Point(target,recorder.Exposure<=0,.84f);
@@ -435,10 +545,10 @@ namespace SpaceStationVR.Dawn
                 switch(guide.TargetStep)
                 {
                     case "observe": task="读取故障表"; break;
-                    case "fetch": task="取件或用中键召回";break;
+                    case "fetch": task=xr?"取件或点中间键召回":"取件或用中键召回";break;
                     case "insert": task="对准槽口装入";break;
                     case "tune": task="用三键调校设备"; break;
-                    default: task="按下红钮";break;
+                    default: task=id=="P-01"?"推柄合闸 · 红钮辅助":"按下红钮";break;
                 }
                 task=id+"  "+task;
             }

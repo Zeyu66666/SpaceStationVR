@@ -1,0 +1,4 @@
+2026-12-16T19:08:24 Asia/Shanghai
+adb devices -l
+List of devices attached
+

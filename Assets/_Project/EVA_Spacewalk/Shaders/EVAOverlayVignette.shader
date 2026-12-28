@@ -6,6 +6,8 @@ Shader "StarInspector/EVAOverlayVignette"
         _FadeAlpha ("Fade Alpha", Range(0, 1)) = 0
         _VignetteStrength ("Vignette Strength", Range(0, 1)) = 0
         _VignetteRadius ("Vignette Inner Radius", Range(0.15, 0.85)) = 0.48
+        _HelmetVisor ("Helmet Visor Rim", Range(0, 1)) = 0
+        _GoldTint ("Gold Sun Visor", Range(0, 1)) = 0
     }
 
     SubShader
@@ -54,6 +56,8 @@ Shader "StarInspector/EVAOverlayVignette"
                 half _FadeAlpha;
                 half _VignetteStrength;
                 half _VignetteRadius;
+                half _HelmetVisor;
+                half _GoldTint;
             CBUFFER_END
 
             Varyings vert(Attributes IN)

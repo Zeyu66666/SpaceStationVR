@@ -159,7 +159,10 @@ namespace SpaceStationVR.EVA
         public bool IsDesktopPreviewActive => isDesktopActive;
         public bool IsCursorLocked => cursorLocked;
         public bool WristUp => raisingWristHud;
+        public bool HelpOpen => showHelpOverlay;
         public XRGrabInteractable HeldProp => desktopHoldInteractor != null ? desktopHoldInteractor.HeldInteractable : null;
+        OrbitRecorder cachedRecorder;
+        EVAStage4Controller cachedStage4;
 
         public void Bind(
             Transform rig,
@@ -198,7 +201,9 @@ namespace SpaceStationVR.EVA
         {
             ResolveFallbackRefs();
 
-            if (IsActiveXRDisplayRunning())
+            // Android builds are headset-only. A late first frame must never let
+            // the desktop driver disable head pose or either controller.
+            if (Application.platform == RuntimePlatform.Android || IsActiveXRDisplayRunning())
             {
                 isDesktopActive = false;
                 enabled = false;
@@ -427,21 +432,32 @@ namespace SpaceStationVR.EVA
             if (kb.tabKey.wasPressedThisFrame)
             {
                 SetCursorLocked(!cursorLocked);
-                Debug.Log(cursorLocked ? "已进入自由视角（晃动鼠标转头，Tab/Esc 退出）" : "已恢复鼠标指针模式（按住右键拖动转头）");
+                Debug.Log(cursorLocked ? "已进入自由视角（晃动鼠标转头，Tab 退出）" : "已恢复鼠标指针模式（按住右键拖动转头）");
             }
-            else if (cursorLocked && kb.escapeKey.wasPressedThisFrame)
-            {
-                SetCursorLocked(false);
-            }
+            // Esc is owned exclusively by OrbitMenu's layered context stack (B4-02), preventing double-triggers.
 
             if (kb.hKey.wasPressedThisFrame)
             {
                 showHelpOverlay = !showHelpOverlay;
             }
 
-            if (kb.vKey.wasPressedThisFrame && suitController != null && suitController.IsHelmetOn)
+            // B4-02: single unified V handler with strict mutual exclusion and modal/viewfinder guards.
+            if (kb.vKey.wasPressedThisFrame && !OrbitService.PointerCaptured)
             {
-                SetWristRaised(!raisingWristHud);
+                if (!cachedRecorder) cachedRecorder = FindObjectOfType<OrbitRecorder>();
+                if (cachedRecorder && cachedRecorder.Aiming) return;
+                bool isOutside = airlockSequence != null && airlockSequence.IsOutside;
+                if (suitController != null && suitController.IsHelmetOn)
+                {
+                    SetWristRaised(!raisingWristHud);
+                }
+                else if (!isOutside && microGravityPlayer != null)
+                {
+                    microGravityPlayer.RealisticZeroGMode = !microGravityPlayer.RealisticZeroGMode;
+                    Debug.Log(microGravityPlayer.RealisticZeroGMode
+                        ? "已切换：真实微重力·扶手/蹬壁借力模式（点蓝扶手抓拉，Space 蹬壁弹射）"
+                        : "已切换：自由漫游演示模式（WASD/E/Q 全向自由漂浮）");
+                }
             }
         }
 
@@ -508,7 +524,7 @@ namespace SpaceStationVR.EVA
             float deltaPitch = 0f;
 
             var mouse = Mouse.current;
-            if (mouse != null && (cursorLocked || mouse.rightButton.isPressed))
+            if (mouse != null && !OrbitService.PointerCaptured && (cursorLocked || mouse.rightButton.isPressed))
             {
                 Vector2 delta = mouse.delta.ReadValue();
                 deltaYaw += delta.x * mouseSensitivity * OrbitMenu.Sensitivity;
@@ -552,11 +568,14 @@ namespace SpaceStationVR.EVA
             if (isOutside && roboticArmRide != null && roboticArmRide.IsRiding) return;
             if (isOutside && spaceLocomotion != null && spaceLocomotion.IsJetpackEnabled) return;
 
+            if (!cachedRecorder) cachedRecorder = FindObjectOfType<OrbitRecorder>();
+            bool spaceBlocked = OrbitService.PointerCaptured || (cachedRecorder && cachedRecorder.Aiming);
+
             if (isOutside && safetyTether && safetyTether.IsReeling) return;
             if (isOutside && spaceLocomotion)
             {
                 if (kb.cKey.wasPressedThisFrame) { spaceLocomotion.SettleAtRail(); return; }
-                if (kb.spaceKey.wasPressedThisFrame && OrbitTraverse.Current && OrbitTraverse.Current.PushOff()) return;
+                if (!spaceBlocked && kb.spaceKey.wasPressedThisFrame && OrbitTraverse.Current && OrbitTraverse.Current.PushOff()) return;
             }
             // C 键：舱内抓稳制动（瞬间消掉失重滑行惯性）
             if (!isOutside && kb.cKey.wasPressedThisFrame)
@@ -567,9 +586,9 @@ namespace SpaceStationVR.EVA
                 return;
             }
 
-            // 真实微重力模式：Space 键执行"蹬壁 / 推扶手借力弹射"
+            // 真实微重力模式：Space 键执行"蹬壁 / 推扶手借力弹射"（B4-02：统一语义，不再兼做上浮）
             bool realisticMode = !isOutside && microGravityPlayer != null && microGravityPlayer.RealisticZeroGMode;
-            if (realisticMode && kb.spaceKey.wasPressedThisFrame)
+            if (!spaceBlocked && realisticMode && kb.spaceKey.wasPressedThisFrame)
             {
                 if (microGravityPlayer.TryPushOffLaunch(mainCamera.transform.forward))
                 {
@@ -589,7 +608,7 @@ namespace SpaceStationVR.EVA
             if (kb.sKey.isPressed) forward -= 1f;
             if (kb.dKey.isPressed) strafe += 1f;
             if (kb.aKey.isPressed) strafe -= 1f;
-            if (kb.eKey.isPressed || (!realisticMode && !isOutside && kb.spaceKey.isPressed)) vertical += 1f;
+            if (kb.eKey.isPressed) vertical += 1f;
             if (kb.qKey.isPressed || kb.leftCtrlKey.isPressed) vertical -= 1f;
 
             bool hasInput = Mathf.Abs(forward) > 1e-3f || Mathf.Abs(strafe) > 1e-3f || Mathf.Abs(vertical) > 1e-3f;
@@ -705,16 +724,6 @@ namespace SpaceStationVR.EVA
         {
             var kb = Keyboard.current;
             if (kb == null) return;
-
-            // V 键：一键切换「真实微重力·扶手/蹬壁借力」与「自由漫游演示」
-            if (kb.vKey.wasPressedThisFrame && microGravityPlayer != null && (suitController == null || !suitController.IsHelmetOn))
-            {
-                microGravityPlayer.RealisticZeroGMode = !microGravityPlayer.RealisticZeroGMode;
-                Debug.Log(microGravityPlayer.RealisticZeroGMode
-                    ? "已切换：真实微重力·扶手/蹬壁借力模式（点蓝扶手抓拉，Space 蹬壁弹射）"
-                    : "已切换：自由漫游演示模式（WASD/Space/Ctrl 全向自由漂浮）");
-                return;
-            }
 
             // X 键：松手轻放当前抓取的维修零件
             if (kb.xKey.wasPressedThisFrame && HeldProp != null)
@@ -1123,9 +1132,41 @@ namespace SpaceStationVR.EVA
 
         public Collider HoveredColliderForTests => hoveredCollider;
 
+        bool IsArmDockTarget(Collider col)
+        {
+            if (col == null) return false;
+            var rail = col.GetComponentInParent<EVAHandrail>();
+            if (rail != null && rail.Role == EVAHandrailRole.RoboticArmMount) return true;
+            if (!cachedStage4) cachedStage4 = FindObjectOfType<EVAStage4Controller>();
+            if (cachedStage4 != null && cachedStage4.ArmDockControl != null)
+            {
+                var dockGroup = cachedStage4.ArmDockControl.parent;
+                if (dockGroup != null && col.transform.IsChildOf(dockGroup)) return true;
+            }
+            return false;
+        }
+
+        // B4-03: near 08 rail, primary Left Click on the arm dock target initiates hand-over without F.
+        // Strictly rejected when outside 08 rail range, while direct-climbing, or when aiming elsewhere.
+        bool CanContextDockFrom08(Collider col)
+        {
+            if (airlockSequence == null || !airlockSequence.IsOutside) return false;
+            if (OrbitTraverse.Current == null || !OrbitTraverse.Current.NearDockRail || OrbitTraverse.Current.AtDockPanel) return false;
+            if (OrbitTraverse.HasControl) return false;
+            if (spaceLocomotion != null && spaceLocomotion.IsClimbing) return false;
+            if (safetyTether != null && safetyTether.IsReeling) return false;
+            if (roboticArmRide != null && roboticArmRide.IsRiding) return false;
+            if (!cachedStage4) cachedStage4 = FindObjectOfType<EVAStage4Controller>();
+            if (cachedStage4 == null || cachedStage4.ArmLocked) return false;
+            return IsArmDockTarget(col);
+        }
+
         private string DescribeInteractable(Collider col, float dist, XRGrabInteractable held)
         {
             if (col == null) return null;
+
+            if (CanContextDockFrom08(col))
+                return "左键停靠：借力靠拢机械臂脚限位器";
 
             // 1. 手里正拿着维修零件时，优先识别插槽与工位
             if (held != null)
@@ -1236,6 +1277,14 @@ namespace SpaceStationVR.EVA
             if (col == null) return;
             LastActionBlockedByReach = false;
             LastBlockReason = "";
+
+            // B4-03: context-sensitive 08-rail primary-click dock hand-over (no F key required).
+            if (CanContextDockFrom08(col))
+            {
+                OrbitTraverse.Current.ApproachDock();
+                return;
+            }
+
             if (IsPhysicalAction(col))
             {
                 var eye = mainCamera ? mainCamera.transform : transform;

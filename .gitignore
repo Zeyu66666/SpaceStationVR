@@ -53,3 +53,9 @@ crashlytics-build.properties
 /Packages/com.unity.xr.picoxr/
 /Packages/com.unity.pico.livepreview/
 
+# Python 缓存与本地语音合成中间产物（原始录音可由 gen_voice.ps1 重新生成）
+__pycache__/
+*.py[cod]
+/Tools/voice/raw/
+/Tools/voice/_probe.wav
+

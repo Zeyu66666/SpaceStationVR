@@ -642,6 +642,17 @@ namespace SpaceStationVR.Integration.EditorTools
         // 4K 博物馆级深空无缝星空穹顶贴图（Equirectangular -> TextureCube，零接缝/零十字马赛克星点）
         // ==================================================================
 
+        /// <summary>定向重生成 1216 原始深空星空与 Kapton MLI 金箔贴图（不覆盖其他资产）</summary>
+        public static void RegenerateMLIAndSkybox()
+        {
+            Directory.CreateDirectory(TextureDir);
+            GenerateSet("PBR_MLIGoldFoil", 1024, 2.15f, EvalMLIGoldFoil, true);
+            GenerateMuseumSpaceSkybox(true);
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            ConfigureTextureSetImporters("PBR_MLIGoldFoil", 1024);
+            ConfigureSkyboxImporter();
+        }
+
         private static void GenerateMuseumSpaceSkybox(bool force)
         {
             if (!force && File.Exists(SkyboxTexPath)) return;
@@ -695,7 +706,6 @@ namespace SpaceStationVR.Integration.EditorTools
             const int starCount = 7500;
             for (int i = 0; i < starCount; i++)
             {
-                // 球面均匀随机分布
                 float z = (float)(rng.NextDouble() * 2.0 - 1.0);
                 float phi = (float)(rng.NextDouble() * 2.0 * Math.PI);
                 float rxy = (float)Math.Sqrt(Math.Max(0.0, 1.0 - z * z));
@@ -710,7 +720,6 @@ namespace SpaceStationVR.Integration.EditorTools
                 float cy = v * height;
                 float cosLatScale = Math.Max(0.22f, (float)Math.Cos((v - 0.5f) * Math.PI));
 
-                // 幂律星等分布：大量细腻微星 + 少量清澈亮星
                 float mag = (float)Math.Pow(rng.NextDouble(), 5.2);
                 float brightness = 0.22f + mag * 1.65f;
                 float radiusPx = 0.65f + mag * 1.55f;

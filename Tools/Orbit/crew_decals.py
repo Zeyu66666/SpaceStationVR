@@ -37,8 +37,8 @@ for i,(k,id,zh,en,c) in enumerate([
     ('sleep','H-07','乘员休息','CREW   /   QUARTERS',blue),('spare','H-08','乘员休息','CREW   /   QUARTERS',blue),
     ('stow','S-03','载荷储物','CARGO   /   TRANSFER',orange),('med','M-05','医疗储备','MEDICAL   /   SUPPLIES',green),
     ('fit','E-02','在轨锻炼','CREW   /   CONDITIONING',green),('air','A-05','气闸控制','AIRLOCK   /   PRESSURE',orange),
-    ('port','Z-01','出舱口','ZENITH   /   EVA',orange),('aft','P-02','对接口','AXIAL   /   DOCKING',grey),
-    ('side','P-03','实验舱','RESEARCH   /   LAB',grey),('wrist','EV-7','舱外活动','EVA   /   UNIT  07',orange),
+    ('beacon2','D-02','数据中继','ORBITAL   /   RELAY',blue),('beacon3','D-03','数据中继','ORBITAL   /   RELAY',blue),
+    ('beacon4','D-04','数据中继','ORBITAL   /   RELAY',blue),('wrist','EV-7','舱外活动','EVA   /   UNIT  07',orange),
     ('robot','R-04','在轨机械臂','MANIPULATOR   /   RMS',orange),('beacon','D-01','数据中继','ORBITAL   /   RELAY',blue)
 ]):
     x=i%4*512; y=i//4*128

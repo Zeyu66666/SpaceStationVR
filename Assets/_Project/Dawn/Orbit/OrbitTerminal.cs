@@ -17,9 +17,9 @@ namespace SpaceStationVR.Dawn
         HoloUIManager ui;
         StationMissionManager mission;
         OrbitRecorder recorder;
-        TMP_Text route, score, photoTitle;
+        TMP_Text route, score, photoTitle, noPhotoText, stampLabel;
         RawImage photo;
-        RectTransform seal;
+        RectTransform seal, noPhotoBox, stampGroup, pendingBadge;
         Button learn;
         OrbitInertia trainer;
         OrbitReview deskStudy, logStudy;
@@ -27,6 +27,32 @@ namespace SpaceStationVR.Dawn
         bool signed;
         public bool Signed => signed;
         public bool DisplaysPhoto => photo && photo.gameObject.activeInHierarchy && photo.texture;
+        public bool StampVisible => stampGroup && stampGroup.gameObject.activeInHierarchy;
+        public bool PendingBadgeVisible => pendingBadge && pendingBadge.gameObject.activeInHierarchy;
+        public string DetailText => ui && ui.resultDetailText ? ui.resultDetailText.text : "";
+        public string ScoreText => score ? score.text : "";
+        public string PlanText => route ? route.text : "";
+        public string CaptionText => photoTitle ? photoTitle.text : "";
+        public bool PhotoAndStampSeparated
+        {
+            get
+            {
+                if(!photo || !stampGroup) return false;
+                var a=photo.rectTransform;
+                var b=stampGroup;
+                float aRight=a.anchoredPosition.x+a.sizeDelta.x*.5f;
+                float bLeft=b.anchoredPosition.x-b.sizeDelta.x*.5f;
+                return bLeft>aRight;
+            }
+        }
+
+        public bool CloseActiveOverlay()
+        {
+            if(deskStudy && deskStudy.gameObject.activeSelf) { deskStudy.Close(); return true; }
+            if(trainer && trainer.gameObject.activeSelf) { trainer.gameObject.SetActive(false); return true; }
+            if(confirm && confirm.gameObject.activeSelf) { confirm.gameObject.SetActive(false); return true; }
+            return false;
+        }
 
         public void Install(HoloUIManager holo)
         {
@@ -54,7 +80,10 @@ namespace SpaceStationVR.Dawn
             if(trainer) trainer.gameObject.SetActive(false);
             revision=lastCount=-1;
             if(confirm) confirm.gameObject.SetActive(false);
-            if(photo) photo.texture=null;
+            if(photo) { photo.texture=null; photo.gameObject.SetActive(false); }
+            if(noPhotoBox) noPhotoBox.gameObject.SetActive(false);
+            if(stampGroup) stampGroup.gameObject.SetActive(false);
+            if(pendingBadge) pendingBadge.gameObject.SetActive(false);
             if(deskStudy) deskStudy.Close();
             if(logStudy) logStudy.Close();
         }
@@ -138,7 +167,11 @@ namespace SpaceStationVR.Dawn
             {
                 float offset=wide?h*.24f:0;
                 if(wide && !answer) FlightPanel.Icon(t,symbol,-w*.5f+h*.58f,0,h*.45f,primary?Ink:Ice);
-                if(answer) Text(t,"Index",id=="Answer0"?"A":"B",-w*.5f+30,0,36,40,22,Ice,C);
+                if(answer)
+                {
+                    string letter=id=="Answer0"?"A":id=="Answer1"?"B":id=="Answer2"?"C":"D";
+                    Text(t,"Index",letter,-w*.5f+30,0,36,40,21,Ice,C);
+                }
                 Text(t,"Orbit_Caption",caption,offset,0,w-20-offset*3.4f,h-7,font,ink,C);
             }
             if(action!=null)
@@ -178,7 +211,7 @@ namespace SpaceStationVR.Dawn
             ButtonAt(p,"Btn_Bearing",85,-115,161,65,"导航开关",false,()=>FindObjectOfType<OrbitFinder>()?.Toggle(),24);
             ButtonAt(p,"Btn_Assay",253,-115,157,65,"换班",false,ConfirmMenu,25);
             trainer=OrbitInertia.Attach(p,mission,false);
-            deskStudy=OrbitReview.Make(p,mission,1f);
+            deskStudy=OrbitReview.Make(p,mission,.94f);
             BuildConfirm(p);
         }
 
@@ -208,22 +241,51 @@ namespace SpaceStationVR.Dawn
         void Result()
         {
             var p=Surface(ui.resultPanel,1090,650);
-            Label(ui.resultTitleText,-194,248,616,88,56,Paper,TextAlignmentOptions.Left);
-            score=Text(p,"Score","",294,248,410,69,29,Gold,R);
-            Box(p,"Rule",0,188,997,2,Tile);
-            FlightPanel.Panel(p,"Optics",-311,40,396,255,FlightPanel.Well);
-            photo=Rect(p,"ResearchImage",-311,40,376,235).gameObject.AddComponent<RawImage>();
+            Label(ui.resultTitleText,-212,248,576,84,48,Paper,TextAlignmentOptions.Left);
+            score=Text(p,"Score","",286,248,424,69,28,Gold,R);
+            Box(p,"Rule",0,188,1004,2,Tile);
+
+            // B4-05: dedicated photo/unshot frame on left (never overlapped by signoff stamp)
+            FlightPanel.Panel(p,"Optics",-312,46,396,246,FlightPanel.Well);
+            photo=Rect(p,"ResearchImage",-312,46,376,226).gameObject.AddComponent<RawImage>();
             photo.raycastTarget=false;
-            seal=Patch(p,-311,43,213);
-            photoTitle=Text(p,"Caption","",-311,-109,399,50,26,Sky,C);
-            Label(ui.resultDetailText,199,27,596,288,28,Paper,TextAlignmentOptions.Left);
-            ui.resultDetailText.lineSpacing=13f;
-            FlightPanel.Panel(p,"Readback",0,-167,1000,64,FlightPanel.Well,2.7f);
-            route=Text(p,"MissionPlan","",0,-167,1000,58,27,Ice,C);
+            noPhotoBox=Rect(p,"NoPhotoState",-312,46,376,226);
+            Box(noPhotoBox,"Bg",0,0,376,226,Hex(0x091623,.92f));
+            FlightPanel.Icon(noPhotoBox,Symbol.Camera,0,42,56,Sky);
+            noPhotoText=Text(noPhotoBox,"StateText","本班未拍摄观测照片",0,-32,340,94,22,Sky,C);
+            noPhotoText.enableWordWrapping=true;
+            noPhotoBox.gameObject.SetActive(false);
+            photoTitle=Text(p,"Caption","",-312,-102,396,46,24,Sky,C);
+
+            // B4-06/B4-07/B4-08: structured handover report column in center-right
+            Label(ui.resultDetailText,132,38,456,278,23,Paper,TextAlignmentOptions.Left);
+            ui.resultDetailText.enableWordWrapping=true;
+            ui.resultDetailText.fontSizeMin=16;
+            ui.resultDetailText.fontSizeMax=23;
+            ui.resultDetailText.lineSpacing=9f;
+
+            // B4-09: dedicated non-overlapping scientific signoff stamp zone on far right (coexists with photo)
+            stampGroup=Rect(p,"SignoffStamp",438,24,144,186);
+            seal=Patch(stampGroup,0,18,124);
+            var pill=FlightPanel.OpticalFrame(stampGroup,"StampPill",0,-64,132,38,Mint,.90f,false,7f);
+            stampLabel=Text(pill.transform,"StampText","科学签收",0,0,122,32,20,Mint,C);
+            stampLabel.fontStyle=FontStyles.Bold;
+            stampGroup.gameObject.SetActive(false);
+
+            pendingBadge=Rect(p,"PendingHandover",438,24,140,94);
+            FlightPanel.OpticalFrame(pendingBadge,"PendingBg",0,0,140,94,Gold,.88f,false,8f);
+            var pTxt=Text(pendingBadge,"PendingText","待交接\n未签收",0,0,126,76,23,Gold,C);
+            pTxt.enableWordWrapping=true;
+            pTxt.fontStyle=FontStyles.Bold;
+            pendingBadge.gameObject.SetActive(false);
+
+            FlightPanel.Panel(p,"Readback",0,-167,1004,64,FlightPanel.Well,2.7f);
+            route=Text(p,"MissionPlan","",0,-167,982,56,22,Ice,C);
+            route.fontSizeMin=15;
             ButtonAt(p,"Btn_ReportStudy",-342,-250,313,80,"值班实验",true,()=>logStudy.Open());
             ButtonAt(p,"Btn_Assay",0,-250,314,80,"再巡一班",false);
             ButtonAt(p,"Btn_Menu",342,-250,313,80,"主界面",false,BackToMenu);
-            logStudy=OrbitReview.Make(p,mission,1.52f);
+            logStudy=OrbitReview.Make(p,mission,1.40f);
         }
 
         void LateUpdate()
@@ -245,12 +307,24 @@ namespace SpaceStationVR.Dawn
             label.color=Ink;
         }
 
+        static string Stars(int count)
+        {
+            return count>=3?"★★★":count==2?"★★☆":"★☆☆";
+        }
+
         void UpdateScore()
         {
             var s=mission.Shift;
             lastCount=s.Mastered;
             int total=3+(s.SolarVerified?1:0)+(s.ThermalVerified?1:0);
-            score.text=(!mission.FullPatrol?"装配演示":mission.CheckpointsCompleted==3?"全站恢复":"提前返舱")+"    实验 "+lastCount+" / "+total;
+            if(!mission.FullPatrol)
+            {
+                score.text="装配演示    实验 "+lastCount+" / "+total;
+                return;
+            }
+            int stars=s.StarRating(true,mission.FixedCount,mission.CheckpointsCompleted);
+            string tag=mission.CheckpointsCompleted<3?"待交接":stars==3?"零失误":stars==2?"纠错达标":"完成核查";
+            score.text=$"{Stars(stars)} {tag}   实验 {lastCount}/{total}";
         }
 
         void Sign()
@@ -265,33 +339,57 @@ namespace SpaceStationVR.Dawn
                 if(inspect?!inspect.IsCompleted(i):mission.CheckpointsCompleted<=i) missing.Add(names[i]);
             int done=mission.CheckpointsCompleted;
             int pending=Mathf.Clamp(3-done,0,3);
+            bool certified=full ? (mission.FixedCount==3 && pending==0) : (mission.FixedCount==3);
             ui.hudPanel.SetActive(false);
             ui.welcomePanel.SetActive(false);
             UpdateScore();
-            ui.resultTitleText.text=full?pending==0?"晨班交接完成":"安全返舱 · 待交接":"舱内值守已交接";
+            ui.resultTitleText.text=full?(pending==0?"晨班交接完成 · 已签收":"安全返舱 · 待交接"):"舱内值守已交接";
             if(!recorder) recorder=FindObjectOfType<OrbitRecorder>();
             var shot=recorder?recorder.Photograph:null;
             photo.texture=shot;
-            photo.gameObject.SetActive(shot);
-            seal.gameObject.SetActive(!shot);
-            photoTitle.text=full?s.Subject+(shot?"   /   观测已存档":"   /   本班未拍摄"):"舱内三站   /   装配演示";
-            if(s.Training.Completed>0) photoTitle.text+=$"    惯性 {s.Training.Completed}/2";
-            string air=$"换气  住舱 {s.AirLeft} 格  /  实验舱 {s.AirRight} 格";
-            string water=$"根区含水率 {s.Water}%    目标 {s.Low}–{s.High}%";
+            photo.gameObject.SetActive(shot!=null);
+            noPhotoBox.gameObject.SetActive(shot==null);
+            if(noPhotoText)
+                noPhotoText.text=full
+                    ? $"本班未拍摄观测照片\n任务目标：{s.Subject}（{s.LoadSummary}）"
+                    : "舱内三站装配演示\n自动调校模式未开启观测取景";
+            // B4-09: signoff stamp is strictly gated by actual verification and coexists with photograph.
+            stampGroup.gameObject.SetActive(certified);
+            pendingBadge.gameObject.SetActive(full && !certified);
+            if(stampLabel) stampLabel.text=full?"科学签收":"演示签收";
+            photoTitle.text=full?s.Subject+(shot?"  /  观测已存档":"  /  本班未拍摄"):"舱内三站  /  装配演示";
+            if(s.Training.Completed>0) photoTitle.text+=$"   惯性 {s.Training.Completed}/2";
+
             if(!full)
             {
-                ui.resultDetailText.text="能源、生保、实验三站已恢复\n自动调校 · 仅记录装配\n"+air+"\n"+water+
-                    $"\n总用时 {Time(mission.TotalTime)}";
-                route.text="完整巡检中，你可以自行分配电力和风量，控制根区供水。";
+                ui.resultDetailText.text=
+                    $"舱内修复 {mission.FixedCount}/3   教学自动装配（不计独立手修率）\n"+
+                    $"换气  住舱 {s.AirLeft} 格 / 实验舱 {s.AirRight} 格\n"+
+                    $"根区含水率 {s.Water}%   目标 {s.Low}–{s.High}%\n"+
+                    $"总用时 {Time(mission.TotalTime)}";
+                route.text="完整巡检中，你可以自行分配电力和风量，控制根区供水并完成舱外科学签收。";
                 return;
             }
             float prep=Mathf.Max(0,mission.TotalTime-mission.EvaTime-mission.IndoorTime);
-            string status=pending==0?"机械臂脚限位器、穹顶隔热盖板正常":"待交接 "+pending+" 项  "+string.Join("、",missing);
-            string solar=s.SolarVerified?"P-01 已复电 · A 路供电稳定":"P-01 已复电 · 太阳翼 A 路待复核";
-            ui.resultDetailText.text=$"舱内修复 {mission.FixedCount}/3    舱外核查 {done}/3    总用时 {Time(mission.TotalTime)}\n"+
-                $"{solar}\n{status}\n{air}\n{water}\n舱内 {Time(mission.IndoorTime)}    整备 {Time(prep)}    舱外 {Time(mission.EvaTime)}";
-            route.text=s.SolarVerified?$"太阳翼偏角 {Mathf.Abs(s.SolarAngle)}°     输出 {s.SolarWatts} W    -    负载 {s.Consumption} W    =    回充 {s.SolarWatts-s.Consumption} W":
-                $"本班负载 {s.Consumption} W    加上回充预留 {OrbitShift.ChargeReserve} W，太阳翼至少要提供 {s.MinimumSolarWatts} W。";
+            int assistedCount=3-s.ManualCount;
+            string manualLine=assistedCount==0
+                ? $"独立手修率 {s.ManualPercent}%（{s.ManualCount}/3 全手动）"
+                : $"独立手修率 {s.ManualPercent}%（手修 {s.ManualCount}/3 · 辅助 {assistedCount} 柜）";
+            string alertNote=s.SafetyAlertCount>0 && s.SafetyAlerts.Count>0
+                ? "：" + string.Join("、", s.SafetyAlerts) : "";
+            string cargoLine=s.CargoDelivered ? "选做货运：已完成（加分项）" : "选做货运：未执行（不扣必做分）";
+            string statusLine=pending==0 ? "舱外核查 3/3 全部通过" : "待交接 " + pending + " 项：" + string.Join("、", missing);
+            ui.resultDetailText.text=
+                $"舱内修复 {mission.FixedCount}/3   {statusLine}\n"+
+                $"{manualLine}\n"+
+                $"失误 {s.CheckFailures}  ·  纠错 {s.CorrectionCount}  ·  求助 {s.HelpCount}  ·  安全告警 {s.SafetyAlertCount}{alertNote}\n"+
+                $"负载：{s.LoadSummary}\n"+
+                $"{cargoLine}\n"+
+                $"总用时 {Time(mission.TotalTime)}（舱内 {Time(mission.IndoorTime)} · 整备 {Time(prep)} · 舱外 {Time(mission.EvaTime)}）";
+            string powerSummary=s.SolarVerified
+                ? $"太阳翼 {s.SolarWatts}W - 负载 {s.Consumption}W = 回充 {s.SolarWatts-s.Consumption}W"
+                : $"负载 {s.Consumption}W + 回充预留 {OrbitShift.ChargeReserve}W = 需 {s.MinimumSolarWatts}W";
+            route.text=powerSummary+"  ｜  三星规则：3/3核查且零失误/零求助/零告警（选做货运不扣分）";
         }
 
         static string Time(float seconds)

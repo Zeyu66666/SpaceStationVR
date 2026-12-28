@@ -168,6 +168,7 @@ namespace StarPatrol.UI
             if (mission == null) return;
             bool full = mission.FullPatrol;
             mission.RestartMission();
+            SpaceStationVR.Dawn.OrbitMenu.Current?.ResetRigForNewShift();
             if (full) mission.StartFullPatrol(); else mission.StartMission();
             for (int i = 0; i < sciencePanels.Length; i++)
                 if (sciencePanels[i] != null) sciencePanels[i].SetActive(false);

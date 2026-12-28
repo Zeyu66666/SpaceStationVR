@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using SpaceStationVR.Interaction;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.XR.Interaction.Toolkit;
@@ -67,6 +68,8 @@ namespace SpaceStationVR.EVA
         private Transform helmetSpawnParent;
         private bool helmetSpawnCaptured;
         private bool isEquippingSuit;
+        private bool jetpackSwitchAllowed;
+        private float jetpackSwitchUnlockAt;
 
         public EVASuitState CurrentState => currentState;
         public bool IsSuitWorn => currentState >= EVASuitState.SuitWorn;
@@ -85,6 +88,29 @@ namespace SpaceStationVR.EVA
             if (chestDcmFP != null)
                 chestDcmFP.gameObject.SetActive(IsSuitWorn && (bound || mainCamera != null &&
                     Vector3.Dot(mainCamera.forward, Vector3.down) >= ChestLookDownDot));
+            ApplyJetpackSwitchState();
+        }
+
+        public void SetJetpackSwitchInteractable(bool allowed)
+        {
+            if (allowed && !jetpackSwitchAllowed)
+                jetpackSwitchUnlockAt = Time.unscaledTime + 1.2f;
+            jetpackSwitchAllowed = allowed;
+            ApplyJetpackSwitchState();
+        }
+
+        private void ApplyJetpackSwitchState()
+        {
+            if (jetpackSwitchInteractable == null) return;
+            // On VR headsets (PICO Neo 3), tracked hands naturally rest at chest height
+            // inside this collider, causing XRDirectInteractor Grip/Trigger presses to
+            // repeatedly toggle jetpack by accident. VR toggles jetpack solely via the
+            // left-wrist menu button (Btn_EVA_Jetpack).
+            bool vrHeadset = Application.platform == RuntimePlatform.Android || UnityEngine.XR.XRSettings.isDeviceActive;
+            bool active = !vrHeadset && IsSuitWorn && jetpackSwitchAllowed;
+            jetpackSwitchInteractable.enabled = active;
+            foreach (var col in jetpackSwitchInteractable.GetComponentsInChildren<Collider>(true))
+                if (col != null) col.enabled = active;
         }
 
         public event Action<EVASuitState> SuitStateChanged;
@@ -250,20 +276,72 @@ namespace SpaceStationVR.EVA
 
         private void OnSuitEquipInteract(ActivateEventArgs _) => EquipSuit();
         private void OnSuitEquipSelect(SelectEnterEventArgs _) => EquipSuit();
-        private void OnHelmetActivated(ActivateEventArgs _) => EquipHelmet();
+        private void OnHelmetActivated(ActivateEventArgs e)
+        {
+            if (Dawn.OrbitMenu.Blocked) return;
+            // XRI hover activation does not run the grabbing select filter.
+            // Apply the same reach requirement without demanding another hand.
+            if (e.interactorObject != null && helmetPropGrab)
+            {
+                var hand=e.interactorObject.transform;
+                var target=helmetPropGrab.GetComponentInChildren<Collider>();
+                bool canReach=e.interactorObject is XRRayInteractor
+                    ? PhysicalReach.RayCanReach(hand,target) && !PhysicalReach.BlockedByWall(hand,target)
+                    : PhysicalReach.HandCanReach(hand,target);
+                if (!canReach) return;
+            }
+            EquipHelmet();
+        }
+
+        // Leave XRI's registered collider and Rigidbody intact. The old mesh
+        // box extends well past the replacement helmet: a near hand can start
+        // inside invisible air and a raycast then cannot hit the helmet at all.
+        internal void FitHelmetHitVolume(GameObject visible)
+        {
+            if (!visible || !helmetPropGrab || !helmetPropGrab.TryGetComponent<BoxCollider>(out var box)) return;
+            var worldToBox=box.transform.worldToLocalMatrix;
+            bool found=false;
+            Bounds fitted=default;
+            foreach(var mesh in visible.GetComponentsInChildren<MeshFilter>())
+            {
+                if(!mesh.sharedMesh || !mesh.TryGetComponent<MeshRenderer>(out var renderer) || !renderer.enabled) continue;
+                var toBox=worldToBox*mesh.transform.localToWorldMatrix;
+                var b=mesh.sharedMesh.bounds;
+                for(int i=0;i<8;i++)
+                {
+                    var p=b.center+Vector3.Scale(b.extents,new Vector3((i&1)==0?-1:1,(i&2)==0?-1:1,(i&4)==0?-1:1));
+                    p=toBox.MultiplyPoint3x4(p);
+                    if(!found){fitted=new Bounds(p,Vector3.zero);found=true;}
+                    else fitted.Encapsulate(p);
+                }
+            }
+            if(!found) return;
+            var scale=box.transform.lossyScale;
+            fitted.Expand(new Vector3(.018f/Mathf.Max(.001f,Mathf.Abs(scale.x)),
+                .018f/Mathf.Max(.001f,Mathf.Abs(scale.y)),.018f/Mathf.Max(.001f,Mathf.Abs(scale.z))));
+            box.center=fitted.center;
+            box.size=fitted.size;
+        }
         float lastJetpackPress = -1f;
         internal bool IsJetpackSwitch(Collider col) => jetpackSwitchInteractable && col &&
             col.transform.IsChildOf(jetpackSwitchInteractable.transform);
 
-        void PressJetpack()
+        void PressJetpack(IXRInteractor interactor, bool fromSelect)
         {
             // XRI can send both select and activate during one squeeze.
-            if (SpaceStationVR.Dawn.OrbitMenu.Blocked || Time.unscaledTime - lastJetpackPress < .30f) return;
+            // Also block accidental chest-switch triggers right after EVA exit or stray ray sweeps.
+            if (SpaceStationVR.Dawn.OrbitMenu.Blocked || Time.unscaledTime < jetpackSwitchUnlockAt ||
+                Time.unscaledTime - lastJetpackPress < .30f) return;
+            if (interactor is XRRayInteractor)
+            {
+                if (fromSelect) return;
+                if (mainCamera != null && Vector3.Dot(mainCamera.forward, Vector3.down) < 0.30f) return;
+            }
             lastJetpackPress = Time.unscaledTime;
             JetpackSwitchActivated?.Invoke();
         }
-        private void OnJetpackSwitchPressed(ActivateEventArgs _) => PressJetpack();
-        private void OnJetpackSwitchSelected(SelectEnterEventArgs _) => PressJetpack();
+        private void OnJetpackSwitchPressed(ActivateEventArgs args) => PressJetpack(args.interactorObject, false);
+        private void OnJetpackSwitchSelected(SelectEnterEventArgs args) => PressJetpack(args.interactorObject, true);
 
         /// <summary>穿戴飞天舱外服躯干（带 0.35s 过渡压暗与锁扣音效）。</summary>
         public void EquipSuit()
@@ -406,6 +484,7 @@ namespace SpaceStationVR.EVA
             if (visorFrameFP != null) visorFrameFP.SetActive(helmet);
             if (goldVisorFP != null) goldVisorFP.SetActive(helmet && goldVisorBlend > 0.02f);
 
+            ApplyJetpackSwitchState();
             SetDefaultControllerModelsVisible(!worn);
         }
 

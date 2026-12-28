@@ -1,0 +1,505 @@
+1.09 2022.3.62f3 NVIDIA GeForce RTX 4060 Ti 1280x900 Direct3D11 lite=False
+1.40 PASS  home at first frame
+2.97 PASS  desktop ready
+2.97 PASS  briefing visible
+3.66 briefing 1600x900 camera render + sync readback sample 150 mean 3.41 ms median 3.37 ms p95 5.04 ms
+3.66 PASS  in view Btn_Start (298, 423, 1)
+3.67 device=True pointer=(298.44, 423.33) top=Btn_Start focus=True
+3.67 click Btn_Start ray=- ui=XRUIInputModule eye=(0.00, -0.19, 2.20) dist=1.58
+6.97 PASS  gloves raised
+6.97 PASS  sleeves visible during wake
+8.85 PASS  wake complete
+9.40 PASS  menu starts full patrol
+9.59 PASS  in view ToHome (354, 297, 1)
+9.59 device=True pointer=(354.17, 296.67) top=ToHome focus=True
+9.59 click ToHome ray=- ui=XRUIInputModule eye=(0.00, -0.19, 2.20) dist=1.57
+9.82 PASS  in view Confirm (795, 332, 1)
+9.82 device=True pointer=(795.00, 331.67) top=Confirm focus=True
+9.82 click Confirm ray=- ui=XRUIInputModule eye=(0.00, -0.19, 2.20) dist=1.49
+10.04 PASS  next shift handover 0
+10.04 PASS  in view Btn_Start (298, 423, 1)
+10.05 device=True pointer=(298.44, 423.33) top=Btn_Start focus=True
+10.05 click Btn_Start ray=- ui=XRUIInputModule eye=(0.00, -0.19, 2.20) dist=1.58
+10.27 PASS  shift ready
+10.85 PASS  in view ToHome (354, 297, 1)
+10.86 device=True pointer=(354.17, 296.67) top=ToHome focus=True
+10.86 click ToHome ray=- ui=XRUIInputModule eye=(0.00, -0.19, 2.20) dist=1.57
+11.08 PASS  in view Confirm (795, 332, 1)
+11.08 device=True pointer=(795.00, 331.67) top=Confirm focus=True
+11.08 click Confirm ray=- ui=XRUIInputModule eye=(0.00, -0.19, 2.20) dist=1.49
+11.30 PASS  next shift handover 1
+11.30 PASS  in view Btn_Start (298, 423, 1)
+11.31 device=True pointer=(298.44, 423.33) top=Btn_Start focus=True
+11.31 click Btn_Start ray=- ui=XRUIInputModule eye=(0.00, -0.19, 2.20) dist=1.58
+11.53 PASS  shift ready
+11.95 PASS  running shift 2
+12.53 PASS  N navigation
+12.85 PASS  V free flight
+15.47 PASS  WASD (0.34, -0.12, 0.32) reached (0.30, -0.16, 0.36)
+18.52 power rack 1600x900 camera render + sync readback sample 150 mean 16.54 ms median 15.02 ms p95 30.92 ms
+18.52 PASS  emergency lighting active, strips 14 ceiling 10
+18.81 PASS  in view Orbit_Power_Key0 (471, 460, 1)
+18.82 device=True pointer=(470.75, 459.59) top=- focus=True
+18.82 click Orbit_Power_Key0 ray=Orbit_Power_Key0 ui=XRUIInputModule eye=(0.30, -0.16, 0.36) dist=1.00
+19.04 PASS  Power lesson
+19.13 PASS  in view Recall_Power (645, 299, 1)
+19.14 device=True pointer=(644.85, 299.33) top=- focus=True
+19.14 click Recall_Power ray=Recall_Power ui=XRUIInputModule eye=(0.30, -0.16, 0.36) dist=1.05
+19.36 PASS  in view Recall_Power (645, 299, 1)
+19.36 device=True pointer=(644.85, 299.33) top=- focus=True
+19.36 click Recall_Power ray=Recall_Power ui=XRUIInputModule eye=(0.30, -0.16, 0.36) dist=1.05
+19.59 PASS  in view Prop_BatteryCell (760, 294, 1)
+19.59 device=True pointer=(759.91, 294.12) top=- focus=True
+19.59 click Prop_BatteryCell ray=Prop_BatteryCell ui=XRUIInputModule eye=(0.30, -0.16, 0.36) dist=0.67
+19.82 PASS  Power pick up
+19.83 PASS  in view Socket_Power (640, 450, 1)
+19.83 device=True pointer=(640.00, 450.00) top=- focus=True
+19.83 click Socket_Power ray=Socket_Power ui=XRUIInputModule eye=(0.30, -0.16, 0.36) dist=1.17
+20.44 PASS  Power inserted
+20.53 PASS  in view Recall_Power (645, 424, 1)
+20.53 device=True pointer=(644.76, 423.82) top=- focus=True
+20.53 click Recall_Power ray=Recall_Power ui=XRUIInputModule eye=(0.30, -0.16, 0.36) dist=1.05
+20.76 PASS  Power calibrated
+20.76 PASS  Power manual control visible
+21.30 PASS  Power half travel 0.5045392
+21.56 PASS  master contactor halfway, circuit still open at 0.17 deg
+21.85 PASS  Power detent holds on release
+22.25 PASS  master contactor springs back to -19.00 deg
+22.26 PASS  Power released without submission
+22.45 PASS  Power half travel 0.5045392
+22.80 PASS  no flash before relay
+23.04 PASS  Power latched by drag
+23.19 PASS  core first
+23.72 PASS  cupola second
+24.37 PASS  habitation and node last
+24.54 PASS  Power restored
+25.64 PASS  three lighting banks and blower at rated speed
+25.83 PASS  four contact witnesses follow loads
+25.83 PASS  physical load switches and breaker follow bus
+25.83 PASS  1216 main light intensity and colour restored
+25.83 PASS  bus call once
+26.03 PASS  breaker operation source preserved
+26.03 PASS  Power truthful assist accounting
+29.16 PASS  WASD (-0.30, -0.12, -2.27) reached (-0.26, -0.16, -2.23)
+29.50 PASS  in view Orbit_LifeSupport_Key0 (498, 441, 1)
+29.51 device=True pointer=(497.93, 441.23) top=- focus=True
+29.51 click Orbit_LifeSupport_Key0 ray=Orbit_LifeSupport_Key0 ui=XRUIInputModule eye=(-0.26, -0.16, -2.23) dist=1.23
+29.73 PASS  LifeSupport lesson
+29.84 PASS  in view Recall_LifeSupport (634, 308, 1)
+29.85 device=True pointer=(634.35, 308.08) top=- focus=True
+29.85 click Recall_LifeSupport ray=Recall_LifeSupport ui=XRUIInputModule eye=(-0.26, -0.16, -2.23) dist=1.12
+30.07 PASS  in view Recall_LifeSupport (634, 308, 1)
+30.08 device=True pointer=(634.35, 308.08) top=- focus=True
+30.08 click Recall_LifeSupport ray=Recall_LifeSupport ui=XRUIInputModule eye=(-0.26, -0.16, -2.23) dist=1.12
+30.30 PASS  in view Prop_O2Filter (760, 294, 1)
+30.31 device=True pointer=(759.91, 294.12) top=- focus=True
+30.31 click Prop_O2Filter ray=Prop_O2Filter ui=XRUIInputModule eye=(-0.26, -0.16, -2.23) dist=0.67
+30.53 PASS  LifeSupport pick up
+30.53 PASS  in view Socket_LifeSupport (640, 450, 1)
+30.54 device=True pointer=(640.00, 450.00) top=- focus=True
+30.54 click Socket_LifeSupport ray=Socket_LifeSupport ui=XRUIInputModule eye=(-0.26, -0.16, -2.23) dist=1.18
+31.14 PASS  LifeSupport inserted
+31.24 PASS  B1-01 L-02 hides target ratio and white line
+31.24 PASS  in view Orbit_LifeSupport_Key0 (498, 416, 1)
+31.24 device=True pointer=(497.80, 416.42) top=- focus=True
+31.24 click Orbit_LifeSupport_Key0 ray=Orbit_LifeSupport_Key0 ui=XRUIInputModule eye=(-0.26, -0.16, -2.23) dist=1.23
+31.47 PASS  in view Orbit_LifeSupport_Key0 (498, 416, 1)
+31.47 device=True pointer=(497.80, 416.42) top=- focus=True
+31.47 click Orbit_LifeSupport_Key0 ray=Orbit_LifeSupport_Key0 ui=XRUIInputModule eye=(-0.26, -0.16, -2.23) dist=1.23
+31.69 PASS  in view Orbit_LifeSupport_Key0 (498, 416, 1)
+31.70 device=True pointer=(497.80, 416.42) top=- focus=True
+31.70 click Orbit_LifeSupport_Key0 ray=Orbit_LifeSupport_Key0 ui=XRUIInputModule eye=(-0.26, -0.16, -2.23) dist=1.23
+31.92 PASS  in view Orbit_LifeSupport_Key0 (498, 416, 1)
+31.93 device=True pointer=(497.80, 416.42) top=- focus=True
+31.93 click Orbit_LifeSupport_Key0 ray=Orbit_LifeSupport_Key0 ui=XRUIInputModule eye=(-0.26, -0.16, -2.23) dist=1.23
+32.15 PASS  B1-02 both CO2 lamps turn green when balanced
+32.15 PASS  in view Recall_LifeSupport (634, 425, 1)
+32.16 device=True pointer=(634.43, 425.24) top=- focus=True
+32.16 click Recall_LifeSupport ray=Recall_LifeSupport ui=XRUIInputModule eye=(-0.26, -0.16, -2.23) dist=1.12
+34.19 PASS  LifeSupport calibrated
+34.19 PASS  LifeSupport manual control visible
+34.65 PASS  LifeSupport half travel 0.5039297
+35.02 PASS  LifeSupport detent holds on release
+35.33 PASS  LifeSupport released without submission
+35.53 PASS  LifeSupport half travel 0.5039297
+36.11 PASS  LifeSupport latched by drag
+36.95 PASS  in view LifeSupport_Restart_Button (640, 450, 1)
+36.96 device=True pointer=(640.00, 450.00) top=- focus=True
+36.96 click LifeSupport_Restart_Button ray=LifeSupport_Restart_Button ui=XRUIInputModule eye=(-0.26, -0.16, -2.23) dist=1.24
+37.83 PASS  LifeSupport restored
+38.07 PASS  LifeSupport truthful assist accounting
+41.49 PASS  WASD (0.00, -0.09, -5.64) reached (-0.04, -0.13, -5.60)
+41.83 PASS  in view Orbit_BioLab_Key0 (488, 444, 1)
+41.83 device=True pointer=(487.70, 443.73) top=- focus=True
+41.83 click Orbit_BioLab_Key0 ray=Orbit_BioLab_Key0 ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=1.13
+42.05 PASS  BioLab lesson
+42.14 PASS  in view Recall_BioLab (644, 303, 1)
+42.15 device=True pointer=(643.71, 303.00) top=- focus=True
+42.15 click Recall_BioLab ray=Recall_BioLab ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=1.17
+42.37 PASS  in view Recall_BioLab (644, 303, 1)
+42.38 device=True pointer=(643.71, 303.00) top=- focus=True
+42.38 click Recall_BioLab ray=Recall_BioLab ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=1.17
+42.60 PASS  in view Prop_SpacePlantBox (822, 281, 1)
+42.60 device=True pointer=(822.27, 280.74) top=- focus=True
+42.60 click Prop_SpacePlantBox ray=Prop_SpacePlantBox ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=0.57
+42.82 PASS  BioLab pick up
+42.83 PASS  in view Socket_BioLab (640, 450, 1)
+42.83 device=True pointer=(640.00, 450.00) top=- focus=True
+42.83 click Socket_BioLab ray=Socket_BioLab ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=1.26
+43.43 PASS  BioLab inserted
+43.51 PASS  B2-02 B-03 workstation reflects P-01 load choice
+43.51 PASS  in view Orbit_BioLab_Key0 (488, 419, 1)
+43.52 device=True pointer=(487.59, 419.46) top=- focus=True
+43.52 click Orbit_BioLab_Key0 ray=Orbit_BioLab_Key0 ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=1.13
+43.74 PASS  in view Orbit_BioLab_Key0 (488, 419, 1)
+43.74 device=True pointer=(487.59, 419.46) top=- focus=True
+43.74 click Orbit_BioLab_Key0 ray=Orbit_BioLab_Key0 ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=1.13
+43.96 PASS  in view Orbit_BioLab_Key0 (488, 419, 1)
+43.97 device=True pointer=(487.59, 419.46) top=- focus=True
+43.97 click Orbit_BioLab_Key0 ray=Orbit_BioLab_Key0 ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=1.13
+44.19 PASS  BioLab calibrated
+44.19 PASS  BioLab manual control visible
+44.65 PASS  BioLab half travel 0.5039747
+45.02 PASS  BioLab detent holds on release
+45.33 PASS  BioLab released without submission
+45.52 PASS  BioLab half travel 0.5039747
+46.10 PASS  BioLab latched by drag
+46.94 PASS  in view BioLab_Launch_Button (640, 450, 1)
+46.95 device=True pointer=(640.00, 450.00) top=- focus=True
+46.95 click BioLab_Launch_Button ray=BioLab_Launch_Button ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=1.08
+47.82 PASS  BioLab restored
+48.29 PASS  BioLab truthful assist accounting
+48.29 PASS  all three in one run
+48.29 PASS  manual maintenance 100%
+52.28 PASS  WASD (0.00, 0.28, -6.87) reached (-0.07, 0.24, -6.83)
+56.88 PASS  automatic cupola dwell
+57.93 cupola 1600x900 camera render + sync readback sample 150 mean 5.59 ms median 4.98 ms p95 8.41 ms
+57.93 PASS  lunar data and ground track
+58.27 PASS  lunar optics acquired by gaze
+58.35 PASS  optic releases and companion moves
+58.36 PASS  research enabled
+58.36 PASS  science 地球摄影
+58.53 PASS  photo frame
+59.42 PASS  photo in memory
+69.09 PASS  WASD (0.21, -0.12, 8.47) reached (0.17, -0.08, 8.43)
+69.10 PASS  in view EVA_Suit_Equip_Trigger (640, 450, 1)
+69.10 device=True pointer=(640.00, 450.00) top=- focus=True
+69.10 click EVA_Suit_Equip_Trigger ray=EVA_Suit_Equip_Trigger ui=XRUIInputModule eye=(0.17, -0.08, 8.43) dist=1.19
+69.32 PASS  equip suit
+71.23 PASS  WASD (0.25, 0.27, 8.41) reached (0.17, 0.23, 8.43)
+71.23 PASS  in view EVA_Helmet_Prop (640, 450, 1)
+71.24 device=True pointer=(640.00, 450.00) top=- focus=True
+71.24 click EVA_Helmet_Prop ray=EVA_Helmet_Prop ui=XRUIInputModule eye=(0.17, 0.23, 8.43) dist=1.43
+71.46 PASS  latch helmet
+72.97 PASS  WASD (-0.38, 0.14, 8.34) reached (-0.34, 0.18, 8.38)
+73.06 PASS  in view EVA_Btn_Depressurize (640, 360, 1)
+73.07 device=True pointer=(640.00, 359.54) top=- focus=True
+73.07 click EVA_Btn_Depressurize ray=EVA_Btn_Depressurize ui=XRUIInputModule eye=(-0.34, 0.18, 8.38) dist=1.20
+73.29 PASS  vent reached
+77.77 PASS  vent complete
+79.42 PASS  WASD (0.00, 0.15, 8.94) reached (-0.04, 0.18, 8.90)
+79.50 PASS  in view EVA_ExitControl (640, 450, 1)
+79.51 device=True pointer=(640.00, 450.00) top=- focus=True
+79.51 click EVA_ExitControl ray=EVA_ExitControl ui=XRUIInputModule eye=(-0.04, 0.18, 8.90) dist=1.04
+83.72 PASS  EVA via hatch
+84.61 PASS  EVA key and solar ephemeris aligned
+85.02 PASS  EVA route
+85.26 PASS  EVA route disabled
+85.26 PASS  B3-05 waist ring and metallic hook linked to tether
+85.71 PASS  slow trim with diagonal and shift 0.057 m speed 0.239
+86.25 PASS  trim release 0.046 m inertia=False
+86.41 PASS  trim brake
+86.42 tether base=(-0.750, 2.510, 8.250) spawn=(0.00, -1.55, 8.75)
+86.77 rail view 1 at (-0.059, 4.271, 8.540) target (0.000, 2.195, 7.255) normal distance 2.076 range 2.442 hit EVA_Handrail_01
+86.78 select 1 hit=EVA_Handrail_01 point=(0.00, 2.20, 7.25) eye=(-0.06, 4.27, 8.54) advise=
+86.78 PASS  reach for rail 1
+90.58 PASS  rail 1 contact radius 17.70 mm
+90.58 rail 1 wrist=(-0.08, 2.23, 7.27) palm=(-0.03, 2.17, 7.25) eye=(0.18, 2.64, 7.56)
+91.40 sweep 0->1 in 17.70 mm at 4.164 s out 1000.00 mm at 0.000 s n=84+0 step=19.0
+91.40 PASS  gloves clear during transfer 0->1
+91.40 PASS  rail 1 peak wrist bend 17.8 degrees
+91.40 PASS  stroke 1 hand 1 gap 0.0000 m arm 0.482 m moved 2.04 m peak 0.878 m/s line 0.91 m
+91.40 PASS  rail 1 nearest glove surface 17.70 mm from axis
+92.00 rail view 2 at (0.166, 2.643, 7.326) target (0.000, 2.195, 6.355) normal distance 0.448 range 1.082 hit EVA_Handrail_02
+92.00 select 2 hit=EVA_Handrail_02 point=(0.00, 2.20, 6.35) eye=(0.16, 2.64, 7.32) advise=
+92.00 PASS  reach for rail 2
+93.80 PASS  rail 2 contact radius 17.70 mm
+93.80 rail 2 wrist=(0.08, 2.22, 6.37) palm=(0.03, 2.17, 6.35) eye=(-0.14, 2.64, 6.68)
+94.62 sweep 1->2 in 17.70 mm at 1.817 s out 17.70 mm at 0.000 s n=77+20 step=33.2
+94.62 PASS  gloves clear during transfer 1->2
+94.62 PASS  rail 2 peak wrist bend 17.8 degrees
+94.62 PASS  stroke 2 hand -1 gap 0.0000 m arm 0.481 m moved 0.94 m peak 0.877 m/s line 1.40 m
+94.62 PASS  rail 2 nearest glove surface 17.70 mm from axis
+95.27 rail view 3 at (-0.156, 2.643, 6.446) target (0.000, 2.195, 5.455) normal distance 0.448 range 1.098 hit EVA_Handrail_03
+95.28 select 3 hit=EVA_Handrail_03 point=(0.00, 2.20, 5.45) eye=(-0.15, 2.64, 6.44) advise=
+95.28 PASS  reach for rail 3
+96.91 PASS  rail 3 contact radius 17.67 mm
+96.91 rail 3 wrist=(-0.08, 2.22, 5.47) palm=(-0.03, 2.17, 5.45) eye=(0.14, 2.64, 5.78)
+97.73 sweep 2->3 in 17.67 mm at 1.444 s out 17.70 mm at 0.022 s n=78+20 step=32.1
+97.73 PASS  gloves clear during transfer 2->3
+97.73 PASS  rail 3 peak wrist bend 17.8 degrees
+97.73 PASS  stroke 3 hand 1 gap 0.0000 m arm 0.482 m moved 0.95 m peak 0.877 m/s line 2.32 m
+97.73 PASS  rail 3 nearest glove surface 17.67 mm from axis
+98.74 PASS  release inertia=False 0.521 to 0.141 m/s
+98.90 PASS  brake after release
+99.06 PASS  jetpack on for powered translation
+101.98 PASS  WASD (0.00, 3.87, 5.02) reached (0.04, 3.83, 5.06)
+102.15 PASS  jetpack on for powered translation
+111.62 PASS  WASD (0.25, 3.82, -4.59) reached (0.21, 3.83, -4.55)
+111.63 PASS  arm lesson
+111.63 PASS  FootBoard glove clearance 230.7 mm
+111.63 FootBoard post endpoints (0.271, 5.016, -4.485) to (0.501, 3.550, -3.687)
+111.63 PASS  FootBoard glove to load-bearing post 88.2 mm
+111.77 PASS  dock wrist 0 sleeve gap 0.00 mm bend 12.0 deg
+111.77 dock wrist 0 centre (0.129, 4.164, -4.180) axis (0.330, 0.859, 0.392)
+111.83 PASS  dock wrist 1 sleeve gap 0.00 mm bend 3.9 deg
+111.83 dock wrist 1 centre (0.548, 4.167, -4.565) axis (0.366, 0.768, 0.526)
+111.89 PASS  in view Stage4_ArmDockButton (640, 450, 1)
+111.89 device=True pointer=(640.00, 450.00) top=- focus=True
+111.90 click Stage4_ArmDockButton ray=Stage4_ArmDockButton ui=XRUIInputModule eye=(0.21, 3.83, -4.55) dist=0.79
+112.90 PASS  arm aligned
+112.90 PASS  cargo training available
+112.90 cargo wrist (0.250, 3.450, -3.550) elbow (1.350, 4.500, 0.120) tip (0.250, 3.270, -3.800) case (3.160, 4.125, -4.654) berth (4.969, 5.826, -5.662) restraint (0.250, 3.550, -3.800) anchor (0.250, 3.580, -3.800)
+113.25 PASS  RmsBoard glove clearance 135.3 mm
+113.25 RmsBoard post endpoints (1.128, 3.803, -4.076) to (1.300, 2.840, -4.320)
+113.26 PASS  RmsBoard glove to load-bearing post 340.8 mm
+113.26 PASS  view Orbit_FreightStation projected 14.2% entire True eye (0.205, 3.828, -4.546) face (0.931, 3.808, -4.176)
+113.40 PASS  cargo wrist 0 sleeve gap 0.00 mm bend 12.0 deg
+113.40 cargo wrist 0 centre (0.563, 3.574, -4.235) axis (0.985, 0.158, -0.074)
+113.49 PASS  cargo wrist 1 sleeve gap 0.00 mm bend 12.0 deg
+113.49 cargo wrist 1 centre (0.631, 3.573, -4.750) axis (0.931, 0.159, 0.328)
+113.73 PASS  in view RMS_Key4 (213, 387, 1)
+113.75 device=True pointer=(213.18, 387.08) top=- focus=True
+113.75 click RMS_Key4 ray=RMS_Key4 ui=XRUIInputModule eye=(0.21, 3.83, -4.55) dist=0.80
+113.97 PASS  cargo drive takes control
+114.13 PASS  no boarding while slewing
+117.01 PASS  three jaw contact and attachment
+117.47 PASS  case lifted and aiming laser on
+117.47 PASS  three fingers close and lift clear of tray
+117.47 PASS  Arm_Jaw_0 286 contact vertices, pin radial gap -0.037 mm
+117.47 PASS  Arm_Jaw_1 286 contact vertices, pin radial gap -0.038 mm
+117.47 PASS  Arm_Jaw_2 286 contact vertices, pin radial gap -0.036 mm
+117.70 PASS  shift-specific berth
+117.70 PASS  in view RMS_Key1 (301, 275, 1)
+117.70 device=True pointer=(300.61, 275.30) top=- focus=True
+117.70 click RMS_Key1 ray=RMS_Key1 ui=XRUIInputModule eye=(0.21, 3.83, -4.55) dist=0.80
+117.93 PASS  shoulder command 5
+117.93 PASS  in view RMS_Key1 (301, 275, 1)
+117.93 device=True pointer=(300.61, 275.30) top=- focus=True
+117.93 click RMS_Key1 ray=RMS_Key1 ui=XRUIInputModule eye=(0.21, 3.83, -4.55) dist=0.80
+118.15 PASS  shoulder command 10
+118.15 PASS  in view RMS_Key1 (301, 275, 1)
+118.15 device=True pointer=(300.61, 275.30) top=- focus=True
+118.15 click RMS_Key1 ray=RMS_Key1 ui=XRUIInputModule eye=(0.21, 3.83, -4.55) dist=0.80
+118.38 PASS  shoulder command 15
+118.49 PASS  shoulder reaches demand
+118.49 PASS  shoulder moves real payload, no premature capture
+118.62 PASS  in view RMS_Key3 (522, 285, 1)
+118.62 device=True pointer=(521.63, 284.50) top=- focus=True
+118.63 click RMS_Key3 ray=RMS_Key3 ui=XRUIInputModule eye=(0.21, 3.83, -4.55) dist=0.81
+118.85 PASS  elbow command 5
+118.85 PASS  in view RMS_Key3 (522, 285, 1)
+118.85 device=True pointer=(521.63, 284.50) top=- focus=True
+118.85 click RMS_Key3 ray=RMS_Key3 ui=XRUIInputModule eye=(0.21, 3.83, -4.55) dist=0.81
+119.07 PASS  elbow command 10
+119.07 PASS  in view RMS_Key3 (522, 285, 1)
+119.08 device=True pointer=(521.63, 284.50) top=- focus=True
+119.08 click RMS_Key3 ray=RMS_Key3 ui=XRUIInputModule eye=(0.21, 3.83, -4.55) dist=0.81
+119.30 PASS  elbow command 15
+119.30 PASS  in view RMS_Key3 (522, 285, 1)
+119.30 device=True pointer=(521.63, 284.50) top=- focus=True
+119.30 click RMS_Key3 ray=RMS_Key3 ui=XRUIInputModule eye=(0.21, 3.83, -4.55) dist=0.81
+119.52 PASS  elbow command 20
+119.82 PASS  axes settled and axial feed enabled
+119.82 PASS  coaxial approach from 1.95 m
+121.71 PASS  cargo delivered with shoulder and elbow
+121.71 PASS  latch capture 0.00 mm 0.00 deg held 0.300s
+127.36 PASS  manipulator returns without the case
+127.36 PASS  load remains secured after three jaws open
+127.49 PASS  cargo linkage 20636 samples max link 5.757 m reach 5.436 m payload 2.679 m peak 2.60 m/s
+127.49 PASS  swept jaws n=55 helmet 0.2771 hands 0.0743 skin 0.0326 console 0.0902 nearest (0.583, 3.519, -4.121) wrist (0.637, 3.584, -4.239)
+127.49 PASS  freight interlocks, foot / anchor drift 0.00 mm player 0.00 mm
+127.49 PASS  rigid telescopic links installed
+127.66 PASS  jetpack on for powered translation
+141.06 PASS  WASD (2.43, 1.69, 3.73) reached (2.39, 1.73, 3.69)
+141.08 PASS  solar lesson
+141.09 PASS  ArrayBoard glove clearance 251.9 mm
+141.09 ArrayBoard post endpoints (2.759, 1.117, 4.524) to (2.180, 0.180, 4.550)
+141.09 PASS  ArrayBoard glove to load-bearing post 502.3 mm
+141.52 PASS  view Stage4_SolarGroup projected 14.2% entire True eye (2.385, 1.732, 3.686) face (2.690, 1.230, 4.370)
+141.59 PASS  solar wrist 0 sleeve gap 0.00 mm bend 11.0 deg
+141.59 solar wrist 0 centre (2.236, 1.297, 3.987) axis (0.781, -0.418, 0.464)
+141.65 PASS  solar wrist 1 sleeve gap 0.00 mm bend 11.0 deg
+141.65 solar wrist 1 centre (2.681, 1.297, 3.526) axis (0.491, -0.418, 0.764)
+141.89 PASS  hide lesson
+142.05 PASS  restore lesson
+142.06 PASS  unverified PV and solar disc share the exterior light
+142.06 PASS  48 PV panes in two glass meshes
+142.06 PASS  power plot labels centred at -90, 0, +90 degrees
+142.06 PASS  solar margin after reserve -81 W
+142.06 PASS  solar guidance −15° toward zero from 75 deg
+142.28 PASS  in view Stage4_Solar_Minus (235, 332, 1)
+142.29 device=True pointer=(234.77, 332.00) top=- focus=True
+142.29 click Stage4_Solar_Minus ray=Stage4_Solar_Minus ui=XRUIInputModule eye=(2.39, 1.73, 3.69) dist=0.92
+142.64 PASS  drive stops at 60
+142.73 PASS  port 60.0 deg 60.00 W, starboard sun-normal
+142.73 PASS  in view Stage4_Solar_Minus (235, 332, 1)
+142.73 device=True pointer=(234.77, 332.00) top=- focus=True
+142.73 click Stage4_Solar_Minus ray=Stage4_Solar_Minus ui=XRUIInputModule eye=(2.39, 1.73, 3.69) dist=0.92
+143.05 PASS  drive stops at 45
+143.14 PASS  port 45.0 deg 84.85 W, starboard sun-normal
+143.14 PASS  in view Stage4_Solar_Minus (235, 332, 1)
+143.14 device=True pointer=(234.77, 332.00) top=- focus=True
+143.14 click Stage4_Solar_Minus ray=Stage4_Solar_Minus ui=XRUIInputModule eye=(2.39, 1.73, 3.69) dist=0.92
+143.45 PASS  drive stops at 30
+143.54 PASS  port 30.0 deg 103.92 W, starboard sun-normal
+143.55 PASS  in view Stage4_Solar_Minus (235, 332, 1)
+143.55 device=True pointer=(234.77, 332.00) top=- focus=True
+143.55 click Stage4_Solar_Minus ray=Stage4_Solar_Minus ui=XRUIInputModule eye=(2.39, 1.73, 3.69) dist=0.92
+143.86 PASS  drive stops at 15
+143.95 PASS  port 15.0 deg 115.91 W, starboard sun-normal
+143.95 PASS  in view Stage4_Solar_Minus (235, 332, 1)
+143.96 device=True pointer=(234.77, 332.00) top=- focus=True
+143.96 click Stage4_Solar_Minus ray=Stage4_Solar_Minus ui=XRUIInputModule eye=(2.39, 1.73, 3.69) dist=0.92
+144.27 PASS  drive stops at 0
+144.36 PASS  port 0.0 deg 120.00 W, starboard sun-normal
+144.36 PASS  PV tracks exact sun, axial drift 0.00 mm max power deviation 0.00008 W
+144.36 PASS  solar margin after reserve 8 W
+144.52 PASS  solar angle
+144.58 PASS  in view Stage4_Solar_A (458, 387, 1)
+144.59 device=True pointer=(458.01, 387.46) top=- focus=True
+144.59 click Stage4_Solar_A ray=Stage4_Solar_A ui=XRUIInputModule eye=(2.39, 1.73, 3.69) dist=0.90
+145.99 PASS  main bus
+146.16 PASS  jetpack on for powered translation
+150.29 PASS  WASD (2.10, 3.45, 4.68) reached (2.14, 3.41, 4.64)
+150.45 PASS  jetpack on for powered translation
+158.85 PASS  WASD (-1.38, 3.99, 0.65) reached (-1.34, 3.95, 0.69)
+158.86 PASS  drive reset at 32 C
+158.86 PASS  antenna and console stanchion present
+158.86 radiator keepouts mast (3.341, 0.900, -2.540) dish (3.980, 1.162, -2.608)
+158.86 radiator 0 hinge (-2.512, 1.878, -2.000) radial (-0.844, 0.537, 0.000) span (0.000, 0.000, 1.000)
+158.86 radiator 1 hinge (2.512, 1.878, -2.000) radial (0.844, 0.537, 0.000) span (0.000, 0.000, -1.000)
+158.86 radiator 2 hinge (-2.512, -1.318, -2.000) radial (-0.844, -0.537, 0.000) span (0.000, 0.000, -1.000)
+158.86 radiator 3 hinge (2.512, -1.318, -2.000) radial (0.844, -0.537, 0.000) span (0.000, 0.000, 1.000)
+159.62 PASS  physical reach on Stage4_Thermal_Control
+159.62 PASS  physical reach on Stage4_Louvers_Open
+159.62 PASS  physical reach on Stage4_Louvers_Shut
+159.62 PASS  in view Stage4_Thermal_Control (750, 429, 1)
+159.63 device=True pointer=(749.65, 429.35) top=- focus=True
+159.63 click Stage4_Thermal_Control ray=Stage4_Thermal_Control ui=XRUIInputModule eye=(-1.34, 3.95, 0.69) dist=0.88
+159.85 PASS  radiator cover
+160.12 PASS  motor bay open
+160.12 PASS  radiator lesson
+160.13 PASS  CoolPanel glove clearance 268.3 mm
+160.13 CoolPanel post endpoints (-2.235, 3.399, 0.420) to (-1.699, 2.749, 0.470)
+160.13 PASS  CoolPanel glove to load-bearing post 416.8 mm
+160.13 PASS  view Stage4_ThermalGroup projected 13.4% entire True eye (-1.336, 3.947, 0.691) face (-2.070, 3.500, 0.470)
+160.13 PASS  B1-03 thermal default shows observation facts without spoiler
+160.13 PASS  radiator independent of console, hatch 161 deg
+160.30 PASS  thermal wrist 0 sleeve gap 0.00 mm bend 11.2 deg
+160.30 thermal wrist 0 centre (-1.237, 3.508, 0.374) axis (-0.841, -0.398, -0.367)
+160.37 PASS  thermal wrist 1 sleeve gap 0.00 mm bend 11.1 deg
+160.38 thermal wrist 1 centre (-1.615, 3.508, 0.874) axis (-0.584, -0.397, -0.708)
+161.77 radiator 1600x900 camera render + sync readback sample 150 mean 6.48 ms median 6.22 ms p95 9.17 ms
+161.77 PASS  in view Stage4_Louvers_Open (1041, 369, 1)
+161.78 device=True pointer=(1040.64, 368.84) top=- focus=True
+161.78 click Stage4_Louvers_Open ray=Stage4_Louvers_Open ui=XRUIInputModule eye=(-1.34, 3.95, 0.69) dist=0.88
+162.36 PASS  live thermal comparison
+163.28 PASS  safe temperature
+163.28 PASS  four fixed pivots drift 0.00 mm, 0.00 deg at 22.0 C
+163.28 PASS  six journals and four wing angles match heat flow
+163.63 PASS  in view Stage4_Thermal_Control (750, 429, 1)
+163.64 device=True pointer=(749.65, 429.35) top=- focus=True
+163.64 click Stage4_Thermal_Control ray=Stage4_Thermal_Control ui=XRUIInputModule eye=(-1.34, 3.95, 0.69) dist=0.88
+163.86 PASS  unseated hatch cannot complete
+164.19 PASS  three checkpoints
+164.19 PASS  hatch sits flush before signoff
+164.19 PASS  thermal sweep n=118 lid to post 0.297 m, bank to antenna 0.274 m
+164.19 PASS  thermal sweep glove bounds to lid 0.653 m
+164.96 PASS  lesson audio lab_power
+164.96 PASS  lesson audio lab_air
+164.96 PASS  lesson audio lab_root
+164.96 PASS  lesson audio lab_arm
+164.96 PASS  lesson audio lab_solar
+164.96 PASS  lesson audio lab_heat
+164.96 PASS  lesson audio lab_suit
+164.96 PASS  lesson audio lab_tether
+165.13 PASS  reel engaged
+170.57 line path clearance 0.109 m after reel 1.415 m eye above fitted shell 0.936 m visorGap 0.611 m
+170.57 PASS  reel clears barrel bands
+170.57 PASS  B3-06 metallic reel audio synchronized
+170.57 PASS  reel to platform 1.407 m peak 1.801 m/s min clearance 1.142 m
+171.13 PASS  in view EVA_ExteriorSpawn (640, 409, 1)
+171.13 device=True pointer=(640.00, 409.15) top=- focus=True
+171.13 click EVA_ExteriorSpawn ray=Ext_DockPort_Zenith_CaptureRing ui=XRUIInputModule eye=(0.00, 4.21, 8.60) dist=1.36
+171.35 EVA telemetry summary burn=35.12s N2=37.3% O2=94.4% HR=81 alerts=0
+179.20 PASS  report signed
+180.01 PASS  B4 handover card manual=100% stars=3
+180.01 PASS  B4-05/B4-09 photo and signoff stamp coexist without overlap
+180.01 PASS  in view Btn_ReportStudy (307, 199, 1)
+180.02 device=True pointer=(306.55, 198.75) top=Btn_ReportStudy focus=True
+180.02 click Btn_ReportStudy ray=- ui=XRUIInputModule eye=(0.00, -0.19, 8.75) dist=1.64
+180.24 PASS  study 0
+180.25 PASS  B4-04 4-option live diagnostic 0
+180.32 PASS  in view Answer0 (400, 418, 1)
+180.33 device=True pointer=(399.76, 417.93) top=Answer0 focus=True
+180.33 click Answer0 ray=- ui=XRUIInputModule eye=(0.00, -0.19, 8.75) dist=1.52
+180.55 PASS  retry without credit 0
+180.68 PASS  in view Answer3 (880, 314, 1)
+180.69 device=True pointer=(880.24, 314.19) top=Answer3 focus=True
+180.69 click Answer3 ray=- ui=XRUIInputModule eye=(0.00, -0.19, 8.75) dist=1.54
+180.91 PASS  answered 0
+180.91 PASS  in view Next (1006, 208, 1)
+180.91 device=True pointer=(1005.82, 207.72) top=Next focus=True
+180.91 click Next ray=- ui=XRUIInputModule eye=(0.00, -0.19, 8.75) dist=1.66
+181.14 PASS  study 1
+181.14 PASS  B4-04 4-option live diagnostic 1
+181.14 PASS  in view Answer0 (400, 418, 1)
+181.14 device=True pointer=(399.76, 417.93) top=Answer0 focus=True
+181.14 click Answer0 ray=- ui=XRUIInputModule eye=(0.00, -0.19, 8.75) dist=1.52
+181.36 PASS  answered 1
+181.36 PASS  in view Next (1006, 208, 1)
+181.37 device=True pointer=(1005.82, 207.72) top=Next focus=True
+181.37 click Next ray=- ui=XRUIInputModule eye=(0.00, -0.19, 8.75) dist=1.66
+181.59 PASS  study 2
+181.60 PASS  B4-04 4-option live diagnostic 2
+181.60 PASS  in view Answer1 (880, 418, 1)
+181.60 device=True pointer=(880.24, 417.93) top=Answer1 focus=True
+181.60 click Answer1 ray=- ui=XRUIInputModule eye=(0.00, -0.19, 8.75) dist=1.52
+181.82 PASS  answered 2
+181.82 PASS  in view Next (1006, 208, 1)
+181.83 device=True pointer=(1005.82, 207.72) top=Next focus=True
+181.83 click Next ray=- ui=XRUIInputModule eye=(0.00, -0.19, 8.75) dist=1.66
+182.05 PASS  study 3
+182.05 PASS  B4-04 4-option live diagnostic 3
+182.05 PASS  in view Answer2 (400, 314, 1)
+182.05 device=True pointer=(399.76, 314.19) top=Answer2 focus=True
+182.05 click Answer2 ray=- ui=XRUIInputModule eye=(0.00, -0.19, 8.75) dist=1.54
+182.28 PASS  answered 3
+182.28 PASS  in view Next (1006, 208, 1)
+182.28 device=True pointer=(1005.82, 207.72) top=Next focus=True
+182.28 click Next ray=- ui=XRUIInputModule eye=(0.00, -0.19, 8.75) dist=1.66
+182.50 PASS  study 4
+182.50 PASS  B4-04 4-option live diagnostic 4
+182.65 PASS  in view Answer0 (400, 418, 1)
+182.66 device=True pointer=(399.76, 417.93) top=Answer0 focus=True
+182.66 click Answer0 ray=- ui=XRUIInputModule eye=(0.00, -0.19, 8.75) dist=1.52
+182.88 PASS  retry without credit 4
+183.06 PASS  in view Answer3 (880, 314, 1)
+183.06 device=True pointer=(880.24, 314.19) top=Answer3 focus=True
+183.06 click Answer3 ray=- ui=XRUIInputModule eye=(0.00, -0.19, 8.75) dist=1.54
+183.28 PASS  answered 4
+183.35 PASS  in view Next (1006, 208, 1)
+183.36 device=True pointer=(1005.82, 207.72) top=Next focus=True
+183.36 click Next ray=- ui=XRUIInputModule eye=(0.00, -0.19, 8.75) dist=1.66
+183.58 PASS  lesson finish and score
+183.76 PASS  in view Btn_Menu (973, 199, 1)
+183.77 device=True pointer=(973.45, 198.75) top=Btn_Menu focus=True
+183.77 click Btn_Menu ray=- ui=XRUIInputModule eye=(0.00, -0.19, 8.75) dist=1.64
+184.85 PASS  return to selection
+184.85 PASS  new shift clears both training panels
+184.85 PASS  new shift resets power bus and assistance
+184.85 PASS  new shift restores freight cradle
+184.85 PASS  shift clears thermal motion and readings
+184.85 PASS  solar drive resets on return
+185.61 FINISHED

@@ -1,0 +1,9 @@
+[OrbitBuild] LRO colour BC7 LOLA R16
+[OrbitBuild] No missing scripts in the enabled scene. All flight kits present.
+appID is not configured
+Shader warning in 'Hidden/TerrainEngine/Details/UniversalPipeline/Vertexlit': loop only executes for 0 iteration(s), forcing loop to unroll at Library/PackageCache/com.unity.render-pipelines.universal@14.0.12/Shaders/Terrain/TerrainDetailLitPasses.hlsl(148) (on d3d11)
+Shader warning in 'HPE/Outline': Output value 'outlineVertex' is not completely initialized at Packages/com.unity.xr.picoxr/Assets/Resources/Hand/HandPose/Shaders/HPE_hand_outline.shader(91) (on d3d11)
+Shader warning in 'HPE/Outline': Output value 'outlineVertex' is not completely initialized at Packages/com.unity.xr.picoxr/Assets/Resources/Hand/HandPose/Shaders/HPE_hand_outline.shader(175) (on d3d11)
+[OrbitBuild] Succeeded | 708244768 bytes | 0 errors | 5 warnings | 00:00:13.6495347
+Call to StopSubsystems without an initialized manager.Please make sure wait for initialization to complete before calling this API.
+Call to StopSubsystems without an initialized manager.Please make sure wait for initialization to complete before calling this API.

@@ -32,9 +32,30 @@ namespace SpaceStationVR.Dawn.EditorTools
             t.textureCompression=TextureImporterCompression.CompressedHQ;
             t.alphaSource=TextureImporterAlphaSource.None;
             t.mipmapEnabled=true;
-            t.anisoLevel=grain ? 2 : 8;
+            t.anisoLevel=grain ? 8 : 8;
+            if (grain) t.mipMapBias=-0.25f;
             t.wrapMode=grain ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
             t.filterMode=FilterMode.Trilinear;
+            if(assetPath.EndsWith("ldem_4_uint.tif"))
+            {
+                // LOLA is a linear 16-bit height field. Do not quantise, gamma-correct
+                // or rescale it: the optical relief gradient uses the source grid spacing.
+                t.sRGBTexture=false;
+                t.npotScale=TextureImporterNPOTScale.None;
+                t.mipmapEnabled=false;
+                t.anisoLevel=1;
+                t.filterMode=FilterMode.Bilinear;
+                t.textureCompression=TextureImporterCompression.Uncompressed;
+                foreach(string target in new[]{"Standalone","Android"})
+                {
+                    var height=t.GetPlatformTextureSettings(target);
+                    height.overridden=true;
+                    height.maxTextureSize=2048;
+                    height.format=TextureImporterFormat.R16;
+                    t.SetPlatformTextureSettings(height);
+                }
+                return;
+            }
             if(assetPath.EndsWith("Instruments.png"))
             {
                 t.alphaSource=TextureImporterAlphaSource.FromInput;
@@ -66,15 +87,17 @@ namespace SpaceStationVR.Dawn.EditorTools
                 t.wrapMode=TextureWrapMode.Repeat;
                 t.sRGBTexture=!clouds;
                 t.maxTextureSize=night ? 4096 : 8192;
-                t.textureCompression=TextureImporterCompression.Compressed;
-                t.anisoLevel=4;
+                t.textureCompression=TextureImporterCompression.CompressedHQ;
+                t.anisoLevel=16;
+                t.mipMapBias=-0.5f;
                 // Unity 2022 LTS accepts ASTC RGB on Android. Sample cloud density from .r.
                 t.textureType=TextureImporterType.Default;
                 t.wrapModeV=TextureWrapMode.Clamp;
                 var a=t.GetPlatformTextureSettings("Android");
                 a.overridden=true;
-                a.maxTextureSize=night ? 2048 : 4096;
-                a.format=TextureImporterFormat.ASTC_6x6;
+                a.maxTextureSize=night ? 4096 : 8192;
+                a.format=TextureImporterFormat.ASTC_4x4;
+                a.compressionQuality=100;
                 t.SetPlatformTextureSettings(a);
             }
         }

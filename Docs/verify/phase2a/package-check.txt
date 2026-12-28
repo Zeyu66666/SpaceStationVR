@@ -1,0 +1,12 @@
+StarPatrol_2A_Photo_R2.zip  200003114 bytes  180 entries  CRC + SHA256 OK
+StarPatrol_2A_Photo_R2_Review.zip  90318421 bytes  100 entries  CRC + SHA256 OK
+All 180 packaged files match live build. No gallery or DoNotShip files inside player ZIP.
+Player guide and art credits match project documents.
+All 7 R2 event logs and original runtime logs verified. Separate reference excluded from R2 tests.
+993 R2 source PNGs verified including 445 external views. Sizes {(1600, 900): 993}
+Every offline review PNG matches original output.
+Docs\Phase2A_实施与验收报告.md  55 local links OK
+Logs\2A\R2-offline\StarPatrol_2A_Photo_R2_Review\Phase2A_实施与验收报告.md  44 local links OK
+Original Science_1216 and ArmFix_08 executables still present.
+7 shader sources match recorded SHA-256 hashes.
+Audit finished 2026-12-16T19:21:23+08:00

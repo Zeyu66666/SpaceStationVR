@@ -25,10 +25,11 @@ namespace SpaceStationVR.Stage5
             if (built) return;
             built = true;
             kit = new GameObject("Stage5_DetailKit").transform;
-            BuildSleepCabin();
+            bool hasHabitat = FindObjectOfType<OrbitHabitat>() != null;
+            if (!hasHabitat) BuildSleepCabin();
             if (!FindObjectOfType<OrbitHardware>()) BuildPowerCabinet();
             BuildCupola();
-            BuildAirlock();
+            if (!hasHabitat) BuildAirlock();
             BuildExteriorConsoles();
             Debug.Log("[Stage5] detail kit built: five views, exterior consoles, contact wear.");
         }

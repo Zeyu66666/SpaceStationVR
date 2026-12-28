@@ -15,7 +15,7 @@ namespace SpaceStationVR.Dawn
 
         void Update()
         {
-            if(Time.unscaledTime<next) return;
+            if(station==3 || Time.unscaledTime<next) return;
             next=Time.unscaledTime+.0625f;
             SetVerticesDirty();
         }
@@ -24,6 +24,13 @@ namespace SpaceStationVR.Dawn
         {
             vh.Clear();
             pen=vh;
+            if(station==3)
+            {
+                Circle(0,0,57,Sky,6);
+                Circle(0,0,22,Ice,4);
+                pen=null;
+                return;
+            }
             for(int i=-4;i<=4;i++) Line(21*i,-90,21*i,90,1,Graph);
             for(int i=-4;i<=4;i++) Line(-92,21*i,92,21*i,1,Graph);
             float t=Time.unscaledTime;
