@@ -69,6 +69,7 @@ namespace SpaceStationVR.Integration
         private StationInteriorHandrail anchoredHandrail;
 
         private Transform cachedMainCam;
+        private GameObject cabinAirMotes;
 
         public Vector3 CurrentVelocity => velocity;
         public bool IsIndoorsActive => spaceStationInterior == null || spaceStationInterior.activeInHierarchy;
@@ -146,6 +147,10 @@ namespace SpaceStationVR.Integration
             {
                 var a = GameObject.Find("Station_AmbientZeroGProps");
                 if (a != null) ambientZeroGPropsRoot = a;
+            }
+            if (cabinAirMotes == null)
+            {
+                cabinAirMotes = GameObject.Find("VFX_CabinAirMotes");
             }
         }
 
@@ -322,6 +327,7 @@ namespace SpaceStationVR.Integration
             bool indoors = IsIndoorsActive;
             if (cabinBoundaryRoot && cabinBoundaryRoot.activeSelf != indoors) cabinBoundaryRoot.SetActive(indoors);
             if (ambientZeroGPropsRoot && ambientZeroGPropsRoot.activeSelf != indoors) ambientZeroGPropsRoot.SetActive(indoors);
+            if (cabinAirMotes && cabinAirMotes.activeSelf != indoors) cabinAirMotes.SetActive(indoors);
             if (!indoors)
             {
                 Brake();

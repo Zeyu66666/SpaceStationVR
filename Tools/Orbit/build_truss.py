@@ -78,7 +78,7 @@ def pedestal():
         plate(s*.27,0,.32,.053,.192,.186,'ivory',.017,.007)
     combine('RmsFoot',(-.72,-.46,0))
 
-def service():
+def service(index):
     # Strap-mounted telemetry & junction enclosures. Back side sits down on a curved shell.
     for x in (-.215,.215):
         plate(x,0,.033,.10,.89,.137,'gun',.024,.008)
@@ -87,20 +87,41 @@ def service():
     plate(0,0,.124,.565,.662,.035,'seal',.033,.005)
     plate(0,0,.169,.554,.653,.061,'linen',.031,.011)
     pinset(0,0,.17,.492,.591,.011)
-    sticker('beacon',0,.213,.172,.404,.098)
+    sticker('beacon' if index==1 else 'beacon'+str(index),0,.213,.172,.404,.098)
     plate(0,-.048,.18,.436,.302,.019,'gun',.02,.005)
     for j in range(9):
         plate(0,j*.03-.166,.194,.391,.021,.021,'panel',.007,.003)
     for x in (-.15,0,.15):
         for z,r,c in [(.186,.026,'ink'),(.207,.022,'steel'),(.22,.017,'gold')]:
             disc(x,-.263,z,r,.023,c,12,.003)
-        cable([(x,-.26,.22),(x,-.26,.305),(x+.035,-.31,.328),(x+.035,-.38,.236),
-               (x+.035,-.46,.135),(x+.042,-.442,.09),(x+.043,-.5,-.022)],.012,'rubber',8,6)
-    combine('RelayPod',(-1.75,.1,0))
+        u=x+.043
+        cable([(x,-.263,.22),(x,-.263,.305),(x+.035,-.31,.328),(x+.035,-.38,.236),
+               (x+.035,-.46,.135),(u,-.5,.108),(u,-.5,.045)],.012,'rubber',10,7)
+        # Sealed hull penetration, compression nut and stepped strain relief.
+        disc(u,-.5,.009,.044,.058,'gun',16,.002)
+        disc(u,-.5,.017,.039,.012,'silver',16,.002)
+        disc(u,-.5,.033,.027,.018,'steel',8,.002)
+        disc(u,-.5,.038,.023,.006,'brass',16)
+        disc(u,-.5,.064,.017,.027,'carbon',12)
+        for k in range(3):
+            ring(u,-.5,.046+k*.007,.019,.015,.004,'gun',12,.0008)
+        if not mobile:
+            for s in (-1,1):bolt(u+s*.032,-.5,.017,.004)
+    combine('RelayPod'+str(index),(-1.75,.1+(index-1)*1.26,0))
 
 def conduit():
     # Dorsal cable carrier, one metre long. A single draw for a whole rail segment.
     plate(0,0,.021,.215,.998,.085,'gun',.012,.005)
+    # Folded truss cheeks sit inside the envelope of the carrier clamps.
+    for s in (-1,1):
+        x=.102*s
+        path([(x,-.5,.084),(x,.5,.084)],.011,'silver',8)
+        for k in range(6):
+            y=-.5+k/6
+            path([(x,y,.022),(x,y+1/12,.084),(x,y+1/6,.022)],.009,'steel',8)
+        for y in (-.49,0,.49):
+            plate(x,y,.095,.041,.033,.102,'panel',.004,.001)
+            bolt(x,y,.095,.006)
     for x,c in [(-.056,'silver'),(.003,'nomex'),(.056,'brass')]:
         path([(x,-.5,.052),(x,.5,.052)],.024,c,12)
     for y in (-.39,.39):
@@ -119,6 +140,7 @@ def conduit():
 bearing()
 link()
 pedestal()
-service()
+for index in range(1,5):
+    service(index)
 conduit()
 save('Truss','CrewPlates.png')

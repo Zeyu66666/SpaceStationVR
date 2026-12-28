@@ -1,0 +1,209 @@
+0.93 2022.3.62f3 NVIDIA GeForce RTX 4060 Ti 1600x900 Direct3D11 lite=False
+1.18 PASS  home at first frame
+2.69 PASS  desktop ready
+2.69 PASS  briefing visible
+3.17 briefing 1600x900 camera render + sync readback sample 150 mean 2.34 ms median 2.06 ms p95 3.66 ms
+3.17 PASS  in view Btn_Start (322, 423, 1)
+3.18 device=True pointer=(321.80, 423.33) top=Btn_Start focus=True
+3.18 click Btn_Start ray=- ui=XRUIInputModule eye=(0.00, -0.19, 2.20) dist=1.70
+8.28 PASS  wake complete
+8.83 PASS  menu starts full patrol
+8.83 PASS  running shift 0
+9.43 PASS  N navigation
+9.75 PASS  V free flight
+12.37 PASS  WASD (0.34, -0.12, 0.32) reached (0.30, -0.16, 0.36)
+13.77 power rack 1600x900 camera render + sync readback sample 150 mean 6.16 ms median 5.63 ms p95 10.43 ms
+13.78 PASS  emergency lighting active, strips 14 ceiling 10
+13.78 PASS  in view Orbit_Power_Key0 (631, 460, 1)
+13.78 device=True pointer=(630.80, 459.59) top=- focus=True
+13.78 click Orbit_Power_Key0 ray=Orbit_Power_Key0 ui=XRUIInputModule eye=(0.30, -0.16, 0.36) dist=1.00
+14.00 PASS  Power lesson
+14.09 PASS  in view Recall_Power (805, 299, 1)
+14.09 device=True pointer=(804.85, 299.36) top=- focus=True
+14.09 click Recall_Power ray=Recall_Power ui=XRUIInputModule eye=(0.30, -0.16, 0.36) dist=1.05
+14.32 PASS  in view Recall_Power (805, 299, 1)
+14.32 device=True pointer=(804.85, 299.36) top=- focus=True
+14.32 click Recall_Power ray=Recall_Power ui=XRUIInputModule eye=(0.30, -0.16, 0.36) dist=1.05
+14.54 PASS  in view Prop_BatteryCell (920, 294, 1)
+14.54 device=True pointer=(919.91, 294.12) top=- focus=True
+14.55 click Prop_BatteryCell ray=Prop_BatteryCell ui=XRUIInputModule eye=(0.30, -0.16, 0.36) dist=0.67
+14.77 PASS  Power pick up
+14.78 PASS  in view Socket_Power (800, 450, 1)
+14.78 device=True pointer=(800.00, 450.00) top=- focus=True
+14.78 click Socket_Power ray=Socket_Power ui=XRUIInputModule eye=(0.30, -0.16, 0.36) dist=1.17
+15.39 PASS  Power inserted
+15.48 PASS  in view Recall_Power (805, 424, 1)
+15.48 device=True pointer=(804.76, 423.83) top=- focus=True
+15.48 click Recall_Power ray=Recall_Power ui=XRUIInputModule eye=(0.30, -0.16, 0.36) dist=1.05
+15.71 PASS  Power calibrated
+15.71 PASS  Power manual control visible
+16.17 PASS  Power half travel 0.5045381
+16.25 PASS  master contactor halfway, circuit still open at 0.17 deg
+16.54 PASS  Power detent holds on release
+16.85 PASS  master contactor springs back to -19.00 deg
+16.85 PASS  Power released without submission
+17.04 PASS  Power half travel 0.5045381
+17.39 PASS  no flash before relay
+17.64 PASS  Power latched by drag
+17.78 PASS  core first
+18.31 PASS  cupola second
+18.96 PASS  habitation and node last
+19.13 PASS  Power restored
+20.24 PASS  three lighting banks and blower at rated speed
+20.24 PASS  four contact witnesses follow loads
+20.24 PASS  physical load switches and breaker follow bus
+20.24 PASS  1216 main light intensity and colour restored
+20.24 PASS  bus call once
+20.24 PASS  breaker operation source preserved
+20.24 PASS  Power truthful assist accounting
+23.37 PASS  WASD (-0.30, -0.12, -2.27) reached (-0.26, -0.16, -2.23)
+23.71 PASS  in view Orbit_LifeSupport_Key0 (658, 441, 1)
+23.71 device=True pointer=(657.98, 441.23) top=- focus=True
+23.71 click Orbit_LifeSupport_Key0 ray=Orbit_LifeSupport_Key0 ui=XRUIInputModule eye=(-0.26, -0.16, -2.23) dist=1.23
+23.93 PASS  LifeSupport lesson
+24.03 PASS  in view Recall_LifeSupport (794, 308, 1)
+24.03 device=True pointer=(794.34, 308.10) top=- focus=True
+24.03 click Recall_LifeSupport ray=Recall_LifeSupport ui=XRUIInputModule eye=(-0.26, -0.16, -2.23) dist=1.12
+24.25 PASS  in view Recall_LifeSupport (794, 308, 1)
+24.25 device=True pointer=(794.34, 308.10) top=- focus=True
+24.25 click Recall_LifeSupport ray=Recall_LifeSupport ui=XRUIInputModule eye=(-0.26, -0.16, -2.23) dist=1.12
+24.47 PASS  in view Prop_O2Filter (920, 294, 1)
+24.47 device=True pointer=(919.91, 294.12) top=- focus=True
+24.48 click Prop_O2Filter ray=Prop_O2Filter ui=XRUIInputModule eye=(-0.26, -0.16, -2.23) dist=0.67
+24.70 PASS  LifeSupport pick up
+24.70 PASS  in view Socket_LifeSupport (800, 450, 1)
+24.70 device=True pointer=(800.00, 450.00) top=- focus=True
+24.70 click Socket_LifeSupport ray=Socket_LifeSupport ui=XRUIInputModule eye=(-0.26, -0.16, -2.23) dist=1.18
+25.30 PASS  LifeSupport inserted
+25.40 PASS  B1-01 L-02 hides target ratio and white line
+25.40 PASS  in view Orbit_LifeSupport_Key0 (658, 416, 1)
+25.40 device=True pointer=(657.86, 416.42) top=- focus=True
+25.40 click Orbit_LifeSupport_Key0 ray=Orbit_LifeSupport_Key0 ui=XRUIInputModule eye=(-0.26, -0.16, -2.23) dist=1.23
+25.63 PASS  in view Orbit_LifeSupport_Key0 (658, 416, 1)
+25.63 device=True pointer=(657.86, 416.42) top=- focus=True
+25.63 click Orbit_LifeSupport_Key0 ray=Orbit_LifeSupport_Key0 ui=XRUIInputModule eye=(-0.26, -0.16, -2.23) dist=1.23
+25.85 PASS  in view Orbit_LifeSupport_Key0 (658, 416, 1)
+25.85 device=True pointer=(657.86, 416.42) top=- focus=True
+25.85 click Orbit_LifeSupport_Key0 ray=Orbit_LifeSupport_Key0 ui=XRUIInputModule eye=(-0.26, -0.16, -2.23) dist=1.23
+26.07 PASS  B1-02 both CO2 lamps turn green when balanced
+26.07 PASS  in view Recall_LifeSupport (794, 425, 1)
+26.08 device=True pointer=(794.43, 425.25) top=- focus=True
+26.08 click Recall_LifeSupport ray=Recall_LifeSupport ui=XRUIInputModule eye=(-0.26, -0.16, -2.23) dist=1.12
+28.10 PASS  LifeSupport calibrated
+28.10 PASS  LifeSupport manual control visible
+28.58 PASS  LifeSupport half travel 0.5039102
+28.97 PASS  LifeSupport detent holds on release
+29.28 PASS  LifeSupport released without submission
+29.48 PASS  LifeSupport half travel 0.5039102
+30.08 PASS  LifeSupport latched by drag
+30.92 PASS  in view LifeSupport_Restart_Button (800, 450, 1)
+30.92 device=True pointer=(800.00, 450.00) top=- focus=True
+30.93 click LifeSupport_Restart_Button ray=LifeSupport_Restart_Button ui=XRUIInputModule eye=(-0.26, -0.16, -2.23) dist=1.24
+31.80 PASS  LifeSupport restored
+32.04 PASS  LifeSupport truthful assist accounting
+35.47 PASS  WASD (0.00, -0.09, -5.64) reached (-0.04, -0.13, -5.60)
+35.81 PASS  in view Orbit_BioLab_Key0 (648, 444, 1)
+35.81 device=True pointer=(647.69, 443.72) top=- focus=True
+35.81 click Orbit_BioLab_Key0 ray=Orbit_BioLab_Key0 ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=1.13
+36.03 PASS  BioLab lesson
+36.13 PASS  in view Recall_BioLab (804, 303, 1)
+36.13 device=True pointer=(803.71, 303.00) top=- focus=True
+36.13 click Recall_BioLab ray=Recall_BioLab ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=1.17
+36.35 PASS  in view Recall_BioLab (804, 303, 1)
+36.35 device=True pointer=(803.71, 303.00) top=- focus=True
+36.35 click Recall_BioLab ray=Recall_BioLab ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=1.17
+36.57 PASS  in view Prop_SpacePlantBox (982, 281, 1)
+36.58 device=True pointer=(982.28, 280.71) top=- focus=True
+36.58 click Prop_SpacePlantBox ray=Prop_SpacePlantBox ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=0.57
+36.80 PASS  BioLab pick up
+36.80 PASS  in view Socket_BioLab (800, 450, 1)
+36.80 device=True pointer=(800.00, 450.00) top=- focus=True
+36.80 click Socket_BioLab ray=Socket_BioLab ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=1.26
+37.41 PASS  BioLab inserted
+37.50 PASS  B2-02 B-03 workstation reflects P-01 load choice
+37.50 PASS  in view Orbit_BioLab_Key2 (945, 426, 1)
+37.50 device=True pointer=(944.51, 425.70) top=- focus=True
+37.50 click Orbit_BioLab_Key2 ray=Orbit_BioLab_Key2 ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=1.25
+37.72 PASS  in view Orbit_BioLab_Key2 (945, 426, 1)
+37.72 device=True pointer=(944.51, 425.70) top=- focus=True
+37.72 click Orbit_BioLab_Key2 ray=Orbit_BioLab_Key2 ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=1.25
+37.95 PASS  in view Orbit_BioLab_Key2 (945, 426, 1)
+37.95 device=True pointer=(944.51, 425.70) top=- focus=True
+37.95 click Orbit_BioLab_Key2 ray=Orbit_BioLab_Key2 ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=1.25
+38.17 PASS  in view Orbit_BioLab_Key2 (945, 426, 1)
+38.17 device=True pointer=(944.51, 425.70) top=- focus=True
+38.17 click Orbit_BioLab_Key2 ray=Orbit_BioLab_Key2 ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=1.25
+38.40 PASS  in view Orbit_BioLab_Key2 (945, 426, 1)
+38.40 device=True pointer=(944.51, 425.70) top=- focus=True
+38.40 click Orbit_BioLab_Key2 ray=Orbit_BioLab_Key2 ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=1.25
+38.62 PASS  in view Orbit_BioLab_Key2 (945, 426, 1)
+38.62 device=True pointer=(944.51, 425.70) top=- focus=True
+38.62 click Orbit_BioLab_Key2 ray=Orbit_BioLab_Key2 ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=1.25
+38.84 PASS  in view Orbit_BioLab_Key2 (945, 426, 1)
+38.85 device=True pointer=(944.51, 425.70) top=- focus=True
+38.85 click Orbit_BioLab_Key2 ray=Orbit_BioLab_Key2 ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=1.25
+39.07 PASS  in view Orbit_BioLab_Key2 (945, 426, 1)
+39.07 device=True pointer=(944.51, 425.70) top=- focus=True
+39.07 click Orbit_BioLab_Key2 ray=Orbit_BioLab_Key2 ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=1.25
+39.29 PASS  BioLab calibrated
+39.29 PASS  BioLab manual control visible
+39.76 PASS  BioLab half travel 0.5039757
+40.13 PASS  BioLab detent holds on release
+40.44 PASS  BioLab released without submission
+40.64 PASS  BioLab half travel 0.5039757
+41.25 PASS  BioLab latched by drag
+42.10 PASS  in view BioLab_Launch_Button (800, 450, 1)
+42.10 device=True pointer=(800.00, 450.00) top=- focus=True
+42.10 click BioLab_Launch_Button ray=BioLab_Launch_Button ui=XRUIInputModule eye=(-0.04, -0.13, -5.60) dist=1.08
+42.97 PASS  BioLab restored
+43.51 PASS  BioLab truthful assist accounting
+43.51 PASS  all three in one run
+43.51 PASS  manual maintenance 100%
+47.39 PASS  WASD (0.00, 0.28, -6.87) reached (-0.07, 0.24, -6.83)
+51.99 PASS  automatic cupola dwell
+52.65 cupola 1600x900 camera render + sync readback sample 150 mean 3.12 ms median 2.82 ms p95 3.52 ms
+52.65 PASS  lunar data and ground track
+52.67 PASS  research enabled
+52.67 PASS  science 地球摄影
+52.83 PASS  B4-02 H opens manual
+52.99 PASS  B4-02 Esc closes manual without pausing
+53.15 PASS  B4-02 viewfinder open
+53.47 PASS  B4-02 V and Space blocked during viewfinder
+53.64 PASS  B4-02 Esc closes viewfinder without pausing
+63.30 PASS  WASD (0.21, -0.12, 8.47) reached (0.17, -0.08, 8.43)
+63.30 PASS  in view EVA_Suit_Equip_Trigger (800, 450, 1)
+63.30 device=True pointer=(800.00, 450.00) top=- focus=True
+63.30 click EVA_Suit_Equip_Trigger ray=EVA_Suit_Equip_Trigger ui=XRUIInputModule eye=(0.17, -0.08, 8.43) dist=1.19
+63.52 PASS  equip suit
+65.43 PASS  WASD (0.25, 0.27, 8.41) reached (0.17, 0.23, 8.43)
+65.43 PASS  in view EVA_Helmet_Prop (800, 450, 1)
+65.44 device=True pointer=(800.00, 450.00) top=- focus=True
+65.44 click EVA_Helmet_Prop ray=EVA_Helmet_Prop ui=XRUIInputModule eye=(0.17, 0.23, 8.43) dist=1.43
+65.66 PASS  latch helmet
+67.17 PASS  WASD (-0.38, 0.14, 8.34) reached (-0.34, 0.18, 8.38)
+67.30 PASS  in view EVA_Btn_Depressurize (800, 360, 1)
+67.31 device=True pointer=(800.00, 359.56) top=- focus=True
+67.31 click EVA_Btn_Depressurize ray=EVA_Btn_Depressurize ui=XRUIInputModule eye=(-0.34, 0.18, 8.38) dist=1.20
+67.53 PASS  vent reached
+72.01 PASS  vent complete
+73.67 PASS  WASD (0.00, 0.15, 8.94) reached (-0.04, 0.18, 8.90)
+73.77 PASS  in view EVA_ExitControl (800, 450, 1)
+73.77 device=True pointer=(800.00, 450.00) top=- focus=True
+73.77 click EVA_ExitControl ray=EVA_ExitControl ui=XRUIInputModule eye=(-0.04, 0.18, 8.90) dist=1.04
+77.98 PASS  EVA via hatch
+78.90 PASS  EVA key and solar ephemeris aligned
+79.06 PASS  EVA route
+79.34 PASS  EVA route disabled
+79.34 PASS  B3-05 waist ring and metallic hook linked to tether
+79.51 PASS  B4-09 early return confirmation opens
+79.67 PASS  B4-02 Esc dismisses return prompt without pausing
+79.83 PASS  in view Stage4_ReturnNowButton (1068, 260, 0)
+79.83 device=True pointer=(1068.00, 260.26) top=- focus=True
+79.83 click Stage4_ReturnNowButton ray=Stage4_ReturnNowButton ui=XRUIInputModule eye=(0.00, 4.21, 8.60) dist=0.26
+87.90 PASS  early return completes shift
+88.53 PASS  B4-05/B4-09 early return uncertified, no stamp, unshot status clear
+88.53 PASS  in view Btn_Menu (1133, 199, 1)
+88.53 device=True pointer=(1133.45, 198.75) top=Btn_Menu focus=True
+88.54 click Btn_Menu ray=- ui=XRUIInputModule eye=(0.00, -0.19, 8.75) dist=1.64
+89.41 PASS  early return reset clears stamp, photo, O2, N2
+89.86 FINISHED

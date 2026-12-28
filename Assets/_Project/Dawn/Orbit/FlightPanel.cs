@@ -16,9 +16,136 @@ namespace SpaceStationVR.Dawn
             Comms, Camera, Shut, Open, Minus, Plus, Route, Joint, Heart, Lock, Suit, Helmet, Exit, Sprout, Wind, Power, Heat, Flag, Vent, Fill, Droplet, Read, Tip, Fetch, Pump, Terminate, Down, Up, More, Less, Flow, Pause, Film, Compass }
         static Texture2D sheet;
         static readonly Dictionary<int,Sprite> cells = new Dictionary<int,Sprite>();
+        static Material visorGraphicMat;
+        static readonly Dictionary<Material, Material> visorTextMats = new Dictionary<Material, Material>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Clear() { sheet=null; cells.Clear(); }
+        static void Clear()
+        {
+            sheet=null;
+            cells.Clear();
+            visorGraphicMat=null;
+            visorTextMats.Clear();
+        }
+
+        public static Material VisorGraphicMaterial
+        {
+            get
+            {
+                if (visorGraphicMat) return visorGraphicMat;
+                var sh = Resources.Load<Shader>("Orbit/VisorUIOverlay");
+                if (!sh) sh = Shader.Find("StarInspector/VisorUIOverlay");
+                if (sh) visorGraphicMat = new Material(sh) { name = "Orbit_VisorUIOverlay" };
+                return visorGraphicMat;
+            }
+        }
+
+        public static Material VisorTextMaterial(TMP_Text text)
+        {
+            if (!text) return null;
+            var src = text.fontSharedMaterial;
+            if (!src) return null;
+            if (visorTextMats.TryGetValue(src, out var cached) && cached) return cached;
+            var sh = Resources.Load<Shader>("Orbit/VisorTMPOverlay");
+            if (!sh) sh = Shader.Find("StarInspector/VisorTMPOverlay");
+            if (!sh) sh = Shader.Find("TextMeshPro/Mobile/Distance Field Overlay");
+            if (!sh) return src;
+            var mat = new Material(src) { name = src.name + "_VisorOverlay", shader = sh };
+            mat.renderQueue = 4025;
+            visorTextMats[src] = mat;
+            return mat;
+        }
+
+        /// <summary>
+        /// Converts a head-locked WorldSpace HUD into a PICO Single-Pass VR-safe ZTest-Always overlay
+        /// so 3D arms, rails, and hardware consoles never slice through visor text, and moves it to UI layer
+        /// so still photography cameras automatically exclude HUD banners.
+        /// </summary>
+        public static void MakeVisorOverlay(Transform root, int sortingOrder = 50, bool moveToUiLayer = true)
+        {
+            if (!root) return;
+            var canvas = root.GetComponent<Canvas>();
+            if (canvas)
+            {
+                canvas.overrideSorting = true;
+                canvas.sortingOrder = sortingOrder;
+            }
+            int uiLayer = LayerMask.NameToLayer("UI");
+            if (moveToUiLayer && uiLayer >= 0)
+            {
+                foreach (var t in root.GetComponentsInChildren<Transform>(true))
+                    t.gameObject.layer = uiLayer;
+            }
+            var gMat = VisorGraphicMaterial;
+            foreach (var g in root.GetComponentsInChildren<Graphic>(true))
+            {
+                if (g is TMP_Text tmp)
+                {
+                    var tMat = VisorTextMaterial(tmp);
+                    if (tMat) tmp.fontSharedMaterial = tMat;
+                    // Also handle TMP sub-meshes for fallback CJK fonts
+                    foreach (var sub in tmp.GetComponentsInChildren<TMP_SubMeshUI>(true))
+                    {
+                        if (sub && sub.sharedMaterial)
+                        {
+                            var subSrc = sub.sharedMaterial;
+                            if (!visorTextMats.TryGetValue(subSrc, out var subOverlay) || !subOverlay)
+                            {
+                                var sh = Resources.Load<Shader>("Orbit/VisorTMPOverlay") ?? Shader.Find("TextMeshPro/Mobile/Distance Field Overlay");
+                                if (sh)
+                                {
+                                    subOverlay = new Material(subSrc) { name = subSrc.name + "_VisorOverlay", shader = sh };
+                                    subOverlay.renderQueue = 4025;
+                                    visorTextMats[subSrc] = subOverlay;
+                                }
+                            }
+                            if (subOverlay) sub.sharedMaterial = subOverlay;
+                        }
+                    }
+                }
+                else if (gMat)
+                {
+                    g.material = gMat;
+                }
+            }
+        }
+
+        /// <summary>
+        /// Builds a sleek Aerospace Optical Visor container: translucent dark charcoal backing,
+        /// 1px precision wireframe, crisp L-shaped corner brackets, and optional left accent rail.
+        /// </summary>
+        public static Image OpticalFrame(Transform parent, string name, float x, float y, float w, float h,
+            Color accent, float fillAlpha = 0.56f, bool leftRail = true, float bracketLen = 13f)
+        {
+            var fill = Box(parent, name, x, y, w, h, new Color(Ink.r, Ink.g, Ink.b, fillAlpha));
+            var root = fill.transform;
+            Color wire = new Color(accent.r, accent.g, accent.b, 0.24f);
+            Color tip = new Color(accent.r, accent.g, accent.b, 0.90f);
+
+            // 1px hairline border
+            Box(root, "BorderT", 0, h * .5f - .5f, w, 1.2f, wire);
+            Box(root, "BorderB", 0, -h * .5f + .5f, w, 1.2f, wire);
+            Box(root, "BorderL", -w * .5f + .5f, 0, 1.2f, h, wire);
+            Box(root, "BorderR", w * .5f - .5f, 0, 1.2f, h, wire);
+
+            // Precision L-shaped corner brackets
+            float bl = Mathf.Min(bracketLen, Mathf.Min(w, h) * .32f);
+            for (int c = 0; c < 4; c++)
+            {
+                float sx = (c % 2 == 0) ? -1f : 1f;
+                float sy = (c < 2) ? 1f : -1f;
+                float cx = sx * (w * .5f - bl * .5f);
+                float cy = sy * (h * .5f - 1.2f);
+                Box(root, "CornerH" + c, cx, cy, bl, 2.2f, tip);
+                Box(root, "CornerV" + c, sx * (w * .5f - 1.2f), sy * (h * .5f - bl * .5f), 2.2f, bl, tip);
+            }
+
+            if (leftRail)
+            {
+                Box(root, "AccentRail", -w * .5f + 2.5f, 0, 3.0f, h - 10f, new Color(accent.r, accent.g, accent.b, 0.85f));
+            }
+            return fill;
+        }
 
         public static Sprite Cell(int id)
         {

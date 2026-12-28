@@ -191,6 +191,22 @@ Shader "StarInspector/MuseumTriplanarPBR"
                 UNITY_SETUP_INSTANCE_ID(IN);
                 UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(IN);
 
+                #if defined(SHADER_API_MOBILE)
+                // Single projection on the dominant panel axis. Preserve the
+                // original decals, emissive controls and cabin light changes.
+                half3 axis=abs(IN.triNormal);
+                float2 detail=axis.x>max(axis.y,axis.z)?IN.triPos.zy:(axis.y>axis.z?IN.triPos.xz:IN.triPos.xy);
+                half3 pattern=SAMPLE_TEXTURE2D(_DetailAlbedoMap,sampler_DetailAlbedoMap,detail*_TriplanarScale).rgb;
+                half3 baseRGB=SAMPLE_TEXTURE2D(_BaseMap,sampler_BaseMap,IN.uv).rgb*_BaseColor.rgb;
+                baseRGB*=lerp(1.h,pattern*1.15h,_AlbedoVarStrength);
+                half3 n=normalize(IN.normalWS);
+                n=IS_FRONT_VFACE(facing,n,-n);
+                Light key=GetMainLight();
+                half3 ambient=max(half3(.055h,.063h,.08h),SampleSH(n));
+                half3 lit=ambient+IN.fogFactorAndVertexLight.yzw+key.color*saturate(dot(n,key.direction));
+                half rim=1.h-saturate(dot(n,GetWorldSpaceNormalizeViewDir(IN.positionWS)));
+                return half4(baseRGB*lit+rim*rim*_Metallic*.12h+_EmissionColor.rgb,1.h);
+                #else
                 float3 triN = SafeNormalize(IN.triNormal);
                 float3 blend = pow(abs(triN), max(_TriplanarSharpness, 1.0));
                 blend /= max(blend.x + blend.y + blend.z, 1e-5);
@@ -269,6 +285,7 @@ Shader "StarInspector/MuseumTriplanarPBR"
                 half4 color = UniversalFragmentPBR(inputData, surfaceData);
                 color.rgb = MixFog(color.rgb, inputData.fogCoord);
                 return color;
+                #endif
             }
             ENDHLSL
         }

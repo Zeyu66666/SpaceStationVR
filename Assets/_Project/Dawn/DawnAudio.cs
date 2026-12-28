@@ -92,6 +92,26 @@ namespace SpaceStationVR.Dawn
                     return Mathf.Sin(2f * Mathf.PI * 300f * d) * env * .25f;
                 }); break;
                 case "tick": clip = Build(id, .07f, t => N() * Mathf.Exp(-t * 220f) * .35f + Mathf.Sin(2f * Mathf.PI * 2400f * t) * Mathf.Exp(-t * 160f) * .1f); break;
+                case "vent_shift": clip = Build(id, .22f, t =>
+                {
+                    float env = Mathf.Sin(Mathf.Clamp01(t / .22f) * Mathf.PI);
+                    float damper = Mathf.Sin(2f * Mathf.PI * 290f * t) * Mathf.Exp(-t * 24f) * .22f;
+                    float breeze = N() * .16f * env;
+                    return damper + breeze;
+                }); break;
+                case "airflow_ok": clip = Build(id, 1.55f, t =>
+                {
+                    float env = Mathf.Min(1f, t / .18f) * Mathf.Min(1f, (1.55f - t) / .22f);
+                    float laminar = (Mathf.Sin(2f * Mathf.PI * 138f * t) * .12f + Mathf.Sin(2f * Mathf.PI * 276f * t) * .05f);
+                    return (laminar + N() * .09f) * env;
+                }); break;
+                case "airflow_skew": clip = Build(id, 1.55f, t =>
+                {
+                    float env = Mathf.Min(1f, t / .15f) * Mathf.Min(1f, (1.55f - t) / .20f);
+                    float surge = .65f + .35f * Mathf.Sin(2f * Mathf.PI * 4.8f * t);
+                    float duct = Mathf.Sin(2f * Mathf.PI * 98f * t) * .15f * surge;
+                    return (duct + N() * .13f * surge) * env;
+                }); break;
                 default: clip = Build(id, .1f, t => 0f); break;
             }
             Cache[id] = clip;

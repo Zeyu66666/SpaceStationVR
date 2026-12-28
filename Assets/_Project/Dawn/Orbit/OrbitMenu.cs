@@ -36,6 +36,8 @@ namespace SpaceStationVR.Dawn
         public string ActivePage => page.ToString();
         HoloUIManager ui;
         OrbitTerminal console;
+        OrbitRecorder recorder;
+        EVAStage4Controller stage4;
         EVADesktopPreviewController desk;
         EVAAirlockSequence air;
         DawnSequence dawn;
@@ -73,7 +75,7 @@ namespace SpaceStationVR.Dawn
             desk=FindObjectOfType<EVADesktopPreviewController>();
             air=FindObjectOfType<EVAAirlockSequence>();
             motor=FindObjectOfType<StationMicroGravityPlayer>();
-            vr=XRSettings.isDeviceActive || eye.stereoEnabled;
+            vr=Application.platform==RuntimePlatform.Android || XRSettings.isDeviceActive || eye.stereoEnabled;
             Current=this;
             // The F-04 log stays bolted into the flight console, including on return to the menu.
             ui.transform.SetPositionAndRotation(new Vector3(-1.576f,-.026f,.35f),Quaternion.LookRotation(Vector3.left));
@@ -99,7 +101,28 @@ namespace SpaceStationVR.Dawn
             SetLayer(root,StageLayer);
             gate.alpha=1; gate.interactable=gate.blocksRaycasts=true;
             if(mission.IsMissionRunning) EnterFlight(); else ShowHome();
+#if UNITY_ANDROID && !UNITY_EDITOR
+            // Explicit ADB profiling launch only. Normal headset launches stay at Home.
+            using(var player=new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+            using(var activity=player.GetStatic<AndroidJavaObject>("currentActivity"))
+            using(var intent=activity.Call<AndroidJavaObject>("getIntent"))
+                if(intent.Call<bool>("getBooleanExtra","orbitCabinProbe",false))
+                    StartCoroutine(CabinProbe());
+#endif
         }
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+        IEnumerator CabinProbe()
+        {
+            yield return new WaitForSecondsRealtime(8);
+            if(page!=Page.Home || mission.IsMissionRunning) yield break;
+            Debug.Log("[NeoPerf] cabin probe");
+            bool opening=openingEnabled;
+            openingEnabled=false;
+            Begin(true);
+            openingEnabled=opening;
+        }
+#endif
 
         static void Center(RectTransform t,float w,float h)
         {
@@ -140,19 +163,22 @@ namespace SpaceStationVR.Dawn
                 rc.enabled=false;
                 restoreInput.Add(()=>{ if(rc) rc.enabled=true; });
             }
-            foreach(var interact in FindObjectsOfType<XRBaseInteractor>())
+            // Modality manager may activate a controller only after the first pose.
+            foreach(var interact in FindObjectsOfType<XRBaseInteractor>(true))
             {
                 if(interact is EVADesktopHoldInteractor) continue;
                 if(interact is XRRayInteractor ray)
                 {
                     int mask=ray.raycastMask;
                     bool use=ray.enableUIInteraction;
-                    ray.raycastMask=0; ray.enableUIInteraction=true;
+                    // XRI 2.6 also copies this physics mask to the tracked UI model.
+                    // Keep teleport/gaze rays out of the menu.
+                    ray.raycastMask=use && !(ray is XRGazeInteractor) ? StageMask : 0;
                     restoreInput.Add(()=>{ if(ray){ ray.raycastMask=mask; ray.enableUIInteraction=use; } });
                     foreach(var line in ray.GetComponentsInChildren<LineRenderer>(true))
                     {
                         int layer=line.gameObject.layer;
-                        line.gameObject.layer=StageLayer;
+                        if(!vr) line.gameObject.layer=StageLayer;
                         restoreInput.Add(()=>{if(line) line.gameObject.layer=layer;});
                     }
                 }
@@ -168,6 +194,7 @@ namespace SpaceStationVR.Dawn
                 restoreInput.Add(()=>{ if(move) move.enabled=true; });
             }
             if(ambience && !ambience.isPlaying) ambience.Play();
+            if(vr) StartPointers();
             shell.gameObject.SetActive(true);
             Anchor();
         }
@@ -175,6 +202,7 @@ namespace SpaceStationVR.Dawn
         {
             if(!isolated) return;
             isolated=false;
+            StopPointers();
             if(!vr && EventSystem.current) EventSystem.current.sendNavigationEvents=previousNavigation;
             if(eye)
             {
@@ -227,17 +255,40 @@ namespace SpaceStationVR.Dawn
             paper.anchoredPosition3D=new Vector3(0,-9,0);
         }
 
-        public void ShowHome()
+        public void ResetRigForNewShift()
         {
-            ResumeTime();
-            restoreMouse=false;
             if(desk) desk.ReleaseHeldProp(true);
             if(motor) motor.Brake();
             if(rig && (!dawn || !dawn.Opening))
             {
+#if UNITY_ANDROID || UNITY_EDITOR
+                if(rig.TryGetComponent<NeoControllerInput>(out var neo)) neo.ResetPitch();
+#endif
                 rig.SetPositionAndRotation(launch,heading);
                 if(desk) desk.ResetViewForShift();
             }
+        }
+
+        public void RefreshMenuButtons()
+        {
+            if(!root) return;
+            if(page==Page.Report && paper)
+            {
+                var study=paper.GetComponentInChildren<OrbitReview>(false);
+                if(study && study.gameObject.activeInHierarchy)
+                {
+                    study.GetComponentsInChildren<Button>(false,menuButtons);
+                    return;
+                }
+            }
+            root.GetComponentsInChildren<Button>(false,menuButtons);
+        }
+
+        public void ShowHome()
+        {
+            ResumeTime();
+            restoreMouse=false;
+            ResetRigForNewShift();
             ui.hudPanel.SetActive(false);
             ui.resultPanel.SetActive(false);
             origin=Page.Home;
@@ -250,6 +301,7 @@ namespace SpaceStationVR.Dawn
             EnterIsolation();
             focusRow=-1;
             page=next; entered=Time.unscaledTime;
+            if(vr) Debug.Log("[OrbitXR] page="+page);
             if(EventSystem.current && !EventSystem.current.alreadySelecting) EventSystem.current.SetSelectedGameObject(null);
             bool report=page==Page.Report;
             if(report && paper.parent!=root)
@@ -273,6 +325,7 @@ namespace SpaceStationVR.Dawn
             ui.resultPanel.SetActive(report);
             RefreshPage();
             Canvas.ForceUpdateCanvases();
+            RefreshMenuButtons();
         }
         void Begin(bool full)
         {
@@ -314,6 +367,7 @@ namespace SpaceStationVR.Dawn
             }
             RestoreWorld();
             page=origin=Page.Flight;
+            if(vr) Debug.Log("[OrbitXR] flight input restored");
             if(shell) shell.gameObject.SetActive(false);
         }
         void PauseFlight()
@@ -337,6 +391,14 @@ namespace SpaceStationVR.Dawn
         {
             if(page==Page.Flight)
             {
+                // B4-02 single-layer Esc priority stack: dismiss only the topmost in-flight overlay.
+                if(!stage4) stage4=FindObjectOfType<EVAStage4Controller>();
+                if(stage4 && stage4.ReturnPromptOpen) { stage4.ContinueInspection(); return; }
+                if(!recorder) recorder=FindObjectOfType<OrbitRecorder>();
+                if(recorder && recorder.Aiming) { recorder.RequestCapture(); return; }
+                if(desk && desk.WristUp) { desk.SetWristRaised(false); return; }
+                if(desk && desk.HelpOpen) { desk.SetManual(false); return; }
+                if(console && console.CloseActiveOverlay()) return;
                 if(mission.IsMissionRunning && !mission.IsMissionComplete) PauseFlight();
             }
             else if(page==Page.Wake) { if(dawn) dawn.SkipOpening(); }
@@ -344,7 +406,7 @@ namespace SpaceStationVR.Dawn
             else if(page==Page.Report)
             {
                 var study=paper.GetComponentInChildren<OrbitReview>();
-                if(study) study.Close();
+                if(study && study.gameObject.activeSelf) study.Close();
             }
             else if(page==Page.Home) Show(Page.Quit);
             else Show(origin);
@@ -412,11 +474,14 @@ namespace SpaceStationVR.Dawn
                 if(!Mathf.Approximately(previousAspect,eye.aspect)) Resize();
                 else if(!vr) root.SetPositionAndRotation(eye.transform.position+eye.transform.forward*1.45f,eye.transform.rotation);
                 AnimatePages();
+                if(vr && !clicked && !escape) UpdatePointers();
             }
         }
         void LateUpdate()
         {
             if(!ui || !mission) return;
+            if(!isolated && page==Page.Flight && Application.platform==RuntimePlatform.Android)
+                UpdateFlightPointers();
             if(mission.IsMissionComplete && ui.resultPanel.activeSelf && page!=Page.Report)
             {
                 ResumeTime();
@@ -436,6 +501,11 @@ namespace SpaceStationVR.Dawn
         }
         void OnDestroy()
         {
+            Application.onBeforeRender-=AlignBeamOrigins;
+            foreach(var model in models) if(model) Destroy(model);
+            foreach(var material in gripMaterials.Values) if(material) Destroy(material);
+            if(flightMaterial) Destroy(flightMaterial);
+            if(pointerMaterial) Destroy(pointerMaterial);
             if(panorama) Destroy(panorama);
             if(ambience) Destroy(ambience.clip);
             if(hoverSound) Destroy(hoverSound);

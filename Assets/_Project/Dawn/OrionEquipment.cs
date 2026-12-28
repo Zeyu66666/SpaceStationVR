@@ -125,24 +125,28 @@ namespace SpaceStationVR.Dawn
         }
         void OnDestroy() { foreach(var sleeve in sleeves) Destroy(sleeve); if(handFabric) Destroy(handFabric); }
 
-        void Fit(string id, Transform anchor)
+        GameObject Fit(string id, Transform anchor)
         {
             foreach (var r in anchor.GetComponentsInChildren<MeshRenderer>(true)) r.enabled = false;
             var go = Model(id, anchor);
             go.transform.SetPositionAndRotation(anchor.position, Quaternion.Euler(0, -43.35f, 0) * go.transform.localRotation);
+            return go;
         }
 
         public void Install(Dictionary<string,Transform> nodes)
         {
             surface = Resources.Load<Material>("Orion/SuitSurface");
             handFabric=new Material(surface){name="Orion · textile glove"};
-            handFabric.SetColor("_BaseColor",new Color(.835f,.858f,.887f,1));
-            handFabric.SetFloat("_Smoothness",.53f);
+            // Match the neutral fabric of the pressure sleeve under white cabin
+            // lamps and hard sunlight. Preserve the separate visor/suit material.
+            handFabric.SetColor("_BaseColor",new Color(.865f,.858f,.847f,1));
+            handFabric.SetFloat("_Smoothness",.36f);
             suit = nodes["EVA_SystemRoot"].GetComponent<EVASuitController>();
             desktop = suit.GetComponent<EVADesktopPreviewController>();
             wake = GetComponent<DawnSequence>();
             Fit("OrionSuit",nodes["EVA_Suit_Display"]);
-            Fit("OrionHelmet",nodes["EVA_Helmet_Prop"]);
+            var helmet=Fit("OrionHelmet",nodes["EVA_Helmet_Prop"]);
+            suit.FitHelmetHitVolume(helmet);
             HideLegacyHandsOnRig();
             useBody=Resources.Load<GameObject>("Orbit/Crew"+(FlightHardware.Lite?"Lite":""))!=null;
             foreach (var side in new[]{-1,1})
@@ -206,24 +210,36 @@ namespace SpaceStationVR.Dawn
         void LateUpdate()
         {
             bool pc = desktop && desktop.IsDesktopPreviewActive;
+            bool scriptedClimb = !pc && OrbitTraverse.HasControl;
             foreach (var hand in hands)
             {
                 var model = hand.controller.model;
                 if (model && model.gameObject.activeSelf && !hand.mount.IsChildOf(model)) model.gameObject.SetActive(false);
                 // The desktop controller driver is paused while the berth opens. Pose only
-                // the glove meshes here. Tracked hands always follow their real controllers.
+                // the glove meshes here. Tracked hands always follow their real controllers,
+                // except during scripted ladder/handrail climbs on Android where EVA gloves animate.
                 var berth = wake.BerthView;
-                bool visible = wake.HandsVisible;
+                bool visible = wake.HandsVisible && (Application.platform!=RuntimePlatform.Android || scriptedClimb);
                 hand.cabin.model.SetActive(visible && !suit.IsSuitWorn);
                 hand.eva.model.SetActive(visible && suit.IsSuitWorn);
                 if (!visible) continue;
                 int s = hand.side;
                 // Desktop controller poses point back toward the camera. XR uses tracked grip space.
-                var parent = pc ? transform : hand.controller.transform;
+                var parent = (pc || scriptedClimb) ? transform : hand.controller.transform;
                 if (hand.mount.parent != parent) hand.mount.SetParent(parent,false);
-                hand.mount.position = hand.controller.transform.TransformPoint(pc ? Vector3.zero : new Vector3(0,-.022f,-.087f));
-                hand.mount.rotation = hand.controller.transform.rotation * Quaternion.Euler(pc ? 8 : 0, (pc ? 180 : 0) - s * 5, 180 - s * (pc ? 7 : 27))
-                    * Quaternion.Euler(90,0,0);
+                if (scriptedClimb && Camera.main)
+                {
+                    var camTf = Camera.main.transform;
+                    Quaternion flat = Quaternion.Euler(0f, camTf.eulerAngles.y, 0f);
+                    hand.mount.position = camTf.position + flat * new Vector3(s * .28f, -.34f, .30f);
+                    hand.mount.rotation = flat * Quaternion.Euler(14f, 180f - s * 8f, 180f - s * 7f) * Quaternion.Euler(90f, 0f, 0f);
+                }
+                else
+                {
+                    hand.mount.position = hand.controller.transform.TransformPoint(pc ? Vector3.zero : new Vector3(0,-.022f,-.087f));
+                    hand.mount.rotation = hand.controller.transform.rotation * Quaternion.Euler(pc ? 8 : 0, (pc ? 180 : 0) - s * 5, 180 - s * (pc ? 7 : 27))
+                        * Quaternion.Euler(90,0,0);
+                }
                 if (pc && berth)
                 {
                     float lift = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.12f, .94f, wake.Release));
@@ -233,7 +249,7 @@ namespace SpaceStationVR.Dawn
                         * Quaternion.Euler(8f, 180f - s * 5f, 180f - s * 7f) * Quaternion.Euler(90f, 0f, 0f);
                 }
                 float grip = 0;
-                if (pc) grip = s > 0 && desktop.HeldProp ? .79f : .18f;
+                if (pc || scriptedClimb) grip = pc && s > 0 && desktop.HeldProp ? .79f : .18f;
                 else
                 {
                     var device = InputDevices.GetDeviceAtXRNode(s < 0 ? XRNode.LeftHand : XRNode.RightHand);
@@ -241,10 +257,10 @@ namespace SpaceStationVR.Dawn
                     foreach (var interactor in hand.interactors)
                         if (interactor && interactor.hasSelection) grip = Mathf.Max(grip,.84f);
                 }
-                if(body && pc) grip=body.PoseHand(s,hand.mount,grip);
+                if(body && (pc || scriptedClimb)) grip=body.PoseHand(s,hand.mount,grip);
                 hand.grip = Mathf.MoveTowards(hand.grip,grip,Time.deltaTime * 8);
                 var active = suit.IsSuitWorn ? hand.eva : hand.cabin;
-                float wrap=pc && body && suit.IsSuitWorn ? body.RailLock(s)*Mathf.InverseLerp(.38f,.53f,hand.grip) : 0;
+                float wrap=(pc || scriptedClimb) && body && suit.IsSuitWorn ? body.RailLock(s)*Mathf.InverseLerp(.38f,.53f,hand.grip) : 0;
                 active.Pose(hand.grip,wrap);
             }
         }

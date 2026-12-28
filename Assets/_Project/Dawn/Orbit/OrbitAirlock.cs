@@ -19,6 +19,7 @@ namespace SpaceStationVR.Dawn
         readonly Transform[] keys=new Transform[3];
         readonly float[] pressed={-4,-4,-4};
         float prior=-1;
+        internal MeshRenderer Aperture {get;private set;}
 
         // One reference for the rendered sleeve, collision, XRI and both glove targets.
         public static Vector3 Rung(int fromTop,int hand=0)
@@ -59,6 +60,25 @@ namespace SpaceStationVR.Dawn
                     box.center=Vector3.zero;
                     box.size=new Vector3(.91f/Mathf.Abs(scale.x),.846f/Mathf.Abs(scale.y),.102f/Mathf.Abs(scale.z));
                     box.isTrigger=true;
+                    // Keep the original trigger for direct grips. PICO's normal
+                    // XR rays ignore triggers, so register narrowly fitted solid
+                    // targets on the four *visible* treads, not an invisible slab.
+                    var inter=ladder.GetComponent<XRSimpleInteractable>();
+                    if(inter)
+                    {
+                        inter.enabled=false;
+                        for(int i=0;i<4;i++)
+                        {
+                            var rail=new GameObject("EVA_Airlock_Ladder_Rung"+(i+1),typeof(BoxCollider));
+                            rail.transform.SetParent(t,false);
+                            rail.transform.SetPositionAndRotation(Rung(i),t.rotation);
+                            var s=rail.transform.lossyScale;
+                            var hit=rail.GetComponent<BoxCollider>();
+                            hit.size=new Vector3(.925f/Mathf.Abs(s.x),.104f/Mathf.Abs(s.y),.104f/Mathf.Abs(s.z));
+                            inter.colliders.Add(hit);
+                        }
+                        inter.enabled=true;
+                    }
                 }
                 var walls=GameObject.Find("Cabin_BoundaryColliders");
                 if(walls)
@@ -83,19 +103,10 @@ namespace SpaceStationVR.Dawn
                     }
                 }
             }
-            var marker=FindChild(air.transform,"EVA_Cue_Hatch");
-            if(marker)
-            {
-                Vector3 loc=new Vector3(0,1.36f,8.98f);
-                marker.SetPositionAndRotation(loc,Quaternion.LookRotation(loc-new Vector3(0,.05f,8.66f),Vector3.forward));
-                var exit=FindChild(air.transform,"EVA_ExitControl");
-                if(exit && exit.TryGetComponent<BoxCollider>(out var aperture))
-                {
-                    // The raised exit plate and the opening must both dispatch to the hatch.
-                    aperture.size=new Vector3(.94f,.85f,.79f);
-                    FlightKey.Connect(exit,marker,235,72);
-                }
-            }
+            Vector3 loc=new Vector3(0,1.36f,8.98f);
+            // The plaque is read from below; project world-up into its face
+            // instead of rotating the label 180 degrees at the usual approach.
+            air.PlaceExitCue(loc,Quaternion.LookRotation(loc-new Vector3(0,.05f,8.66f),Vector3.up));
             PressureKeys();
         }
 
@@ -118,7 +129,8 @@ namespace SpaceStationVR.Dawn
         {
             var t=Group("PressureVessel",cabin,pos,Quaternion.LookRotation(outwards,up));
             t.localScale=Vector3.one*size;
-            Part("HatchRim",t,Vector3.zero,false);
+            var rim=Part("HatchRim",t,Vector3.zero,false);
+            if(operates) rim.localRotation=Quaternion.Euler(0,0,180);
             Transform pivot=new GameObject("Knuckle").transform;
             pivot.SetParent(t,false);
             pivot.localPosition=new Vector3(.548f,0,.089f);
@@ -128,6 +140,17 @@ namespace SpaceStationVR.Dawn
             hinge=pivot;
             wheel=w;
             Part("ZenithWell",t,Vector3.zero,false);
+            Aperture=Part("ZenithView",t,Vector3.zero,false).GetComponent<MeshRenderer>();
+            Aperture.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+            var slide=new SpaceStationVR.Stage5.Stage5Mesh();
+            for(int side=-1;side<=1;side+=2)
+            {
+                var pin=new Vector3(.548f,.31f*side,.089f);
+                slide.Cylinder(pin,pin+Vector3.right*.238f,.022f,12);
+                slide.Cylinder(pin+Vector3.right*.212f,pin+Vector3.right*.25f,.03f,12);
+                slide.Cylinder(pin+Vector3.right*.23f,pin+Vector3.right*.23f-Vector3.forward*.10f,.022f,12);
+            }
+            slide.Build("HatchTracks",SpaceStationVR.Stage5.Stage5Surface.Brushed,t,false);
         }
 
         void PressureKeys()
@@ -171,6 +194,17 @@ namespace SpaceStationVR.Dawn
             txt.fontSizeMax=30;
             txt.fontSize=30;
             ink[i]=FlightPanel.Icon(canvas,i==0?FlightPanel.Symbol.Vent:i==1?FlightPanel.Symbol.Fill:FlightPanel.Symbol.Orbit,0,28,50,Paper);
+            // The illuminated cap is wider/taller and tilted relative to the
+            // original cube collider. Keep its registered XRI button, but align
+            // the actual hit volume behind the painted face, not the old mesh.
+            if(target.TryGetComponent<BoxCollider>(out var box))
+            {
+                target.SetPositionAndRotation(canvas.position-key.forward*.023f,key.rotation);
+                var scale=target.lossyScale;
+                box.center=Vector3.zero;
+                box.size=new Vector3(.120f/Mathf.Max(.001f,Mathf.Abs(scale.x)),
+                    .166f/Mathf.Max(.001f,Mathf.Abs(scale.y)),.060f/Mathf.Max(.001f,Mathf.Abs(scale.z)));
+            }
             FlightKey.Connect(target,canvas,109,158,.05f);
             if(target.TryGetComponent<XRSimpleInteractable>(out var click))
             {
@@ -198,13 +232,16 @@ namespace SpaceStationVR.Dawn
             if(prior!=progress)
             {
                 wheel.localRotation=Quaternion.AngleAxis(118f*Mathf.Clamp01(progress*4),Vector3.forward);
-                hinge.localRotation=Quaternion.Euler(0,131*Mathf.SmoothStep(0,1,Mathf.InverseLerp(.17f,1,progress)),0);
+                // Unlock, swing clear of the pressure lip, then slide the
+                // hinge carriage outward on the two guides beside the rim.
+                hinge.localRotation=Quaternion.Euler(0,174*Mathf.SmoothStep(0,1,Mathf.InverseLerp(.17f,.92f,progress)),0);
+                hinge.localPosition=new Vector3(.548f+.216f*Mathf.SmoothStep(0,1,Mathf.InverseLerp(.66f,1,progress)),0,.089f);
                 prior=progress;
             }
             for(int i=0;i<keys.Length;i++)
             {
                 if(!keys[i]) continue;
-                bool active=i==0?air.CurrentState==EVAAirlockState.PressurizedIndoors && air.IsMissionUnlocked &&
+                bool active=i==0?air.CurrentState==EVAAirlockState.PressurizedIndoors && air.FormalGateReady &&
                     suit && suit.IsHelmetOn : i==1?air.CurrentState==EVAAirlockState.DepressurizedIndoors:true;
                 int style=active?FlightPanel.Active:FlightPanel.Key;
                 if(caps[i].sprite!=FlightPanel.Cell(style)) FlightPanel.Skin(caps[i],style,1.89f);

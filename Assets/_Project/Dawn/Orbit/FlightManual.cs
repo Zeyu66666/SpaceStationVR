@@ -26,26 +26,30 @@ namespace SpaceStationVR.Dawn
             root=(RectTransform)c.transform;
             root.localPosition=Vector3.forward*.21f;
             root.localRotation=Quaternion.identity;
-            card=Rect(root,"FlightManual",0,0,510,586);
-            FlightPanel.Panel(card,"Casing",0,0,510,586,FlightPanel.LargeCase,2.2f);
-            FlightPanel.Icon(card,FlightPanel.Symbol.Manual,-197,234,42,Ice);
-            heading=Text(card,"Mode","",-20,234,287,53,32,Paper);
-            Text(card,"Help","H   收起",169,234,115,42,23,Sky,TextAlignmentOptions.Right);
-            Box(card,"Ruling",0,192,439,2,Tile);
+            card=Rect(root,"FlightManual",0,0,486,556);
+            FlightPanel.OpticalFrame(card,"Casing",0,0,486,556,Ice,0.955f,true,14f);
+            FlightPanel.Icon(card,FlightPanel.Symbol.Manual,-196,232,32,Ice);
+            heading=Text(card,"Mode","",-22,232,276,46,28,Paper);
+            heading.fontStyle=FontStyles.Bold;
+            Text(card,"Help","H   收起",166,232,110,36,20,Ice,TextAlignmentOptions.Right);
+            Box(card,"Ruling",0,196,432,1.4f,new Color(Ice.r,Ice.g,Ice.b,0.34f));
             for(int i=0;i<key.Length;i++)
             {
-                float top=160-i*44;
-                FlightPanel.Panel(card,"Key", -154,top,128,38,FlightPanel.Lens,3f).color=Hex(0x345169);
-                key[i]=Text(card,"KeyName","",-154,top,118,37,22,Paper,TextAlignmentOptions.Center);
-                action[i]=Text(card,"Action","",69,top,280,38,23,Paper);
+                float top=164-i*42;
+                var pill=Box(card,"Key",-148,top,126,32,Hex(0x0B1E30,0.97f));
+                Box(pill.transform,"PillBorder",0,-15.5f,126,1.2f,new Color(Ice.r,Ice.g,Ice.b,0.48f));
+                key[i]=Text(card,"KeyName","",-148,top,118,32,20,Ice,TextAlignmentOptions.Center);
+                key[i].fontStyle=FontStyles.Bold;
+                action[i]=Text(card,"Action","",68,top,276,34,21,Paper);
             }
             cross=Rect(root,"Reticle",0,0,30,30);
-            ring=FlightPanel.Icon(cross,FlightPanel.Symbol.Aim,0,0,30,Paper);
+            ring=FlightPanel.Icon(cross,FlightPanel.Symbol.Aim,0,0,28,Paper);
             dot=Box(cross,"Dot",0,0,3,3,Paper);
-            reach=Rect(root,"Reach",0,-103,348,60);
-            FlightPanel.Panel(reach,"Glass",0,0,348,60,FlightPanel.Glass,2.7f);
-            FlightPanel.Icon(reach,FlightPanel.Symbol.Aim,-132,0,34,Gold);
-            Text(reach,"Distance","距离过远，请靠近操作",20,0,264,48,23,Paper,TextAlignmentOptions.Center);
+            reach=Rect(root,"Reach",0,-103,332,48);
+            FlightPanel.OpticalFrame(reach,"Glass",0,0,332,48,Gold,0.88f,true,9f);
+            FlightPanel.Icon(reach,FlightPanel.Symbol.Aim,-134,0,26,Gold);
+            Text(reach,"Distance","距离过远，请靠近操作",16,0,256,40,21,Paper,TextAlignmentOptions.Center);
+            FlightPanel.MakeVisorOverlay(root, 60, true);
             Hide();
         }
 
@@ -64,27 +68,27 @@ namespace SpaceStationVR.Dawn
             int state=(outside?1:0)+(helmet?2:0)+(zero?4:0)+(held?8:0);
             if(mode==state) return;
             mode=state;
-            heading.text=outside?"舱外作业":helmet?"气闸整备":zero?"微重力操作":"舱内漫游";
-            Row(0,"右键拖动","环视四周");
-            Row(1,"Tab","切换指针与自由视角");
-            Row(2,"左键",held?"对准插槽装入部件":outside?"操作设备或抓金色扶手":"抓取、读表、操作设备");
-            Row(3,"WASD",outside?"低速微调，背包可加速":zero?"借力改变方向":"前后左右移动");
-            Row(4,"E  /  Q",outside?"缓慢上浮  /  下潜":"上浮  /  下潜");
+            heading.text=outside?"舱外核心 10 键":helmet?"气闸整备":zero?"舱内核心 10 键":"舱内漫游";
+            Row(0,"W A S D","沿视线移动（舱外低速微调）");
+            Row(1,"E  /  Q","上浮  /  下潜");
+            Row(2,"右键 / Tab","环视  /  切换自由视角");
+            Row(3,"左键（主）",held?"对准插槽装入部件":outside?"扶手、设备、08 杆点面板停靠":"抓取、装槽、扶手、操作设备");
+            Row(4,"空格  /  C",outside?"松手借力  /  制动悬停":"蹬壁弹射  /  制动悬停");
             if(outside)
             {
-                Row(5,"V  /  G","抬腕  /  切换滤光镜");
-                Row(6,"J / N / K","背包 / 导航 / 装置讲解");
-                Row(7,"空格  /  C","松手借力  /  辅助制动");
-                Row(8,"F  /  R","08 号杆停靠  /  机械臂巡游");
-                Row(9,"B  /  T","收回系绳  /  请求返舱");
+                Row(5,"V","抬腕总控（氮气/滤光/收绳/返舱）");
+                Row(6,"N  /  Esc","任务导航  /  逐层返回与暂停");
+                Row(7,"辅助：J / G","冷气喷气（有限氮气）/ 滤光镜");
+                Row(8,"辅助：B / T","安全绳回卷  /  请求返舱");
+                Row(9,"辅助：R/K/F","巡游 / 装置讲解 / 08 停靠兼容");
             }
             else
             {
-                Row(5,zero?"空格  /  C":"C",zero?"蹬壁  /  制动":"停止滑行");
-                Row(6,helmet?"V  /  G":"V",helmet?"抬腕  /  切换滤光镜":"切换微重力与漫游");
-                Row(7,"X","轻放手中部件");
-                Row(8,"N","开关任务导航");
-                Row(9,"P","进入或退出取景");
+                Row(5,"V",helmet?"抬腕面板（滤光/脱服）":"切换微重力借力 / 自由漫游");
+                Row(6,"N  /  P","任务导航  /  开启观测取景");
+                Row(7,"Esc","逐层关闭弹窗  /  暂停菜单");
+                Row(8,"辅助：X / H","轻放手中部件  /  开关速查");
+                Row(9,"辅助：1–4","气闸穿服/戴盔/泄压/出舱（均可点）");
             }
         }
 

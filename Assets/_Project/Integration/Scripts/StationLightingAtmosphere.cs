@@ -7,7 +7,7 @@ namespace SpaceStationVR.Integration
     /// <summary>
     /// 博物馆展陈级舱内/舱外灯光氛围协同控制器：
     /// - 舱内生活区暖白、核心科研大厅冷白、工位/宇航服展陈重点补光与穹顶地球冷蓝反光；
-    /// - 在能源故障期间保持柔和压暗（不抢警报红光主戏），能源修好后平滑推亮至博物馆全亮档；
+    /// - 在能源故障期间使用独立低压回路，能源修好后平滑推亮至博物馆全亮档；
     /// - 出舱进入 EVA 太空漫步（SpaceStation_Exterior 激活）时自动切换为舱外轨道地球反光补光，
     ///   且完全不触碰 StationMissionManager.cabinLights（4 盏主舱灯仍归状态机独享）。
     /// </summary>
@@ -18,12 +18,12 @@ namespace SpaceStationVR.Integration
         [SerializeField] private GameObject spaceStationExterior;
         [SerializeField] private GameObject interiorAccentGroup;
         [SerializeField] private GameObject exteriorAccentGroup;
-        [SerializeField] private float alarmAccentMultiplier = 0.42f;
+        [SerializeField] private float alarmAccentMultiplier = 0.24f;
         [SerializeField] private float normalAccentMultiplier = 1.0f;
 
         private readonly List<Light> interiorLights = new List<Light>();
         private readonly List<float> interiorBaseIntensities = new List<float>();
-        private float currentMultiplier = 1f;
+        private SpaceStationVR.Dawn.OrbitObservatory observatory;
         private bool lastExteriorActive;
 
         public void Bind(GameObject interior, GameObject exterior, GameObject interiorAccents, GameObject exteriorAccents)
@@ -43,8 +43,6 @@ namespace SpaceStationVR.Integration
 
         private void Start()
         {
-            bool powerFixed = StationMissionManager.Instance == null || StationMissionManager.Instance.IsPowerFixed;
-            currentMultiplier = powerFixed ? normalAccentMultiplier : alarmAccentMultiplier;
             ApplyLightState(forceGroupSync: true);
         }
 
@@ -65,9 +63,6 @@ namespace SpaceStationVR.Integration
 
         private void Update()
         {
-            var mission = StationMissionManager.Instance;
-            float targetMult = (mission == null || mission.IsPowerFixed) ? normalAccentMultiplier : alarmAccentMultiplier;
-            currentMultiplier = Mathf.MoveTowards(currentMultiplier, targetMult, Time.deltaTime * 1.8f);
             ApplyLightState(forceGroupSync: false);
         }
 
@@ -83,10 +78,17 @@ namespace SpaceStationVR.Integration
 
             if (!extActive)
             {
+                if (!observatory) observatory = FindObjectOfType<SpaceStationVR.Dawn.OrbitObservatory>();
+                bool observatoryActive = observatory != null && observatory.isActiveAndEnabled;
                 for (int i = 0; i < interiorLights.Count; i++)
                 {
                     var l = interiorLights[i];
-                    if (l != null) l.intensity = interiorBaseIntensities[i] * currentMultiplier;
+                    if (!l) continue;
+                    if (observatoryActive && l.name == "Accent_Cupola_EarthBounce") continue;
+                    var mission = StationMissionManager.Instance;
+                    float level = mission ? mission.CabinPower(l.transform.position.z) : 1f;
+                    float low = Mathf.Min(.24f, alarmAccentMultiplier);
+                    l.intensity = interiorBaseIntensities[i] * Mathf.Lerp(low, normalAccentMultiplier, level);
                 }
             }
         }

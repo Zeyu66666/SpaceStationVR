@@ -246,7 +246,8 @@ namespace SpaceStationVR.Dawn.EditorTools
                             rec.RequestCapture();
                             yield return new WaitForSeconds(.5f);
                             Shot("focus");
-                            yield return new WaitForSeconds(.8f);
+                            float photoEnd=Time.time+1.8f;
+                            while(!rec.Photograph && Time.time<photoEnd) yield return null;
                         }
                         Check(rec.Photograph && mission.Shift.FieldRecord,"science observation saved");
                         yield return new WaitForSeconds(3.5f);
@@ -299,7 +300,14 @@ namespace SpaceStationVR.Dawn.EditorTools
             Stand(new Vector3(.25f,.27f,8.41f),helm.position);
             yield return new WaitForSeconds(.34f);
             Shot("helmet");
-            Click(helm);
+            if(Environment.GetCommandLineArgs().Contains("-orbitR13XRAirlock"))
+            {
+                var cue=hatch.HelmetWearControl;
+                var aim=OrbitAirlockXRCheck.CuePoint(cue,new Vector2(.86f,-.66f));
+                Check(OrbitAirlockXRCheck.PressControl(cue,aim,aim-cue.forward*.63f+cue.right*.21f-cue.up*.13f,false),
+                    "left tracked XRI ray clicks the oblique helmet cue edge");
+            }
+            else Click(helm);
             yield return new WaitForSeconds(.7f);
             Check(suit.IsHelmetOn,"helmet latched");
             Stand(new Vector3(-.38f,.14f,8.34f),new Vector3(-1.21f,-.072f,7.5f));
@@ -318,13 +326,20 @@ namespace SpaceStationVR.Dawn.EditorTools
             yield return new WaitForSeconds(.45f);
             Shot("ladder");
             Check(hatch.HatchTravel>.999f,"visible hatch fully opened after pressure release");
-            Click(hatchButton);
+            bool useTracked=Environment.GetCommandLineArgs().Contains("-orbitR13XRAirlock");
+            if(useTracked)
+            {
+                var aim=OrbitAirlockXRCheck.CuePoint(hatchButton,new Vector2(-.88f,.80f));
+                Check(OrbitAirlockXRCheck.PressControl(hatchButton,aim,aim-hatchButton.forward*.77f+hatchButton.right*.28f-hatchButton.up*.15f,true),
+                    "right tracked XRI ray clicks the oblique exit plaque edge");
+            }
+            else Click(hatchButton);
             float crossBy=Time.time+12f;
             while(!hatch.IsOutside && Time.time<crossBy) yield return null;
             var action=OrbitTraverse.Current;
             Check(hatch.IsOutside && action && action.Steps==3 && !action.Ascending &&
                 FindObjectOfType<EVASpaceLocomotion>().IsExteriorActive && FindObjectOfType<EVASafetyTether>().IsTetherActive,
-                "hatch crossed via desktop ray, three ladder grips, locomotion and safety line active");
+                (useTracked?"right XRI":"desktop ray")+" crossed hatch, three ladder grips, locomotion and safety line active");
         }
 
         IEnumerator Review(HoloUIManager holo,bool guided)
@@ -348,7 +363,7 @@ namespace SpaceStationVR.Dawn.EditorTools
                 Check(study.isActiveAndEnabled && study.Topic==i,"experiment "+i);
                 if(!study.isActiveAndEnabled) yield break;
                 var reading=study.Lesson;
-                var wrong=study.transform.Find("Answer"+(1-reading.Answer)).GetComponent<Button>();
+                var wrong=study.transform.Find("Answer"+((reading.Answer+1)%study.OptionCount)).GetComponent<Button>();
                 var right=study.transform.Find("Answer"+reading.Answer).GetComponent<Button>();
                 ClickMenu(wrong);
                 yield return new WaitForSeconds(.15f);

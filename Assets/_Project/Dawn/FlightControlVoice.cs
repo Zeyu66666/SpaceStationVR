@@ -30,6 +30,7 @@ namespace SpaceStationVR.Dawn
         CanvasGroup comms;
         Canvas canvas;
         ImageRef background;
+        readonly UnityEngine.UI.Image[] waveBars = new UnityEngine.UI.Image[4];
         Coroutine playing;
         float hideAt;
         bool warnedMissing;
@@ -106,25 +107,30 @@ namespace SpaceStationVR.Dawn
         void BuildSubtitle()
         {
             var camera = Camera.main ? Camera.main.transform : transform;
-            canvas=DawnFonts.WorldCanvas(camera,camera.position+camera.forward*.72f,camera.rotation,628,72);
+            canvas=DawnFonts.WorldCanvas(camera,camera.position+camera.forward*.72f,camera.rotation,792,58);
             canvas.name="Dawn_Subtitle";
             canvas.transform.localPosition=SubtitleLocal;
             canvas.transform.localRotation=Quaternion.identity;
-            canvas.sortingOrder=40;
             comms=canvas.gameObject.AddComponent<CanvasGroup>();
             comms.blocksRaycasts=false;
             comms.interactable=false;
-            var bg=FlightPanel.Panel(canvas.transform,"Receiver",0,0,628,72,FlightPanel.Glass,2.2f);
+            var bg=FlightPanel.OpticalFrame(canvas.transform,"Receiver",0,0,792,58,OrbitView.Ice,0.88f,true,10f);
             background=new ImageRef{image=bg};
-            FlightPanel.Icon(canvas.transform,FlightPanel.Symbol.Comms,-281,0,32,OrbitView.Ice);
-            speaker=OrbitView.Text(canvas.transform,"Radio","北京飞控",-209,0,104,50,21,OrbitView.Ice,TextAlignmentOptions.Center);
-            OrbitView.Box(canvas.transform,"Separator",-149,0,2,32,OrbitView.Muted);
-            subtitle=OrbitView.Text(canvas.transform,"Text","",76,0,424,61,24,OrbitView.Paper,TextAlignmentOptions.Center);
+            // Dynamic radio waveform bars on left
+            for(int b=0;b<waveBars.Length;b++)
+                waveBars[b]=OrbitView.Box(canvas.transform,"Wave"+b,-372+b*6.5f,0,3.2f,10f+b*3f,OrbitView.Ice);
+            speaker=OrbitView.Text(canvas.transform,"Radio","北京飞控",-296,0,98,38,19,OrbitView.Ice,TextAlignmentOptions.Center);
+            speaker.fontStyle=FontStyles.Bold;
+            OrbitView.Box(canvas.transform,"Separator",-238,0,1.4f,28,new Color(OrbitView.Ice.r,OrbitView.Ice.g,OrbitView.Ice.b,0.38f));
+            subtitle=OrbitView.Text(canvas.transform,"Text","",74,0,602,42,21,OrbitView.Paper,TextAlignmentOptions.Center);
             subtitle.enableWordWrapping=true;
-            subtitle.lineSpacing=2;
+            subtitle.fontSizeMin=16;
+            subtitle.fontSizeMax=21;
+            subtitle.lineSpacing=1.5f;
+            FlightPanel.MakeVisorOverlay(canvas.transform, 58, true);
         }
 
-        static readonly Vector3 SubtitleLocal = new Vector3(0f, .316f, .72f);
+        static readonly Vector3 SubtitleLocal = new Vector3(0f, .332f, .72f);
         Button[] cachedButtons;
         float nextButtonScan;
 
@@ -140,14 +146,36 @@ namespace SpaceStationVR.Dawn
                 canvas.transform.localRotation = Quaternion.identity;
             }
             var mission=StarPatrol.UI.StationMissionManager.Instance;
-            var local=SubtitleLocal;
-            float half=.72f*Mathf.Tan(camera.fieldOfView*Mathf.Deg2Rad*.5f);
-            local.y=Mathf.Min(.329f,half-.055f);
-            if(mission && mission.IsMissionComplete) local.y=half-.043f;
-            if(UnityEngine.XR.XRSettings.isDeviceActive) local.y=.277f;
+            bool xr=UnityEngine.XR.XRSettings.isDeviceActive;
+            // Keep the radio clear of both telemetry cards at 4:3 and 16:10 as well.
+            float depth=xr?1.22f:.72f;
+            float scale=xr?.00136f:.00090f*Mathf.Min(1,camera.aspect/1.68f);
+            var local=new Vector3(0f,0f,depth);
+            float half=depth*Mathf.Tan(camera.fieldOfView*Mathf.Deg2Rad*.5f);
+            local.y=xr?.38f:Mathf.Min(.346f,half-.038f);
+            if(!xr && mission && mission.IsMissionComplete) local.y=half-.034f;
             if(canvas.transform.localPosition!=local) canvas.transform.localPosition=local;
+            if(Mathf.Abs(canvas.transform.localScale.x-scale)>.00001f) canvas.transform.localScale=Vector3.one*scale;
             if (!SubtitlesEnabled) { HideSubtitle(); return; }
+            if (Busy && canvas.gameObject.activeSelf)
+            {
+                for(int b=0;b<waveBars.Length;b++)
+                {
+                    if(!waveBars[b]) continue;
+                    float h=7f+13f*Mathf.Abs(Mathf.Sin(Time.unscaledTime*(7.5f+b*1.9f)+b*1.1f));
+                    waveBars[b].rectTransform.sizeDelta=new Vector2(3.2f,h);
+                }
+            }
             if (subtitle && Busy && !Muted && Time.time > hideAt) HideSubtitle();
+        }
+
+        // Do not replay a lesson when a player glances away and back.
+        public static void Teach(string id)
+        {
+            if(!Instance || Instance.HasLine(id)) return;
+            if(Instance.CurrentId.StartsWith("lab_") || Instance.CurrentId=="power_04" ||
+               Instance.CurrentId=="power_05" || Instance.CurrentId=="power_06") CancelCurrentIf(Instance.CurrentId);
+            Say(id);
         }
 
         public static bool Say(string id, bool interrupt = false)
@@ -272,12 +300,14 @@ namespace SpaceStationVR.Dawn
             LastSubtitle = body;
             if (!subtitlesEnabled()) return;
             if (!subtitle) return;
+            if (canvas && !canvas.gameObject.activeSelf) canvas.gameObject.SetActive(true);
             var split=body.IndexOf(" · ",System.StringComparison.Ordinal);
             speaker.text=split>0?body.Substring(0,split):"飞控";
             subtitle.text=split>0?body.Substring(split+3):body;
             if(comms) comms.alpha=1;
             subtitle.gameObject.SetActive(true);
             if (background.image) background.image.enabled = true;
+            FlightPanel.MakeVisorOverlay(canvas.transform, 58, true);
             hideAt = seconds <= 0f ? float.MaxValue : Time.time + seconds;
             if (seconds > 0f) StartCoroutine(HideAfter(seconds));
         }
@@ -293,6 +323,7 @@ namespace SpaceStationVR.Dawn
             if(comms) comms.alpha=0;
             if (subtitle) subtitle.gameObject.SetActive(false);
             if (background.image) background.image.enabled = false;
+            if (canvas && canvas.gameObject.activeSelf) canvas.gameObject.SetActive(false);
         }
     }
 }

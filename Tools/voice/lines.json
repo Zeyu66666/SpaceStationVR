@@ -35,5 +35,13 @@
   { "id": "error_02", "role": "站载", "voice": "Microsoft Huihui", "rate": 0, "text": "还没到位。" },
   { "id": "recall_00", "role": "站载", "voice": "Microsoft Huihui", "rate": 0, "text": "备件已到你面前。" },
   { "id": "guide_00", "role": "站载", "voice": "Microsoft Huihui", "rate": 0, "text": "当前目标是 P 零一能源柜。" },
-  { "id": "dome_00", "voice": "Microsoft Kangkang", "rate": 0, "text": "太阳翼在右舷外，出舱沿扶手过去。" }
+  { "id": "dome_00", "voice": "Microsoft Kangkang", "rate": 0, "text": "太阳翼在右舷外，出舱沿扶手过去。" },
+  { "id": "lab_power", "voice": "Microsoft Kangkang", "rate": 1, "text": "同样的电量，负载越大，供电时间越短。先保住风机。" },
+  { "id": "lab_air", "voice": "Microsoft Kangkang", "rate": 1, "text": "微重力下，呼出的二氧化碳容易聚在脸旁。试着分配风量，把它吹走。" },
+  { "id": "lab_root", "voice": "Microsoft Kangkang", "rate": 1, "text": "水会沿吸水芯进入根区。水太多，根就没有足够的空气。" },
+  { "id": "lab_arm", "voice": "Microsoft Kangkang", "rate": 1, "text": "推设备时，身体也会后退。锁好双脚，机械臂就能提供支撑。" },
+  { "id": "lab_solar", "voice": "Microsoft Kangkang", "rate": 1, "text": "让偏角接近零度。阳光垂直照射时，输出功率最高。" },
+  { "id": "lab_heat", "voice": "Microsoft Kangkang", "rate": 1, "text": "百叶展开散热，收拢保温。" },
+  { "id": "lab_tether", "voice": "Microsoft Kangkang", "rate": 1, "text": "松手后，身体会靠惯性前进。安全绳绷紧时，会限制向外的运动。" },
+  { "id": "lab_suit", "voice": "Microsoft Kangkang", "rate": 1, "text": "航天服维持气压、供应氧气，冷却系统还能带走身体产生的热量。" }
 ]

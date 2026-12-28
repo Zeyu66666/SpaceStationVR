@@ -69,6 +69,7 @@ namespace SpaceStationVR.Dawn
         {
             if(mission) mission.OnMissionResetEvent.RemoveListener(ResetHinge);
             if(orbit) Destroy(orbit);
+            if(zenith) Destroy(zenith);
         }
 
         void ResetHinge()
@@ -129,17 +130,18 @@ namespace SpaceStationVR.Dawn
             bool fold=mission.IsWindowOpening || mission.WindowOpenedThisRun;
             stow=Mathf.MoveTowards(stow,fold?1:0,Time.deltaTime*.76f);
             hinge.localRotation=Quaternion.Euler(Mathf.SmoothStep(0,72,stow),0,0);
-            bool growing=garden.completed && mission.Shift.Has(OrbitShift.Grow);
+            bool growing=(garden.completed || (garden.standby && mission.IsPowerFixed)) && mission.Shift.Has(OrbitShift.Grow);
             if (growLights.gameObject.activeSelf!=growing) growLights.gameObject.SetActive(growing);
             if (lamp)
             {
+                if (lamp.enabled!=growing) lamp.enabled=growing;
                 lamp.color=new Color(1f,.91f,.806f);
-                lamp.intensity=growing?.083f:0;
+                lamp.intensity=growing?(garden.completed?.36f:.18f):0;
             }
             if (bounce)
             {
                 bounce.color=new Color(.65f,.81f,1f);
-                bounce.intensity=Mathf.Lerp(.16f,.43f,cover);
+                bounce.intensity=Mathf.Lerp(.16f,.43f,cover)*mission.AccentPower(bounce.transform.position.z);
             }
             float water=garden.standby ? mission.Shift.Moisture : 0;
             needle.localRotation=Quaternion.Euler(0,0,-145f-2.6f*water)*Quaternion.Euler(0,180,0);
@@ -148,7 +150,7 @@ namespace SpaceStationVR.Dawn
             plants.localScale=Vector3.MoveTowards(plants.localScale,new Vector3(1,.84f+vigor*.16f,1),.12f*Time.deltaTime);
         }
 
-        Material orbit;
+        Material orbit,zenith;
         public bool HasHorizon => orbit;
         void StageEarth()
         {
@@ -159,8 +161,17 @@ namespace SpaceStationVR.Dawn
             orbit.SetTexture("_Clouds",Resources.Load<Texture2D>("Orbit/Atlas_clouds"));
             orbit.SetTexture("_Cities",Resources.Load<Texture2D>("Orbit/Atlas_nightmap"));
             orbit.SetTexture("_Fine",Resources.Load<Texture2D>("Orbit/Grain"));
+            gameObject.AddComponent<OrbitSky>().Install(mission,orbit);
             const float scale=2.5f;
             orbit.SetFloat("_Radius",150f*scale);
+            var lockRoom=GetComponent<OrbitAirlock>();
+            if(lockRoom && lockRoom.Aperture)
+            {
+                zenith=new Material(orbit){name="Orbit · zenith limb"};
+                zenith.SetFloat("_ZenithView",1);
+                GetComponent<OrbitSky>().HatchView=zenith;
+                lockRoom.Aperture.sharedMaterial=zenith;
+            }
             foreach(var r in FindObjectsOfType<MeshRenderer>(true))
             {
                 if (r.name.StartsWith("Window_Cupola_") || r.name=="Window_Glass_Pane") r.enabled=false;

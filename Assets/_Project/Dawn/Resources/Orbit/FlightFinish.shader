@@ -4,7 +4,9 @@ Shader "StarInspector/FlightFinish"
     {
         [MainTexture] _BaseMap ("Engraved plates", 2D) = "white" {}
         _Grain ("Packed finish", 2D) = "gray" {}
+        [HideInInspector] _LampSupply("Cabin supply", Float) = 1
         [HideInInspector] _Fabric("Woven outer shell", Float) = 0
+        [HideInInspector] _CabinEnamel("Upper cabinet finish", Float) = 0
         [HideInInspector] _Cull("Cull", Float) = 2
         [HideInInspector] _ZWrite("ZWrite", Float) = 1
         [HideInInspector] _BaseColor("Base", Color) = (1,1,1,1)
@@ -36,7 +38,7 @@ Shader "StarInspector/FlightFinish"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 
-            half _Fabric;
+            half _Fabric, _LampSupply, _CabinEnamel;
             TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
             TEXTURE2D(_Grain); SAMPLER(sampler_Grain);
 
@@ -87,6 +89,20 @@ Shader "StarInspector/FlightFinish"
                 half3 albedo=lerp(i.paint.rgb,print,plate)*(1+grain*.23h);
                 half occlusion=saturate(i.paint.a);
                 half3 n=NormalizeNormalPerPixel(i.normal);
+                #if defined(SHADER_API_MOBILE)
+                Light sun=GetMainLight();
+                half3 hemi=max(half3(.09h,.105h,.13h),SampleSH(n));
+                half3 diffuse=hemi+i.lit.xyz+sun.color*saturate(dot(n,sun.direction));
+                half3 view=GetWorldSpaceNormalizeViewDir(i.world);
+                half spec=saturate(dot(n,SafeNormalize(sun.direction+view)));
+                spec*=spec;
+                spec*=spec;
+                spec*=spec;
+                half3 mobileColor=albedo*(diffuse+_Fabric*.13h)*lerp(.38h,1.h,occlusion);
+                mobileColor+=spec*spec*(.025h+.21h*metal)*sun.color;
+                mobileColor+=albedo*max(0.h,i.finish.y-1.h)*(2.9h*_LampSupply);
+                return half4(mobileColor,1.h);
+                #else
                 half3 jitter=half3(micro.b,rough,micro.g)*(.041h+.045h*metal)*(1-plate);
                 n=normalize(n+jitter);
                 InputData light=(InputData)0;
@@ -105,7 +121,7 @@ Shader "StarInspector/FlightFinish"
                 surface.normalTS=half3(0,0,1);
                 surface.occlusion=occlusion;
                 surface.alpha=1;
-                surface.emission=albedo*max(0.h,i.finish.y-1.h)*2.9h;
+                surface.emission=albedo*max(0.h,i.finish.y-1.h)*(2.9h*_LampSupply);
                 half4 color=UniversalFragmentPBR(light,surface);
                 if (_Fabric>.5h)
                 {
@@ -124,8 +140,18 @@ Shader "StarInspector/FlightFinish"
                     half shoulder=max(0.h,peak-.45h);
                     color.rgb=cloth*((.45h+shoulder/(1.h+2.03h*shoulder))/max(.45h,peak));
                 }
+                // Compress only reflected peaks on the upper enamel panels.
+                // Preserve the lamp ramp, illuminated strips and metal fittings.
+                if (_CabinEnamel>.5h && i.finish.y<=1.h && metal<.5h)
+                {
+                    half peak=max(color.r,max(color.g,color.b));
+                    half over=max(0.h,peak-.43h);
+                    half limited=.43h+over/(1.h+2.25h*over);
+                    color.rgb*=lerp(1.h,limited/max(.43h,peak),smoothstep(.38h,.68h,i.world.y));
+                }
                 color.rgb=MixFog(color.rgb,i.lit.w);
                 return color;
+                #endif
             }
             ENDHLSL
         }

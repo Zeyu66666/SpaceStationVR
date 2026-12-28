@@ -25,10 +25,7 @@ namespace SpaceStationVR.Integration
 
         [Header("Standalone 一体机兜底参数（Android）")]
         [SerializeField] private int standaloneTargetFrameRate = 72;
-        [SerializeField] private int standalonePixelLightCount = 2;
-        [SerializeField] private float standaloneShadowDistance = 24f;
-        [Range(0.75f, 1.2f)] [SerializeField] private float standaloneRenderScale = 1.0f;
-        [Range(0.75f, 1.2f)] [SerializeField] private float standaloneEyeResolutionScale = 1.0f;
+        [SerializeField] private int standalonePixelLightCount = 8;
 
         private bool isPcProfile;
 
@@ -37,7 +34,20 @@ namespace SpaceStationVR.Integration
         private void Awake()
         {
             ApplyProfile();
+#if UNITY_ANDROID && !UNITY_EDITOR
+            StartCoroutine(ConfirmNeoProfile());
+#endif
         }
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+        private System.Collections.IEnumerator ConfirmNeoProfile()
+        {
+            yield return new WaitForSecondsRealtime(2);
+            bool ffr=Unity.XR.PXR.PXR_FoveationRendering.SetFoveationLevel(Unity.XR.PXR.FoveationLevel.Med,false);
+            var pipeline=GraphicsSettings.currentRenderPipeline as UniversalRenderPipelineAsset;
+            Debug.Log($"[NeoPerf] pipeline={pipeline?.name} scale={pipeline?.renderScale} samples={pipeline?.msaaSampleCount} eye={XRSettings.eyeTextureWidth}x{XRSettings.eyeTextureHeight} ffr={ffr} refresh={Unity.XR.PXR.PXR_System.GetSystemDisplayFrequency()}");
+        }
+#endif
 
         private void Start()
         {
@@ -51,8 +61,8 @@ namespace SpaceStationVR.Integration
 
             QualitySettings.vSyncCount = 0;
             QualitySettings.globalTextureMipmapLimit = 0;
-            QualitySettings.anisotropicFiltering = AnisotropicFiltering.ForceEnable;
-            QualitySettings.realtimeReflectionProbes = true;
+            QualitySettings.anisotropicFiltering = isPcProfile?AnisotropicFiltering.ForceEnable:AnisotropicFiltering.Enable;
+            QualitySettings.realtimeReflectionProbes = isPcProfile;
 
             if (isPcProfile)
             {
@@ -61,14 +71,16 @@ namespace SpaceStationVR.Integration
                 QualitySettings.shadowDistance = pcShadowDistance;
                 QualitySettings.lodBias = 2.0f;
 
-                if (XRSettings.enabled)
+                bool xrActive = XRSettings.enabled && XRSettings.isDeviceActive;
+                if (xrActive)
                 {
+                    // Avoid double supersampling (eyeScale * renderScale = 2.44x pixel fill)
                     XRSettings.eyeTextureResolutionScale = pcEyeResolutionScale;
                 }
 
                 if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urp)
                 {
-                    urp.renderScale = pcRenderScale;
+                    urp.renderScale = xrActive ? 1.0f : pcRenderScale;
                     urp.shadowDistance = pcShadowDistance;
                 }
             }
@@ -76,21 +88,24 @@ namespace SpaceStationVR.Integration
             {
                 Application.targetFrameRate = standaloneTargetFrameRate;
                 QualitySettings.pixelLightCount = standalonePixelLightCount;
-                QualitySettings.shadowDistance = standaloneShadowDistance;
-
-                if (XRSettings.enabled)
+                QualitySettings.shadowDistance = 0;
+                QualitySettings.lodBias = .75f;
+                // URP drives the XR swapchain scale from the Neo3 quality asset.
+                // Avoid a second eye texture reallocation during XR startup.
+                foreach(var cam in FindObjectsOfType<Camera>(true))
                 {
-                    XRSettings.eyeTextureResolutionScale = standaloneEyeResolutionScale;
-                }
-
-                if (GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset urp)
-                {
-                    urp.renderScale = standaloneRenderScale;
-                    urp.shadowDistance = standaloneShadowDistance;
+                    cam.allowHDR=false;
+                    cam.allowMSAA=false;
+                    if(!cam.TryGetComponent<UniversalAdditionalCameraData>(out var data)) continue;
+                    data.renderPostProcessing=false;
+                    data.renderShadows=false;
+                    data.requiresColorOption=CameraOverrideOption.Off;
+                    data.requiresDepthOption=CameraOverrideOption.Off;
                 }
             }
 
             Screen.sleepTimeout = SleepTimeout.NeverSleep;
         }
+
     }
 }

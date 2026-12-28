@@ -9,9 +9,9 @@ namespace SpaceStationVR.Interaction
     /// 挂到可抓取配件（电池 / 氧滤芯 / 植物舱）上，会自动补齐 Rigidbody、
     /// Collider 与 XRGrabInteractable，并按手册要求配置物理参数。
     ///
-    /// 行为约定（对应成员 B 手册 Prompt B-2）：
-    /// 1. 开局记录出生坐标，给一个很轻的随机自转，营造太空漂浮感；
-    /// 2. 未被抓取、未入槽且离出生点超过 3 米时，平滑召回；
+    /// 行为约定：
+    /// 1. 开局记录出生坐标并停靠，首次抓取后才自由漂浮；
+    /// 2. 松手后不干预舱内位置，仅在距出生点超过有效防丢距离（至少 20 米）时平滑召回；
     /// 3. 召回途中被抓取或入槽立刻停止召回；到达后清空速度；
     /// 4. 提供 ResetProp() 供整局重置（由成员 C 的 RestartMission 调用）。
     /// </summary>
@@ -34,8 +34,14 @@ namespace SpaceStationVR.Interaction
         [SerializeField] private float driftSpeed = 0.02f;
 
         [Header("防卡死召回")]
-        [Tooltip("离出生点超过该距离（米）才开始召回")]
+        [Tooltip("离出生点超过该距离（米）才开始召回（舱内至少保留 20 米防误触）")]
         [SerializeField] private float recallTriggerDistance = 3.0f;
+
+        // MainStation 内舱对角全长约 17.2 米；仅在真正穿模飞出舱外时兜底召回，
+        // 避免玩家把零件带到工位或手动召回后一松手就飞回出生点。
+        private const float CabinSafeRecallDistance = 20.0f;
+
+        private float EffectiveRecallTriggerDistance => Mathf.Max(recallTriggerDistance, CabinSafeRecallDistance);
 
         [Tooltip("召回时的移动速度（米/秒）")]
         [SerializeField] private float recallSpeed = 2.5f;
@@ -151,6 +157,8 @@ namespace SpaceStationVR.Interaction
 
         private void OnGrabSelected(SelectEnterEventArgs args)
         {
+            // 同一物理帧内抓起又放下时，FixedUpdate 看不到选中态，也必须立即结束召回。
+            CancelRecall();
             if (!(args.interactorObject is XRSocketInteractor)) awaitingPickup = false;
             if (everGrabbed) return;
             everGrabbed = true;
@@ -190,7 +198,7 @@ namespace SpaceStationVR.Interaction
                 return;
             }
 
-            if (spawnCaptured && Vector3.Distance(transform.position, spawnPosition) > recallTriggerDistance)
+            if (spawnCaptured && Vector3.Distance(transform.position, spawnPosition) > EffectiveRecallTriggerDistance)
             {
                 BeginRecall();
             }
@@ -299,7 +307,7 @@ namespace SpaceStationVR.Interaction
                 body.angularVelocity = Vector3.zero;
             }
 
-            Debug.Log($"[ZeroGProp] {name} 离出生点超过 {recallTriggerDistance} 米，开始召回。", this);
+            Debug.Log($"[ZeroGProp] {name} 离出生点超过 {EffectiveRecallTriggerDistance:F1} 米，开始召回。", this);
         }
 
         private void StepRecall()

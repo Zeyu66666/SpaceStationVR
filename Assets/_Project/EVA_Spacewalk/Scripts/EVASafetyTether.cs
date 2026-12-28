@@ -40,12 +40,20 @@ namespace SpaceStationVR.EVA
         readonly Vector3[] display=new Vector3[OrbitShell.Last+1];
         EVASpaceLocomotion drive;
         EVARoboticArmRide ride;
+        EVAAudioAtmosphere audioAtmosphere;
+        OrbitCrew crew;
         Transform eye;
+        Transform anchorShackle;
         Vector3 lastClip,slip;
         bool initialized;
+        bool wasClamped;
         public float ActualLineLength {get;private set;}
         public float LineClearance {get;private set;}
+        public float MinVisorClearance {get;private set;} = 999f;
+        public float HookEndpointError {get;private set;}
+        public float Tension01 {get;private set;}
         public float ReelSpeedNow {get;private set;}
+        public Transform AnchorShackle => anchorShackle;
         public bool CanReach(Vector3 grip,float reserve)
         {
             return !isTetherActive || reach.Fit(OriginPosition,grip,.034f)<=maxTetherLength-reserve;
@@ -84,27 +92,74 @@ namespace SpaceStationVR.EVA
         {
             isTetherActive = active;
             initialized=false;
-            currentDistance=ActualLineLength=ReelSpeedNow=0;
+            wasClamped=false;
+            currentDistance=ActualLineLength=ReelSpeedNow=Tension01=HookEndpointError=0;
+            MinVisorClearance=999f;
             if(active)
             {
                 eye=Camera.main?Camera.main.transform:null;
                 drive=GetComponent<EVASpaceLocomotion>();
                 ride=GetComponent<EVARoboticArmRide>();
+                audioAtmosphere=GetComponent<EVAAudioAtmosphere>();
+                crew=FindObjectOfType<OrbitCrew>();
             }
             if(isWarning) WarningStateChanged?.Invoke(false);
             isWarning = false;
             isClamped = false;
-            if (!active && reelRoutine != null)
+            if (!active)
             {
-                StopCoroutine(reelRoutine);
-                reelRoutine = null;
-                isReeling = false;
+                if (reelRoutine != null)
+                {
+                    StopCoroutine(reelRoutine);
+                    reelRoutine = null;
+                    isReeling = false;
+                }
+                audioAtmosphere?.StopTetherReelAudio();
             }
 
             EnsureLineRenderer();
+            EnsureAnchorHardware();
+            if (anchorShackle != null) anchorShackle.gameObject.SetActive(active);
             if (lineRenderer != null)
             {
                 lineRenderer.enabled = active;
+            }
+        }
+
+        void OnDisable()
+        {
+            audioAtmosphere?.StopTetherReelAudio();
+        }
+
+        void EnsureAnchorHardware()
+        {
+            if (anchorShackle != null || tetherOrigin == null) return;
+            var root = new GameObject("Orbit_TetherAnchorClip").transform;
+            root.SetParent(tetherOrigin, false);
+            root.localPosition = Vector3.zero;
+            root.localRotation = Quaternion.identity;
+            var mat = SpaceStationVR.Stage5.Stage5Surface.Brushed;
+            var dark = SpaceStationVR.Stage5.Stage5Surface.DarkMetal;
+            MakeAnchorMesh("BasePlate", PrimitiveType.Cylinder, root, Vector3.zero, Quaternion.identity, new Vector3(.062f, .010f, .062f), dark);
+            MakeAnchorMesh("ShackleLoop", PrimitiveType.Cube, root, new Vector3(0f, .022f, 0f), Quaternion.identity, new Vector3(.036f, .032f, .016f), mat);
+            anchorShackle = root;
+        }
+
+        static void MakeAnchorMesh(string id, PrimitiveType kind, Transform parent, Vector3 pos, Quaternion rot, Vector3 scale, Material mat)
+        {
+            var go = GameObject.CreatePrimitive(kind);
+            go.name = id;
+            var col = go.GetComponent<Collider>();
+            if (col) Destroy(col);
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = pos;
+            go.transform.localRotation = rot;
+            go.transform.localScale = scale;
+            var r = go.GetComponent<MeshRenderer>();
+            if (r)
+            {
+                if (mat) r.sharedMaterial = mat;
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             }
         }
 
@@ -112,9 +167,14 @@ namespace SpaceStationVR.EVA
         {
             if (!isTetherActive || tetherOrigin == null || playerRig == null) return;
 
-            if(OrbitMenu.Current && OrbitMenu.Current.Paused) return;
+            if(OrbitMenu.Current && OrbitMenu.Current.Paused)
+            {
+                audioAtmosphere?.StopTetherReelAudio();
+                return;
+            }
             Vector3 start=tetherOrigin.position;
-            Vector3 clip=playerAttach?playerAttach.position:playerRig.position+Vector3.up;
+            Vector3 clip=crew && crew.TetherHookTip ? crew.TetherHookTip.position :
+                playerAttach ? playerAttach.position : playerRig.position+Vector3.up;
             bool main=OrbitTraverse.Current;
             currentDistance=main?cord.Fit(start,clip,.042f):Vector3.Distance(start,clip);
             isClamped=false;
@@ -141,6 +201,9 @@ namespace SpaceStationVR.EVA
                 isWarning=warn;
                 WarningStateChanged?.Invoke(warn);
             }
+            Tension01 = (isClamped || isReeling) ? 1f : Mathf.InverseLerp(warningDistance * 0.65f, maxTetherLength, currentDistance);
+            audioAtmosphere?.UpdateTetherReelAudio(isReeling, ReelSpeedNow, isClamped && !wasClamped);
+            wasClamped = isClamped;
             DrawLine(start,clip,main);
         }
 
@@ -169,6 +232,7 @@ namespace SpaceStationVR.EVA
             }
             isReeling = false;
             ReelSpeedNow=0;
+            audioAtmosphere?.StopTetherReelAudio();
         }
 
         private IEnumerator ReelRoutine(Action onArrived)
@@ -203,6 +267,7 @@ namespace SpaceStationVR.EVA
             ReelSpeedNow=0;
             isReeling = false;
             reelRoutine = null;
+            audioAtmosphere?.StopTetherReelAudio();
             ReelCompleted?.Invoke();
             onArrived?.Invoke();
         }
@@ -251,6 +316,7 @@ namespace SpaceStationVR.EVA
             free*=Mathf.Clamp01(currentDistance/1.45f)*(isReeling?.19f:1);
             ActualLineLength=0;
             LineClearance=999f;
+            MinVisorClearance=999f;
             for(int i=0;i<=OrbitShell.Last;i++)
             {
                 float u=i/(float)OrbitShell.Last;
@@ -258,13 +324,32 @@ namespace SpaceStationVR.EVA
                 if(i>0 && i<OrbitShell.Last)
                 {
                     p+=(bias+slip*(.09f+.17f*u))*(free*4*u*(1-u));
+                    if(eye)
+                    {
+                        // Keep the tether swept clear below/outboard of the faceplate so it never slices across the visor or console.
+                        Vector3 fromEye=p-eye.position;
+                        float dEye=fromEye.magnitude;
+                        if(dEye<.30f)
+                        {
+                            Vector3 away=dEye>.001f?(fromEye/dEye-eye.forward*.35f-Vector3.up*.45f).normalized:(-eye.up+eye.right*.4f).normalized;
+                            p=eye.position+away*.31f;
+                        }
+                    }
                     if(main) p=OrbitShell.Outside(p,.034f);
                 }
                 display[i]=p;
+                if(eye && i<OrbitShell.Last) MinVisorClearance=Mathf.Min(MinVisorClearance,Vector3.Distance(p,eye.position));
                 if(i>0) ActualLineLength+=Vector3.Distance(display[i-1],p);
                 if (i>0 && i<OrbitShell.Last)
                     LineClearance=Mathf.Min(LineClearance,OrbitShell.Radius(p)-OrbitShell.Skin(p));
             }
+            if(crew && crew.TetherHookTip)
+            {
+                crew.AimTetherHook(display[OrbitShell.Last-1]);
+                display[OrbitShell.Last]=crew.TetherHookTip.position;
+                HookEndpointError=Vector3.Distance(display[OrbitShell.Last],crew.TetherHookTip.position);
+            }
+            else HookEndpointError=Vector3.Distance(display[OrbitShell.Last],clip);
             if(lineRenderer.positionCount!=display.Length) lineRenderer.positionCount=display.Length;
             lineRenderer.SetPositions(display);
             Color col = isWarning ? warningColor : normalColor;

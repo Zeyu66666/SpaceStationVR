@@ -1,6 +1,10 @@
 Shader "StarInspector/PV Laminate"
 {
-    Properties { _Surface ("Surface imperfections",2D)="gray"{} }
+    Properties
+    {
+        _Surface ("Surface imperfections",2D)="gray"{}
+        _Sun ("Direction to Sun",Vector)=(.52,.455,-.714,0)
+    }
     SubShader
     {
         Tags {"RenderPipeline"="UniversalPipeline" "RenderType"="Opaque"}
@@ -16,6 +20,9 @@ Shader "StarInspector/PV Laminate"
             #pragma fragment frag
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             TEXTURE2D(_Surface); SAMPLER(sampler_Surface);
+            CBUFFER_START(UnityPerMaterial)
+                float4 _Sun;
+            CBUFFER_END
             struct Attr
             {
                 float3 p:POSITION; float2 uv:TEXCOORD0;
@@ -59,7 +66,7 @@ Shader "StarInspector/PV Laminate"
                 float3 micro=SAMPLE_TEXTURE2D(_Surface,sampler_Surface,i.uv*float2(3,6)).rgb-.5;
                 normal=normalize(normal+r*((seed-.5)*.016+micro.x*.024)+up*(micro.y*.022+.006*sin(i.uv.y*48.)));
                 half3 reflected=reflect(-V,normal);
-                half3 L=normalize(half3(.52,.455,-.714));
+                half3 L=_Sun.xyz;
                 float glint=pow(saturate(dot(reflected,L)),400);
                 half fresnel=pow(1-saturate(abs(dot(V,normal))),4);
                 half sun=max(.11,dot(normal,L));

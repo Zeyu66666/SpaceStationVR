@@ -68,7 +68,7 @@ def stowage(life):
             plate(x+k*.256,-.862,.019,.015,.056,.02,'steel',.005,.002)
         slot(x,-1.292,-.01,.658,.15,'grey')
         label('rack'+str(i+1+life*2),x-.08,-1.075,-.012,.42,.105)
-        label('id'+str(i+life*2),x+.238,-1.075,-.012,.135,.059)
+        label('id'+str(life),x+.238,-1.075,-.012,.135,.059)
         for j in (-1,1):
             plate(x+j*.263,-1.438,-.002,.161,.045,.021,'gun',.006,.002)
             for k in (-1,1): bolt(x+j*.263+k*.058,-1.438,-.001,.006)
@@ -170,9 +170,8 @@ def power():
         x=-.551+j*.108
         plate(x,.042,.018,.098,.163,.038,'gun',.012,.002)
         plate(x,.078,.029,.079,.091,.025,'black',.01,.002)
-        plate(x,.084,.04,.046,.049,.02,'steel',.006,.002)
-        plate(x,.075,.042,.032,.007,.003,'ivory',.002,.0007)
-        disc(x,-.013,.022,.012,.011,'amber' if j==0 else 'black',16)
+        # Swing clearance for the four identical moving contactors.
+        disc(x,-.013,.022,.012,.011,'black',16)
     label('main',-.440,.162,.006,.24,.058)
     label('id0',-.224,.162,.006,.124,.054)
 
@@ -285,6 +284,14 @@ def flight():
             x=s*(.077+i*.052)
             disc(x,-.418,-.097,.017,.018,'black',24)
             disc(x,-.418,-.091,.011,.014,'mint' if i==1 else 'black',16)
+    # Flush lower service doors below the existing desk shelf.
+    for s in (-1,1):
+        x=s*.385
+        face(x,-1.053,.758,.826,'grey',-.114)
+        plate(x,-1.04,-.102,.686,.74,.018,'panel',.025,.004)
+        pinset(x,-1.04,-.101,.618,.668,.008)
+        slot(x,-1.224,-.095,.524,.171,'gun')
+        grip(x,-.83,-.099,.25,.012,'nickel')
     combine('FlightCabinet',(0,2.,0.))
 
 for i in (0,1):
@@ -293,6 +300,12 @@ for i in (0,1):
     if i: air()
     else: power()
     combine('AirFace' if i else 'PowerFace',((2*i-1)*1.22,0,0))
+# X is the captive hinge. The recessed ivory witness remains visible at either stop.
+plate(0,0,.016,.056,.063,.025,'steel',.007,.002)
+plate(0,.016,.018,.035,.005,.0025,'mint',.002,.0006)
+plate(0,-.017,.018,.032,.004,.0025,'black',.001,.0005)
+disc(.034,0,0,.006,.068,'nickel',16,.001,X)
+combine('PowerRocker',(-1.771,.084,.042))
 interactive()
 flight()
 save("Service")

@@ -6,3 +6,10 @@ Day, night and cloud maps adapted for Unity import, resolution limits, cloud dri
 Orbital Sans SC is a modified subset of Noto Sans SC. Weight 540, renamed with adjusted line metrics.
 https://github.com/google/fonts/tree/main/ofl/notosanssc
 See OrbitalSansSC-OFL.txt for the SIL Open Font License 1.1.
+
+Moon reflectance and elevation data from the CGI Moon Kit by Ernie Wright.
+Credit to NASA’s Scientific Visualization Studio.
+Lunar Reconnaissance Orbiter (LRO), LROC / Arizona State University and LOLA science teams.
+https://svs.gsfc.nasa.gov/4720/
+Lunar phase, the solar disc, airglow, aurora and companion are simulated for this educational project.
+No endorsement by NASA is implied.

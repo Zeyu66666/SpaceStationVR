@@ -6,7 +6,7 @@ using UnityEngine.Events;
 namespace StarPatrol.UI
 {
     /// <summary>
-    /// 全局任务状态机（成员 C）。三系统修复状态 / 红光警报→冷白光 / 计时 / 只开一次舷窗 / S·A 评级 / 整局重置。
+    /// 全局任务状态机（成员 C）。三系统修复状态 / 应急照明→冷白光 / 计时 / 只开一次舷窗 / S·A 评级 / 整局重置。
     ///
     /// 舷窗实现要点（对应评审 P1）：
     ///  - 板件与 Closed/Open 标记全部是 [SerializeField]，随场景 / Prefab 实例一起保存，重开场景不会丢引用；
@@ -40,7 +40,7 @@ namespace StarPatrol.UI
         [Tooltip("留给成员 D / 三站脚本按名字取用；Awake 会自动填入场景中唯一的那个实例")]
         public string managerId = "StationMissionManager";
 
-        [Header("灯光：开局红光警报 → 能源修复后冷白")]
+        [Header("灯光：开局应急照明 → 能源修复后冷白")]
         public List<Light> cabinLights = new List<Light>();
         public Color alarmColor = new Color(0.45f, 0.03f, 0.03f);
         public Color normalColor = new Color(0.86f, 0.92f, 1f);
@@ -157,7 +157,6 @@ namespace StarPatrol.UI
         {
             public Light light;
             public float baseIntensity;
-            public float flickerSpeed;
         }
 
         void Awake()
@@ -204,7 +203,7 @@ namespace StarPatrol.UI
             ResetLights();
             RestoreShutters();
             HideEventPanels();
-            Debug.Log("[C] 巡检开始：红光警报模式");
+            Debug.Log("[C] 巡检开始：应急照明模式");
         }
 
         public void CompletePowerRepair() => CompleteRepair((int)StationKind.Power);
@@ -501,9 +500,9 @@ namespace StarPatrol.UI
             switch ((StationKind)index)
             {
                 case StationKind.Power:
-                    // 能源是最后一站时也要切灯：先无条件切冷白，再发事件
-                    SetLightsNormal();
+                    // A cascade listener takes the bus synchronously, before any full-white frame.
                     OnPowerFixedEvent?.Invoke();
+                    if (!busClaimed) SetCabinBus(1, 1, 1);
                     break;
                 case StationKind.LifeSupport: OnLifeFixedEvent?.Invoke(); break;
                 case StationKind.BioLab: OnBioFixedEvent?.Invoke(); break;
@@ -532,13 +531,12 @@ namespace StarPatrol.UI
                 Shift.Advance(Time.deltaTime);
             }
 
-            for (int i = 0; i < lightSetups.Count; i++)
+            // The node hub may be owned by the EVA pressure sequence after recovery.
+            if (!IsPowerFixed && alarmFlickerAmount > 0f)
             {
-                var s = lightSetups[i];
-                if (s.light == null || s.flickerSpeed <= 0f) continue;
-                float f = 0.75f + 0.25f * Mathf.Sin(Time.time * s.flickerSpeed);
-                s.light.intensity = s.baseIntensity * Mathf.Lerp(1f, f, alarmFlickerAmount);
-                lightSetups[i] = s;
+                float breath = 1f - .045f * alarmFlickerAmount * (1f - Mathf.Cos(Time.time * 1.8f));
+                foreach (var s in lightSetups)
+                    if (s.light) s.light.intensity = s.baseIntensity * EmergencyLevel * breath;
             }
         }
 
@@ -564,29 +562,40 @@ namespace StarPatrol.UI
             }
         }
 
+        const float EmergencyLevel = .20f;
+        bool busClaimed;
+        Vector3 bus;
+        // Breaker near z=0.35, observatory forward, habitation and pressure node aft.
+        public static int CabinSection(float z) => z < -5.1f ? 1 : z > 2.25f ? 2 : 0;
+        public float CabinPower(float z) => bus[CabinSection(z)];
+        public float AccentPower(float z) => Mathf.Lerp(.24f, 1f, CabinPower(z));
+
         void ResetLights()
         {
-            for (int i = 0; i < lightSetups.Count; i++)
+            busClaimed = false;
+            bus = Vector3.zero;
+            foreach (var s in lightSetups)
             {
-                var s = lightSetups[i];
-                if (s.light == null) continue;
-                s.light.color = alarmColor;
-                s.light.intensity = s.baseIntensity;
-                s.flickerSpeed = alarmFlickerAmount > 0f ? alarmFlickerSpeed : 0f;
-                lightSetups[i] = s;
+                if (!s.light) continue;
+                s.light.color = EmergencyWhite;
+                s.light.intensity = s.baseIntensity * EmergencyLevel;
             }
         }
 
-        void SetLightsNormal()
+        // Local battery lamps keep the steps readable. Strong amber belongs to the fault beacons.
+        static readonly Color EmergencyWhite = new Color(.82f, .72f, .59f);
+
+        public void SetCabinBus(float core, float dome, float aft)
         {
-            for (int i = 0; i < lightSetups.Count; i++)
+            if (!IsPowerFixed) return;
+            busClaimed = true;
+            bus = new Vector3(core, dome, aft);
+            foreach (var s in lightSetups)
             {
-                var s = lightSetups[i];
-                if (s.light == null) continue;
-                s.light.color = normalColor;
-                s.light.intensity = Mathf.Max(normalIntensity, s.baseIntensity);
-                s.flickerSpeed = 0f;
-                lightSetups[i] = s;
+                if (!s.light) continue;
+                float k = CabinPower(s.light.transform.position.z);
+                s.light.color = Color.Lerp(EmergencyWhite, normalColor, k);
+                s.light.intensity = Mathf.Lerp(s.baseIntensity * EmergencyLevel, Mathf.Max(normalIntensity, s.baseIntensity), k);
             }
         }
 

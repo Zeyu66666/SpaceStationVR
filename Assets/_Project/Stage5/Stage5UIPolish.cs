@@ -264,25 +264,56 @@ namespace SpaceStationVR.Stage5
             var bg=canvas.Find("Wrist_BG") as RectTransform;
             if(!bg) return;
             var img=bg.GetComponent<Image>();
-            FlightPanel.Skin(img,FlightPanel.Case,1.52f);
-            img.color=Color.white;
+            img.sprite=null;
+            img.type=Image.Type.Simple;
+            img.color=new Color(0.020f,0.044f,0.078f,0.95f);
             canvas.sizeDelta=bg.sizeDelta=new Vector2(494,410);
+            var trim=FlightPanel.OpticalFrame(bg,"WristTrim",0,0,494,410,OrbitView.Ice,0f,true,16f);
+            trim.color=Color.clear;
+            trim.transform.SetAsFirstSibling();
             var t=bg.Find("Text_WristChecklist")?.GetComponent<TMP_Text>();
             if(t)
             {
                 t.font=DawnFonts.Get();
-                t.fontSize=22;
+                t.fontSize=21;
                 t.lineSpacing=10;
                 t.alignment=TextAlignmentOptions.Left;
                 t.color=OrbitView.Paper;
                 t.enableWordWrapping=false;
-                t.rectTransform.anchoredPosition=new Vector2(5,83);
+                t.rectTransform.anchoredPosition=new Vector2(8,82);
                 t.rectTransform.sizeDelta=new Vector2(417,155);
             }
-            FlightPanel.Icon(bg,Symbol.Orbit,-191,161,34,OrbitView.Ice);
-            OrbitView.Text(bg,"Link","舱外作业",-78,162,164,39,24,OrbitView.Paper);
-            OrbitView.Text(bg,"Signal","E V A    /    0 1",127,161,159,37,17,OrbitView.Sky,TextAlignmentOptions.Right);
-            OrbitView.Box(bg,"Rule",0,139,413,2,OrbitView.Tile);
+            FlightPanel.Icon(bg,Symbol.Orbit,-192,163,30,OrbitView.Ice);
+            var wTitle=OrbitView.Text(bg,"Link","舱外作业",-82,164,164,36,23,OrbitView.Paper);
+            wTitle.fontStyle=FontStyles.Bold;
+            OrbitView.Text(bg,"Signal","E V A   //   0 1",34,163,140,34,14,OrbitView.Ice,TextAlignmentOptions.Right);
+            OrbitView.Box(bg,"Rule",0,139,426,1.4f,new Color(OrbitView.Ice.r,OrbitView.Ice.g,OrbitView.Ice.b,0.30f));
+            var closeTf=bg.Find("Btn_EVA_Close") as RectTransform;
+            if(!closeTf)
+            {
+                var closeGo=new GameObject("Btn_EVA_Close",typeof(RectTransform),typeof(CanvasRenderer),typeof(Image),typeof(Button));
+                closeGo.transform.SetParent(bg,false);
+                closeTf=closeGo.GetComponent<RectTransform>();
+                closeTf.anchorMin=closeTf.anchorMax=closeTf.pivot=Vector2.one*.5f;
+            }
+            closeTf.anchoredPosition=new Vector2(176,164);
+            closeTf.sizeDelta=new Vector2(96,38);
+            var closeBtn=closeTf.GetComponent<Button>();
+            if(closeBtn)
+            {
+                closeBtn.targetGraphic=closeTf.GetComponent<Image>();
+                FlightPanel.Button(closeBtn,false);
+            }
+            var closeLbl=closeTf.Find("Label")?.GetComponent<TMP_Text>() ??
+                OrbitView.Text(closeTf,"Label","关闭",0,0,88,34,20,OrbitView.Paper,TextAlignmentOptions.Center);
+            closeLbl.font=DawnFonts.Get();
+            closeLbl.text="关闭";
+            closeLbl.fontSize=20;
+            closeLbl.fontStyle=FontStyles.Bold;
+            closeLbl.color=OrbitView.Paper;
+            closeLbl.alignment=TextAlignmentOptions.Center;
+            var wristHud=FindObjectOfType<EVAWristAndHelmetHUD>(true);
+            if(wristHud) wristHud.RefreshWristControls();
             void Key(string name,string text,float x,float y,float w,Symbol mark,bool hot=false)
             {
                 var tr=bg.Find("Btn_EVA_"+name) as RectTransform;

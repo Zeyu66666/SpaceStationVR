@@ -7,7 +7,7 @@ namespace SpaceStationVR.Integration
     /// <summary>
     /// 空间站舱内失重零件防撞飞与防穿墙物理守卫（同时生效于 PC 桌面与 Pico VR 真机）：
     /// 1. 自动忽略玩家 CharacterController 与所有 ZeroGProp 零件的刚体碰撞，彻底杜绝"人走近把零件撞飞"；
-    /// 2. 未抓取/未入槽时模拟真实空间站环控微气流：围绕各自高空悬停点柔和漂浮与缓慢三轴翻滚；
+    /// 2. 松手后保留惯性与缓慢三轴翻滚，不对零件施加指向出生点的力；
     /// 3. 限制最大飘移速度并对舱内三维包络做柔和弹性限位，哪怕用力扔出也只会碰壁轻弹，绝不穿模飞出太空；
     /// 4. 完全保留 ZeroGProp 原有 drag / angularDrag / useGravity 参数，不干扰成员 B/C/D 与自动化测试。
     /// </summary>
@@ -22,11 +22,13 @@ namespace SpaceStationVR.Integration
         [Tooltip("零件自由飘移时的最大线速度（米/秒），防止高速穿隧")]
         [SerializeField] private float maxLinearSpeed = 2.0f;
 
-        [Tooltip("未抓取零件在出生悬空点附近随环控微气流轻柔晃动的半径（米）")]
+#pragma warning disable 0414
+        [HideInInspector] // 旧场景序列化字段，已不参与物理计算。
         [SerializeField] private float ambientFloatRadius = 0.14f;
 
-        [Tooltip("当零件速度低于该阈值且距悬空点较近时，施加温和微气流悬停力")]
+        [HideInInspector]
         [SerializeField] private float ambientHoldSpeedThreshold = 0.28f;
+#pragma warning restore 0414
 
         [Tooltip("轻微三轴微重力自转角速度（度/秒）")]
         [SerializeField] private float ambientSpinDegPerSec = 7.5f;
@@ -42,7 +44,6 @@ namespace SpaceStationVR.Integration
             public ZeroGProp prop;
             public Rigidbody rb;
             public Collider[] colliders;
-            public float phaseOffset;
             public Vector3 spinAxis;
         }
 
@@ -84,7 +85,6 @@ namespace SpaceStationVR.Integration
                     prop = p,
                     rb = rb,
                     colliders = p.GetComponentsInChildren<Collider>(true),
-                    phaseOffset = i * 2.15f,
                     spinAxis = axis
                 });
             }
@@ -140,7 +140,6 @@ namespace SpaceStationVR.Integration
                 ApplyPlayerCollisionIgnores();
             }
 
-            float t = Time.fixedTime;
             float dt = Time.fixedDeltaTime;
 
             for (int i = 0; i < trackedProps.Count; i++)
@@ -161,30 +160,14 @@ namespace SpaceStationVR.Integration
                     entry.rb.velocity = vel;
                 }
 
-                // 2. 舱内柔和微气流悬停（仅在低速且靠近出生高空点时维持自然失重漂浮感）
-                Vector3 spawn = entry.prop.SpawnPosition;
-                if (spawn.sqrMagnitude > 1e-4f || Vector3.Distance(entry.rb.position, Vector3.zero) < 20f)
+                // 2. 维持非常轻柔的三轴微重力慢翻滚（不再把已松手的零件拉回出生点）
+                float targetAngRad = ambientSpinDegPerSec * Mathf.Deg2Rad;
+                if (entry.rb.angularVelocity.magnitude < targetAngRad * 0.75f)
                 {
-                    Vector3 targetFloatPos = spawn + new Vector3(
-                        Mathf.Sin(t * 0.55f + entry.phaseOffset) * ambientFloatRadius * 0.55f,
-                        Mathf.Sin(t * 0.72f + entry.phaseOffset * 1.3f) * ambientFloatRadius,
-                        Mathf.Cos(t * 0.48f + entry.phaseOffset * 0.8f) * ambientFloatRadius * 0.55f);
-
-                    Vector3 toPocket = targetFloatPos - entry.rb.position;
-                    if (vel.magnitude < ambientHoldSpeedThreshold && toPocket.magnitude < 1.15f)
-                    {
-                        entry.rb.AddForce(toPocket * 0.65f, ForceMode.Acceleration);
-                    }
-
-                    // 维持非常轻柔的三轴微重力慢翻滚（避免完全静止像钉在空中）
-                    float targetAngRad = ambientSpinDegPerSec * Mathf.Deg2Rad;
-                    if (entry.rb.angularVelocity.magnitude < targetAngRad * 0.75f)
-                    {
-                        entry.rb.angularVelocity = Vector3.Lerp(
-                            entry.rb.angularVelocity,
-                            entry.spinAxis * targetAngRad,
-                            dt * 1.2f);
-                    }
+                    entry.rb.angularVelocity = Vector3.Lerp(
+                        entry.rb.angularVelocity,
+                        entry.spinAxis * targetAngRad,
+                        dt * 1.2f);
                 }
 
                 // 3. 舱内三维包络软边界约束（按大柱段 / 小柱段 / 穹顶真实半径自适应）

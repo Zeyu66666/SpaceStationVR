@@ -11,7 +11,16 @@ namespace SpaceStationVR.Dawn
         Transform shoulder, elbow, wrist, foot, end, cameraPod, baseHub, middleHub, lastHub, rideAnchor;
         Transform upper, lower, upperSlide, lowerSlide;
         Vector3 footHome, elbowHome, wristHome, endHome, podHome, lastOffset;
-        bool posed;
+        bool posed, transporting;
+        Quaternion endRest, footRotation, anchorRotation;
+        Vector3 anchorHome;
+        public Vector3 Base => shoulder.position;
+        public Vector3 ElbowHome => elbowHome;
+        public Vector3 WristHome => wristHome;
+        public Transform Wrist => wrist;
+        public Transform End => end;
+        public bool InCargoMode => transporting;
+        public bool AtHome => !transporting && (wrist.position-wristHome).sqrMagnitude<.000001f;
         public bool Connected { get; private set; }
         public float Stroke { get; private set; }
 
@@ -34,6 +43,9 @@ namespace SpaceStationVR.Dawn
             var ride=FindObjectOfType<SpaceStationVR.EVA.EVARoboticArmRide>();
             if(ride && ride.ArmRideAnchor && ride.ArmRideAnchor.IsChildOf(end)) rideAnchor=ride.ArmRideAnchor;
             footHome=foot.position;
+            footRotation=foot.rotation;
+            endRest=end.rotation;
+            if(rideAnchor) {anchorHome=rideAnchor.position; anchorRotation=rideAnchor.rotation;}
             // Keep the manipulator base out of the hand-over-hand lane. The
             // bearing follows the small cylinder, the elbow still drives the same wrist.
             var tilt=Quaternion.AngleAxis(-32f,Vector3.forward);
@@ -96,6 +108,8 @@ namespace SpaceStationVR.Dawn
                     rail.transform.position+=normal*(number%2==0?.027f:.031f);
                     OrbitTraverse.Contact(rail,out point,out along,out normal);
                 }
+                // Canonicalize longitudinal rail axis so clamp numbers read upright consistently from airlock -> arm
+                if(number<=8 && along.z<0f) along=-along;
                 // The broad foot is on the inboard side of the FBX origin.
                 // Preserve the existing XRI trigger and the solver's hidden band.
                 var bounds=skin.GetComponent<MeshFilter>().sharedMesh.bounds;
@@ -126,8 +140,8 @@ namespace SpaceStationVR.Dawn
                     if(j!=1 && j!=2) Add("DorsalRun",small,3.1f+j,.08f);
                 for(int j=0;j<6;j++) Add("DorsalRun",large,.6f-j,.28f);
                 var side=Quaternion.AngleAxis(s*42,Vector3.forward)*Vector3.up;
-                Add("RelayPod",side,s>0?-.17f:-4.18f,.28f);
-                Add("RelayPod",Quaternion.AngleAxis(s*11,Vector3.forward)*Vector3.up,s>0?5.43f:6.98f,.08f);
+                Add(s>0?"RelayPod3":"RelayPod4",side,s>0?-.17f:-4.18f,.28f);
+                Add(s>0?"RelayPod2":"RelayPod1",Quaternion.AngleAxis(s*11,Vector3.forward)*Vector3.up,s>0?5.43f:6.98f,.08f);
                 if(Lite) continue;
                 var seam=Quaternion.AngleAxis(s*17,Vector3.forward)*Vector3.up;
                 foreach(float z in new[]{.58f,-.97f,-2.72f,-4.78f}) Add("Cleat",seam,z,.28f);
@@ -158,9 +172,34 @@ namespace SpaceStationVR.Dawn
                 foot.position=footHome+offset;
                 if(rideAnchor) rideAnchor.position=anchor;
             }
+            Articulate(root,mid,tip);
+        }
+
+        // The boot platform stays bolted to its stanchion during payload transfer.
+        // The same end assembly and camera are available for the crew ride once parked.
+        public void DriveCargo(Vector3 mid,Vector3 tip,Quaternion roll)
+        {
+            transporting=true;
+            end.SetPositionAndRotation(tip+roll*(endHome-wristHome),roll*endRest);
+            foot.SetPositionAndRotation(footHome,footRotation);
+            if(rideAnchor) rideAnchor.SetPositionAndRotation(anchorHome,anchorRotation);
+            if(cameraPod) cameraPod.position=tip+roll*(podHome-wristHome);
+            Articulate(shoulder.position,mid,tip);
+        }
+
+        public void ParkCargo()
+        {
+            if(!transporting) return;
+            DriveCargo(elbowHome,wristHome,Quaternion.identity);
+            transporting=false;
+            Fit(Vector3.zero);
+        }
+
+        void Articulate(Vector3 root,Vector3 mid,Vector3 tip)
+        {
             elbow.position=mid;
             wrist.position=tip;
-            if(cameraPod) cameraPod.position=podHome+offset;
+            if(cameraPod && !transporting) cameraPod.position=podHome+tip-wristHome;
             float first=Span(upper,upperSlide,root,mid);
             float second=Span(lower,lowerSlide,mid,tip);
             Stroke=Mathf.Max(first,second);
@@ -172,7 +211,7 @@ namespace SpaceStationVR.Dawn
 
         void LateUpdate()
         {
-            if(!posed || !foot) return;
+            if(!posed || !foot || transporting) return;
             Vector3 offset=foot.position-footHome;
             if((offset-lastOffset).sqrMagnitude>1e-12f) Fit(offset);
         }

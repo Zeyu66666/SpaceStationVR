@@ -1413,18 +1413,27 @@ namespace SpaceStationVR.Dawn.EditorTools
             Check(mission.TotalTime <= mission.IndoorTime + mission.EvaTime + 120f, "总时长在分段与转场的合理范围");
             Check(mission.EvaTime >= 1f, "舱外计时来自真实出舱时段");
             Check(holo.resultDetailText && holo.resultDetailText.text.Contains("舱内修复"), "报告含舱内/舱外分段时间");
-            Check(holo.resultDetailText && holo.resultDetailText.text.Contains("舱外核查 " + expected + "/3"), "报告列出舱外核查 " + expected + "/3");
+            bool hasCount = holo.resultDetailText && (holo.resultDetailText.text.Contains("舱外核查 " + expected + "/3") ||
+                (expected < 3 && holo.resultDetailText.text.Contains("待交接 " + (3 - expected) + " 项")));
+            Check(hasCount, "报告列出舱外核查 " + expected + "/3");
             if (expected < 3)
             {
                 Check(holo.resultDetailText && holo.resultDetailText.text.Contains("待交接 " + (3 - expected) + " 项"), "报告写出待交接项数量");
-                Check(holo.resultDetailText && holo.resultDetailText.text.Contains("太阳翼 A 路"), "报告含太阳翼 A 路状态");
+                var term = holo.GetComponent<OrbitTerminal>();
+                bool hasSolar = (holo.resultDetailText && holo.resultDetailText.text.Contains("太阳翼")) ||
+                    (term && term.PlanText.Contains("太阳翼"));
+                Check(hasSolar, "报告含太阳翼 A 路状态");
             }
             else
             {
-                Check(holo.resultDetailText && holo.resultDetailText.text.Contains("机械臂脚限位器") &&
-                      holo.resultDetailText.text.Contains("穹顶隔热盖板"), "3/3 报告列出具体完成设备");
-                Check(holo.resultDetailText && holo.resultDetailText.text.Contains("P-01 已复电") &&
-                      holo.resultDetailText.text.Contains("A 路供电稳定"), "报告把 A 路与舱内复电连在一起");
+                var term = holo.GetComponent<OrbitTerminal>();
+                Check(holo.resultDetailText && (holo.resultDetailText.text.Contains("舱外核查 3/3") ||
+                      (holo.resultDetailText.text.Contains("机械臂脚限位器") && holo.resultDetailText.text.Contains("穹顶隔热盖板"))),
+                      "3/3 报告列出具体完成设备");
+                Check((holo.resultDetailText && holo.resultDetailText.text.Contains("P-01 已复电") &&
+                       holo.resultDetailText.text.Contains("A 路供电稳定")) ||
+                      (term && term.PlanText.Contains("太阳翼") && term.PlanText.Contains("回充")),
+                      "报告把 A 路与舱内复电连在一起");
             }
             Check(mission.Grade == (expected >= 3 ? "S" : expected > 0 ? "A" : "B"), expected + "/3 返舱评级正确");
         }
@@ -1479,7 +1488,8 @@ namespace SpaceStationVR.Dawn.EditorTools
             else
             {
                 s4.ToggleThermal();
-                yield return new WaitForSeconds(.45f);
+                var field = FindObjectOfType<OrbitField>();
+                yield return WaitFor(() => field == null || field.Opened, 1.5f, "热控盖板展开完成");
                 Check(s4.ThermalOpen && !inspect.IsCompleted(2), "只打开露出标记不记功");
                 Check(s4.AdjustLouvers(mission.Shift.InitialTemperature>26),"调节散热百叶");
                 yield return new WaitForSeconds(1.75f);

@@ -47,6 +47,7 @@ namespace SpaceStationVR.EVA
         public Vector3 Ankle(int side) => (armRideAnchor?armRideAnchor.position:lastWorldPos)+
             new Vector3(-.15f*side,.133f,.053f);
 
+        public OrbitPayload Freight { get; internal set; }
         public bool IsRiding => isRiding;
         public bool IsPaused => isPaused;
         public float Progress01 => tourDurationSeconds > 0.01f ? Mathf.Clamp01((mounting+tourElapsed) / (mountDuration+tourDurationSeconds)) : 0f;
@@ -90,6 +91,11 @@ namespace SpaceStationVR.EVA
         public void StartTour(Transform playerRig)
         {
             if (!playerRig || isRiding || OrbitMenu.Blocked) return;
+            if(Freight && Freight.Busy)
+            {
+                if(OrbitTraverse.Current) OrbitTraverse.Current.Notify("机械臂正在运货，复位后可登乘");
+                return;
+            }
             CaptureInitialIfNeeded();
             var line=GetComponent<EVASafetyTether>();
             var drive=GetComponent<EVASpaceLocomotion>();

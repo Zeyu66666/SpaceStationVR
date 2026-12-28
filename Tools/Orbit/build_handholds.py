@@ -36,11 +36,11 @@ def rail(number):
         if not mobile:
             for j in (-1,1):
                 for k in (-1,1):bolt(.050*j,a+k*.028,seat+.024,.006)
-        # Double-facing shoe placards remain readable on the way home.
+        # Both axial shoes read in the direction of the outbound climb.
         plate(0,a,.026,.121,.075,.046,'gun',.012,.005)
         plate(0,a,.027,.098,.069,.005,'silver',.008,.001)
         plate(0,a,.028,.092,.067,.003,'seal',.005,.001)
-        label('tag',0,a,.0285,.088,.064,pi if s>0 else 0)
+        label('tag',0,a,.0285,.088,.064,pi if not side or s>0 else 0)
         if not mobile:
             for j in (-1,1):
                 bolt(j*.053,a,.026,.005,black=True)

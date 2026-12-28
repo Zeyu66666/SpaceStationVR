@@ -83,6 +83,7 @@ namespace SpaceStationVR.Interaction
             if (restartButton != null)
             {
                 restartButton.activated.AddListener(OnRestartButtonActivated);
+                restartButton.selectEntered.AddListener(OnRestartButtonSelected);
             }
         }
 
@@ -99,6 +100,7 @@ namespace SpaceStationVR.Interaction
             if (restartButton != null)
             {
                 restartButton.activated.RemoveListener(OnRestartButtonActivated);
+                restartButton.selectEntered.RemoveListener(OnRestartButtonSelected);
             }
         }
 
@@ -140,6 +142,16 @@ namespace SpaceStationVR.Interaction
 
         private void OnRestartButtonActivated(ActivateEventArgs args)
         {
+            HandleRestartButtonPress(args.interactorObject);
+        }
+
+        private void OnRestartButtonSelected(SelectEnterEventArgs args)
+        {
+            HandleRestartButtonPress(args.interactorObject);
+        }
+
+        private void HandleRestartButtonPress(IXRInteractor source)
+        {
             if (isResetting || HasRepairedThisRound)
             {
                 return;
@@ -149,6 +161,20 @@ namespace SpaceStationVR.Interaction
             if (mission != null && (!mission.IsMissionRunning || mission.IsMissionComplete))
             {
                 return;
+            }
+
+            if (source != null && restartButton != null)
+            {
+                var gate = restartButton.GetComponent<ReachGate>();
+                float maxRay = gate != null ? gate.MaxRayDistance : PhysicalReach.RayReach;
+                var col = restartButton.GetComponentInChildren<Collider>();
+                if (col != null)
+                {
+                    bool canReach = source is XRRayInteractor ray
+                        ? PhysicalReach.CanReach(ray.transform, col, maxRay) && !PhysicalReach.BlockedByWall(ray.transform, col)
+                        : PhysicalReach.HandCanReach(source.transform, col);
+                    if (!canReach) return;
+                }
             }
 
             var module = socket != null ? socket.firstInteractableSelected : null;
@@ -167,7 +193,7 @@ namespace SpaceStationVR.Interaction
             IsModuleInserted = true;
             HasRepairedThisRound = true;
 
-            HapticUtil.Pulse(args.interactorObject, hapticAmplitude, hapticDuration);
+            HapticUtil.Pulse(source, hapticAmplitude, hapticDuration);
 
             Debug.Log($"[RepairStation:{stationId}] 模块就位，重启成功，OnStationRepaired 触发。", this);
             onStationRepaired?.Invoke();

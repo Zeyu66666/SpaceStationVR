@@ -1,0 +1,27 @@
+[MobileCheck] PXR Multiview ARM64 Linear. Android graphics APIs Vulkan, OpenGLES3
+[MobileCheck] PASS CabinStrip/0 Vulkan vertex=True fragment=True bytes=2630 paired=True mode=multiview
+[MobileCheck] PASS CabinStrip/0 GLES3x vertex=True fragment=True bytes=6244 paired=True mode=multiview
+[MobileCheck] PASS FlightFinish/0 Vulkan vertex=True fragment=True bytes=10058 paired=True mode=multiview
+[MobileCheck] PASS FlightFinish/0 GLES3x vertex=True fragment=True bytes=19623 paired=True mode=multiview
+[MobileCheck] PASS FlightFinish/0 Vulkan lit+instanced vertex=True fragment=True bytes=23492 paired=True mode=multiview
+[MobileCheck] PASS FlightFinish/0 GLES3x lit+instanced vertex=True fragment=True bytes=40954 paired=True mode=multiview
+[MobileCheck] PASS OrbitDiscs/0 Vulkan vertex=True fragment=True bytes=10806 paired=True mode=multiview
+[MobileCheck] PASS OrbitDiscs/0 GLES3x vertex=True fragment=True bytes=18127 paired=True mode=multiview
+[MobileCheck] PASS OrbitDiscs/1 Vulkan vertex=True fragment=True bytes=5565 paired=True mode=optics
+[MobileCheck] PASS OrbitDiscs/1 GLES3x vertex=True fragment=True bytes=8017 paired=True mode=optics
+[MobileCheck] PASS OrbitalHorizon/0 Vulkan vertex=True fragment=True bytes=20147 paired=True mode=multiview
+[MobileCheck] PASS OrbitalHorizon/0 GLES3x vertex=True fragment=True bytes=35170 paired=True mode=multiview
+[MobileCheck] PASS PvLaminate/0 Vulkan vertex=True fragment=True bytes=6930 paired=True mode=multiview
+[MobileCheck] PASS PvLaminate/0 GLES3x vertex=True fragment=True bytes=13565 paired=True mode=multiview
+[MobileCheck] PASS VisorUIOverlay/0 Vulkan vertex=True fragment=True bytes=1697 paired=True mode=multiview
+[MobileCheck] PASS VisorUIOverlay/0 GLES3x vertex=True fragment=True bytes=3573 paired=True mode=multiview
+[MobileCheck] PASS VisorTMPOverlay/0 Vulkan vertex=True fragment=True bytes=4640 paired=True mode=multiview
+[MobileCheck] PASS VisorTMPOverlay/0 GLES3x vertex=True fragment=True bytes=8005 paired=True mode=multiview
+[MobileCheck] 18/18 pass/API pairs passed (36 stage calls)
+cf0cba763539b5b910d3c40a21061275140a4c13df27631c3bf1bc599a7814bc  Assets/_Project/Dawn/Resources/Orbit/CabinStrip.shader
+a95008776af6ea211155c70a9b30023e7a47ce1e8e1d9bfc36403b47bbbc8051  Assets/_Project/Dawn/Resources/Orbit/FlightFinish.shader
+538106d16bd9dfc060076c50b1c72247f94c2f78b6495b939984faaeabd9210b  Assets/_Project/Dawn/Resources/Orbit/OrbitDiscs.shader
+4f1783824a9b53c65b74bdfb446dc68b1c8555228c14f907f7c481b1c213c8ec  Assets/_Project/Dawn/Resources/Orbit/OrbitalHorizon.shader
+897576ce215ca7a62a724d505f3c0200cfc0a1b7da75384bc622b35e6fafac83  Assets/_Project/Dawn/Resources/Orbit/PvLaminate.shader
+c96c1c8f73be1f358811919ab63ae911335f74c973e984ceee8dda695e05c4d2  Assets/_Project/Dawn/Resources/Orbit/VisorTMPOverlay.shader
+4cac8d59496a646463a39ee5445051dcae906e6485e58e43c6b838e9f9deee96  Assets/_Project/Dawn/Resources/Orbit/VisorUIOverlay.shader

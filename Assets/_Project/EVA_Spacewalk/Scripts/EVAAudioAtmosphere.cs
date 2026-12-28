@@ -25,6 +25,8 @@ namespace SpaceStationVR.EVA
         [SerializeField] private AudioClip helmetBreathLoopClip;
         [SerializeField] private AudioClip boneConductionTapClip;
         [SerializeField] private AudioClip jetpackPuffClip;
+        [SerializeField] private AudioClip tetherReelLoopClip;
+        [SerializeField] private AudioClip tetherSnubClip;
 
         [Header("音量参数")]
         [Range(0f, 1f)] [SerializeField] private float sfxVolume = 0.72f;
@@ -34,16 +36,25 @@ namespace SpaceStationVR.EVA
         private AudioSource oneShotSource;
         private AudioSource breathLoopSource;
         private AudioSource boneSource;
+        private AudioSource reelLoopSource;
         private Coroutine breathFade;
 
         private readonly Dictionary<AudioSource, float> cachedExternalVolumes = new Dictionary<AudioSource, float>();
         private float currentPressureFactor = 1f;
         private bool isHelmetAudioActive;
         private float lastJetpackSoundTime = -10f;
+        private float lastSnubTime = -10f;
+        private float breathExertion;
+        private float breathPitch = 1f;
+        private float breathActualVolume;
 
         public float CurrentPressureFactor => currentPressureFactor;
         public bool IsVacuumSilent => currentPressureFactor <= 0.01f;
         public bool IsHelmetAudioActive => isHelmetAudioActive;
+        public float BreathPitch => breathPitch;
+        public float BreathVolume => breathActualVolume;
+        public bool IsReelAudioPlaying => reelLoopSource != null && reelLoopSource.isPlaying;
+        public float ReelAudioPitch => reelLoopSource != null ? reelLoopSource.pitch : 0f;
 
         public void BindClips(
             AudioClip suitLatch,
@@ -84,6 +95,10 @@ namespace SpaceStationVR.EVA
             if (boneSource == null)
             {
                 boneSource = CreateChildSource("Audio_EVA_BoneConduction", loop: false, spatial: 0f);
+            }
+            if (reelLoopSource == null)
+            {
+                reelLoopSource = CreateChildSource("Audio_EVA_TetherReel", loop: true, spatial: 0f);
             }
         }
 
@@ -134,18 +149,76 @@ namespace SpaceStationVR.EVA
                 if (helmetBreathLoopClip != null)
                 {
                     breathLoopSource.clip = helmetBreathLoopClip;
+                    breathLoopSource.pitch = 0.96f;
+                    breathPitch = 0.96f;
                     if (!breathLoopSource.isPlaying)
                     {
                         breathLoopSource.volume = 0f;
                         breathLoopSource.Play();
                     }
-                    FadeBreath(helmetBreathVolume, .55f, false);
+                    FadeBreath(helmetBreathVolume * 0.85f, .55f, false);
                 }
             }
             else
             {
+                breathExertion = 0f;
+                breathActualVolume = 0f;
                 FadeBreath(0f, .35f, true);
+                StopTetherReelAudio();
             }
+        }
+
+        /// <summary>B3-03：按实时生理负荷平滑调制头盔呼吸节奏与音量，并在飞控播报时自动压低避免盖音。</summary>
+        public void SetExertion(float normalized01, bool voiceBusy)
+        {
+            breathExertion = Mathf.Clamp01(normalized01);
+            if (!isHelmetAudioActive || breathLoopSource == null || !breathLoopSource.isPlaying) return;
+            float dt = Mathf.Min(0.05f, Time.unscaledDeltaTime);
+            float targetPitch = Mathf.Lerp(0.94f, 1.24f, breathExertion);
+            breathPitch = Mathf.MoveTowards(breathLoopSource.pitch, targetPitch, dt * 0.38f);
+            breathLoopSource.pitch = breathPitch;
+            if (breathFade == null)
+            {
+                float baseVol = Mathf.Lerp(helmetBreathVolume * 0.78f, helmetBreathVolume * 1.25f, breathExertion);
+                float targetVol = voiceBusy ? baseVol * 0.32f : baseVol;
+                breathActualVolume = Mathf.MoveTowards(breathLoopSource.volume, targetVol, dt * 0.45f);
+                breathLoopSource.volume = breathActualVolume;
+            }
+            else
+            {
+                breathActualVolume = breathLoopSource.volume;
+            }
+        }
+
+        /// <summary>B3-06：金属卷轴收绳声与限位绷紧声（走头盔骨传导通道，真空中可听）。</summary>
+        public void UpdateTetherReelAudio(bool reeling, float reelSpeed, bool clampedEdge)
+        {
+            EnsureAudioSources();
+            EnsureFallbackClips();
+            if (clampedEdge && Time.unscaledTime - lastSnubTime > 0.35f)
+            {
+                lastSnubTime = Time.unscaledTime;
+                Play2D(tetherSnubClip, sfxVolume * 0.55f);
+                HapticUtil.PulseAll(0.24f, 0.08f);
+            }
+            bool shouldPlay = reeling && reelSpeed > 0.03f && !SpaceStationVR.Dawn.OrbitMenu.Blocked;
+            if (shouldPlay && tetherReelLoopClip != null)
+            {
+                if (reelLoopSource.clip != tetherReelLoopClip) reelLoopSource.clip = tetherReelLoopClip;
+                float norm = Mathf.Clamp01(reelSpeed / 1.8f);
+                reelLoopSource.pitch = Mathf.Lerp(0.84f, 1.32f, norm);
+                reelLoopSource.volume = Mathf.Lerp(sfxVolume * 0.18f, sfxVolume * 0.38f, norm);
+                if (!reelLoopSource.isPlaying) reelLoopSource.Play();
+            }
+            else if (reelLoopSource != null && reelLoopSource.isPlaying)
+            {
+                reelLoopSource.Stop();
+            }
+        }
+
+        public void StopTetherReelAudio()
+        {
+            if (reelLoopSource != null && reelLoopSource.isPlaying) reelLoopSource.Stop();
         }
 
         void FadeBreath(float target, float seconds, bool stopWhenDone)
@@ -209,6 +282,9 @@ namespace SpaceStationVR.EVA
             cachedExternalVolumes.Clear();
         }
 
+        // Mechanical feedback carried over the suit intercom. Exterior sources remain muted.
+        internal void PlayToolContact(AudioClip clip,float volume) => Play2D(clip,volume);
+
         private void Play2D(AudioClip clip, float volume)
         {
             EnsureAudioSources();
@@ -226,8 +302,11 @@ namespace SpaceStationVR.EVA
             {
                 var src = allSources[i];
                 if (src == null) continue;
-                if (src == oneShotSource || src == breathLoopSource || src == boneSource) continue;
+                if (src == oneShotSource || src == breathLoopSource || src == boneSource || src == reelLoopSource) continue;
                 if (src.transform.IsChildOf(transform)) continue;
+                // Keep helmet radio comms (FlightControlVoice) & UI menu audio audible in vacuum
+                if (src.GetComponentInParent<SpaceStationVR.Dawn.FlightControlVoice>() != null) continue;
+                if (src.GetComponentInParent<SpaceStationVR.Dawn.OrbitMenu>() != null) continue;
                 if (!cachedExternalVolumes.ContainsKey(src))
                 {
                     cachedExternalVolumes[src] = src.volume;
@@ -258,6 +337,32 @@ namespace SpaceStationVR.EVA
             if (helmetBreathLoopClip == null) helmetBreathLoopClip = BuildBreathLoopClip("EVA_Synth_BreathLoop", 4.0f);
             if (boneConductionTapClip == null) boneConductionTapClip = BuildBoneThumpClip("EVA_Synth_BoneThump", 0.18f);
             if (jetpackPuffClip == null) jetpackPuffClip = BuildAirflowClip("EVA_Synth_JetpackPuff", 0.24f, fadeOut: true);
+            if (tetherReelLoopClip == null) tetherReelLoopClip = BuildReelLoopClip("EVA_Synth_TetherReel", 0.72f);
+            if (tetherSnubClip == null) tetherSnubClip = BuildClickClip("EVA_Synth_TetherSnub", 0.14f, 760f, 310f);
+        }
+
+        private static AudioClip BuildReelLoopClip(string name, float duration)
+        {
+            const int sr = 22050;
+            int n = Mathf.Max(1, Mathf.RoundToInt(sr * duration));
+            var data = new float[n];
+            const int clicks = 12;
+            float period = duration / clicks;
+            uint seed = 8821u;
+            for (int i = 0; i < n; i++)
+            {
+                float t = (float)i / sr;
+                float local = Mathf.Repeat(t, period);
+                seed = seed * 1664525u + 1013904223u;
+                float noise = ((seed >> 8) / 16777216f) * 2f - 1f;
+                // Metallic pawl click + spring drum resonance
+                float pawl = Mathf.Exp(-local * 145f) * (Mathf.Sin(2f * Mathf.PI * 1950f * local) * 0.42f + noise * 0.25f);
+                float drum = Mathf.Sin(2f * Mathf.PI * 168f * t) * 0.11f;
+                data[i] = Mathf.Clamp(pawl + drum, -0.85f, 0.85f);
+            }
+            var clip = AudioClip.Create(name, n, 1, sr, false);
+            clip.SetData(data, 0);
+            return clip;
         }
 
         private static AudioClip BuildClickClip(string name, float duration, float fStart, float fEnd)
